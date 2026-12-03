@@ -277,7 +277,7 @@ def strip_helpers(base, hidden=None):
 
 def export_glb(path, rig, extra=()):
     bpy.ops.object.select_all(action="DESELECT")
-    for o in [rig, *rig.children, *extra]: o.hide_set(False); o.select_set(True)
+    for o in [rig, *rig.children_recursive, *extra]: o.hide_set(False); o.select_set(True)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True, export_image_format="WEBP",
                               export_image_quality=85, export_animations=False, export_morph=True, export_skins=True, export_yup=True,

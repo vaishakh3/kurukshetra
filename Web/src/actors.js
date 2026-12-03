@@ -1,0 +1,177 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const loader = new GLTFLoader(); const cache = {};
+export async function loadAssets(names, onProgress) {
+  let n = 0; await Promise.all(names.map(async k => { cache[k] = (await loader.loadAsync(`./assets/${k}.glb`)).scene; onProgress?.(++n / names.length); }));
+  for (const s of Object.values(cache)) s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const m = o.material; if (m.map) m.map.anisotropy = 4; if (m.transparent) { m.transparent = false; m.alphaTest = 0.35; m.depthWrite = true; m.side = THREE.DoubleSide; } } });
+}
+export const asset = k => cache[k];
+const D = Math.PI / 180, _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), ID = new THREE.Quaternion();
+
+// A rig posed by per-bone rotations given in model axes (X = the figure's left, Y up, Z forward), each applied on top of its parent's posed
+// orientation. No authored clips exist yet, so every motion in this build is procedural.
+export class Rig {
+  constructor(model) {
+    this.model = model; model.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(model.matrixWorld).invert(); this.bones = []; this.byName = {};
+    model.traverse(o => { if (o.isBone) { const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld); const b = { o, name: o.name, restW: new THREE.Quaternion().setFromRotationMatrix(m), A: new THREE.Quaternion(), W: new THREE.Quaternion(), cur: null, parent: null }; this.bones.push(b); this.byName[o.name] = b; } });
+    for (const b of this.bones) { b.parent = b.o.parent?.isBone ? this.byName[b.o.parent.name] : null; if (!b.parent) { b.parentW = new THREE.Quaternion(); b.o.parent.updateMatrixWorld(); b.parentW.setFromRotationMatrix(new THREE.Matrix4().multiplyMatrices(inv, b.o.parent.matrixWorld)); } }
+    this.target = {}; this.add = {}; this.rate = 7;
+  }
+  set(pose, rate) { this.target = pose; if (rate) this.rate = rate; }
+  apply(dt) {
+    const k = Math.min(1, dt * this.rate);
+    for (const b of this.bones) {
+      const tg = this.target[b.name], ad = this.add[b.name];
+      if (tg || b.cur || ad) {
+        b.cur = b.cur || [0, 0, 0]; const g = tg || [0, 0, 0]; for (let i = 0; i < 3; i++) b.cur[i] += (g[i] - b.cur[i]) * k;
+        const a = ad || [0, 0, 0]; _e.set((b.cur[0] + a[0]) * D, (b.cur[1] + a[1]) * D, (b.cur[2] + a[2]) * D, 'XYZ'); _q.setFromEuler(_e);
+        b.A.copy(_q); if (b.parent) b.A.multiply(b.parent.A);
+      } else b.A.copy(b.parent ? b.parent.A : ID);
+      b.W.copy(b.A).multiply(b.restW);
+      _q2.copy(b.parent ? b.parent.W : b.parentW).invert(); b.o.quaternion.copy(_q2).multiply(b.W);
+    }
+    this.add = {};
+  }
+}
+
+const ARM = 50;
+export const POSES = {
+  stand: { upperarm_l: [0, 0, -ARM], upperarm_r: [0, 0, ARM], lowerarm_l: [-14, 0, 0], lowerarm_r: [-14, 0, 0] },
+  bow: { upperarm_l: [-18, 0, -ARM + 6], lowerarm_l: [-48, 0, 0], upperarm_r: [0, 0, ARM], lowerarm_r: [-14, 0, 0] },
+  reins: { upperarm_l: [-38, 0, -ARM + 12], upperarm_r: [-38, 0, ARM - 12], lowerarm_l: [-58, 0, 0], lowerarm_r: [-58, 0, 0], spine_02: [8, 0, 0] },
+  rail: { upperarm_l: [-52, 0, -ARM + 16], upperarm_r: [-52, 0, ARM - 16], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [10, 0, 0], thigh_l: [-14, 0, 0], thigh_r: [-14, 0, 0], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
+  sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-25, 0, -ARM + 8], upperarm_r: [-25, 0, ARM - 8], lowerarm_l: [-50, 0, 0], lowerarm_r: [-50, 0, 0], spine_02: [14, 0, 0], head: [16, 0, 0] },
+  slump: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-8, 0, -ARM], upperarm_r: [-8, 0, ARM], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [16, 0, 0], spine_03: [16, 0, 0], head: [28, 0, 0] },
+  brace: { thigh_l: [-46, 0, 0], thigh_r: [8, 0, 0], calf_l: [58, 0, 0], calf_r: [34, 0, 0], upperarm_l: [-78, 0, -ARM + 30], lowerarm_l: [-70, 30, 0], upperarm_r: [-30, 0, ARM - 10], lowerarm_r: [-60, 0, 0], spine_01: [12, 0, 0] },
+  evade: { thigh_l: [-20, 0, 22], thigh_r: [-58, 0, 0], calf_l: [30, 0, 0], calf_r: [80, 0, 0], upperarm_l: [10, 0, -ARM - 10], upperarm_r: [-20, 0, ARM + 14], spine_01: [18, 0, -14], head: [0, 0, 10] },
+  strike: { upperarm_r: [-120, 0, ARM - 30], lowerarm_r: [-50, 0, 0], upperarm_l: [-20, 0, -ARM], lowerarm_l: [-40, 0, 0], thigh_l: [-34, 0, 0], calf_l: [40, 0, 0], thigh_r: [14, 0, 0], spine_01: [16, 0, 0] },
+  windup: { upperarm_r: [40, 0, ARM - 60], lowerarm_r: [-80, 0, 0], upperarm_l: [-30, 0, -ARM], lowerarm_l: [-40, 0, 0], spine_02: [-8, -24, 0], thigh_r: [10, 0, 0] },
+  support: { upperarm_l: [-10, 0, -ARM + 46], lowerarm_l: [-60, 0, 30], upperarm_r: [0, 0, ARM], lowerarm_r: [-20, 0, 0], spine_01: [4, 0, 8] },
+  leaning: { upperarm_r: [0, 0, ARM - 62], lowerarm_r: [-40, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-30, 0, 0], spine_01: [10, 0, -10], head: [18, 0, 0] },
+  point: { upperarm_r: [-80, 0, ARM - 20], lowerarm_r: [-8, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
+  work: { upperarm_l: [-22, 0, -ARM + 8], upperarm_r: [-22, 0, ARM - 8], lowerarm_l: [-66, 0, -30], lowerarm_r: [-66, 0, 30], head: [22, 0, 0], spine_02: [8, 0, 0] },
+  // Bhishma's gesture: left hand held up, right thumb working the crease of the glove
+  glove: { upperarm_l: [-14, 0, -ARM + 6], lowerarm_l: [-74, 0, -42], upperarm_r: [-14, 0, ARM - 6], lowerarm_r: [-68, 0, 42], head: [16, 0, 0] },
+  lie: { upperarm_l: [0, 0, -ARM + 20], upperarm_r: [0, 0, ARM - 10], thigh_r: [-20, 0, 0], calf_r: [40, 0, 0] },
+  spear: { upperarm_r: [-30, 0, ARM - 6], lowerarm_r: [-80, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
+};
+const mix = (a, b) => ({ ...POSES.stand, ...a, ...b });
+
+export class Human {
+  constructor(kind, { scale = 1, tints = {}, name = kind, hide = null } = {}) {
+    this.group = new THREE.Group(); this.group.name = name; this.model = SkeletonUtils.clone(asset(kind)); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale;
+    this.model.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name];
+      if (c !== undefined) { o.material = o.material.clone(); o.material.color.set(c); }
+    });
+    this.rig = new Rig(this.model); this.pose = 'stand'; this.rig.set(mix({})); this.phase = Math.random() * 6; this.speed = 0; this.t = Math.random() * 10;
+    this.pos = this.group.position; this.yaw = 0; this.lookYaw = 0; this.lean = 0; this.dy = 0; this.pitch = 0; this.far = false; this._skip = 0;
+    this.walkTo = null; this.props = [];
+  }
+  setPose(p) { if (this.pose === p) return; this.pose = p; this.rig.set(mix(POSES[p] || {})); }
+  hold(obj, bone, pos = [0, 0, 0], rot = [0, 0, 0]) { const b = this.rig.byName[bone].o; b.add(obj); obj.position.set(...pos); obj.rotation.set(...rot); obj.scale.multiplyScalar(1 / 1); return obj; }
+  face(x, z) { this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
+  update(dt, cam) {
+    this.t += dt; const g = this.group;
+    if (this.walkTo) {
+      const dx = this.walkTo.x - this.pos.x, dz = this.walkTo.z - this.pos.z, d = Math.hypot(dx, dz), sp = this.walkTo.speed || 1.4;
+      if (d < 0.15) { const done = this.walkTo.done; this.walkTo = null; this.speed = 0; done?.(); } else { this.yaw = Math.atan2(dx, dz); const st = Math.min(d, sp * dt); this.pos.x += dx / d * st; this.pos.z += dz / d * st; this.speed = sp; if (this.ground) this.pos.y = this.ground(this.pos.x, this.pos.z); }
+    }
+    let dyaw = this.yaw - g.rotation.y; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw)); g.rotation.y += dyaw * Math.min(1, dt * 9);
+    this.model.rotation.x += (this.pitch - this.model.rotation.x) * Math.min(1, dt * 6); this.model.position.y += (this.dy - this.model.position.y) * Math.min(1, dt * 6);
+    if (cam) { const d2 = g.position.distanceToSquared(cam); this.far = d2 > 90 * 90; if (d2 > 30 * 30 && (this._skip = (this._skip + 1) % (d2 > 70 * 70 ? 6 : 3)) !== 0) return; }
+    const a = this.rig.add, s = this.speed;
+    if (s > 0.05) {
+      const run = Math.min(1, s / 4.2), amp = 20 + 22 * run; this.phase += dt * (3.2 + s * 1.9) / Math.max(0.6, this.scale); const sn = Math.sin(this.phase), cs = Math.cos(this.phase);
+      a.thigh_l = [-sn * amp - 4, 0, 0]; a.thigh_r = [sn * amp - 4, 0, 0]; a.calf_l = [Math.max(0, cs) * (34 + 30 * run) + 6, 0, 0]; a.calf_r = [Math.max(0, -cs) * (34 + 30 * run) + 6, 0, 0];
+      if (this.pose === 'stand' || this.pose === 'bow') { a.upperarm_r = [-sn * amp * 0.7, 0, 0]; if (this.pose === 'stand') a.upperarm_l = [sn * amp * 0.7, 0, 0]; a.lowerarm_l = [-8 - 14 * run, 0, 0]; a.lowerarm_r = [-8 - 14 * run, 0, 0]; }
+      a.spine_01 = [3 + 7 * run, sn * 5, 0]; a.pelvis = [0, -sn * 4, 0]; this.model.position.y += Math.abs(cs) * 0.025 * this.scale;
+      const st = Math.floor(this.phase / Math.PI); if (st !== this._st) { this._st = st; this.onStep?.(); }
+    } else { a.spine_02 = [Math.sin(this.t * 1.3) * 1.2, 0, 0]; a.spine_03 = [Math.sin(this.t * 1.3 + 0.6) * 1.0, 0, 0]; }
+    a.head = [(a.head?.[0] || 0) + this.lean, this.lookYaw / D * 0.6, 0]; a.neck_01 = [0, this.lookYaw / D * 0.4, 0];
+    this.rig.apply(dt);
+  }
+}
+
+export class Horse {
+  constructor() {
+    this.group = new THREE.Group(); this.model = SkeletonUtils.clone(asset('horse')); this.group.add(this.model); this.model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    this.rig = new Rig(this.model); this.phase = Math.random() * 6; this.speed = 0; this.t = Math.random() * 9; this.off = Math.random();
+  }
+  update(dt, cam) {
+    this.t += dt; const a = this.rig.add, s = this.speed; if (cam && this.group.getWorldPosition(_v).distanceToSquared(cam) > 120 * 120) return;
+    if (s > 0.2) {
+      const k = Math.min(1, s / 9), amp = 18 + 26 * k; this.phase += dt * (5 + s * 0.9);
+      const leg = (side, front, o) => { const p = this.phase + o, sn = Math.sin(p), cs = Math.cos(p);
+        if (front) { a['b_fknee' + side] = [-sn * amp, 0, 0]; a['b_ffet' + side] = [Math.max(0, cs) * amp * 1.7, 0, 0]; a['b_fhoof' + side] = [Math.max(0, cs) * 30, 0, 0]; }
+        else { a['b_hstifle' + side] = [-sn * amp * 0.8, 0, 0]; a['b_hhock' + side] = [Math.max(0, cs) * amp * 0.9, 0, 0]; a['b_hfet' + side] = [-Math.max(0, cs) * amp * 1.2, 0, 0]; } };
+      const g = k > 0.5 ? [0, 0.5, 2.6, 3.1] : [0, Math.PI, Math.PI, 0]; leg('L', true, g[0]); leg('R', true, g[1]); leg('L', false, g[2]); leg('R', false, g[3]);
+      a.b_neck1 = [Math.sin(this.phase * (k > 0.5 ? 1 : 2)) * (3 + 5 * k) + 10 * k, 0, 0]; a.b_tail2 = [-20 * k, Math.sin(this.t * 3) * 10, 0];
+      this.model.position.y = Math.abs(Math.sin(this.phase * (k > 0.5 ? 1 : 2))) * (0.03 + 0.07 * k); this.model.rotation.x = Math.sin(this.phase) * 0.03 * k;
+      const st = Math.floor(this.phase / (Math.PI / 2)); if (st !== this._st) { this._st = st; this.onHoof?.(); }
+    } else {
+      const n = Math.sin(this.t * 0.5 + this.off * 6); a.b_neck1 = [n * 4 + (n > 0.9 ? 14 : 0), Math.sin(this.t * 0.31 + this.off * 9) * 6, 0]; a.b_tail2 = [0, Math.sin(this.t * 1.7 + this.off * 5) * 14, 0];
+      a.b_head = [Math.sin(this.t * 0.9 + this.off * 3) * 4, 0, 0]; this.model.position.y = 0; this.model.rotation.x = 0;
+      if (this.off > 0.6) a.b_hhockL = [Math.max(0, Math.sin(this.t * 0.4)) * 10, 0, 0];
+    }
+    this.rig.apply(dt);
+  }
+}
+const _v = new THREE.Vector3();
+
+export class Chariot {
+  constructor({ horses = 4, driver = null, canopy = true } = {}) {
+    this.group = new THREE.Group(); this.model = asset('chariot').clone(true); this.group.add(this.model);
+    this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
+    this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : [-0.5, 0.5];
+    for (const x of xs) { const h = new Horse(); h.group.position.set(x, 0, 3.0); h.group.scale.setScalar(0.92); this.group.add(h.group); this.horses.push(h); }
+    this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.path = null; this.maxSpeed = 9; this.seats = { driver: new THREE.Vector3(0.30, 0.80, 0.95), rider: new THREE.Vector3(-0.26, 0.87, -0.05) }; this.t = 0; this.jolt = 0;
+  }
+  drive(points, { speed = 9, done = null } = {}) { this.path = points.map(p => new THREE.Vector3(p[0], 0, p[1])); this.maxSpeed = speed; this.done = done; }
+  stop() { this.path = null; }
+  seat(name, out = new THREE.Vector3()) { return out.copy(this.seats[name]).applyMatrix4(this.group.matrixWorld); }
+  update(dt, ground, cam) {
+    this.t += dt; let target = 0;
+    if (this.path?.length) {
+      const p = this.path[0], dx = p.x - this.pos.x, dz = p.z - this.pos.z, d = Math.hypot(dx, dz), last = this.path.length === 1;
+      const want = Math.atan2(dx, dz); let dy = want - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      const turn = Math.min(1, Math.abs(dy) / 0.9); target = this.maxSpeed * (1 - 0.65 * turn); if (last) target = Math.min(target, Math.max(1.2, d * 0.8));
+      this.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (0.5 + this.speed * 0.11)); this.roll = (this.roll || 0) + (-Math.sign(dy) * turn * 0.05 * Math.min(1, this.speed / 5) - (this.roll || 0)) * dt * 3;
+      if (d < (last ? 0.8 : 5)) { this.path.shift(); if (!this.path.length) { const f = this.done; this.done = null; this.path = null; f?.(); } }
+    } else this.roll = (this.roll || 0) * (1 - Math.min(1, dt * 3));
+    this.speed += (target - this.speed) * Math.min(1, dt * (target > this.speed ? 0.9 : 1.8)); if (this.speed < 0.03) this.speed = 0;
+    this.pos.x += Math.sin(this.yaw) * this.speed * dt; this.pos.z += Math.cos(this.yaw) * this.speed * dt;
+    const y0 = ground(this.pos.x, this.pos.z), yf = ground(this.pos.x + Math.sin(this.yaw) * 3, this.pos.z + Math.cos(this.yaw) * 3);
+    this.pos.y = y0; this.jolt *= (1 - Math.min(1, dt * 5)); const rough = this.speed > 1 ? (Math.sin(this.t * 23) * 0.006 + Math.sin(this.t * 37) * 0.004) * Math.min(1, this.speed / 6) : 0;
+    this.group.rotation.set(-Math.atan2(yf - y0, 3) + rough + this.jolt * 0.05, this.yaw, (this.roll || 0) + rough * 0.7, 'YXZ');
+    for (const w of this.wheels) w.rotation.x += this.speed * dt / 0.72;
+    for (const h of this.horses) { h.speed = this.speed; h.update(dt, cam); }
+    if (this.banner) this.banner.rotation.y = Math.sin(this.t * 2.1) * 0.12 - Math.min(0.5, this.speed * 0.04);
+  }
+}
+
+// A standard: pole and cloth with a simple painted emblem. The emblem is how Arjuna finds people at distance.
+const EMBLEMS = {
+  palm(c) { c.fillRect(120, 70, 16, 150); for (let i = 0; i < 7; i++) { c.save(); c.translate(128, 78); c.rotate((-1.25 + i * 0.42)); c.beginPath(); c.ellipse(0, -42, 9, 46, 0, 0, 7); c.fill(); c.restore(); } },
+  altar(c) { c.fillRect(70, 170, 116, 26); c.fillRect(86, 146, 84, 24); c.beginPath(); c.ellipse(128, 104, 30, 36, 0, 0, 7); c.fill(); c.fillRect(116, 54, 24, 20); c.lineWidth = 7; c.beginPath(); c.arc(128, 128, 96, -0.9, 0.9); c.stroke(); },
+  bull(c) { c.beginPath(); c.ellipse(128, 150, 62, 44, 0, 0, 7); c.fill(); c.lineWidth = 14; c.beginPath(); c.arc(128, 96, 56, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); },
+  furrow(c) { c.lineWidth = 12; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(50, 80 + i * 32); c.quadraticCurveTo(128, 60 + i * 32, 206, 92 + i * 32); c.stroke(); } },
+  lion(c) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.lineTo(128 + Math.cos(a) * 76, 128 + Math.sin(a) * 76); c.lineTo(128 + Math.cos(a + 0.26) * 52, 128 + Math.sin(a + 0.26) * 52); } c.fill(); },
+  moon(c) { c.beginPath(); c.arc(128, 128, 64, 0, 7); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(156, 110, 56, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; c.beginPath(); c.arc(84, 190, 14, 0, 7); c.arc(172, 190, 14, 0, 7); c.fill(); },
+  horse(c) { c.beginPath(); c.ellipse(128, 140, 70, 34, 0, 0, 7); c.fill(); c.fillRect(170, 70, 22, 70); c.fillRect(72, 160, 14, 60); c.fillRect(170, 160, 14, 60); },
+  plain() {},
+};
+export function standard(emblem, cloth = '#8a1f14', ink = '#e8c468', height = 6.5, size = 2.2) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = cloth; c.fillRect(0, 0, 256, 256);
+  c.strokeStyle = ink; c.lineWidth = 10; c.strokeRect(10, 10, 236, 236); c.fillStyle = ink; EMBLEMS[emblem](c);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, height, 8), new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.7 })); pole.position.y = height / 2; pole.castShadow = true; g.add(pole);
+  const geo = new THREE.PlaneGeometry(size, size * 0.8, 10, 4); geo.translate(size / 2, 0, 0);
+  const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.y = height - size * 0.45; flag.castShadow = true; g.add(flag);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xb8892f, metalness: 0.9, roughness: 0.35 })); top.position.y = height; g.add(top);
+  const base = geo.attributes.position.array.slice(); const ph = Math.random() * 6;
+  g.userData.wave = t => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3]; p.setZ(i, Math.sin(x * 2.4 - t * 3.2 + ph) * 0.13 * (x / size) + Math.sin(x * 5 - t * 5 + ph) * 0.03 * (x / size)); } p.needsUpdate = true; };
+  return g;
+}

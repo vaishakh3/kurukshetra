@@ -73,19 +73,23 @@ def frame(bm):
     cyl(bm, (-0.98, 0, R), (0.98, 0, R), 0.055)                            # axle
     cyl(bm, (0, -0.6, R + 0.02), (0, -3.6, 1.18), 0.055, 0.045)            # pole
     cyl(bm, (-1.25, -3.55, 1.20), (1.25, -3.55, 1.20), 0.045)              # yoke
+    cyl(bm, (-0.62, -0.62, R + 0.2), (-0.62, -0.62, R + 4.1), 0.035)           # standard pole
+    for i in range(5): ball(bm, (0, -0.74, R + 0.76), 0.0)                 # (placeholder noop keeps indices stable)
+obj("Chariot_Frame", frame, m_plain, root, smooth=True)
+def posts(bm):
     for sx in (-1, 1):
         for sy in (-0.62, 0.92):
             cyl(bm, (sx * 0.66, sy, R + 0.15), (sx * 0.66, sy, R + 2.45), 0.045)      # canopy posts
             ball(bm, (sx * 0.66, sy, R + 2.50), 0.07)
-    cyl(bm, (0.60, 0.95, R + 0.2), (0.60, 0.95, R + 4.1), 0.035)           # standard pole
-    for i in range(5): ball(bm, (0, -0.74, R + 0.76), 0.0)                 # (placeholder noop keeps indices stable)
-obj("Chariot_Frame", frame, m_plain, root, smooth=True)
+obj("Chariot_Posts", posts, m_plain, root, smooth=True)
 def fittings(bm):
+    for sx in (-1, 1): ball(bm, (sx * 0.68, -0.72, R + 0.80), 0.06)
+    ball(bm, (-0.62, -0.62, R + 4.14), 0.06)
+def postrings(bm):
     for sx in (-1, 1):
         for sy in (-0.62, 0.92):
             for z in (0.80, 1.60, 2.40): cyl(bm, (sx * 0.66, sy, R + z - 0.03), (sx * 0.66, sy, R + z + 0.03), 0.062)
-        ball(bm, (sx * 0.68, -0.72, R + 0.80), 0.06)
-    ball(bm, (0.60, 0.95, R + 4.14), 0.06)
+obj("Chariot_PostRings", postrings, m_bronze, root, smooth=True)
 obj("Chariot_Fittings", fittings, m_bronze, root, smooth=True)
 def canopy(bm):
     n = 10; vs = []
@@ -119,7 +123,7 @@ def banner_tex(n=256):
     return np.clip(c, 0, 1) ** (1 / 2.2)
 m_banner = K.principled("Banner_Kapi", rough=0.8, image=K.image_from_array("Banner_Kapi_D", banner_tex(), f"{tex}/Banner_Kapi_D.png"))
 def banner(bm):
-    n = 12; uv = bm.loops.layers.uv.new("UVMap"); vs = [[bm.verts.new((0.60, 0.95 + 1.15 * i / n, R + 3.25 + j * 0.80)) for j in range(2)] for i in range(n + 1)]
+    n = 12; uv = bm.loops.layers.uv.new("UVMap"); vs = [[bm.verts.new((-0.62, -0.62 + 1.15 * i / n, R + 3.25 + j * 0.80)) for j in range(2)] for i in range(n + 1)]
     for i in range(n):
         f = bm.faces.new((vs[i][0], vs[i + 1][0], vs[i + 1][1], vs[i][1]))
         for l, c2 in zip(f.loops, ((i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1))): l[uv].uv = c2
@@ -216,7 +220,7 @@ def mane(bm):
             bm.faces.new([bm.verts.new(p) for p in (a, b, b + d, a + d)])
 rigid("Horse_Mane", "b_neck1", mane, m_mane)
 def ears(bm):
-    for sx in (-1, 1): cyl(bm, (sx * 0.09, -1.10, 2.26), (sx * 0.12, -1.12, 2.44), 0.04, 0.005, seg=8)
+    for sx in (-1, 1): cyl(bm, (sx * 0.085, -1.10, 2.24), (sx * 0.10, -1.11, 2.37), 0.028, 0.004, seg=8)
 rigid("Horse_Ears", "b_head", ears, m_coat)
 def eyes(bm):
     for sx in (-1, 1): ball(bm, (sx * 0.150, -1.24, 2.08), 0.03)
@@ -232,7 +236,7 @@ def tack(bm):
 rigid("Horse_Tack", "b_belly", tack, m_leather)
 print("HORSE BONES", [b.name for b in arm.data.bones])
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "Horse.blend"))
-K.export_glb(os.path.join(web, "horse.glb"), arm)
+K.export_glb(os.path.join(web, "horse.glb"), arm, extra=(horse,))
 if "--norender" not in sys.argv:
     cam = K.setup_render(res=(1400, 1000))
     K.shoot(cam, os.path.join(out, "renders", "horse_side.png"), (0, -0.2, 1.2), 9, 70, lens=70)

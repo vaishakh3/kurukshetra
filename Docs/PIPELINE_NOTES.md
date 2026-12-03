@@ -41,3 +41,12 @@
 - Quality note: chariot is good; the horse is a stylised first pass (head too heavy) and Arjuna/Krishna faces are still generic. Both need another art pass.
 - Supporting cast (Ila, Nakula, Bhima, Yudhishthira, Bhishma, Drona, Dhruva, Mitra, Vasu, Kalinga captain, soldiers) not built yet. Plan: a `cast.py` using build_human with different macros/tints and simple loft/shell clothing, exported small (512 px textures).
 - Cast templates built: `Tools/blender/cast.py -- $PWD/ArtSource/Cast` writes man/soldier/elder/youth `.glb` (about 1.4 MB each, same 53-bone rig, 512 px textures). Runtime-tintable material names: Cast_Lower, Cast_Upper, Cast_Wrap, Cast_Metal (all authored near-white). Soldier and Elder wear a cuirass (+ helm prop on `head`); Man and Youth wear a shoulder cloth. Elder and Youth have ankle-length lower cloth.
+
+## Browser interim build: how it is put together (verified working end to end)
+- Run: `cd Web && npm install && bridge/build.sh` (needs emsdk env) `&& npx vite build && npx vite preview --host 0.0.0.0 --port 5173`. Dev: `npx vite --host 0.0.0.0 --port 5173`.
+- `Web/src`: `core.js` (WASM authority wrapper), `input.js`, `audio.js` (all sound synthesised), `ui.js`, `actors.js` (Rig = procedural bone posing, Human, Horse, Chariot, standard), `world.js` (terrain, sky presets, camp, ranks, places `P`), `game.js` (player, camera, dialogue, recognition, request card, exchange runner), `day01.js` (one async function per beat), `main.js` (boot, runner, menus, settings).
+- Content is embedded in the WASM (`--embed-file`), so there is no `.data` file to serve. Saves: C++ SaveStore on IDBFS `/saves`.
+- Input gotcha: scripts resume after the frame callback, so pressed keys are held in a per-frame set swapped in `Input.poll()`; synthetic input must go to `input.pending`.
+- Export gotcha: MPFB hair/eyes/brows are children of the body, not the rig; `export_glb` uses `children_recursive`.
+- Route smoke test: `node Web/tests/autoplay.mjs <outDir> "<choice indexes>" 3 "" [miss]` drives the running build through Day 1 via Chrome CDP (port 29229) with synthetic input and screenshots each beat. Needs playwright-core (installed in `~/tools/pw`). Three routes verified reaching D02 with 0 console errors: grove+entrust, channel+no promise, and all encounter inputs missed.
+- Dev hook: `__kuru.jump([...completion ids])` starts at any beat. 60 fps on the T4 (about 1.5 M triangles in the field).

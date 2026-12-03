@@ -7,6 +7,6 @@ CORE=Source/KurukshetraCore
 em++ -O2 -std=c++17 -fexceptions -I$CORE/Public -I$CORE/ThirdParty \
   $CORE/Private/Campaign.cpp $CORE/Private/Companion.cpp $CORE/Private/Exchange.cpp $CORE/Private/Recognition.cpp $CORE/Private/Save.cpp \
   Web/bridge/Bridge.cpp -lembind -lidbfs.js \
-  -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,node -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=FS,IDBFS \
-  --preload-file Content/Kurukshetra/Chapters@/content/Chapters --preload-file Content/Kurukshetra/Knowledge@/content/Knowledge \
+  -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=FS,IDBFS \
+  --embed-file Content/Kurukshetra/Chapters@/content/Chapters --embed-file Content/Kurukshetra/Knowledge@/content/Knowledge \
   -o Web/src/wasm/kuru.js

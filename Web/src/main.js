@@ -1,0 +1,138 @@
+import * as THREE from 'three';
+import { core, t } from './core.js';
+import { Input, defaultBinds, keyName } from './input.js';
+import { Sound } from './audio.js';
+import { UI } from './ui.js';
+import { loadAssets } from './actors.js';
+import { Game, CANCEL } from './game.js';
+import { beats } from './day01.js';
+import { P } from './world.js';
+
+const DEFAULTS = { assist: 1, textScale: 1, textSpeed: 1, autoAdvance: true, subtitleBg: true, highContrast: false, reduceMotion: false, navAssist: false, sensitivity: 1, invertY: false, pointerLock: true, rumble: true,
+  volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, quality: 'medium', gameSpeed: 1, binds: {} };
+const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('kuru.settings') || '{}'));
+const saveSettings = () => localStorage.setItem('kuru.settings', JSON.stringify(settings));
+
+const canvas = document.getElementById('view'), uiRoot = document.getElementById('ui');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.15, 3000);
+const applyQuality = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, { low: 1, medium: 1.5, high: 2 }[settings.quality])); renderer.shadowMap.enabled = settings.quality !== 'low'; resize(); };
+const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+addEventListener('resize', resize);
+const input = new Input(canvas, settings), sound = new Sound(settings), ui = new UI(uiRoot, input, sound, settings);
+let game = null, running = false, atTitle = true;
+
+async function boot() {
+  applyQuality(); ui.fade(1, 0); ui.card.style.display = 'flex'; ui.card.style.opacity = 1; ui.card.innerHTML = '<div class="a">Kurukshetra</div><div class="c" id="ld">Loading…</div>';
+  try {
+    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'horse', 'man', 'soldier', 'elder', 'youth'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
+  } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
+  game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, settings, start, title, jump };
+  renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();
+}
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000) * (settings.gameSpeed || 1); last = now; input.poll();
+  if (running && !ui.menuEl && input.consume('pause')) pauseMenu();
+  if (running && !ui.menuEl && game.skippable && input.consume('skip') && !game.inExchange) skipScene();
+  if (!ui.menuEl || atTitle) game.update(dt);
+  renderer.render(scene, camera); input.endFrame();
+}
+
+// ---------- the campaign runner: asks the core which beat is live, stages it, and repeats ----------
+async function run() {
+  const id = game.runId; running = true; atTitle = false;
+  try {
+    while (id === game.runId) {
+      const b = core.beat();
+      if (b.finished) { await chapterEnd(); continue; }
+      if (b.chapter !== 'D01') { await outline(); return; }
+      if (b.saveAnchor && game.lastAnchor !== b.saveAnchor) { game.lastAnchor = b.saveAnchor; const slot = await core.autosave(); if (!String(slot).startsWith('!')) ui.toast('Saved'); }
+      game.skippable = !!b.skip && ['D01.Memory', 'D01.Teaching'].includes(b.beat); if (game.skippable) ui.toast(`${input.label('skip')} · skip this scene`, 5000);
+      game.control = true; const wasFresh = game.fresh; await beats[b.beat](game, b); if (wasFresh && game.fresh && !['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false; else if (!['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false;
+    }
+  } catch (e) { if (e !== CANCEL) { console.error(e); ui.toast('Something went wrong: ' + e.message, 8000); } }
+}
+async function skipScene() {
+  const b = core.beat(); game.cancelAll(); ui.hideHud(); await ui.fade(1, 0.5); core.skip(); game.resetStage();
+  ui.fade(0, 0.8); ui.showSub('', t(b.skipSummary), 'Summary of the skipped scene'); await new Promise(r => setTimeout(r, 6500)); ui.hideSub(); run();
+}
+async function start(fresh) {
+  game.cancelAll(); ui.closeMenu(); sound.start(); game.resetStage(); game.lastAnchor = null; await ui.fade(1, 0.6);
+  if (fresh) { core.newGame('D01'); ui.fade(0, 2.5); run(); ui.title('Day One', t('D01.Title'), 'Kurukshetra, before the conches'); }
+  else { const b = core.beat(); game.lastAnchor = b.saveAnchor; if (b.chapter === 'D01' && b.beat !== 'D01.Roll' && b.beat !== 'D01.Crisis') ui.fade(0, 1.5); run(); }
+}
+function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids) core.complete(i); game.resetStage(); ui.closeMenu(); ui.fade(0, 0.3); sound.start(); run(); }
+
+async function chapterEnd() {
+  const s = core.state(); await core.autosave(); game.ui.hideHud();
+  const rows = Object.entries(s.roll || {}).map(([id, r]) => `<tr><td>${id[0].toUpperCase() + id.slice(1)}</td><td>${r.status}</td><td>${t(r.testimony || '')}</td></tr>`).join('') || '<tr><td colspan="3">No names were added by your hand today.</td></tr>';
+  const pr = s.promises?.['Promise.Bells'], prTxt = !pr || pr.state === 'None' ? 'No promise was made.' : `The question for Vasu: <b>${pr.state.toLowerCase()}</b>${pr.method ? ' (' + pr.method + ')' : ''}.`;
+  await new Promise(res => ui.menu('The roll, first evening', [{ html: `<table>${rows}<tr><td>Uttara</td><td>fallen</td><td>Struck down by Shalya</td></tr><tr><td>Shveta</td><td>fallen</td><td>By Bhishma's hand</td></tr></table><p style="font-size:.9em">${prTxt}</p>` }, { text: 'Continue to the second morning', run: res }], { note: 'What Ila wrote is what the campaign carries forward into Day 2.' }));
+  ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave();
+}
+async function outline() {
+  running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp');
+  ui.setObjective('The second morning', 'Day 1 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 1 complete · saved', 5000);
+}
+function outlineMenu() {
+  const ch = ['D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
+  ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
+    { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
+}
+
+// ---------- menus ----------
+function title() {
+  game?.cancelAll(); running = false; atTitle = true; ui.hideHud(); game.resetStage(); game.world.setSky('dawn', 0); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.mount(); game.populateCamp(); game.krishnaDrives = true;
+  const c = game.chariot.pos; game.shot([c.x + 3.2, c.y + 2.5, c.z - 7.5], [c.x - 0.6, c.y + 1.9, c.z + 1], { fov: 34 }); game.cine.drift = new THREE.Vector3(-0.02, 0, 0); ui.fade(0, 1.5);
+  const saves = core.saves().filter(s => s.status === 'Ok' || s.status === 'RecoveredFromBackup'), has = saves.length > 0;
+  ui.menu('Kurukshetra', [
+    { text: 'Continue', note: has ? 'From the most recent save' : 'No save yet', disabled: !has, run: () => { const st = core.load(''); if (st === 'Ok' || st === 'RecoveredFromBackup') { if (st !== 'Ok') ui.toast('The newest save was damaged; the backup was used.', 5000); start(false); } } },
+    { text: 'New game', note: 'Day 1 · Between Two Armies', run: () => start(true) },
+    { text: 'Load', run: () => savesMenu('load', title) }, { text: 'Settings and accessibility', run: () => settingsMenu(title) }, { text: 'About this build', run: () => about(title) },
+  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Day 1 is playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Day 1 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
+}
+function pauseMenu() {
+  const b = core.beat(), inD1 = b.chapter === 'D01' && !b.finished;
+  ui.menu('Paused', [
+    { text: 'Resume', run: () => ui.closeMenu() },
+    { text: 'Save', disabled: !inD1 || game.inExchange, note: inD1 ? 'Resumes from the start of this scene' : '', run: () => savesMenu('save', pauseMenu) }, { text: 'Load', run: () => savesMenu('load', pauseMenu) },
+    ...(game.skippable ? [{ text: 'Skip this scene', note: 'A short summary is shown instead', run: () => { ui.closeMenu(); skipScene(); } }] : []),
+    { text: 'Settings and accessibility', run: () => settingsMenu(pauseMenu) }, { text: 'Controls', run: () => controls(pauseMenu) }, { text: 'The days still to be built', run: outlineMenu },
+    { text: 'Quit to title', run: () => { ui.closeMenu(); title(); } },
+  ], { onClose: () => ui.closeMenu() });
+}
+function savesMenu(mode, back) {
+  const list = core.saves(), by = Object.fromEntries(list.map(s => [s.slot, s])), items = [];
+  const desc = s => !s || s.status === 'Missing' ? 'Empty' : (s.status === 'Ok' || s.status === 'RecoveredFromBackup') ? `Day ${s.day} · ${s.checkpoint || s.chapter}${s.status !== 'Ok' ? ' · recovered from backup' : ''}` : s.status === 'NewerVersion' ? 'Made by a newer version' : 'Damaged';
+  const slots = mode === 'save' ? ['manual1', 'manual2', 'manual3'] : [...new Set([...list.map(s => s.slot), 'manual1', 'manual2', 'manual3'])];
+  for (const slot of slots) { const s = by[slot], ok = s && (s.status === 'Ok' || s.status === 'RecoveredFromBackup');
+    items.push({ text: slot.replace('manual', 'Slot ').replace('auto', 'Autosave '), note: desc(s), disabled: mode === 'load' && !ok, run: async () => { if (mode === 'save') { const e = await core.save(slot); ui.toast(e ? 'Could not save: ' + e : 'Saved'); back(); } else { const st = core.load(slot); if (st === 'Ok' || st === 'RecoveredFromBackup') start(false); else ui.toast('That save cannot be used: ' + st); } } }); }
+  items.push({ text: 'Back', run: back }); ui.menu(mode === 'save' ? 'Save' : 'Load', items, { onClose: back, note: 'Saves keep what happened and what was promised, not positions. Each save is written to a temporary file, checked, and the previous one kept as a backup.' });
+}
+function settingsMenu(back) {
+  const row = (label, key, kind, opts) => {
+    const v = settings[key]; let ctl;
+    if (kind === 'bool') ctl = `<input type="checkbox" data-k="${key}" ${v ? 'checked' : ''}>`; else if (kind === 'sel') ctl = `<select data-k="${key}">${opts.map(([val, name]) => `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${name}</option>`).join('')}</select>`;
+    else ctl = `<input type="range" data-k="${key}" min="${opts[0]}" max="${opts[1]}" step="${opts[2]}" value="${v}">`; return `<label class="row"><span>${label}</span>${ctl}</label>`;
+  };
+  const html = row('Encounter assist', 'assist', 'sel', [[0, 'Story — wide timing, recovers by itself'], [1, 'Heroic — as designed'], [2, 'Challenge — narrow timing, no key hints']]) + row('Game speed', 'gameSpeed', 'sel', [[1, '100%'], [0.8, '80%'], [0.6, '60%']])
+    + row('Navigation help (stronger markers)', 'navAssist', 'bool') + row('Text size', 'textScale', 'sel', [[0.85, 'Small'], [1, 'Normal'], [1.25, 'Large'], [1.5, 'Largest']]) + row('Subtitle background', 'subtitleBg', 'bool') + row('High contrast interface', 'highContrast', 'bool')
+    + row('Lines advance by themselves', 'autoAdvance', 'bool') + row('Reading time', 'textSpeed', 'sel', [[0.8, 'Shorter'], [1, 'Normal'], [1.5, 'Longer'], [2.2, 'Longest']]) + row('Reduce camera motion and shake', 'reduceMotion', 'bool')
+    + row('Look sensitivity', 'sensitivity', 'range', [0.3, 2.5, 0.1]) + row('Invert vertical look', 'invertY', 'bool') + row('Capture the mouse for looking', 'pointerLock', 'bool') + row('Controller vibration', 'rumble', 'bool')
+    + row('Master volume', 'volMaster', 'range', [0, 1, 0.05]) + row('Effects', 'volSfx', 'range', [0, 1, 0.05]) + row('Ambience', 'volAmb', 'range', [0, 1, 0.05]) + row('Music', 'volMusic', 'range', [0, 1, 0.05])
+    + row('Graphics quality', 'quality', 'sel', [['low', 'Low (no shadows)'], ['medium', 'Medium'], ['high', 'High']]);
+  ui.menu('Settings and accessibility', [{ html, bind: d => d.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const el = e.target; settings[k] = el.type === 'checkbox' ? el.checked : (isNaN(+el.value) ? el.value : +el.value); saveSettings(); ui.applySettings(); sound.applyVolumes(); if (k === 'quality') applyQuality(); }) }, { text: 'Controls', run: () => controls(() => settingsMenu(back)) }, { text: 'Back', run: back }], { onClose: back, note: 'Every prompt shows its key or button; nothing in Day 1 relies on colour or sound alone.' });
+}
+function controls(back) {
+  const names = { forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', interact: 'Speak / act / continue', call: 'Call Krishna', brace: 'Brace', evade: 'Step aside', stillness: 'Stillness', cycle: 'Next person in view', skip: 'Skip scene', hint: 'Show a hint', pause: 'Pause' };
+  const items = Object.keys(defaultBinds).map(a => ({ text: `${names[a]} — <b>${keyName(input.binds[a][0])}</b>`, note: 'Select, then press a new key', run: () => { ui.toast('Press a key for: ' + names[a], 4000); const h = e => { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', h, true); if (e.code !== 'Escape') { input.binds[a] = [e.code]; settings.binds[a] = [e.code]; saveSettings(); } controls(back); }; setTimeout(() => addEventListener('keydown', h, true), 50); } }));
+  items.push({ text: 'Restore defaults', run: () => { settings.binds = {}; input.binds = structuredClone(defaultBinds); saveSettings(); controls(back); } }, { text: 'Back', run: back });
+  ui.menu('Controls', items, { onClose: back, note: 'Mouse or right stick: look. Controller: A act, X brace, B step aside, Y call Krishna, LB stillness, RB next person, Start pause.' });
+}
+function about(back) {
+  ui.menu('About this build', [{ html: `<p style="font-size:.9em;line-height:1.55">This is an interim browser build of Day 1, made while the Unreal Engine 5 build is waiting on engine access. It is not the shipping game.</p><p style="font-size:.9em;line-height:1.55">Story state, saves, recognition, Krishna's request channel and encounter timing run in the same C++ campaign core that the Unreal build will use, compiled here to WebAssembly. Characters, chariot and horse are original Blender sources (human base: MakeHuman/MPFB CC0 assets). Motion is procedural; sound is synthesised at runtime; there are no voices.</p><p style="font-size:.9em;line-height:1.55">The conversation on the chariot paraphrases the Bhagavad Gita (chapters 1–3 and 18) and each such line names its source. Ila, Vasu, Mitra, Dhruva and the Kalinga captain are invented for this telling and are recorded as inventions in the source ledger. The vision is not depicted.</p>` }, { text: 'Back', run: back }], { onClose: back });
+}
+boot();
