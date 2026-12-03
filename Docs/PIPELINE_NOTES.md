@@ -33,3 +33,10 @@
 - `Web/bridge/build.sh` compiles the core + `Web/bridge/Bridge.cpp` (embind, JSON-string API) to `Web/src/wasm/kuru.{js,wasm,data}`; content is preloaded at `/content`, saves use the real SaveStore on `/saves` (mount IDBFS there from JS and call `FS.syncfs`).
 - Bridge functions: init, newGame(chapter), state, beat, complete(id), skip, advance, check(exprJson), autosave, saveSlot, loadSlot(""=latest), listSaves, labelFor(person), lookUpdate(dt, candidatesJson), lookCycle, lookRelease, exchangeStart(patternJson, assist, firstLesson), exchangeAssist, exchangePress("brace"|"evade"|"act"|"call"), exchangeStillness, exchangeTick(dtMs), companionIssue(intent, target, now, verdict, reason), companionTick, companionProgress/Complete/Fail/Find, companionSilent, companionScripted, companionMaySpeak.
 - Not yet written: the three.js game itself (Web/src), Vite project, world/chariot/horse assets.
+
+## Chariot and horse (verified renders in ArtSource/Vehicles/renders)
+- `Tools/blender/chariot_horse.py -- $PWD/ArtSource/Vehicles` writes Chariot.blend, Horse.blend, `Web/public/assets/chariot.glb` (0.26 MB) and `horse.glb` (0.04 MB).
+- Chariot: faces -Y in Blender (so -Z... after glTF Y-up export forward is +Z? check in three.js), origin on ground under axle, wheel radius 0.72, floor top at z = 0.87, driver's step forward/lower at y = -0.95, pole to y = -3.6, yoke at y = -3.55 (x ±1.25). Nodes: Chariot (root empty), Chariot_Body/Frame/Fittings/Canopy/Banner, Wheel_L / Wheel_R (spin about local X).
+- Horse: faces -Y, about 1.6 m at the withers, armature `Horse_Rig`, bones named `b_<joint>`: hip, belly, chest, withers, neck1, neck2, head, muzzle, nose, tail1-4, fthigh/fknee/ffet/fhoof{L,R}, hthigh/hstifle/hhock/hfet/hhoof{L,R}.
+- Quality note: chariot is good; the horse is a stylised first pass (head too heavy) and Arjuna/Krishna faces are still generic. Both need another art pass.
+- Supporting cast (Ila, Nakula, Bhima, Yudhishthira, Bhishma, Drona, Dhruva, Mitra, Vasu, Kalinga captain, soldiers) not built yet. Plan: a `cast.py` using build_human with different macros/tints and simple loft/shell clothing, exported small (512 px textures).
