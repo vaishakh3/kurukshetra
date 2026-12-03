@@ -18,3 +18,18 @@
 
 ## Interim playable
 - Decision: while UE5 is unavailable, Day 1 is made playable in the browser (three.js) with KurukshetraCore compiled to WASM (emscripten, not yet installed) and Blender glTF exports. Labelled as interim, not the UE build.
+
+## Characters: current state (verified renders in ArtSource/Characters/renders)
+- `Tools/blender/kuru_human.py` is the shared library (build_human, shell = garment cut from the body by a signed field, loft = draped ring cloth, prop = rigid bone prop, strip_helpers, export_glb, setup_render/shoot).
+- `Tools/blender/arjuna.py`, `Tools/blender/krishna.py` generate `ArtSource/Characters/{Arjuna,Krishna}.blend`, textures, three renders each, and `Web/public/assets/{arjuna,krishna,gandiva}.glb` (about 3.5 MB each, WEBP textures, 53-bone `game_engine` rig, 27 ARKit-style face shape keys on the body mesh).
+  Run: `blender -b --python Tools/blender/arjuna.py -- $PWD/ArtSource/Characters` (about 40 s each; add `--norender` to skip renders).
+- Axes in Blender: character faces -Y, +X is the character's left, Z up; 1.88 m tall. Bone names: pelvis, spine_01..03, neck_01, head, clavicle/upperarm/lowerarm/hand_{l,r}, thigh/calf/foot/ball_{l,r}, fingers.
+- Gotcha: set `image.colorspace_settings` BEFORE writing pixels, or the generated image is wiped.
+- No animations are authored in Blender yet; the web build animates bones procedurally.
+- Still missing: chariot, horses, Bhishma/Drona/others (plan: recolour/re-dress variants from the same library), environment kit.
+
+## Browser interim build (Web/)
+- emsdk 3.1.74 at `~/tools/emsdk` (`source ~/tools/emsdk/emsdk_env.sh`). Node 24 / npm 11 present.
+- `Web/bridge/build.sh` compiles the core + `Web/bridge/Bridge.cpp` (embind, JSON-string API) to `Web/src/wasm/kuru.{js,wasm,data}`; content is preloaded at `/content`, saves use the real SaveStore on `/saves` (mount IDBFS there from JS and call `FS.syncfs`).
+- Bridge functions: init, newGame(chapter), state, beat, complete(id), skip, advance, check(exprJson), autosave, saveSlot, loadSlot(""=latest), listSaves, labelFor(person), lookUpdate(dt, candidatesJson), lookCycle, lookRelease, exchangeStart(patternJson, assist, firstLesson), exchangeAssist, exchangePress("brace"|"evade"|"act"|"call"), exchangeStillness, exchangeTick(dtMs), companionIssue(intent, target, now, verdict, reason), companionTick, companionProgress/Complete/Fail/Find, companionSilent, companionScripted, companionMaySpeak.
+- Not yet written: the three.js game itself (Web/src), Vite project, world/chariot/horse assets.
