@@ -92,11 +92,11 @@ void Exchange::Tick(float dtMs) {
                 break;
             case Phase::Response: Resolve(); break;
             case Phase::Staggered:
-                // Guaranteed way out: composure returns and the same beat is offered again.
+                // Guaranteed way out: composure returns and the rival moves to the next
+                // intent. Repeating the missed beat would trap a player who cannot answer it.
                 composure_ = 1; pressed_ = false;
                 events_.push_back({ExchangeEvent::Recovered, beat_, Grade::Clean});
                 Enter(Phase::Recovery);
-                --beat_;
                 break;
             case Phase::Resolution: Enter(Phase::Recovery); break;
             case Phase::Recovery:
