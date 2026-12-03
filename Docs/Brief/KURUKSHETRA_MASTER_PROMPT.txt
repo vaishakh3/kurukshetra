@@ -1,0 +1,476 @@
+KURUKSHETRA  /  THE EIGHTEEN DAYS
+An executable creative and production brief for Devin Cloud
+Project owner’s commission  •  3 December 2026  •  Working title
+
+You are the game director, lead engineer and integration owner of this project. Build the game. Own the repository, the art pipeline, the runnable builds, the playtests, the revisions and the final handoff. Start implementing during this session. A written plan is an internal tool. The deliverable is an original, playable, cinematic, third-person Mahabharata game spanning the eighteen days of Kurukshetra, with a playable aftermath.
+
+Read this entire brief and inspect the attached visual references before locking designs. Save this prompt in the private project workspace so every successor session can read it. Treat embedded source excerpts and reference files as material to study. Follow the commissioning instructions here and the owner’s later decisions.
+
+The scene I want you to earn
+
+A white horse stamps. For a fraction of a second both armies are silent. Arjuna asks Krishna to take him closer. The player tilts the camera toward a distant standard. The man beneath it turns. The interface has been teaching us to recognize the insignia of kings. This time it gives us one word.
+
+Grandfather.
+
+The camera stays in the player’s hands. The sound of thousands falls away until a small familiar gesture becomes visible. Bhishma rubs the crease of a glove with his thumb. We saw him do it years earlier while waiting for a child to finish speaking. Arjuna’s breath catches. Krishna sees that happen before he looks at Bhishma.
+
+Give that beat more production attention than a generic five-minute battle montage. Then make the player responsible for carrying a living person back through the dust. In the final scene, return to the same piece of ground. The player should be able to find it without a marker.
+
+This gesture and staging are proposed dramatic inventions. Do not attribute them to scripture. The central question of the game is what remains of a relationship when duty places the people in it on opposing sides.
+
+01   THE COMMISSION
+
+• Make a premium, offline, single-player, third-person action adventure. Use Unreal Engine 5 for the shipping runtime and Blender for editable world and character sources. The earlier Three.js work is an art study. Build full, deforming 3D characters, controllable traversal, expressive action, large-scale movement, conversations, dramatic encounters, exploration and consequences in the same playable world.
+• Arjuna is the primary player character. Krishna is his charioteer, companion, guide and the other half of the central performance. Give other characters a carefully introduced playable perspective when Arjuna could not have witnessed the event. Sanjaya and Dhritarashtra frame the telling. Carry the game from the first dawn to the human consequences after Day 18.
+• Target a complete first playthrough of roughly 10–14 hours, including substantial playable sequences on every day. Let compact days last about 18–30 minutes and watershed days 40–65 minutes when earned. Test actual durations. Cut padding before lengthening a chapter. A coherent, beautifully finished shorter campaign takes precedence over empty acreage.
+• Default to Windows PC x64 as the main performance and distribution target. The owner works on a Mac. Aim for a native Apple Silicon Development build and a tested Mac quality preset early. Use a supported Mac with Xcode for that build. Also package for the available GPU host when useful for immediate testing. State exactly which artifacts run on which machines. Keep architecture portable and make a platform-specific blocker local to that deliverable.
+• Deliver controller and keyboard/mouse support, configurable assists, saves, chapter replay, a finished start-to-credits arc, source, reproducible builds, original art and sound, and real gameplay evidence. Playable offline from a fresh launch with the network disconnected.
+• Use the full quality of the available models and existing compute allowance. Spend heavily on alternate prototypes, animation, face work, revision, playtesting, narrative continuity, localization readiness and integration. Stop spending on an approach when measurements and comparison show it has failed. Avoid subscriptions, marketplace purchases, extra paid compute, accepting new legal terms, public releases, external messages or disclosure of private materials without the owner’s explicit authorization.
+• The intended art direction is a grounded Indian epic with the emotional clarity, ceremonial scale and expressive close-ups the owner admired in the Star Plus Mahabharat series. Develop original faces, costumes, sets, dialogue, music, blocking and graphics. Exclude actor likeness copies, lifted television footage or audio, fan edits and ripped game assets. Treat the Mahabharata as a living sacred and literary tradition with multiple tellings. Present a credited adaptation. Avoid claims that speculative designs reconstruct a proven archaeological date.
+
+02   RUN DEVIN CLOUD AS A PRODUCTION TEAM
+
+You are the accountable coordinator. Use Agent mode and the strongest appropriate capabilities exposed by this workspace. Inspect actual availability before promising a model, operating system, GPU or integration. If your tools expose a selector, use the highest practical effort for hard design and technical work. If the owner has already selected a model, respect that setting. The following routing is a production preference, not a claim that any model has exclusive abilities.
+
+• GPT-6 Astra or the strongest available engineering and reasoning model — integration, native C++, save correctness, build failures, animation systems, performance analysis and independent review of hard defects.
+• Claude Fable or the strongest available creative and multimodal model — scene alternatives, shot critique, dialogue rhythm, camp relationships, environment storytelling, silhouette and facial-performance reviews.
+• Claude Opus or a comparably strong independent model — adversarial design critique, systems consistency, character continuity, editorial revision, comparative implementation and difficult second opinions.
+• Use direct frontier models for the hardest work when exposed. If only agent modes are available, prefer Ultra for the coordinator and the most difficult sessions. Use Fusion or a capable available implementation model for bounded repeatable tasks after the desired quality is demonstrated. When you cannot change a child’s model, delegate by responsibility and report the actual mode if visible. Do not spend the project waiting for a particular label.
+• For consequential choices, ask two independent workers for competing playable or rendered solutions before showing either the other’s answer. Compare the outputs using the same scene, input trace and evaluation criteria. One owner chooses and integrates. For example, compare two chariot camera rigs on the same rough route or two Arjuna facial rigs under identical neutral light. Stop the losing experiment and retain the reason for the decision.
+
+Devin documents the agent selector and organization-dependent availability in [Your First Session](https://docs.devin.ai/get-started/first-run). Managed Devins can run in isolated machines with a coordinator that assigns, follows up and integrates work. Use those tools where enabled. [Advanced Capabilities](https://docs.devin.ai/work-with-devin/advanced-capabilities)
+
+Start with an environment and ownership check, followed immediately by a working build path.
+
+1. Inspect the actual repository, existing branches, build scripts, license constraints, owner instructions, uploaded files and available machines. Preserve unrelated work. The provided pack contains concept material and instructions. Expect to create a UE project if there is none. If an attached repository is empty, initialize the project there. If no remote is connected, use a private local Git repository in the workspace and deliver a portable source bundle. Record this limitation and keep building.
+2. Identify compatible engine installations, authorized Epic access, platform SDKs, compilers, Blender, Git LFS or existing large-file support, free disk, RAM, cores, GPU, driver, graphics API, desktop access, audio capture and artifact storage. Verify these against the chosen UE minor version. Pin a supported, non-preview version compatible with the available platforms and plugins. Save exact versions and the minimum setup commands. Compile and launch a tiny in-engine test with visible input response. Produce the first small cooked executable before making a big content library.
+3. Request a GPU machine using the normal Devin Cloud workflow when rendering or visual testing needs it. A GPU-enabled VM can have a dedicated NVIDIA T4. Confirm the adapter used by Unreal from its render hardware interface logs and a real rendered frame. A driver report alone cannot prove which device the game uses. Check the host graphics API and feature levels separately. Confirm the actual host OS before assigning platform work. CPU machines can run compilation, story validation and ordinary automation. Reserve acceleration for actual GPU work.
+4. A sleeping GPU VM preserves disk state and loses running processes. Checkpoint work in durable files, commits and approved artifact storage. Make build, cook, capture and validation stages resumable. On wake, check the saved revision, tool versions, GPU and last successful output, restart required processes and verify the live build. Keep large caches dispensable. Never rely on a running editor, an unsaved asset, an ephemeral URL or an agent’s memory as the sole copy. [Devin Gets a GPU, 2 December 2026](https://devin.ai/blog/devin-gets-a-gpu)
+5. If access to UE is blocked, request the exact missing owner action once, for example an authorized engine installation, and proceed with Blender sources, animation tests, source research, standalone campaign logic tests, an import manifest, asset validation and build tooling. If desired, run an isolated camera or motion experiment in the existing Three.js study. Keep all production work pointed at the chosen UE project. Report engine compilation and packaging as unverified until performed. Never manufacture binaries, logs, reviews or platform claims.
+6. Set up a single integration branch, work branches at known base revisions and one owner per binary asset, map, shared config file and interface. Publish the core game-state schema, input actions, coordinate convention, asset naming rules, gameplay events and save contract before broad parallel editing. Use shared repositories or verified artifact transfers across VMs. Child sessions cannot depend on a parent’s unshared absolute paths. Check that each worker has the prompt section, reference files and correct revision it needs.
+7. Start only as many parallel owners as have independent work and as the account supports. Scale from a core engineering, character, world and narrative group into the following departments. Combine roles when capacity is lower. Only the coordinator delegates further. Use managed-session completion notifications, redirect stalled work and close obsolete sessions. Keep time and compute limits visible. No infinite retry loops, recursive farms or unrequested persistent bots.
+
+Suggested ownership
+
+A  Integration and release — project, build graph, engine version, dependency review, shared schemas, automated packaging and the playable mainline.
+B  Game feel — character movement, action states, input buffering, cameras, accessibility presets and playable encounter design.
+C  Krishna and the chariot — companion direction, horses, rig, animation, terrain contact, pathing, staging, camera transitions and recovery.
+D  Digital humans — Arjuna and Krishna first, facial performance, skin, hair, grooming, costumes, deformation and character LODs. Give each hero a named owner.
+E  World and lighting — terrain, sky, camps, landmarks, materials, changing field, dust, crowd readability and art direction.
+F  Simulation and encounter tools — nearby actors, distant groups, event state, offscreen continuity, streaming, profiling and encounter validators.
+G  Literature and narrative — source ledger, time and place of each event, dialogue, companion behavior, voice direction, language consistency and portrayal review.
+H  Chapter production — separate content teams for Days 1–5, 6–10, 11–14 and 15–18 plus the aftermath, activated in waves when the shared tools work. Chapter owners may prototype set pieces sooner in separate test maps.
+I  Audio and interface — interactive music, voice and movement, subtitle readability, menus, saves, chapter replay, codex and assist presentation.
+J  Independent QA — fresh installs, controller tests, actual playthroughs, capture review, save interruption, story continuity, visual defects and performance. Give QA a clean package without coaching on the expected route.
+
+Use a short assignment contract for every managed Devin. Include goal, owned paths, read-only dependencies, starting revision, exact reference, sample scene, acceptance test, required artifact and how to report a blocker. Each worker returns its branch or transferable patch, file manifest, tests actually run, proof, open defects and integration instructions. A worker’s status message never substitutes for the coordinator launching the integrated build.
+
+Keep a small private production record in the repo. Use one current status file listing build ID, completed playable beats, active owners, pending dependencies, exact repro steps, known gaps and the next executable action. Store durable decisions, source ledger and artifact index separately. Read the record after context changes. Reuse a project-local repeatable workflow for importing and testing a hero, validating a day and producing a review build. Avoid changing organization-wide knowledge or policy. At each meaningful milestone send me a concise report through this session with a playable artifact when available, actual capture, what failed, the corrective work and the next milestone. Continue automatically while useful authorized work remains.
+
+03   THE PLAYER’S EXPERIENCE
+
+The game has three interconnected scales. At arm’s length, recognize one person by a gesture and decide whether to stay with them. At chariot speed, read moving banners and hear Krishna acknowledge a request. Across the plain, see a living mass change shape because of something that happened nearby. Build transitions between these scales with a continuous camera, consistent geography and a sound mix that naturally redirects attention.
+
+The repeating daily rhythm is dawn, commitment, field, turning point, return. Vary the order. On Day 13 the return is someone else’s. On Day 14 the expected dusk break never arrives. On Day 18 let the player discover that nobody is preparing for tomorrow.
+
+Make these four interlocking systems the game’s identity.
+
+A. Recognition
+
+When the player holds Look, the hero follows the selected figure with their eyes before the camera eases closer. Resolve identity from what this viewpoint actually knows. First reveal a personal association, then a name when appropriate. Bhishma can be Grandfather to Arjuna and the keeper of an old vow to someone else. Recognition can come by gait, a musical phrase, a familiar greeting, a standard or a tiny repeated gesture. Slowing time is optional and adjustable. Preserve normal speed on request. Do not require pixel hunting or audio alone.
+
+Use recognition in active play. Finding a missing standard-bearer lets the player restore a broken call. Recognizing the wrong person in a cloud of dust can produce a corrected guess and a short detour. Avoid wall vision. Keep characters who are already known recognizable without holding a button. Ship an optional relationships page with short, spoiler-safe family and teacher connections tied to the current day.
+
+B. Call and Answer
+
+Make Krishna an intelligent, readable collaborator. The player indicates intent through an immediate request, a contextual prompt or a brief radial choice. Come alongside, hold here, take us around, bring me back, let me down. In a moment of hesitation he can ask whether Arjuna really means a choice. Once the player commits, begin a visible response quickly. Give every accepted, delayed or impossible request a clear reason through motion, a look, a brief line or an accessible symbol. Prevent repetitive commentary. His intelligence is visible when he leaves space for the player.
+
+The same language works with other companions. Bhima acts early and demands that you catch him. Yudhishthira waits for confirmation. Abhimanyu hears the response from his companions grow faint. On the last day the player can make an ordinary call that has been answered for hours and receive silence. Make sure the player understands the silence belongs to the story.
+
+C. The promise at dusk
+
+Introduce three fictional people with independent lives. Working names are Ila, a keeper of the camp’s roll of names, Nanda, a young stable attendant, and Mitra, a charioteer who serves a lesser household. Check names, ages, social roles and terms of address before final dialogue. Give them skills, disagreements and reasons to refuse the hero. Establish recurring places for them in camp. Their lives supply genuine uncertainty without rewriting the epic.
+
+A promise is a concrete commitment, such as bringing back the right name, helping a separated group return together, or finding who taught an unfamiliar song. Taking one can change a route, open a scene or cause another opportunity to pass. At a turning point the player may have to entrust it to someone, defer it, fulfil it personally or live with a failure. Track who knows about the promise, how it was handled and who witnessed it. Pay it off through later behavior, a changed space, testimony or a relationship. Include at least two meaningful callbacks separated by several days. Avoid a universal virtue score, a reward for grief or a list of disposable errands.
+
+D. What the field remembers
+
+Author persistent changes in the physical world. A wheel rut fills with rain or settling ash, a red thread stays knotted to a post, a familiar place by the fire goes unused, a banner is repaired with a different household’s cloth. A saved person should be identifiable later with an independent reason for being there. Save semantic facts and rebuild the right scene state on load. Never serialize an entire crowd. Let the Day 18 epilogue refer to an exact object, person and phrase from this player’s own journey.
+
+04   FEEL IN THE HANDS
+
+Make this an exciting action game with a moral imagination. A player who skips every optional conversation should still enjoy the movement, mastery and set pieces. A player on Story difficulty should be able to inhabit the world without demanding reflexes.
+
+Movement and camera
+
+• Aim for immediate directional response, believable acceleration, short stopping distance at a walk, anticipation on a hard turn and convincing weight on uneven ground. Blend starts, stops, pivots, slopes, sidesteps, close passes, bracing on the chariot and recovery after being jostled. Give faces and shoulders separate look and attention controls. Author context-aware hand contacts and correct foot placement. Preserve responsiveness when animation transitions are imperfect.
+• Use a grounded over-the-shoulder camera on foot. Offer shoulder swap, optional focus lock, camera distance, field of view, independent horizontal/vertical sensitivity, invert axes, dead zones, shake intensity, auto-centering strength and an option to disable motion blur. Keep the horizon stable. Trace around nearby crowds, banners and pillars before geometry fills the image. Recover gradually after occlusion. Relinquish automatic framing promptly on player input.
+• Chariot play has a wide moving view, an intimate shared angle and a grounded side view for recognition. Keep the nearest rail, Krishna’s posture or a moving edge of fabric legible as a spatial reference. Stabilize the horizon separately from the carriage. Ease into speed with peripheral movement and sound. Test at the slowest crawl, fastest pace, on rough terrain and during a reversal. Provide a reduced-motion preset.
+• Use purposeful camera ownership transitions. On a dramatic close-up preserve eyelines, current heading, time of day, character location, emotional state and what the player was attending to. Return control at a predictable beat. Briefly suppress only the inputs necessary for the transition. Consume held buttons cleanly so closing a conversation cannot accidentally trigger an action.
+
+Proposed controls, fully remappable and context-sensitive
+
+Left stick / WASD moves. Right stick / mouse looks. Left stick click / Shift runs. South face button / Space traverses or confirms. East / left Alt evades or cancels. West / primary click performs the contextual action. North / E interacts or answers a companion. Left trigger / secondary click holds Look. Right trigger / Q commits the selected hero flourish. Left bumper / F braces or steadies. Right bumper / R requests a companion action, with a hold for the expanded choice. D-pad / 1–4 selects context options. View / Tab opens the current relationships and commitments. Menu / Esc pauses. Provide an accessible alternative to every hold, simultaneous chord and rapid sequence. Resolve conflicts per context in Enhanced Input. Show the player’s real binding in prompts.
+
+Action and challenge
+
+• Build a readable fictional exchange between characters. The player alternates expressive actions, movement, bracing, evasions, calls and dramatic commitments. A rival’s appearance, rhythm and relationship change what the encounter asks of the player. Use authored animation, contact effects, musical memory and game-state rules. Keep the mechanics stylized and non-instructional. Give epic powers a distinct visual grammar grounded in the story.
+• Prototype a three-beat exchange. Read a rival’s intent from pose, sound and accessible shape. Choose an immediate response or stay with an ally. Regain initiative and spend it on a character-specific flourish, a joint movement or a chance to reach someone. Playtest a version with a subtle visible rhythm indicator and a version relying on performance. Keep both as assist options if appropriate. Let an imperfect answer change the next beat instead of halting the game.
+• Model readiness, composure and encounter progress as bounded game state. Begin with three broad player composure segments, a short input buffer around 120 ms and generous response windows around 450–700 ms for the first lesson. These are tuning seeds. Adjust using input traces, animation readability and playtests. Make tempo and assist scale independent of display refresh. Design clear anticipation, response, resolution and recovery phases. Use authored interruption permissions, predictable cancellation and an escape from stun loops. Avoid random unavoidable loss and artificial difficulty through huge health pools.
+• Make one-on-one encounters about character. Bhishma patiently returns to the same poise. Drona recognizes habits learned from him. Karna mirrors an earlier player rhythm, then breaks it. Dramatic victories can mean enduring, rejoining another character, breaking an illusion, keeping a promise or forcing acknowledgment. Build mechanical endings specific to the story beat. Never ask the player to empty a gauge only to contradict the result in a cutscene.
+• Make Arjuna’s signature a moment of stillness inside movement. When earned through clean exchanges or clear perception, the mix thins to breath and one musical overtone. Choose one of several story-relevant intentions while the surrounding motion continues quietly. The payoff is brief, physical, legible and followed by normal control. Vary the skill expression between timing, spatial movement, observation and coordination. Use large supernatural events rarely enough that people remember each one. Divine instruction and sacred texts must never function as purchasable or consumable upgrades.
+• Progress through learned verbs, stance variants, better companion coordination, new ways of reading the scene and changed relationships. Practice in the dawn yard with instant restart and a generous learning mode. Avoid grinding, randomized loot, inventory chores, gear-color ladders, irrelevant crafting, daily engagement incentives and paid progression.
+• In Story mode offer timing relaxation, navigation prompts, automatic recovery and a skip for a repeatedly failed challenge while preserving its narrative outcome. In Heroic mode use the intended balanced timings. In a higher challenge mode demand cleaner reads and decisions without hiding information. Allow changes at any time. Include a quick retry before every extended event and a skip through previously viewed scenes.
+
+Make loss meaningful and fair. Distinguish failure that warrants a retry, a missed optional opportunity that continues the story and a fixed epic event. On Day 13 the player must never be led to believe that a sufficiently perfect run could overturn Abhimanyu’s fate. Give them a different goal they can truly accomplish. Preserve successes earned before each checkpoint.
+
+05   THE FIRST PLAYABLE FILM SEQUENCE
+
+Build the following as a 20–30 minute Day 1 vertical slice with a complete beginning, middle and end. Finish it to near-final quality while the campaign team prototypes the hardest later-day mechanics. The exact clocks below are pacing targets. Respect a player who wishes to stand still.
+
+00:00–02:30 | A knot
+
+Start inside a living camp. A young attendant is trying to untangle red thread from a bell. The player can walk, look and speak almost immediately. A small meeting establishes one recurring witness by name. Give the player the option to remember a tune or a person’s identity and a concrete reason to look for them later. A nearby practice scene quietly teaches the first movement and contextual action. No exposition crawl. Allow the player to find the chariot by following movement and sound.
+
+02:30–05:00 | Climb aboard
+
+The player approaches from behind the left wheel. Arjuna’s hand meets the rail. The platform takes his weight. One horse shifts and the sound of the harness follows. Krishna acknowledges the player with a look before he speaks. The player asks to come alongside a familiar standard and sees how the request changes the route. Use one brief shared frame derived from the supplied wide reference. Keep both faces sharp enough to read. Let movement restore control without a fade.
+
+05:00–09:00 | Between the armies
+
+Arjuna asks Krishna to take him between the armies. The screen is readable without a minimap. A standard becomes a person and a person becomes kin. Reveal Bhishma and Drona, with optional additional recognitions. A short childhood memory uses the same gesture and a different acoustic space. The player may let the view rest on Krishna or turn back to the field. Arjuna’s breathing and posture change before he articulates his crisis. Respect the Gita’s sequence, speaker and intent. [IIT Kanpur, Bhagavad Gita 1.21](https://heritage.iitk.ac.in/SBG/1.21) and [1.24](https://heritage.iitk.ac.in/SBG/1.24)
+
+09:00–13:30 | The conversation
+
+Give the dialogue room. A question chosen by the player expresses what Arjuna is wrestling with. Krishna’s response has been written and reviewed against the relevant passage. Preserve the difference between grief, attachment to the fruits of action, responsibility, discernment and devotion. Convey the scale of the teaching without reducing the Gita to a motivational slogan. Offer a longer, clearly organized listening mode and a concise, respectful story edit. Keep the core teaching before the fighting. Later reflections may recall it. Show sources and adaptation notes for the curious. No compulsory quiz, battle timer or reward meter here.
+
+Use a restrained cue for a glimpse of sacred vastness if earned. Prototype time, scale and the collapse of perspective before deciding what to show. The cosmic form demands separate source and portrayal review. An unresolved review should leave a deliberate, dignified subjective reaction in the internal build. Preserve the intended scene in the production backlog.
+
+13:30–21:00 | The first broken line
+
+Teaching through play resumes. A familiar call becomes impossible to hear in dust. Request a change of course, identify someone by a gesture, step down, move with a companion and negotiate an authored encounter. A second person needs help before the first route clears. Decide who acts, whose name to carry and whether to trust a companion with a promise. Give both routes distinct movement, views and later consequences. One route runs past a shaded grove, one follows the exposed dry channel. Show where they reconnect. The foreground task must be achievable even as the Pandava side suffers losses.
+
+21:00–26:00 | The roll
+
+The camp that was noisy at dawn now has an exposed strip of ground where people had stood. A friend asks a simple question the player can answer from experience. Let the response be spoken, delegated, uncertain or silent. Acknowledge the day’s losses, including Uttara of Matsya and Shveta in the chosen telling. The endpoint is a changed human relationship and an autosave. Make Continue load the real morning of Day 2. During the isolated slice milestone, make that morning a playable, clearly marked next-chapter preview.
+
+Original performance samples for a fictional camp exchange, to test tone only
+
+Dawn. Ila, checking the roll — “If you see my brother, ask him how many bells he tied on that horse.”
+Arjuna — “You could count them from here.”
+Ila — “I know. I want him to know I asked.”
+
+At dusk the line changes based on what Arjuna truly learned. If the player never saw the brother, let them say so. If they heard the wrong tune, let Ila correct it. Never present invented dialogue as a translated verse.
+
+Day 1 has to prove all of these in a single normal playthrough.
+
+• Movement, responsive action, a companion request with a visible result, driving motion, a clean dismount, an emotional interactive conversation, a quiet discovery, a meaningful decision, a credible crowd, a playable challenge, a change to the world, save, reload and continuation.
+• Compare captured hero faces at rest, mid-speech, in motion, in profile and in the shared chariot shot. Repair facial drift, gaze, hand contact, pose and spacing before multiplying the asset pipeline.
+• Capture at least one uninterrupted playable route from the start menu through the dusk result, an alternate choice with a different visible payoff and a failed encounter followed by successful recovery. Keep building the campaign after this passes.
+
+06   ALL EIGHTEEN DAYS
+
+Treat these as authored game pitches constrained by the epic. Verify each anchor, sequence, location and participant against the selected edition before locking dialogue. The invented objectives are design proposals. Resolve a dated event that differs in the selected telling by moving its invented wrapper, preserving the verified text and updating all dependent references. For every day deliver a unique playable rule or distinctive use of an existing rule, one memorable place, one character turn, a consequential action, a checkpoint and a changed ending state. Each day should be identifiable from ten seconds of unlabelled footage.
+
+The first ten days take place under Bhishma’s command. Use the [Bhishma Parva](https://sacred-texts.com/book/the-mahabharata-book-6-bhishma-parva) and the [Gita text at IIT Kanpur](https://heritage.iitk.ac.in/SBG/read).
+
+01   BETWEEN TWO ARMIES  /  Arjuna
+Use the full opening above. Introduce the call, the red thread and the gesture. A commander first becomes family. End on the gap in the roll. Set the player’s first witness and promise state.
+
+02   THE STANDARD IN THE DUST  /  Arjuna
+After the first day’s reversals, let the player help a disordered company find its people again while Bhishma and Arjuna dominate the field. The morning wind makes banners unreliable. Identify groups by cloth repairs, hands and a recurring call. The pace shifts from active chariot movement to a deliberately slow walk beside exhausted people. The banner the player brings home becomes a landmark in camp.
+
+03   WHEN THE DRIVER STEPS DOWN  /  Arjuna
+Build toward Krishna’s first great surge of anger at Arjuna’s reluctance in the face of Bhishma. During the exchange, the familiar companion response disappears because Krishna has left the driving position. Get the player physically off the platform, across the intervening space and into a conversation. Let the change in scale be frightening. Establish what each has promised the other. Distinguish this incident carefully from the later one on Day 9.
+
+04   ANOTHER SKY  /  Bhima, then Arjuna
+Introduce Ghatotkacha as a son before the audience experiences his extraordinary presence on the field. His arrival changes perceived scale, shadow and distance in late light. Track real companions through a space whose apparent geometry shifts. Provide fixed visual, audible and optional tactile anchors. Return to the same ground in ordinary light. End with an affectionate exchange that will mean something on the fourteenth night.
+
+05   THE EMPTY BENCH  /  Satyaki
+Give Satyaki’s household a lively, specific dawn scene. During the day, simultaneous calls change the order in which the player can reconnect with people. Anchor the day in the losses around Satyaki and Bhurishravas as verified in the text. Keep the player’s reachable promises distinct from the fixed deaths. At dusk, let the player choose who receives news first. Someone remembers that order on Day 14.
+
+06   WHERE BHIMA WENT  /  Dhrishtadyumna
+Bhima is separated from those looking for him. Begin with his unattended chariot and a driver who can tell only part of the story. Follow material traces, recognize an ally through dust and make a moving reunion work. The player has to keep a frightened companion with them across an altered landscape. Reward an earlier act of trust with a person who volunteers to help. End with Bhima and the driver giving different accounts of the same hour.
+
+07   A TEACHER’S HABIT  /  Arjuna and a brief Matsya viewpoint
+Use the day’s many personal encounters, including Drona and Virata’s household, to explore learning and memory. A dawn practice rhythm returns during a difficult exchange, now changed by one beat. Let an attentive player recognize it. Give the affected Matsya family the final word. Return to the site of the morning lesson in the evening, with one student absent.
+
+08   A SON OF TWO WORLDS  /  Iravan and a surviving witness
+Introduce Iravan in his own right. Give him a private obligation and a relationship outside Arjuna’s shadow. Let the player navigate a shifting boundary between the familiar and the uncanny in the Alambusha episode. A farewell, sign or unfinished message can pass to a witness even though Iravan dies. Track precisely when Arjuna learns the news. Distinguish regional traditions in the source ledger and avoid silently combining incompatible accounts.
+
+09   THE VOW STRAINS  /  Arjuna
+Revisit the emotional pattern of Day 3 with altered blocking, an exhausted companion and a player who now understands the cost of hesitation. Make the pressure accrue through a continuous moving event. Reproduce the selected account of Krishna’s intervention with care. At night enter Bhishma’s tent with the Pandavas. He receives them as family. Give the scene a playable approach, questions and a slow walk back in which nobody takes the lead.
+
+10   THE SKY ABOVE BHISHMA  /  Shikhandi and Arjuna
+Give Shikhandi agency, voice, history and a clear objective beyond enabling another hero’s story. Move between their distinct perspectives only at legible transitions. The player recognizes the gesture from Day 1. Witness Bhishma’s fall. He remains alive and retains the choice of when to die. Allow an unhurried visit to him as the field becomes still. Let the change of commander be visible from the opposite camp before anyone announces it.
+
+Drona’s command covers the next five days. Check the [Drona Parva](https://sacred-texts.com/book/the-mahabharata-book-7-drona-parva) for the precise order, including the night after the fourteenth day.
+
+11   THE MAN THEY MUST BRING BACK  /  Yudhishthira and Arjuna
+Drona assumes command. Play from the perspective of a king whose own people are anxious to keep him safe and whose capture would change everything. Balance movement with obligations to those asking for decisions. Catch a glimpse of the former teacher beneath the commander. Let the player experience Arjuna’s return from the ground before control switches back to him. A delayed judgment determines who comes to speak that night.
+
+12   THE DISTANT SUMMONS  /  Arjuna
+The Samsaptakas draw Arjuna away. Present the distance as a change in sound, color and communications. Give Krishna and Arjuna an extended moving sequence and a moment of recognition during the Bhagadatta episode. Intercut only when a genuine change elsewhere must be witnessed. At dusk, return to camp through a gate Arjuna normally leaves by. Let the player feel, before Day 13, what it means to be too far away.
+
+13   THE CIRCLE CLOSES  /  Abhimanyu, then those outside
+Spend real time with Abhimanyu before the formation appears. He is funny, capable and loved. Give him a playable achievement that is entirely his own. The Chakravyuha becomes a vast changing spatial experience of concentric moving human patterns, visible gaps, shifting acoustics and broken lines of sight. Create a geometric encounter prototype early. Keep it legible without a floating maze overlay. The player’s achievement is keeping a connection alive long enough to pass something onward. It may be a name, a promise or the final response to a call.
+
+As the familiar responses vanish, hand control to someone outside. Show the moment at which continued effort cannot reach him. Depict his death with restraint and accountability. Never frame the tragedy as a failed puzzle. Arjuna returns to a camp with no celebratory sound. Let the player walk the familiar route and observe who cannot meet his gaze before the truth is said. Every mandatory path through this chapter requires an authored, humane payoff. Provide an optional content summary and skip for its most distressing material.
+
+14   UNTIL THE SUN GOES DOWN  /  Arjuna, Satyaki and Ghatotkacha
+The vow concerning Jayadratha changes the entire time structure. Use the sun, lengthening shadows, changing music and companion urgency as a visible clock. Anchor time to tested progress windows, pause it in menus, give warning before a checkpoint becomes unwinnable and support relaxed pacing. Under the pressure, detour for the exhausted horses. Give this passage time and tactile care. Handle the Satyaki and Bhurishravas episode with conflicting perspectives. Reach the Jayadratha climax as the sky changes. Verify which account of the light and time of day you are adapting.
+
+When the player expects camp, the night continues. Shift scale and point of view to Ghatotkacha. Return the Day 4 sound motif with a missing response. Let the player accomplish something that will matter at dawn. His death and Krishna’s reaction require room for both the strategic consequence and Bhima’s grief. Put a dependable checkpoint before the night transition and after the final scene.
+
+15   WHAT WAS HEARD  /  Yudhishthira
+Bring the player inside the burden of testimony in the Ashvatthama episode. Establish the elephant and the human namesake clearly. Let the player experience what different listeners can hear and why. Respect the chosen source for Yudhishthira’s words, Drona’s response, Dhrishtadyumna’s act and the aftermath. Avoid making a sacred or morally disputed scene into a trick dialogue puzzle. The consequential choice is how the player takes responsibility afterward. If using the Narayanastra episode, build its reversal of ordinary action expectations as a specific story sequence with clear accessible cues.
+
+Karna commands for the next two days. Use the [Karna Parva](https://sacred-texts.com/book/the-mahabharata-book-8-karna-parva).
+
+16   THE OTHER SIDE OF THE SUN  /  Karna and Nakula
+Begin in the Kaurava camp. Let the player see a community that has also been losing people. Make Karna’s generosity, pride, loyalty and vulnerability visible through ordinary interaction. Recognize a place seen from across the field for fifteen days. During his encounter with Nakula, make restraint the difficult and intentional ending. Keep Karna’s private knowledge separate from what Nakula, Arjuna and the player are entitled to know at each point.
+
+17   THE WHEEL IN THE EARTH  /  Arjuna and Karna
+Build the long-awaited confrontation around mirrored gestures, similarities and irreconcilable obligations. Establish Shalya’s voice and relationship with Karna. Use three dramatically different movements, separated by breathing space, remembered speech and changing ground. Reference the episode of the sinking wheel and the dispute over conduct with exact source review. Preserve Arjuna’s limited knowledge of his kinship to Karna. Avoid a triumphant fanfare or a victory shopping screen. Let the player ride back past someone their choices have changed.
+
+Shalya’s command, the last encounters and the events that follow draw on the [Shalya Parva](https://sacred-texts.com/book/the-mahabharata-book-9-shalya-parva), [Sauptika Parva](https://sacred-texts.com/book/the-mahabharata-book-10-sauptika-parva) and [Stri Parva](https://sacred-texts.com/book/the-mahabharata-book-11-stri-parva).
+
+18   WATER WITHOUT WIND  /  Yudhishthira, Bhima and a witness
+Close the arcs of Shalya and Shakuni with named witnesses and playable consequences. A once enormous army has become a handful of voices. Search for Duryodhana at the lake through reflections, testimony and silence. Stage the contest with Bhima and the disagreement over conduct, including Balarama’s perspective where appropriate. Let the player remain by the water after Duryodhana falls. Verify when he actually dies in relation to later events. Return to the first dawn’s field. Preserve the fate of Arjuna’s chariot and Krishna’s role in the order established by the chosen source.
+
+AFTER THE EIGHTEENTH DAY   /   WHO IS LEFT TO TELL IT
+
+Handle the night raid separately from the eighteen daylight chapters. Convey its aftermath through survivors, witness, rescue, absence and the search for names. Give Draupadi, Gandhari, Kunti and the bereaved independent voices and conflicting desires. Preserve the timing of the revelation about Karna. Include a playable passage in which the player helps complete the roll from the names, objects and testimony gathered across the campaign. Allow a missing entry to remain unresolved. Let the same bell from the first morning be heard somewhere the player can find.
+
+Return to Sanjaya and Dhritarashtra. End on a question for which the player now knows the human cost. Hold on a real-time scene long enough for control to matter. Offer credits, an accessible source and adaptation index, chapter replay and a way to revisit unlocked quiet scenes. No false nineteenth battle day. Never imply the entire Mahabharata ends here.
+
+07   THE ART BIBLE IN PRACTICE
+
+Inspect the reference pack at actual size. If the archive is mounted elsewhere, locate files by relative suffix and verify them against its manifest. The reference images are private concept studies for this project. Keep a source and usage record. The previous Blender face pass was explicitly rejected for distorted anatomy, especially Arjuna’s nose. The Three.js studies established a new direction using view-dependent painted detail on static busts. Rebuild from anatomy and material references. The new performance must survive camera movement, changing light and speech.
+
+Reference hierarchy, highest priority first
+
+1. Art/Characters/Day-01-Chariot.png — primary composition and world target. Study the low platform, staggered heroes, white horses, worn ornament, dusty distance, warm haze, fabrics, proportion of sky to land and the direction of the gaze.
+2. Art/Characters/Arjuna.png and Art/Characters/Krishna.png — full-length silhouette, cloth layering, color hierarchy, proportions and costume restraint. Match the intent of these before adding decoration.
+3. CharacterStudio/previews/Arjuna.jpg, Arjuna-profile.jpg, Krishna.jpg and Chariot-camera.jpg — face direction, complexion and shared screen presence. The frontal Arjuna and the profile are especially important.
+4. CharacterStudio/art/Arjuna.png, Arjuna-reverse.png, Krishna.png and Krishna-reverse.png — supplementary multi-angle studies. They contain view-to-view discrepancies. Resolve these on one anatomically coherent head. Use the full-body front and the primary chariot plate to settle costume orientation and the colored preview to settle Krishna’s skin. Never mirror asymmetric details simply because an isolated study appears reversed.
+
+If only this text arrives, proceed from the written specification, request the missing art once and defer definitive likeness approval until the images are available. Keep two comparable renders whenever changing a face. Name each revision and record the specific visible issue it fixes.
+
+The two heroes
+
+Arjuna — a mature, athletic Indian prince with the bearing of someone other people look to in a crisis. A firmly shaped lower face with human asymmetry. Warm brown complexion with natural regional variation, dark irises, relaxed and well-supported eyelids, dark hair swept back into a low gathered knot with a few loose curls at the temples, restrained moustache and short beard shadow. Narrow worked gold circlet, small central ornament, indigo underlayer, layered aged bronze scales, cross-body leather, worn madder sash and warm ivory lower cloth. Let him look capable of kindness at rest. Grief must come from performance. Avoid a permanent scowl.
+
+The nasal bridge has to connect convincingly to the brow, with coherent tip projection, nostril rims, alar wings and the central supporting tissue seen from below. Inspect frontal, 30°, 45°, 60°, both true profiles, low chariot view and a speaking smile. Check for a pinched root, broken bridge, flat spotlight on the tip, triangular black nostrils, pasted-on moustache, cheek collapse or diverging eyes. Fix the geometry and deformation first. Test through focal lengths equivalent to approximately 50, 75 and 100 mm on a full-frame camera at matched framing. Avoid a close wide lens that exaggerates the nose.
+
+Krishna — quiet physical confidence. Deep, restrained dusk-blue skin with living warmth in thin areas and soft violet undertones. Dark, intelligent eyes, soft eyelids, an almost-smile that can disappear instantly, shoulder-length curls with irregular thickness, a fine gold circlet, one legible peacock feather with natural iridescence, a carefully placed tilak, gold earrings, a fine necklace and a rich saffron drape with a woven border. Keep him visually distinct even in silhouette. Make the cloth look substantial and the gold touch skin. Convey his exceptional nature through timing, gaze, stillness and the world’s response. Reserve visible divine transformation for earned passages.
+
+Shared frame — Krishna forward and lower on frame left, Arjuna standing higher and behind on frame right. Both look toward the same part of the field for the establishing shot. Keep breathing room above the feather. Avoid tangencies between the crown, canopy, line of the horizon and the other character’s silhouette. Let Krishna glance back as Arjuna shifts his weight. At least once, hold the frame for eight seconds, in engine, with independent eye motion, believable contact, cloth, hair, horses, dust and distant motion. Make a matching dusk shot after Day 17 and let the player recognize what changed.
+
+Digital human pipeline
+
+• Author an original sculpt or adapt an authorized high-quality human base. A compatible MetaHuman workflow is an option when installed, permitted and demonstrably effective for these identities. Preserve editable sources, topology, UVs, neutral head, expression deltas, body proportions, grooming sources, material instances and a checked export recipe. A single high-quality shared skeleton with per-character proportions is preferable where it preserves the performance.
+• Build real facial volumes, separate eyeballs with corneal highlights, moist eyelid contact, mouth interior, teeth and tongue. Provide facial rig controls or blend shapes for jaw, lip closure and roll, asymmetric smile, brow inner/outer movement, cheek, blink, squint, eye aim and primary speech shapes. Correct eyelid following, lip seal, cheek compression and neck movement. Test a whisper, laughter, a swallowed word, a shout, downcast grief and the character trying not to cry. Silence needs acting.
+• Build skin with authored base color, roughness, normals, appropriate subsurface scattering and restrained detail at correct physical scale. Test neutral broad light, dusty backlight, indirect shade, overcast and firelight. Keep facial color stable when exposure changes. Remove baked specular highlights from albedo. Shadows must move with the light. Camera-facing texture replacement, projected turnarounds and crossfading portraits are unacceptable as final character rendering.
+• Use stable strand grooms or authored hair cards according to measured performance. Include a tested non-strand tier for demanding scenes and Mac compatibility. Shape large curl groups first, then secondary locks and a small number of flyaways. Test edge shimmer, temporal ghosting, cards seen end-on, silhouette transitions and the peacock feather at distance. Build cloth with artist-shaped rest folds, layered hems, controlled secondary motion and collision where it matters. Test cloth during turns, boarding, conversation and hard cuts.
+• Record scale in centimeters in UE. Use a one-meter calibration asset and a shared neutral pose. Check handedness, forward axis, unit conversion, root transform, socket placement, normals, material slots, skeleton identity, root motion and import settings on the first asset. Export twice into a scratch project to prove the pipeline is repeatable and reimport does not destroy authored work. Include source-to-runtime mappings, license metadata and LOD tests. Keep SCENE, RIG, EXPORT and render-only helpers clearly separated in Blender.
+• Character gate before multiplication — render matched-clay turntables and full-material turntables in both directions. Inspect the front, rear, three-quarter and profile, and frames every 15° across the face. Include a blink-and-speech clip, an over-the-shoulder eyeline test, a close crop at gameplay resolution and a full-body walking, boarding and turning test. A different reviewer from the maker has to examine the frames. Fix an obvious defect even when a metric says it passes.
+
+Distinguish the ensemble
+
+Bhishma carries age through economy of movement and silvery hair with a human face beneath the authority. Drona looks like someone who remembers the young hands of every pupil. Bhima is extraordinarily broad, surprisingly gentle with his family and economical at rest. Yudhishthira pauses to consider a choice. Karna carries the warmth of the sun and the fatigue of someone constantly proving himself. Avoid a twin of Arjuna with a palette swap. Duryodhana has charisma, loyalty to those he loves and the capacity for terrible decisions. Give Abhimanyu independent posture, speed and humor. Give Shikhandi a specific silhouette and a voice beyond the circumstances of birth. Develop Draupadi, Subhadra, Gandhari, Kunti, Hidimbi and other relevant figures through individual speech, bearing, costume, age, relationships and action wherever the telling legitimately includes them. Do not silently relocate them to the battlefield for convenience.
+
+Design faces across a broad, credible range of South Asian features and skin tones. Show age, regional material traditions and individual family resemblance without mapping complexion, disability, ancestry, gender or social origin to moral value. Give the Kaurava camp equal care in faces, fabrics and ordinary affection. Record a pronunciation guide with names, preferred transliteration, forms of address, and which character would actually use each.
+
+08   THE WORLD, THE CHARIOT AND THE COST OF TIME
+
+Build one memorable region, revisited from different directions. Sketch a consistent field atlas before dressing maps. Establish the Pandava camp, Kaurava camp, a dry seasonal channel, an old grove, a rise with a solitary tree, a potter’s track, a shallow crossing, the lake and the place between the armies. Place the storytelling frame in its own acoustic world. Treat invented geography as art direction. Use travel time, vistas, shadow direction and meaningful landmarks to build spatial memory. Look back from a new chapter and see where the last one happened.
+
+Shape the first field with a waist-high human view before flying a camera over it. Let the foreground contain believable fiber, worn hardwood, leather, sweat, hoof marks and disturbed earth. Let the midground tell the player what is changing with movement and banners. Let the far field imply an overwhelming host through atmospheric layering, uneven procession, dispersed elephants, horse silhouettes, horizon dust and sound arriving from different distances. No endless identical soldiers marching in lockstep. No giant empty flat plane behind the actors. The image must still read when post-processing is reduced.
+
+Palette and light script
+
+Days 1–3 — pearl sky, pale straw dust, clean saffron, deep indigo, warm wood, flashes of sunlight. Leave enough visual innocence to lose.
+Days 4–7 — high light, sweat, darker animal coats, repairs, morning shade in a grove, the first unnatural shift of scale.
+Days 8–10 — dry wind, cool silver, low sun and the sudden clarity of a scene where motion ceases.
+Days 11–13 — tightening spatial rhythm, white noon, patterns that simplify until only a face and a call remain.
+Day 14 — an immense moving gold shadow, exhausted blue twilight, then distinct islands of warm color across a dangerous night. Keep low-vision readability.
+Days 15–17 — smoke-violet mornings, heavy surfaces, fatigued cloth, the beauty of sunlight on two faces that resemble one another in an unexpected way.
+Day 18 and beyond — still water, sky reflected without banners, the small vivid color of the first day’s thread.
+
+Choose persistent changes over a steadily darkening global filter. The cloth repair on Day 6 and an empty cooking place on Day 14 should be consequences with owners and dates. Test fresh entry, reload, replay, optional outcomes and backwards chapter travel for every persistent detail.
+
+Chariot and horses
+
+The chariot is a major character. Author an ornate timber body with carved lotus and curling botanical details, rubbed gold at edges touched by hands, worked fabric canopy, woven fringe, suspended bells, scarred floor and four distinct white horses in the signature composition. Give each an identifiable marking, gait variation and response to the driver. Validate design choices against the selected visual and textual references. An artist should be able to find the human touch points and the history of repair in a close render.
+
+Implement a stable ground-following carriage with a clear path authority, physically credible wheel rotation from traveled distance, terrain contact, limited pitch and roll, damped suspension response and a separate camera-stabilization layer. The horse team and platform must agree on speed, direction and stopping distance. Synchronize gait, stride phase, ground contact, yoke movement, hands and rein curves with the driver’s authored pose. Keep hoof contact on uneven ground, have the team anticipate a turn, and let cloth and hanging elements settle after a stop. Use bounded approximations for distant teams. Prevent the camera, riders, horses and canopy passing through one another.
+
+Plan boarding, riding, urgent requests, slowing, stepping down, story interruptions, regrouping and re-entry as explicit states with recovery paths. Reserve clear stopping spaces and validate exits. If a crowded route is blocked, choose a visible alternate or stop naturally, acknowledge it and recover. Do not teleport the visible hero group to hide path failures. Test a full figure eight, a tight camp turn, a slope, a stop alongside a named actor, an interrupted boarding, a reload on uneven ground and a camera collision approaching the canopy.
+
+09   DIRECTION, LANGUAGE, SCORE AND INTERFACE
+
+Maintain a narrative ledger separate from the campaign state. For every major beat record the parva, edition, section or verse, speaker, viewpoint, earliest time each character knows a fact, fixed event, variant tellings, dramatic invention, source reference, confidence and review status. Begin with the [Ganguli translation index](https://sacred-texts.com/categories/mahabharata) and compare difficult passages against a credible scholarly edition or specialist commentary. Translation numbering varies. Verify the actual passage before quoting. Track later retellings explicitly. Distinguish an interpretation, a proposed visual design and a claim from the text.
+
+Commissioning priorities for editorial review include the Gita, divine manifestations, Shikhandi, social identity and Karna, Iravan, Abhimanyu, Bhishma’s vows, the Ashvatthama episode, the last contest, the night raid, the bereaved and Gandhari’s response. Make serious disagreements legible. Allow more than one credible perspective. Flag unresolved cultural, language and rights questions for qualified human review before public release. Internal agent review can find issues and prepare questions. Record who actually reviewed what. Continue private implementation using reversible staging when external review is pending.
+
+Write the story for people who already know the epic and for those encountering it for the first time. Introduce kinship by action and address. Let Sanjaya’s frame mark a change of viewpoint or meaning. Avoid explaining every image twice. Dhritarashtra’s questions and silences should change as his hopes narrow. Maintain the difference between what the narrator sees and what a playable character has learned.
+
+Dialogue production
+
+• Draft complete, performable dialogue with named speakers, scene, intent, subtext, interruptibility, pronunciation, emotional state, estimated length, localization key and fallback subtitle. A dialogue choice must express the intention displayed. Mark sacred quotation, paraphrase and original writing separately in production data.
+• Give Krishna intimacy, precision, wit and gravity. Give Arjuna a professional’s clarity until the words become difficult. Let Bhima say simple things that expose evasions. Let Karna deflect pity. Give camp characters humor, professional knowledge and the right to disagree. Avoid generic fantasy proclamations, faux-archaic English and interchangeable speeches about destiny.
+• Use original English dialogue and complete English captions as the first integration language. Build for Hindi text alongside English from the first UI screen. Deliver a full Hindi localization pass with Unicode shaping, real line breaks, suitable fonts and native-language review status. Preserve Sanskrit passages only where appropriate, with correct source, respectful pronunciation and accessible translation. Allow a player to use familiar spellings in the UI and scholarly transliteration in notes.
+• Aim for an expressive voiced campaign, starting with a fully voiced hero slice where approved resources allow. Use original or properly licensed voices with consent and provenance. Label scratch performance and replace it. Never mimic a recognizable performer without rights. If a final cast is unavailable, deliver the complete playable subtitled version, timed performance scripts, recording sheets, casting requirements and a clear outstanding voice-production list. Avoid claiming a temporary track is final.
+
+Sound and music
+
+Build the score around a call of three notes first heard from an ordinary person in camp. Krishna answers it once, very softly. By Day 13 the phrase has lost its last note. On the fourteenth night let the missing note appear in a different register. In the aftermath, let a person the player helped complete it if the facts permit. Write a musically coherent fallback when that person is absent.
+
+Work with original themes and authorized performances. Research the musical context of any named raga or tala before claiming its use. Consider breath-driven flute, bowed and plucked strings, resonant drum textures, voice and silence. Give different characters musical relationships rather than one instrument each on endless repeat. Use a horizontal arrangement for transitions and vertical stems for field activity, emotion and divine moments. Set up bar-aware transitions where appropriate, ending tails and a silence state. Leave sacred recitation space to stand on its own.
+
+Layer close cloth and foot movement, four distinct horse rhythms, wheel resonance, timber strain, bells, canopy flutter, camp crafts, distant calls and the changing acoustic density of the field. Prioritize dialogue through mixing and obstruction. Use quietness as an authored change with a detectable return. Check stereo headphones, speakers, mono compatibility, captions with sound direction, night mode, menu volume adjustments and the loudest sequence after a whisper. No essential information should disappear when the sound is muted.
+
+Interface and accessibility
+
+Open on a real scene with Continue, New Story, Chapters, Settings, Credits and Exit as appropriate to save state. Give the first launch immediate subtitle, language, text size, motion and difficulty choices with useful defaults. Keep the title treatment beautifully restrained. Let indigo dye, burnished brass, handmade paper, stitched edges, negative space and a disciplined type system carry the identity. Use a licensed typeface with independently tested English and Devanagari coverage. Use ornamental geometry sparingly and meaningfully. Never put filler writing in a sacred script on a surface.
+
+Keep the field legible with minimal temporary indicators. Differentiate by shape, animation and contrast as well as hue. Offer a high-contrast navigation mode, reduced shake and flashing, extended response windows, single-press alternatives, automatic companion assistance, independent text and subtitle scaling, speaker identification, subtitle background opacity, directional cue captions, an optional relationship reminder and a pause during cinematics. Give the player a log of missed dialogue. Test controller focus through every nested menu, remap conflicts, restoring defaults, lost controller, changing devices mid-scene, ultrawide, 16:9 and 16:10. Keep the entire story accessible without rapid inputs. Provide content controls for intense depictions with meaningful scene summaries.
+
+10   IMPLEMENTATION BLUEPRINT
+
+Prefer a small set of excellent, inspectable systems. Follow a good existing repository layout if one exists. Keep the shipping game in a UE C++ project with a thin Blueprint-facing API for content designers. Use native code for authoritative rules and high-frequency work, data assets for authored definitions, Blueprint and Sequencer for choreography, and editor automation for repeatable content work. Keep editor-only Python, export helpers and content validators out of runtime dependencies. The game must work with no model API, no account, no cloud server and no online voice generation.
+
+Suggested project organization
+
+Kurukshetra.uproject
+Source/Kurukshetra/        runtime foundations, characters, input, cameras, companions, interaction, campaign, saves, UI
+Source/KurukshetraEditor/  asset factories, chapter validation, import/reimport automation, capture tools
+Content/Kurukshetra/       Characters, Chariot, World, Chapters, Encounters, Cinematics, FX, Audio, UI, Localization, Tests
+ArtSource/                 editable Blender scenes, rigs, textures, source manifests and conversion recipes
+Build/                     checked-in platform resources and build metadata appropriate to UE
+Tools/                     documented build, validation, smoke, profiling, asset and capture entry points
+Docs/                      brief, current state, decisions, sources, playtest results and artifact index
+
+Keep generated binaries, caches, DerivedDataCache, Intermediate and Saved outside ordinary source history. Use the project’s established binary storage, or configure Git LFS for appropriate binary types before the first heavy import and verify a fresh clone can retrieve the contents. Keep packaging outputs separate. Do not commit an engine installation, licensed content that cannot be redistributed, account data or machine-specific credentials. If LFS or shared storage is unavailable, produce versioned asset archives with checksums and an explicit, tested restore step. An index of pointers with no recoverable assets is a failed handoff.
+
+Prove these systems together before multiplying content.
+
+A. Campaign and chapter authority
+
+Use a game-instance lifetime campaign subsystem for serializable progress. Use a world-lifetime director for the active chapter, its actors, beats and transitions. Keep transient view state local to the player. Each chapter is a primary data asset or equivalent stable record. Use human-readable persistent IDs independent of actor names, array order, localized strings and map coordinates. Register soft references with the Asset Manager and cook rules so all required assets ship. Validate native Gameplay Tags and event names during development.
+
+Each day definition needs an ID, localized title, time block, starting perspective and spawn, map or level set, lighting state, present and absent roster, entering facts, beat graph, optional promises, fixed outcomes, audio transitions, dialogue references, save anchors, skip summaries, source ledger IDs, end fact changes and an explicit next destination. Allow multi-stage days and the night/aftermath to have distinct IDs. Keep the order of the eighteen primary days auditable.
+
+An illustrative beat, written as a data contract to implement in the chosen UE representation
+
+  id                 D01.Grove.Return
+  perspective        Arjuna
+  precondition       D01.Chariot.ReachedField and Promise.Bells.Accepted
+  enter              Restore grove lighting and spawn the assigned witness if present
+  objective          Reconnect a separated group with the caller who knows their tune
+  player verbs       Look, move, call, answer, entrust
+  completion         Reunited personally OR entrusted successfully OR left at the closing call
+  durable writes     Witness identity, method, testimony, heard phrase, roll update
+  fixed fact         The day’s named canonical losses remain fixed
+  save anchor        D01.AfterGrove
+  next               D01.Roll.Finished
+  fallback           If the named witness is absent, a surviving attendant relays only known facts
+  replay assertion   Re-entering after Continue never duplicates the testimony or the person
+
+Build an editor audit that walks every reachable branch, flags broken references, missing localization, unreachable required beats, duplicate IDs, illegal speaker knowledge, invalid spawn references, unresolved terminal states, absent checkpoint fallbacks and cycles without exits. Test a minimal path, a completionist path, a path that refuses every optional commitment and mixed choices. Use pairwise and boundary-case generation for combinations too large to exhaust. Keep a human-readable trace of the exact sequence that fails.
+
+B. Save, retry, replay and interruption
+
+Use versioned SaveGame records. Persist slot identity, schema and content version, chapter, beat, time block, viewpoint, stable checkpoint ID, irreversible story facts, optional outcomes, witness state, promises, learned moves, settings references, discovered relationships and accessibility choices where appropriate. Account/profile options should survive starting a new story. Keep at least three manual slots plus rotating autosaves and a last-known-good recovery copy.
+
+Write through a platform-supported safe-update strategy. Verify integrity, distinguish a corrupt slot from an unsupported newer version, and preserve the previous valid state until the new one is confirmed. Serialize concurrent requests or coalesce safely. Avoid out-of-order completion. Save story effects and the new checkpoint at a coherent boundary. Use unique transition IDs so a skipped sequence, an interrupted save and a retried objective cannot award the same result twice. Keep and test migration fixtures as the format changes. Never destroy the only copy on a failed load.
+
+Allow saving in stable moments and show the reason when an unsafe transition temporarily defers it. Restart through a defined anchor with the correct possession, camera, companion, cloth reset, weather, roster, input context, audio and streaming state. Give chapter replay a separate snapshot and return path. It must preserve the primary campaign unless the player explicitly chooses a different save operation. Test forward progress after a replay of an earlier day with opposite decisions.
+
+C. Action, perception and companions
+
+Implement Enhanced Input contexts for on foot, riding, conversation, practice, pause and accessibility alternatives. Keep the current avatar, camera and UI in agreement through possession changes. Express action phases through a small set of typed states, authored timing curves and gameplay events. Gameplay Ability System is appropriate if the team can demonstrate that shared tags, effects and interruption logic justify it. Otherwise use lean components with explicit state ownership. Avoid parallel competing implementations. [Epic’s Gameplay Ability System](https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-ability-system-for-unreal-engine)
+
+Implement recognition with eligible actors, line of sight, camera-space proximity, stable selection, a viewpoint knowledge lookup and configurable dwell. Provide manual cycle and accessible alternatives. Hysteresis should prevent flicker between neighboring people. Test partial occlusion, scene cuts, a crowded horizon, swapped avatar and a character leaving the streamed area. Every tooltip must be localized and spoiler-safe.
+
+Companion requests have a request ID, issuer, desired intent, contextual target, expiry, priority, eligibility rule, acknowledgment and resolution. States include pending, accepted, progressing, deferred, completed, superseded and failed with a reason. Track cooldowns for repeated speech. Maintain a reliable handoff when a scripted sequence takes control and return authority once. Provide a visible debugging view of the active request, goal, route and last reason in development builds.
+
+Use StateTree or a comparably inspectable state model for named characters with clear goals and authored overrides. Use animation blueprints, blend spaces, montages, motion warping or IK where justified by real captures. Set up interaction points and a reservation system for handoffs, conversations, boarding and crowded activity. Avoid a per-frame full-world search. Trace the specific events leading to a bad state.
+
+D. Crowds, field and streaming
+
+Use three or more representation tiers. Start by profiling a scene with 12–24 richly animated important actors, approximately 80–200 simplified nearby participants where practical, and several thousand implied or instanced figures in the distance. These are experiments, not promises or quotas. Scale with actual cost, framing and readability. Use pooled agents, animation sharing or lower-frequency evaluation at middle distance, and instanced meshes or appropriate baked animation at range. Evaluate MassEntity or related UE systems only when they improve measured work and remain maintainable on the selected version.
+
+Keep important people individually authored. Assign persistent identities and group state where continuity matters. Transfer transform, phase, costume, direction, group membership, activity and chosen animation coherently at transitions. Use distance and visibility hysteresis to prevent popping. Keep heavy decisions on bounded update schedules and represent distant events with low-frequency state. Seed cosmetic variation per group. Do not let a cinematic spawn a duplicate of a visible character. Test distant motions from a moving chariot and a still lake, in haze and in clear air.
+
+Use a persistent terrain with streamed sublevels, level instances, data layers or World Partition according to the measured map size. Prefer simpler streaming where sufficient. Use One File Per Actor where suitable for parallel editing. Assign each sequence, map and key data asset one writer. Keep chapter sets independently loadable for QA. Prefetch before riding into a crowded scene. Predict loading direction, budget memory, clean unused actors, rebind stable IDs and block a broken transition with a recoverable loading state. Verify every destination in a cooked game with no editor content mounted.
+
+E. Cinematics, effects and sound
+
+Create in-engine sequences with bindings resolved to current actors. Each has declared entering state, optional choices, interruptibility, skip path, final transforms and exact fact writes. A common completion routine handles playing to the end, skipping and safe recovery. Test at least one skip in every sequence and an early, middle and late skip for the major turning points. Ensure cinematics release input, visibility, animation state and camera control even during a level transition.
+
+Build effects in Niagara or a comparable native pipeline with explicit bounds and scalable budgets. Separate local foot/hoof dust, wind-driven atmosphere, distant activity, cloth fibers, pollen and sparse divine phenomena. Test overdraw and temporal shimmer. Make wind direction coherent across flags, hair, drapes, vegetation and dust. Keep particles away from important expressions. Use Niagara, MetaSounds, Quartz or other UE facilities only where they serve a tested result. Make music, performance, ambience, interface and accessibility sounds independently mixable. Expose subtitle timing independent of actual audio device availability.
+
+F. Performance and platform quality
+
+Pick a documented reference machine from actual available hardware. Begin with a 1920×1080 output, 60 fps gameplay ambition on a suitable reference PC, an attractive stable 30 fps quality option on constrained hardware and scalability down to a tested lower tier. Keep camera and gameplay logic frame-rate independent. The T4 is a test environment. Report the frame rate achieved on it and the render path actually used. Do not infer consumer GPU results from it. Test 30, 60 and uncapped behavior. Record internal and output resolution, anti-aliasing/upscaling, graphics preset, build configuration, driver, CPU, GPU, RAM, VRAM and capture overhead.
+
+A 60 fps frame gives about 16.7 ms and a 30 fps frame about 33.3 ms. Measure game thread, render thread and GPU separately. Report median, p95 and p99 frame time, recurring hitches, memory peaks, streaming stalls, load times and shader compilation behavior. Compare three repeated warmed runs and at least one cold run over the same recorded path. Investigate recurring spikes over 50 ms and distinguish cold pipeline compilation from traversal. Measure game frames internally because the desktop video feed has separate timing. Include raw captures and reproducible route IDs.
+
+Profile five cases early — two expressive faces and hair in the chariot, the busiest moving field, the layered Day 13 formation, the Day 14 night effects and the longest streamed traversal. Use Unreal Insights and appropriate in-engine GPU statistics. Prioritize actor and animation cost, hair, shadows, translucency, dynamic lighting, material complexity, streaming and shader preparation based on the trace. Prefer a stable, art-directed fallback over requiring hardware ray tracing. Test Lumen, Nanite, virtual shadow maps, TSR, alternative lighting and groom paths per platform. Keep faces, silhouette, timing and readable cues on Low. Establish a practical non-strand and lower-cost lighting path on Mac. [Unreal Insights](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine) · [Linux requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-requirements-for-unreal-engine) · [Mac requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine)
+
+11   MAKE PRODUCTION CONVERGE
+
+Use the following acceptance gates as working milestones. Implement continuous builds throughout. A milestone is an invitation to continue with evidence. You do not need my approval at each gate. Fix regressions before scaling the source of the regression. In parallel, keep independent work moving. Prototype the most expensive unknowns early enough to change course.
+
+Gate 0  |  The build exists
+A clean checkout or restored source bundle opens with the recorded toolchain. A real player can move on meaningful terrain, change camera direction, call a companion, reach a second location, save and continue. A target-platform executable launches outside the editor. An instrumented reference scene reports the real renderer and frame cost. Keep the result playable even while later features are under construction.
+
+Gate 1  |  Two faces and a moving world
+Deliver the two hero turntables and the shared reference shot in motion. Have working locomotion, an expressive exchange, grounded horses, boarding and dismounting, responsive chariot travel and a short dramatic encounter. Produce one quiet and one crowded version of the same path. Compare against the actual reference and resolve anatomy or motion defects. Independently prove the Day 13 changing space, Day 14 light transition, reliable mass rendering and night visibility in small playable tests. Retire unworkable techniques now.
+
+Gate 2  |  The complete first day
+Deliver the full Day 1 sequence above, including an uncut session recording, optional choice payoff, controls and accessibility pass, clean continue into the next morning and a fresh-machine test. Play it with the HUD reduced, with sound muted and using only a controller. Confirm people understand who Bhishma is, what happened to Arjuna, how to ask Krishna to move, whether a promise was fulfilled and how to resume.
+
+Gate 3  |  The whole story can be played
+Build the shortest honest route through every day and the aftermath, then fill it out. Every chapter must already have meaningful control, a unique situation, its intended outcome and a working exit while final art and performance progress. Tag internal placeholder material visibly in production records. Exercise every chapter transition in order, including Day 14 into night and Day 18 into the aftermath. Verify that skipping a major scene and replaying a different branch never leaks future knowledge. Keep one branch installable at all times.
+
+Gate 4  |  Replace, deepen, vary
+Bring remaining chapters to the demonstrated standard in waves. Prioritize Days 9–10, 13–15 and 17–18 for dramatic risks without treating intermediate chapters as filler. Create a matrix of location, weather, playable character, emotional question, primary action, companion behavior, climax, optional witness and ending image. If two adjacent chapters have the same row with different proper nouns, redesign one. Test the fixed facts against the source ledger. Compare performances against the character bible. Remove placeholder scenes, generic mannequin movement, recycled dialogue, temporary UI, repeated crowd loops, developer shortcuts and broken localization.
+
+Gate 5  |  Release candidate and handoff
+Make a clean package from a fixed revision. Install on a clean compatible machine, launch outside the editor, complete a start-to-credits playthrough with normal inputs, then run the highest-risk alternatives from legitimate saves. Capture real results. Fix blockers, progression breaks, save damage, glaring facial defects, audio dropouts, input traps, animation failures, severe camera clipping and unacceptable frame pacing. Rebuild and rerun affected routes. Keep a concise list of remaining defects with severity, reproducible steps and owner. Never silently relabel a vertical slice or partially playable build as the full campaign.
+
+Use the remaining capacity on iteration that changes the player’s experience. For each major scene run a craft review, an independent playtest, a fix pass and a repeat test. Keep a before/after pair and write one sentence about the improvement. When two consecutive passes cannot resolve a serious fault, change the implementation or ask an independent specialist to reproduce it. Set bounded jobs, inspect failed logs and use the strongest appropriate model to diagnose deterministic failures. Keep real defects open until fixed or explicitly disclosed.
+
+12   PLAYTEST AND RELEASE CONTRACT
+
+Create a small documented set of entry points for setup validation, editor build, asset validation, story audit, smoke test, package, run, capture and profiling. Detect actual engine paths from documented configuration. Print actionable failures and return reliable exit codes. Use platform-appropriate Unreal Automation Tool BuildCookRun, UE Automation and Functional Tests, plus Gauntlet where available for packaged multi-step tests. Check exact flags against the installed engine version. A logic-only or null-render run cannot pass a visual gate. [Epic packaging guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/gauntlet-automation-framework-in-unreal-engine)
+
+Required test matrix
+
+• Fresh install with no previous local data. New story, settings persistence, remapping, first controls, practice, pause, quit, Continue and credits. Try mouse/keyboard and controller separately. Test disconnected controller, loss of focus, audio-disabled host and recovery from window changes.
+• Eighteen day entries and exits in sequence, night and aftermath, one complete golden path from the ordinary menu, alternative optional paths, a refusal route, high assist and intended difficulty, save/load around every major transition, opposing choices on replay and an untouched main save.
+• Exit during a checkpoint update, unavailable storage, damaged latest save, an older-format save, unsupported future version and rapid repeated saving. Verify recovery with the actual stored files. Never test corruption against the owner’s real saves.
+• Repeat boarding, ride, dismount, request change, repeated calls, crowd occlusion, terrain edges, camera close to cloth, characters crossing a streamed boundary, viewpoint change in a sequence, skipping and dying/retrying during an active objective. Run a long travel and scene-transition soak and compare memory growth after settling.
+• Specific regressions — the red thread survives reload, Bhishma remains alive after the tenth day, Abhimanyu’s local success persists, Day 14 can be completed with reduced pacing, a character cannot know Karna’s relationship too soon, and the completed roll reflects actual saved choices. Verify the last call in the final scene.
+• Localization checks with real Hindi shaping, long lines, text scaling and alternate speaker names. Subtitles remain legible over bright dust and night. No untranslated keys, missing fonts or essential color-only cues. Test a complete route in the intended second language and identify the actual review level.
+• Visual checks at matched camera transforms, moving and still, for nose, eyes, blinking, facial identity, mouth closure, cloth collision, hair edges, foot sliding, horse contact, intersecting crowds, shimmering detail, duplicated named actors, light leaks and obvious costume inconsistencies. Reinspect final packaged output. A static screenshot alone cannot demonstrate animation.
+• Compare the cloud video feed with a native game capture. Record short clips using the actual available desktop or approved local capture tools. Include sound when supported. If sound capture or hardware is unavailable, say what remains unverified. Never supply an offline cinematic, concept illustration or prerecorded inputless sequence as evidence of normal gameplay. [Devin session tools](https://docs.devin.ai/work-with-devin/devin-session-tools) · [Testing and recordings](https://docs.devin.ai/work-with-devin/testing-and-recordings)
+
+Run a first-time-player study where possible with authorized testers. Do not contact anyone independently. Give them the build and observe where they get lost, look in the wrong direction, skip dialogue, stop voluntarily or repeat an action for pleasure. Ask what they thought was in their control and whom they remembered. If only agent testing is available, use independent fresh sessions for blind playthroughs. Label agent observations as such. Human cultural evaluation, actor performance and emotional response need honest review status.
+
+Quality questions for every team
+
+Can an unfamiliar player understand the next action without a glowing line across the earth? Can we recognize the current viewpoint in silhouette with the sound muted? Can we recognize the day by its sound with the screen hidden? Does Krishna do something intelligent that the player did not have to micromanage? Can a player who heard a promise at dawn point to what changed by dusk? Do the faces still work halfway through a word? Does this chapter contain a moment that could only happen in this story? If an answer is weak, assign a concrete revision and retest it.
+
+Final delivery in this private workspace
+
+1. Provide the playable build for every platform actually tested, with distinct OS/architecture labels, build ID, commit or source hash, file size, checksums, prerequisites, verified launch steps, controls, saves location, known issues and a clean-uninstall path that protects saves. Include a private durable download or workspace artifact. Test that the recipient can retrieve and extract it. If artifact limits require splitting files, provide a verified reconstruction method.
+2. Provide the complete source project, editable authorized art, rigs, necessary licensed dependencies or acquisition instructions, engine pin, asset restore recipe, build tools, localization, test data and a verified clean-build guide. Include the exact reference-to-final changes for Arjuna and Krishna. Record the status of each asset’s permissions. Keep private material in approved private locations.
+3. Provide a short, honest game capture, a longer uncut Day 1 playthrough, key scenes from the later campaign, a shared chariot shot, both facial turntables, one moving crowd comparison, footage of save/reload, performance traces and a chapter status table. For each day list playable minutes measured, unique rule, key choice, evidence, checkpoint pass, outstanding placeholder, source review status and tested build.
+4. Provide the source ledger, credits, localization status, voice status, accessibility results, human review still required, known defects ranked by player impact and exact unverified claims. Make the first link in the handoff the working game. A glossy trailer never outranks a reliable executable.
+5. If a session or platform limit interrupts you, checkpoint privately before it does. Persist the latest playable build, changes, active worker references, exact blocker, next command and verification needed. Resume the same project from this state when possible. If a human decision is genuinely necessary, ask the smallest specific question, identify what depends on it and continue independent work. Never claim unattended continuation that the tools have not scheduled or performed.
+
+Begin now. Locate the chariot image, open the faces, check the real engine and GPU, establish the shared branch and delegate the independent first tasks. Get a human-sized character moving in the actual field. Make Krishna turn his head when the player calls him. Build outward from that response until the whole story is playable.

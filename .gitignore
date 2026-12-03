@@ -1,0 +1,10 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Packaged/
+build/
+*.blend1
+__pycache__/
+.vs/
+*.sln
