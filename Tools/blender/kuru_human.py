@@ -90,7 +90,7 @@ def height_to_normal(hmap, strength=2.0):
     n = np.dstack([-dx, -dy, np.ones_like(hmap)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
     return n * 0.5 + 0.5
 
-def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08, 0.06, 0.05), eyes="brown"):
+def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08, 0.06, 0.05), eyes="brown", face_keys=True, max_tex=None):
     """Returns (basemesh, rig). `tint` multiplies the CC0 skin diffuse in linear space."""
     os.makedirs(tex_dir, exist_ok=True)
     m = TargetService.get_default_macro_info_dict(); m.update({k: v for k, v in macro.items() if k != "race"}); m["race"] = macro["race"]
@@ -109,7 +109,7 @@ def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08
     rig.name = name + "_Rig"
     TargetService.bake_targets(base)
     # Expression shape keys (ARKit-style face units, CC0) for speech and performance.
-    for key in FACE_KEYS:
+    for key in (FACE_KEYS if face_keys else FACE_KEYS[:3]):
         p = os.path.join(USER, "targets", "faceunits", key + ".target")
         TargetService.load_target(base, p, weight=0.0, name=key)
     # Flatten every material to an exportable Principled setup with a tinted copy of the texture.
@@ -133,6 +133,7 @@ def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08
             key = (src.name, tuple(tnt))
             img = bpy.data.images.new(f"{name}_{obj.name.split('.')[-1]}_{slot.name.split('.')[-1]}", w, h, alpha=True)
             img.pixels.foreach_set(px.ravel())
+            if max_tex and w > max_tex: img.scale(max_tex, max_tex)
             img.filepath_raw = os.path.join(tex_dir, img.name + ".png"); img.file_format = "PNG"; img.save()
             texs[0].image = img
     return base, rig, parts
