@@ -1,0 +1,661 @@
+{
+ "chapter": "D01",
+ "lines": [
+  {
+   "key": "D01.Knot.Ila.01",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.02",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.03",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.04",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.05",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Choice.Tune",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.Tune",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Choice.Face",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.Face",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Choice.Promise",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.Promise",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Choice.NoPromise",
+   "speaker": "arjuna",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Knot.Ila.NoPromise",
+   "speaker": "ila",
+   "beat": "D01.Knot",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Yard.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D01.Yard",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Yard.Nakula.02",
+   "speaker": "nakula",
+   "beat": "D01.Yard",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Yard.Nakula.03",
+   "speaker": "nakula",
+   "beat": "D01.Yard",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Board.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D01.Board",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Board.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Board",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Board.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D01.Board",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Arjuna.Bhima",
+   "speaker": "arjuna",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Arjuna.Yudhishthira",
+   "speaker": "arjuna",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Krishna.Ack",
+   "speaker": "krishna",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Krishna.Defer",
+   "speaker": "krishna",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Alongside.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D01.Alongside",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Between.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Between",
+   "kind": "paraphrase",
+   "source": "BG 1.21-1.22"
+  },
+  {
+   "key": "D01.Between.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D01.Between",
+   "kind": "paraphrase",
+   "source": "BG 1.24-1.25"
+  },
+  {
+   "key": "D01.Between.Arjuna.Bhishma",
+   "speaker": "arjuna",
+   "beat": "D01.Between",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Between.Arjuna.Drona",
+   "speaker": "arjuna",
+   "beat": "D01.Between",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Between.Arjuna.Kripa",
+   "speaker": "arjuna",
+   "beat": "D01.Between",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Between.Arjuna.Shalya",
+   "speaker": "arjuna",
+   "beat": "D01.Between",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Memory.Child.01",
+   "speaker": "arjuna_child",
+   "beat": "D01.Memory",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Memory.Bhishma.01",
+   "speaker": "bhishma",
+   "beat": "D01.Memory",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Memory.Child.02",
+   "speaker": "arjuna_child",
+   "beat": "D01.Memory",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Memory.Bhishma.02",
+   "speaker": "bhishma",
+   "beat": "D01.Memory",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Crisis.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Crisis",
+   "kind": "paraphrase",
+   "source": "BG 1.28-1.30"
+  },
+  {
+   "key": "D01.Crisis.Krishna.Seen",
+   "speaker": "krishna",
+   "beat": "D01.Crisis",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Question.Grief",
+   "speaker": "arjuna",
+   "beat": "D01.Question",
+   "kind": "paraphrase",
+   "source": "BG 2.4"
+  },
+  {
+   "key": "D01.Question.Ruin",
+   "speaker": "arjuna",
+   "beat": "D01.Question",
+   "kind": "paraphrase",
+   "source": "BG 1.38-1.40"
+  },
+  {
+   "key": "D01.Question.Guidance",
+   "speaker": "arjuna",
+   "beat": "D01.Question",
+   "kind": "paraphrase",
+   "source": "BG 2.7"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Grief",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.11"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Abides",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.12"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Ruin",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.31-2.38"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Guidance",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.7, 2.11"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Action",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.47"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Even",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 2.48"
+  },
+  {
+   "key": "D01.Teaching.Arjuna.Why",
+   "speaker": "arjuna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 3.1-3.2",
+   "mode": "full"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Work",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 3.5, 3.8, 3.20",
+   "mode": "full"
+  },
+  {
+   "key": "D01.Teaching.Krishna.Devotion",
+   "speaker": "krishna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 18.66",
+   "mode": "full"
+  },
+  {
+   "key": "D01.Teaching.Arjuna.Stands",
+   "speaker": "arjuna",
+   "beat": "D01.Teaching",
+   "kind": "paraphrase",
+   "source": "BG 18.73"
+  },
+  {
+   "key": "D01.Vastness.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Vastness",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Conches.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D01.Conches",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Conches.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D01.Conches",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.Around",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Krishna.Around",
+   "speaker": "krishna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.Tune",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.Face",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Dhruva.01",
+   "speaker": "dhruva",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Krishna.Choice",
+   "speaker": "krishna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.Entrust",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Dhruva.Entrust",
+   "speaker": "dhruva",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.SendDhruva",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Arjuna.Down",
+   "speaker": "arjuna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.BrokenLine.Krishna.Down",
+   "speaker": "krishna",
+   "beat": "D01.BrokenLine",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Mitra.01",
+   "speaker": "mitra",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Mitra.02",
+   "speaker": "mitra",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Mitra.03",
+   "speaker": "mitra",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Mitra.04",
+   "speaker": "mitra",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Rival.01",
+   "speaker": "kalinga_captain",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Grove.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D01.Grove",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Rival.01",
+   "speaker": "kalinga_captain",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Vasu.02",
+   "speaker": "vasu",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Vasu.03",
+   "speaker": "vasu",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Arjuna.NoPromise",
+   "speaker": "arjuna",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Channel.Vasu.NoPromise",
+   "speaker": "vasu",
+   "beat": "D01.Channel",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Reconnect.Arjuna.Call",
+   "speaker": "arjuna",
+   "beat": "D01.Reconnect",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Reconnect.Krishna.Back",
+   "speaker": "krishna",
+   "beat": "D01.Reconnect",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Reconnect.Dhruva.Bell",
+   "speaker": "dhruva",
+   "beat": "D01.Reconnect",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Reconnect.Krishna.Day",
+   "speaker": "krishna",
+   "beat": "D01.Reconnect",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, first day"
+  },
+  {
+   "key": "D01.Reconnect.Arjuna.Day",
+   "speaker": "arjuna",
+   "beat": "D01.Reconnect",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.01",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.NoPromise",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Spoken",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Spoken",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Spoken2",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Spoken2",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Unasked",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Unasked",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Delegated",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Delegated",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Delegated2",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Delegated2",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.Uncertain",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Arjuna.WrongTune",
+   "speaker": "arjuna",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.WrongTune",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Uncertain",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Silent",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Mitra",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  },
+  {
+   "key": "D01.Roll.Ila.Gap",
+   "speaker": "ila",
+   "beat": "D01.Roll",
+   "kind": "original"
+  }
+ ]
+}

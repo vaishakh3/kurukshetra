@@ -1,0 +1,78 @@
+{
+ "id": "D14",
+ "order": 140,
+ "day": 14,
+ "titleKey": "D14.Title",
+ "perspective": "arjuna",
+ "map": "The long road to Jayadratha under a moving sun",
+ "uniqueRule": "The sun is the clock; the detour to water the horses is given time.",
+ "startBeat": "D14.Open",
+ "next": "D14N",
+ "entersWith": [
+  "Fixed.D13.AbhimanyuFalls"
+ ],
+ "sourceLedger": [
+  "DrP.D14.Jayadratha",
+  "DrP.D14.Bhurishravas"
+ ],
+ "beats": [
+  {
+   "id": "D14.Open",
+   "objective": "D14.Open.Obj",
+   "saveAnchor": "D14.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D14.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D14.Turn",
+   "objective": "",
+   "saveAnchor": "D14.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "stayed_with_horses",
+     "next": "D14.Close",
+     "writes": {
+      "set": {
+       "D14.Horses": "stayed_with_horses"
+      }
+     }
+    },
+    {
+     "id": "kept_watch",
+     "next": "D14.Close",
+     "writes": {
+      "set": {
+       "D14.Horses": "kept_watch"
+      }
+     }
+    }
+   ],
+   "perspective": "arjuna"
+  },
+  {
+   "id": "D14.Close",
+   "objective": "",
+   "saveAnchor": "D14.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D14.ArjunaVows",
+    "Fixed.D14.BhurishravasFalls",
+    "Fixed.D14.JayadrathaFalls"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

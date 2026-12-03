@@ -1,0 +1,73 @@
+{
+ "id": "D08",
+ "order": 80,
+ "day": 8,
+ "titleKey": "D08.Title",
+ "perspective": "iravan",
+ "map": "The reed margin where the ground stops behaving",
+ "uniqueRule": "A boundary between the familiar and the uncanny moves under the player.",
+ "startBeat": "D08.Open",
+ "next": "D09",
+ "entersWith": [],
+ "sourceLedger": [
+  "BhP.D08.Iravan"
+ ],
+ "beats": [
+  {
+   "id": "D08.Open",
+   "objective": "D08.Open.Obj",
+   "saveAnchor": "D08.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D08.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D08.Turn",
+   "objective": "",
+   "saveAnchor": "D08.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "message_passed",
+     "next": "D08.Close",
+     "writes": {
+      "set": {
+       "D08.Message": "message_passed"
+      }
+     }
+    },
+    {
+     "id": "sign_left",
+     "next": "D08.Close",
+     "writes": {
+      "set": {
+       "D08.Message": "sign_left"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D08.Close",
+   "objective": "",
+   "saveAnchor": "D08.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D08.IravanFalls"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "naga_witness"
+  }
+ ]
+}

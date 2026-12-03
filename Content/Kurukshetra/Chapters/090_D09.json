@@ -1,0 +1,76 @@
+{
+ "id": "D09",
+ "order": 90,
+ "day": 9,
+ "titleKey": "D09.Title",
+ "perspective": "arjuna",
+ "map": "Bhishma's tent at night",
+ "uniqueRule": "One continuous moving event; afterwards a walk in which nobody leads.",
+ "startBeat": "D09.Open",
+ "next": "D10",
+ "entersWith": [
+  "Fixed.D03.KrishnaAdvancesOnBhishma"
+ ],
+ "sourceLedger": [
+  "BhP.D09.Whip",
+  "BhP.D09.NightVisit"
+ ],
+ "beats": [
+  {
+   "id": "D09.Open",
+   "objective": "D09.Open.Obj",
+   "saveAnchor": "D09.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D09.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D09.Turn",
+   "objective": "",
+   "saveAnchor": "D09.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "asked_himself",
+     "next": "D09.Close",
+     "writes": {
+      "set": {
+       "D09.Asked": "asked_himself"
+      }
+     }
+    },
+    {
+     "id": "let_yudhishthira_ask",
+     "next": "D09.Close",
+     "writes": {
+      "set": {
+       "D09.Asked": "let_yudhishthira_ask"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D09.Close",
+   "objective": "",
+   "saveAnchor": "D09.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D09.KrishnaAdvancesAgain",
+    "Fixed.D09.BhishmaTellsTheWay"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

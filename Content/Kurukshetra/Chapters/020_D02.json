@@ -1,0 +1,74 @@
+{
+ "id": "D02",
+ "order": 20,
+ "day": 2,
+ "titleKey": "D02.Title",
+ "perspective": "arjuna",
+ "map": "The Kalinga ground in a morning wind",
+ "uniqueRule": "Banners lie. Find people by cloth repairs, hands and a recurring call.",
+ "startBeat": "D02.Open",
+ "next": "D03",
+ "entersWith": [
+  "Fixed.D01.UttaraFalls"
+ ],
+ "sourceLedger": [
+  "BhP.D02.Kalingas"
+ ],
+ "beats": [
+  {
+   "id": "D02.Open",
+   "objective": "D02.Open.Obj",
+   "saveAnchor": "D02.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D02.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D02.Turn",
+   "objective": "",
+   "saveAnchor": "D02.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "carried_home",
+     "next": "D02.Close",
+     "writes": {
+      "set": {
+       "D02.Banner": "carried_home"
+      }
+     }
+    },
+    {
+     "id": "left_with_company",
+     "next": "D02.Close",
+     "writes": {
+      "set": {
+       "D02.Banner": "left_with_company"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D02.Close",
+   "objective": "",
+   "saveAnchor": "D02.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D02.KalingaKingFalls"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

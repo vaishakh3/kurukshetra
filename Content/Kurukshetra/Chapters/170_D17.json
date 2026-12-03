@@ -1,0 +1,74 @@
+{
+ "id": "D17",
+ "order": 170,
+ "day": 17,
+ "titleKey": "D17.Title",
+ "perspective": "arjuna",
+ "map": "Soft ground west of the old channel",
+ "uniqueRule": "Three movements built on mirrored gestures, with breath between them.",
+ "startBeat": "D17.Open",
+ "next": "D18",
+ "entersWith": [],
+ "sourceLedger": [
+  "KaP.D17.Karna"
+ ],
+ "beats": [
+  {
+   "id": "D17.Open",
+   "objective": "D17.Open.Obj",
+   "saveAnchor": "D17.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D17.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D17.Turn",
+   "objective": "",
+   "saveAnchor": "D17.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "met_their_eyes",
+     "next": "D17.Close",
+     "writes": {
+      "set": {
+       "D17.RideBack": "met_their_eyes"
+      }
+     }
+    },
+    {
+     "id": "looked_ahead",
+     "next": "D17.Close",
+     "writes": {
+      "set": {
+       "D17.RideBack": "looked_ahead"
+      }
+     }
+    }
+   ],
+   "perspective": "arjuna"
+  },
+  {
+   "id": "D17.Close",
+   "objective": "",
+   "saveAnchor": "D17.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D17.DuhshasanaFalls",
+    "Fixed.D17.KarnaFalls"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

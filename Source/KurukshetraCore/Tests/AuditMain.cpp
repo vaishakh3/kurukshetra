@@ -22,9 +22,14 @@ int main(int argc, char** argv) {
     }
     try {
         std::ifstream k(root + "/Knowledge/secrets.json");
-        if (k) for (const auto& [secret, who] : Json::parse(k).items()) in.earliestKnowledge[secret] = who.get<std::map<std::string, int>>();
+        if (k) in.earliestKnowledge = Json::parse(k).get<std::map<std::string, std::map<std::string, int>>>();
     } catch (const std::exception& ex) { std::fprintf(stderr, "load failed: secrets.json: %s\n", ex.what()); return 2; }
 
+    try {
+        std::ifstream pf(root + "/Knowledge/people.json");
+        if (pf) for (const auto& person : Json::parse(pf).at("people"))
+            for (const auto& vp : person.at("labels")) for (const auto& label : vp) if (label.contains("requires")) in.extraConditions.push_back(label.at("requires"));
+    } catch (const std::exception& ex) { std::fprintf(stderr, "load failed: people.json: %s\n", ex.what()); return 2; }
     AuditReport rep = RunAudit(in);
     for (const auto& f : rep.findings) {
         std::printf("%s [%s] %s: %s\n", f.severity == Finding::Error ? "ERROR" : "warn ", f.code.c_str(), f.where.c_str(), f.message.c_str());
@@ -32,7 +37,7 @@ int main(int argc, char** argv) {
     }
     std::printf("\nchapters %zu | states explored %zu | dialogue lines %zu | placeholder beats %zu\n",
                 content.Chapters().size(), rep.statesExplored, in.dialogue.size(), rep.placeholderBeats.size());
-    for (const auto& c : content.Chapters()) std::printf("  %-28s distinct exits %zu\n", c.id.c_str(), rep.exitsPerChapter[c.id]);
+    for (const auto& c : content.Chapters()) std::printf("  %-6s endings %5zu   carried forward %3zu\n", c.id.c_str(), rep.exitsPerChapter[c.id], rep.carriedPerChapter[c.id]);
     std::printf("errors %d, warnings %d\n", rep.Errors(), rep.Warnings());
     return rep.Errors() ? 1 : 0;
 }

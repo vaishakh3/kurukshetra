@@ -1,0 +1,72 @@
+{
+ "id": "D06",
+ "order": 60,
+ "day": 6,
+ "titleKey": "D06.Title",
+ "perspective": "dhrishtadyumna",
+ "map": "A churned crossing behind the Kaurava line",
+ "uniqueRule": "Follow material traces while keeping a frightened companion beside you.",
+ "startBeat": "D06.Open",
+ "next": "D07",
+ "entersWith": [],
+ "sourceLedger": [
+  "BhP.D06.Visoka"
+ ],
+ "beats": [
+  {
+   "id": "D06.Open",
+   "objective": "D06.Open.Obj",
+   "saveAnchor": "D06.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D06.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D06.Turn",
+   "objective": "",
+   "saveAnchor": "D06.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "believed_driver",
+     "next": "D06.Close",
+     "writes": {
+      "set": {
+       "D06.Account": "believed_driver"
+      }
+     }
+    },
+    {
+     "id": "believed_bhima",
+     "next": "D06.Close",
+     "writes": {
+      "set": {
+       "D06.Account": "believed_bhima"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D06.Close",
+   "objective": "",
+   "saveAnchor": "D06.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D06.BhimaFoundAlive"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

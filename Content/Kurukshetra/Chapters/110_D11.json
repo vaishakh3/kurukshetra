@@ -1,0 +1,76 @@
+{
+ "id": "D11",
+ "order": 110,
+ "day": 11,
+ "titleKey": "D11.Title",
+ "perspective": "yudhishthira",
+ "map": "The king's guarded circle",
+ "uniqueRule": "Being protected is the constraint: movement is weighed against people asking for decisions.",
+ "startBeat": "D11.Open",
+ "next": "D12",
+ "entersWith": [
+  "Fixed.D10.BhishmaFalls"
+ ],
+ "sourceLedger": [
+  "DrP.D11.Command"
+ ],
+ "beats": [
+  {
+   "id": "D11.Open",
+   "objective": "D11.Open.Obj",
+   "saveAnchor": "D11.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D11.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D11.Turn",
+   "objective": "",
+   "saveAnchor": "D11.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "judged_now",
+     "next": "D11.Close",
+     "writes": {
+      "set": {
+       "D11.Judgment": "judged_now"
+      }
+     }
+    },
+    {
+     "id": "judged_at_night",
+     "next": "D11.Close",
+     "writes": {
+      "set": {
+       "D11.Judgment": "judged_at_night"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D11.Close",
+   "objective": "",
+   "saveAnchor": "D11.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D11.DronaCommands",
+    "Fixed.D11.YudhishthiraNotTaken"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

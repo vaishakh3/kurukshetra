@@ -1,0 +1,73 @@
+{
+ "id": "D04",
+ "order": 40,
+ "day": 4,
+ "titleKey": "D04.Title",
+ "perspective": "bhima",
+ "map": "The eastern rise in late light",
+ "uniqueRule": "Apparent scale and distance shift; fixed sound and sight anchors stay true.",
+ "startBeat": "D04.Open",
+ "next": "D05",
+ "entersWith": [],
+ "sourceLedger": [
+  "BhP.D04.Ghatotkacha"
+ ],
+ "beats": [
+  {
+   "id": "D04.Open",
+   "objective": "D04.Open.Obj",
+   "saveAnchor": "D04.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D04.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D04.Turn",
+   "objective": "",
+   "saveAnchor": "D04.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "called_back",
+     "next": "D04.Close",
+     "writes": {
+      "set": {
+       "D04.Farewell": "called_back"
+      }
+     }
+    },
+    {
+     "id": "let_him_go_laughing",
+     "next": "D04.Close",
+     "writes": {
+      "set": {
+       "D04.Farewell": "let_him_go_laughing"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D04.Close",
+   "objective": "",
+   "saveAnchor": "D04.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D04.GhatotkachaRoutsKauravas"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

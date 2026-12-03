@@ -1,0 +1,82 @@
+{
+ "id": "A01",
+ "order": 190,
+ "day": 19,
+ "titleKey": "A01.Title",
+ "perspective": "ila",
+ "map": "The rope line, and the riverbank",
+ "uniqueRule": "Complete the roll from names, objects and testimony gathered across the campaign.",
+ "startBeat": "A01.Open",
+ "next": "A02",
+ "entersWith": [
+  "Fixed.D18.ChariotBurns"
+ ],
+ "sourceLedger": [
+  "SaP.Raid",
+  "StP.Lament",
+  "StP.Karna"
+ ],
+ "beats": [
+  {
+   "id": "A01.Open",
+   "objective": "A01.Open.Obj",
+   "saveAnchor": "A01.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "A01.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "A01.Turn",
+   "objective": "",
+   "saveAnchor": "A01.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "left_open",
+     "next": "A01.Close",
+     "writes": {
+      "set": {
+       "A01.OpenEntry": "left_open"
+      }
+     }
+    },
+    {
+     "id": "closed_on_testimony",
+     "next": "A01.Close",
+     "writes": {
+      "set": {
+       "A01.OpenEntry": "closed_on_testimony"
+      }
+     },
+     "requires": {
+      "promise": "Promise.Bells",
+      "is": "Fulfilled"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A01.Close",
+   "objective": "",
+   "saveAnchor": "A01.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.A01.NightRaid",
+    "Fixed.A01.KarnaRevealed"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

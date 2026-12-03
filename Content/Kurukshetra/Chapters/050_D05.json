@@ -1,0 +1,72 @@
+{
+ "id": "D05",
+ "order": 50,
+ "day": 5,
+ "titleKey": "D05.Title",
+ "perspective": "satyaki",
+ "map": "The Vrishni cooking fires",
+ "uniqueRule": "Simultaneous calls: the order you answer them in is remembered.",
+ "startBeat": "D05.Open",
+ "next": "D06",
+ "entersWith": [],
+ "sourceLedger": [
+  "BhP.D05.Bhurishravas"
+ ],
+ "beats": [
+  {
+   "id": "D05.Open",
+   "objective": "D05.Open.Obj",
+   "saveAnchor": "D05.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D05.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D05.Turn",
+   "objective": "",
+   "saveAnchor": "D05.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "mother_first",
+     "next": "D05.Close",
+     "writes": {
+      "set": {
+       "D05.NewsFirst": "mother_first"
+      }
+     }
+    },
+    {
+     "id": "youngest_first",
+     "next": "D05.Close",
+     "writes": {
+      "set": {
+       "D05.NewsFirst": "youngest_first"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D05.Close",
+   "objective": "",
+   "saveAnchor": "D05.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D05.SatyakiSonsFall"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

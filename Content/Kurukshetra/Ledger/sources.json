@@ -1,0 +1,282 @@
+[
+ {
+  "id": "BG.1.21",
+  "status": "fixed",
+  "summary": "Arjuna asks Krishna to place the chariot between the two armies.",
+  "source": "Bhagavad Gita 1.21-1.22",
+  "verified": false
+ },
+ {
+  "id": "BG.1.24",
+  "status": "fixed",
+  "summary": "Krishna places the chariot before Bhishma, Drona and the kings and tells Arjuna to behold the Kurus.",
+  "source": "Bhagavad Gita 1.24-1.25",
+  "verified": false
+ },
+ {
+  "id": "BG.1.26",
+  "status": "fixed",
+  "summary": "Arjuna sees fathers, grandfathers, teachers, uncles, brothers, sons and friends in both armies.",
+  "source": "Bhagavad Gita 1.26-1.27",
+  "verified": false
+ },
+ {
+  "id": "BG.1.28",
+  "status": "fixed",
+  "summary": "Arjuna's limbs fail, his bow slips, his skin burns.",
+  "source": "Bhagavad Gita 1.28-1.30",
+  "verified": false
+ },
+ {
+  "id": "BG.2.7",
+  "status": "fixed",
+  "summary": "Arjuna asks to be taught as a student.",
+  "source": "Bhagavad Gita 2.7",
+  "verified": false
+ },
+ {
+  "id": "BG.2.11",
+  "status": "fixed",
+  "summary": "Krishna: you grieve for those who should not be grieved for.",
+  "source": "Bhagavad Gita 2.11-2.12",
+  "verified": false
+ },
+ {
+  "id": "BG.2.47",
+  "status": "fixed",
+  "summary": "The right is to action alone, never to its fruits.",
+  "source": "Bhagavad Gita 2.47-2.48",
+  "verified": false
+ },
+ {
+  "id": "BhP.D01.Uttara",
+  "status": "fixed",
+  "summary": "Uttara, son of Virata, is killed by Shalya on the first day.",
+  "source": "Bhishma Parva (Ganguli), first day's battle",
+  "verified": false
+ },
+ {
+  "id": "BhP.D01.Shveta",
+  "status": "fixed",
+  "summary": "Shveta is killed by Bhishma on the first day.",
+  "source": "Bhishma Parva (Ganguli), first day's battle",
+  "verified": false
+ },
+ {
+  "id": "INV.RedThread",
+  "status": "invention",
+  "summary": "The red thread, the bells and the roll of names are original to this adaptation.",
+  "source": "",
+  "verified": true
+ },
+ {
+  "id": "INV.Gesture",
+  "status": "invention",
+  "summary": "Bhishma rubbing the crease of his glove, and the childhood memory, are original staging. Not scripture.",
+  "source": "",
+  "verified": true
+ },
+ {
+  "id": "INV.Ila",
+  "status": "invention",
+  "summary": "Ila, Vasu, Mitra, Dhruva and the Kalinga captain are original characters.",
+  "source": "",
+  "verified": true
+ },
+ {
+  "id": "INV.BrokenLine",
+  "status": "invention",
+  "summary": "The broken left flank, the grove and the dry channel are original staging within the first day's fighting.",
+  "source": "",
+  "verified": true
+ },
+ {
+  "id": "BhP.D02.Kalingas",
+  "status": "fixed",
+  "summary": "Bhima fights the Kalingas; their king falls.",
+  "source": "Bhishma Parva, second day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D03.Discus",
+  "status": "fixed",
+  "summary": "Krishna leaves the chariot and advances on Bhishma; Arjuna restrains him.",
+  "source": "Bhishma Parva, third day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D04.Ghatotkacha",
+  "status": "fixed",
+  "summary": "Ghatotkacha's assault drives the Kaurava host back at evening.",
+  "source": "Bhishma Parva, fourth day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D05.Bhurishravas",
+  "status": "fixed",
+  "summary": "Bhurishravas kills the sons of Satyaki.",
+  "source": "Bhishma Parva, fifth day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D06.Visoka",
+  "status": "fixed",
+  "summary": "Bhima enters the Kaurava host alone; Dhrishtadyumna finds his driver Visoka and follows.",
+  "source": "Bhishma Parva, sixth day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D07.Shankha",
+  "status": "fixed",
+  "summary": "Drona kills Shankha, son of Virata.",
+  "source": "Bhishma Parva, seventh day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D08.Iravan",
+  "status": "fixed",
+  "summary": "Iravan is killed by Alambusha. Regional traditions about Iravan differ and are not merged here.",
+  "source": "Bhishma Parva, eighth day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D09.Whip",
+  "status": "fixed",
+  "summary": "Krishna again advances on Bhishma, distinct from the third day.",
+  "source": "Bhishma Parva, ninth day",
+  "verified": false
+ },
+ {
+  "id": "BhP.D09.NightVisit",
+  "status": "fixed",
+  "summary": "The Pandavas visit Bhishma at night; he tells them how he may be brought down.",
+  "source": "Bhishma Parva, ninth night",
+  "verified": false
+ },
+ {
+  "id": "BhP.D10.Fall",
+  "status": "fixed",
+  "summary": "Bhishma falls with Shikhandi before Arjuna, lies on arrows, and remains alive.",
+  "source": "Bhishma Parva, tenth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D11.Command",
+  "status": "fixed",
+  "summary": "Drona takes command and undertakes to seize Yudhishthira; he does not succeed.",
+  "source": "Drona Parva, eleventh day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D12.Samsaptakas",
+  "status": "fixed",
+  "summary": "The Samsaptakas draw Arjuna to the south.",
+  "source": "Drona Parva, twelfth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D12.Bhagadatta",
+  "status": "fixed",
+  "summary": "Arjuna kills Bhagadatta.",
+  "source": "Drona Parva, twelfth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D13.Abhimanyu",
+  "status": "fixed",
+  "summary": "Abhimanyu enters the wheel formation; Jayadratha holds back the others; Abhimanyu is killed.",
+  "source": "Drona Parva, thirteenth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D14.Jayadratha",
+  "status": "fixed",
+  "summary": "Arjuna vows to kill Jayadratha before sunset and does. The account of the light is to be chosen and cited.",
+  "source": "Drona Parva, fourteenth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D14.Bhurishravas",
+  "status": "fixed",
+  "summary": "Arjuna severs Bhurishravas's arm; Satyaki kills him. The conduct is disputed in the text.",
+  "source": "Drona Parva, fourteenth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D14N.Ghatotkacha",
+  "status": "fixed",
+  "summary": "In the night battle Karna kills Ghatotkacha with the dart he had kept for Arjuna.",
+  "source": "Drona Parva, night of the fourteenth day",
+  "verified": false
+ },
+ {
+  "id": "DrP.D15.Ashvatthama",
+  "status": "fixed",
+  "summary": "The elephant Ashvatthama; Yudhishthira's words; Drona lays down arms and is killed by Dhrishtadyumna.",
+  "source": "Drona Parva, fifteenth day",
+  "verified": false
+ },
+ {
+  "id": "KaP.D16.Nakula",
+  "status": "fixed",
+  "summary": "Karna takes command, defeats Nakula and lets him live.",
+  "source": "Karna Parva, sixteenth day",
+  "verified": false
+ },
+ {
+  "id": "KaP.D17.Karna",
+  "status": "fixed",
+  "summary": "Bhima kills Duhshasana. Karna's wheel sinks; Arjuna kills Karna.",
+  "source": "Karna Parva, seventeenth day",
+  "verified": false
+ },
+ {
+  "id": "ShP.D18.Shalya",
+  "status": "fixed",
+  "summary": "Yudhishthira kills Shalya; Sahadeva kills Shakuni.",
+  "source": "Shalya Parva, eighteenth day",
+  "verified": false
+ },
+ {
+  "id": "ShP.D18.Lake",
+  "status": "fixed",
+  "summary": "Duryodhana is found at the lake; Bhima strikes him down; Balarama objects. He is still alive when the night raid is reported to him.",
+  "source": "Shalya Parva and Sauptika Parva",
+  "verified": false
+ },
+ {
+  "id": "ShP.D18.Chariot",
+  "status": "fixed",
+  "summary": "Arjuna's chariot burns after Krishna steps down from it.",
+  "source": "Shalya Parva",
+  "verified": false
+ },
+ {
+  "id": "SaP.Raid",
+  "status": "fixed",
+  "summary": "The night raid on the sleeping camp.",
+  "source": "Sauptika Parva",
+  "verified": false
+ },
+ {
+  "id": "StP.Lament",
+  "status": "fixed",
+  "summary": "The women come to the field.",
+  "source": "Stri Parva",
+  "verified": false
+ },
+ {
+  "id": "StP.Karna",
+  "status": "fixed",
+  "summary": "Kunti reveals at the water rites that Karna was her son.",
+  "source": "Stri Parva",
+  "verified": false
+ },
+ {
+  "id": "FRAME.Sanjaya",
+  "status": "adaptation",
+  "summary": "Sanjaya tells the war to Dhritarashtra; the closing question is original.",
+  "source": "Bhishma Parva frame",
+  "verified": false
+ }
+]

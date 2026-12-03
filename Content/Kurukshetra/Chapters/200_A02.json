@@ -1,0 +1,72 @@
+{
+ "id": "A02",
+ "order": 200,
+ "day": 19,
+ "titleKey": "A02.Title",
+ "perspective": "sanjaya",
+ "map": "The blind king's hall",
+ "uniqueRule": "A real-time scene held long enough for control to matter.",
+ "startBeat": "A02.Open",
+ "next": "@credits",
+ "entersWith": [
+  "Fixed.A01.KarnaRevealed"
+ ],
+ "sourceLedger": [
+  "FRAME.Sanjaya"
+ ],
+ "beats": [
+  {
+   "id": "A02.Open",
+   "objective": "A02.Open.Obj",
+   "saveAnchor": "A02.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "A02.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "A02.Turn",
+   "objective": "",
+   "saveAnchor": "A02.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "answered",
+     "next": "A02.Close",
+     "writes": {
+      "set": {
+       "A02.Answer": "answered"
+      }
+     }
+    },
+    {
+     "id": "waited",
+     "next": "A02.Close",
+     "writes": {
+      "set": {
+       "A02.Answer": "waited"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "A02.Close",
+   "objective": "",
+   "saveAnchor": "A02.End",
+   "placeholder": true,
+   "fixedFacts": [],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

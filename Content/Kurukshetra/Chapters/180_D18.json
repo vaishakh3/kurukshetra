@@ -1,0 +1,81 @@
+{
+ "id": "D18",
+ "order": 180,
+ "day": 18,
+ "titleKey": "D18.Title",
+ "perspective": "yudhishthira",
+ "map": "The lake",
+ "uniqueRule": "A great army reduced to a handful of voices; search by reflection, testimony and silence.",
+ "startBeat": "D18.Open",
+ "next": "A01",
+ "entersWith": [
+  "Fixed.D17.KarnaFalls"
+ ],
+ "sourceLedger": [
+  "ShP.D18.Shalya",
+  "ShP.D18.Lake",
+  "ShP.D18.Chariot"
+ ],
+ "beats": [
+  {
+   "id": "D18.Open",
+   "objective": "D18.Open.Obj",
+   "saveAnchor": "D18.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D18.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D18.Turn",
+   "objective": "",
+   "saveAnchor": "D18.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "stayed",
+     "next": "D18.Close",
+     "writes": {
+      "set": {
+       "D18.ByTheWater": "stayed"
+      }
+     }
+    },
+    {
+     "id": "walked_away",
+     "next": "D18.Close",
+     "writes": {
+      "set": {
+       "D18.ByTheWater": "walked_away"
+      }
+     }
+    }
+   ],
+   "perspective": "bhima"
+  },
+  {
+   "id": "D18.Close",
+   "objective": "",
+   "saveAnchor": "D18.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D18.ShalyaFalls",
+    "Fixed.D18.ShakuniFalls",
+    "Fixed.D18.DuryodhanaStruckDown",
+    "Fixed.D18.ChariotBurns"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

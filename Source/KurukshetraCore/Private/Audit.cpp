@@ -32,6 +32,37 @@ std::vector<std::string> TraceOf(const std::vector<Node>& nodes, int i) {
     return t;
 }
 
+// Everything a condition can read, so a carried-forward state can be reduced to what later
+// chapters are able to tell apart.
+struct Reads {
+    std::set<std::string> facts, promises, values, people;
+    void Add(const Json& e) {
+        if (e.is_null()) return;
+        if (e.is_string()) { facts.insert(e.get<std::string>()); return; }
+        if (!e.is_object()) return;
+        for (const char* k : {"all", "any"}) if (e.contains(k)) for (const auto& c : e.at(k)) Add(c);
+        if (e.contains("not")) Add(e.at("not"));
+        if (e.contains("promise")) promises.insert(e.at("promise").get<std::string>());
+        if (e.contains("value")) values.insert(e.at("value").get<std::string>());
+        if (e.contains("recognised")) people.insert(e.at("recognised").get<std::string>());
+    }
+    void Add(const ChapterDef& c) {
+        for (const auto& f : c.entersWith) facts.insert(f);
+        for (const auto& b : c.beats) { Add(b.precondition); for (const auto& k : b.completions) Add(k.requires_); }
+    }
+    CampaignState Project(const CampaignState& s) const {
+        CampaignState o;
+        o.schemaVersion = s.schemaVersion; o.contentVersion = s.contentVersion;
+        o.chapterId = s.chapterId; o.beatId = s.beatId; o.viewpoint = s.viewpoint; o.day = s.day;
+        o.completedChapters = s.completedChapters;
+        for (const auto& f : s.facts) if (facts.count(f)) o.facts.insert(f);
+        for (const auto& [k, v] : s.values) if (values.count(k)) o.values[k] = v;
+        for (const auto& [k, v] : s.promises) if (promises.count(k)) o.promises[k] = v;
+        for (const auto& [vp, who] : s.recognised) for (const auto& p : who) if (people.count(p)) o.recognised[vp].insert(p);
+        return o;
+    }
+};
+
 void CollectClears(const Json& writes, std::set<std::string>& out) {
     if (writes.is_object() && writes.contains("clear")) for (const auto& f : writes.at("clear")) out.insert(f.get<std::string>());
 }
@@ -50,7 +81,7 @@ AuditReport RunAudit(const AuditInput& in) {
     std::map<int, int> dayCount;
     for (const auto& c : content.Chapters()) {
         if (!chapterIds.insert(c.id).second) add(Finding::Error, "duplicate-chapter", c.id, "chapter id used twice");
-        if (c.day >= 1 && c.day <= 18 && c.order == c.day) ++dayCount[c.day];
+        if (c.day >= 1 && c.day <= 18 && c.order == c.day * 10) ++dayCount[c.day];
         usedKeys.insert(c.titleKey);
         if (!c.FindBeat(c.startBeat)) add(Finding::Error, "bad-start", c.id, "start beat not found: " + c.startBeat);
         if (c.next != "@credits" && !content.Find(c.next)) add(Finding::Error, "bad-next-chapter", c.id, "next chapter not found: " + c.next);
@@ -87,14 +118,23 @@ AuditReport RunAudit(const AuditInput& in) {
         CampaignState fresh;
         entries[content.Chapters().front().id].push_back(fresh);
     }
+    // laterReads[i] = what chapters after index i can read.
+    std::vector<Reads> laterReads(content.Chapters().size());
+    for (size_t i = content.Chapters().size(); i-- > 1;) {
+        laterReads[i - 1] = laterReads[i];
+        laterReads[i - 1].Add(content.Chapters()[i]);
+    }
+    for (const auto& extra : in.extraConditions) for (auto& r : laterReads) r.Add(extra);
+    size_t chapterIndex = 0;
     for (const auto& c : content.Chapters()) {
+        const Reads& reads = laterReads[chapterIndex++];
         auto& starts = entries[c.id];
         if (starts.empty()) { add(Finding::Error, "unreachable-chapter", c.id, "no route from the start of the story enters this chapter"); continue; }
         std::vector<Node> nodes;
         std::unordered_map<std::string, int> index;
         std::deque<int> queue;
         std::vector<std::vector<int>> children;
-        std::set<std::string> visitedBeats, exitKeys;
+        std::set<std::string> visitedBeats, exitKeys, carriedKeys;
         bool truncated = false;
 
         auto push = [&](CampaignState s, int parent, std::string via) {
@@ -164,12 +204,16 @@ AuditReport RunAudit(const AuditInput& in) {
         for (size_t i = 0; i < nodes.size(); ++i) {
             if (nodes[i].state.beatId != "@end") continue;
             ++rep.endStates;
-            CampaignState s = nodes[i].state;
-            // Chapter-local traversal history does not distinguish later play.
-            s.appliedTransitions.clear();
-            if (!exitKeys.insert(KeyOf(s)).second) continue;
+            // Carry forward only what a later chapter can tell apart; exits that differ in
+            // nothing a later condition reads are one route as far as the story is concerned.
+            CampaignState raw = nodes[i].state;
+            raw.appliedTransitions.clear();
+            exitKeys.insert(KeyOf(raw));
+            CampaignState s = reads.Project(nodes[i].state);
+            if (!carriedKeys.insert(KeyOf(s)).second) continue;
             if (c.next != "@credits" && content.Find(c.next)) entries[c.next].push_back(std::move(s));
         }
+        rep.carriedPerChapter[c.id] = carriedKeys.size();
         rep.exitsPerChapter[c.id] = exitKeys.size();
     }
 

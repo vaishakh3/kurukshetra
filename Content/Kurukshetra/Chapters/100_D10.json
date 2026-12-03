@@ -1,0 +1,77 @@
+{
+ "id": "D10",
+ "order": 100,
+ "day": 10,
+ "titleKey": "D10.Title",
+ "perspective": "shikhandi",
+ "map": "The bed of arrows as the field goes still",
+ "uniqueRule": "Two perspectives, switched only at legible moments; the Day 1 gesture returns.",
+ "startBeat": "D10.Open",
+ "next": "D11",
+ "entersWith": [
+  "Know.Gesture.Bhishma"
+ ],
+ "sourceLedger": [
+  "BhP.D10.Fall"
+ ],
+ "beats": [
+  {
+   "id": "D10.Open",
+   "objective": "D10.Open.Obj",
+   "saveAnchor": "D10.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D10.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D10.Turn",
+   "objective": "",
+   "saveAnchor": "D10.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "sat_with_him",
+     "next": "D10.Close",
+     "writes": {
+      "set": {
+       "D10.Visit": "sat_with_him"
+      }
+     }
+    },
+    {
+     "id": "stood_apart",
+     "next": "D10.Close",
+     "writes": {
+      "set": {
+       "D10.Visit": "stood_apart"
+      }
+     }
+    }
+   ],
+   "perspective": "arjuna"
+  },
+  {
+   "id": "D10.Close",
+   "objective": "",
+   "saveAnchor": "D10.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D10.BhishmaFalls",
+    "Fixed.D10.BhishmaLives"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

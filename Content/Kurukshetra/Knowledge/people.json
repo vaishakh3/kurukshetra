@@ -1,0 +1,179 @@
+{
+ "people": [
+  {
+   "id": "bhishma",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Bhishma.Grandfather",
+      "kind": "association"
+     }
+    ],
+    "shikhandi": [
+     {
+      "key": "Person.Bhishma.Name",
+      "kind": "name"
+     }
+    ],
+    "*": [
+     {
+      "key": "Person.Bhishma.Name",
+      "kind": "name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "drona",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Drona.Teacher",
+      "kind": "association"
+     }
+    ],
+    "*": [
+     {
+      "key": "Person.Drona.Name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kripa",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Kripa.FirstTeacher",
+      "kind": "association"
+     }
+    ],
+    "*": [
+     {
+      "key": "Person.Kripa.Name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "shalya",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Shalya.Uncle",
+      "kind": "association"
+     }
+    ],
+    "*": [
+     {
+      "key": "Person.Shalya.Name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bhima",
+   "labels": {
+    "*": [
+     {
+      "key": "Person.Bhima.Name"
+     }
+    ],
+    "arjuna": [
+     {
+      "key": "Person.Bhima.Brother",
+      "kind": "association"
+     }
+    ]
+   }
+  },
+  {
+   "id": "yudhishthira",
+   "labels": {
+    "*": [
+     {
+      "key": "Person.Yudhishthira.Name"
+     }
+    ],
+    "arjuna": [
+     {
+      "key": "Person.Yudhishthira.Brother",
+      "kind": "association"
+     }
+    ]
+   }
+  },
+  {
+   "id": "karna",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Karna.Name"
+     },
+     {
+      "key": "Person.Karna.Brother",
+      "kind": "association",
+      "requires": "Fixed.A01.KarnaRevealed"
+     }
+    ],
+    "nakula": [
+     {
+      "key": "Person.Karna.Name"
+     }
+    ],
+    "*": [
+     {
+      "key": "Person.Karna.Name"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ila",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Ila.Attendant",
+      "kind": "association"
+     },
+     {
+      "key": "Person.Ila.Name",
+      "requires": "D01.Met.Ila"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vasu",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Vasu.ByTune",
+      "kind": "association",
+      "requires": "D01.Know.VasuTune"
+     },
+     {
+      "key": "Person.Vasu.ByRein",
+      "kind": "association",
+      "requires": "D01.Know.VasuFace"
+     },
+     {
+      "key": "Person.Vasu.Name",
+      "requires": "D01.Vasu.Met"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mitra",
+   "labels": {
+    "arjuna": [
+     {
+      "key": "Person.Mitra.WaterCarrier",
+      "kind": "association"
+     }
+    ]
+   }
+  }
+ ]
+}

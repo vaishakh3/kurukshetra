@@ -1,0 +1,75 @@
+{
+ "id": "D13",
+ "order": 130,
+ "day": 13,
+ "titleKey": "D13.Title",
+ "perspective": "abhimanyu",
+ "map": "The wheel formation",
+ "uniqueRule": "Concentric moving human patterns; the goal is to keep a connection alive and pass something on.",
+ "startBeat": "D13.Open",
+ "next": "D14",
+ "entersWith": [],
+ "sourceLedger": [
+  "DrP.D13.Abhimanyu"
+ ],
+ "beats": [
+  {
+   "id": "D13.Open",
+   "objective": "D13.Open.Obj",
+   "saveAnchor": "D13.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D13.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D13.Turn",
+   "objective": "",
+   "saveAnchor": "D13.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "passed_a_name",
+     "next": "D13.Close",
+     "writes": {
+      "set": {
+       "D13.Passed": "passed_a_name"
+      }
+     }
+    },
+    {
+     "id": "passed_the_call",
+     "next": "D13.Close",
+     "writes": {
+      "set": {
+       "D13.Passed": "passed_the_call"
+      }
+     }
+    }
+   ],
+   "perspective": "abhimanyu"
+  },
+  {
+   "id": "D13.Close",
+   "objective": "",
+   "saveAnchor": "D13.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D13.AbhimanyuFalls",
+    "Fixed.D13.JayadrathaHoldsTheGate"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "arjuna"
+  }
+ ]
+}

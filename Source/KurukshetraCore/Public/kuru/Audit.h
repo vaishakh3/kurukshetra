@@ -22,7 +22,8 @@ struct AuditInput {
     std::map<std::string, std::map<std::string, std::string>> strings;   // language -> key -> text
     std::vector<std::string> requiredLanguages{"en"};
     std::vector<std::string> advisoryLanguages{"hi"};
-    size_t maxStatesPerChapter = 20000;
+    std::vector<Json> extraConditions;   // conditions outside the chapters (recognition labels, dialogue variants)
+    size_t maxStatesPerChapter = 200000;
 };
 
 struct Finding {
@@ -35,7 +36,8 @@ struct AuditReport {
     std::vector<Finding> findings;
     size_t statesExplored = 0;
     size_t endStates = 0;
-    std::map<std::string, size_t> exitsPerChapter;
+    std::map<std::string, size_t> exitsPerChapter;     // distinct ending states of the chapter
+    std::map<std::string, size_t> carriedPerChapter;   // of those, states later chapters can tell apart
     std::vector<std::string> placeholderBeats;
     int Errors() const;
     int Warnings() const;

@@ -1,0 +1,76 @@
+{
+ "id": "D14N",
+ "order": 145,
+ "day": 14,
+ "titleKey": "D14N.Title",
+ "perspective": "ghatotkacha",
+ "map": "The torchlit field",
+ "uniqueRule": "The Day 4 sound returns with one response missing.",
+ "startBeat": "D14N.Open",
+ "next": "D15",
+ "entersWith": [
+  "Fixed.D14.JayadrathaFalls"
+ ],
+ "sourceLedger": [
+  "DrP.D14N.Ghatotkacha"
+ ],
+ "beats": [
+  {
+   "id": "D14N.Open",
+   "objective": "D14N.Open.Obj",
+   "saveAnchor": "D14N.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D14N.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D14N.Turn",
+   "objective": "",
+   "saveAnchor": "D14N.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "carried_word_to_bhima",
+     "next": "D14N.Close",
+     "writes": {
+      "set": {
+       "D14N.Dawn": "carried_word_to_bhima"
+      }
+     }
+    },
+    {
+     "id": "stayed_by_him",
+     "next": "D14N.Close",
+     "writes": {
+      "set": {
+       "D14N.Dawn": "stayed_by_him"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D14N.Close",
+   "objective": "",
+   "saveAnchor": "D14N.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D14N.GhatotkachaFalls",
+    "Fixed.D14N.KarnaSpendsTheDart"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ],
+   "perspective": "bhima"
+  }
+ ]
+}

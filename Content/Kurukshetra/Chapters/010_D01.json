@@ -1,0 +1,775 @@
+{
+ "id": "D01",
+ "order": 10,
+ "day": 1,
+ "titleKey": "D01.Title",
+ "timeBlock": "dawn-to-dusk",
+ "perspective": "arjuna",
+ "map": "Kurukshetra_PandavaCamp+Field_West",
+ "lighting": "D01_PinkDawn_to_CopperDusk",
+ "uniqueRule": "A standard becomes a person, and a person becomes kin: recognition teaches the field.",
+ "startBeat": "D01.Knot",
+ "next": "D02",
+ "sourceLedger": [
+  "BG.1.21",
+  "BG.1.24",
+  "BG.1.26",
+  "BG.1.28",
+  "BG.2.7",
+  "BG.2.11",
+  "BG.2.47",
+  "BhP.D01.Uttara",
+  "BhP.D01.Shveta",
+  "INV.RedThread",
+  "INV.Gesture",
+  "INV.Ila",
+  "INV.BrokenLine"
+ ],
+ "beats": [
+  {
+   "id": "D01.Knot",
+   "objective": "D01.Knot.Obj",
+   "verbs": [
+    "walk",
+    "look",
+    "speak"
+   ],
+   "saveAnchor": "D01.Camp.Dawn",
+   "fallback": "D01.Knot.Fallback",
+   "completions": [
+    {
+     "id": "promise_tune",
+     "next": "D01.Yard",
+     "writes": {
+      "facts": [
+       "D01.Met.Ila",
+       "D01.Know.VasuTune"
+      ],
+      "set": {
+       "D01.Remembered": "tune"
+      },
+      "promises": [
+       {
+        "id": "Promise.Bells",
+        "op": "accept",
+        "knownBy": [
+         "ila"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "promise_face",
+     "next": "D01.Yard",
+     "writes": {
+      "facts": [
+       "D01.Met.Ila",
+       "D01.Know.VasuFace"
+      ],
+      "set": {
+       "D01.Remembered": "face"
+      },
+      "promises": [
+       {
+        "id": "Promise.Bells",
+        "op": "accept",
+        "knownBy": [
+         "ila"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "no_promise",
+     "next": "D01.Yard",
+     "writes": {
+      "facts": [
+       "D01.Met.Ila"
+      ],
+      "set": {
+       "D01.Remembered": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Yard",
+   "objective": "D01.Yard.Obj",
+   "verbs": [
+    "brace",
+    "evade"
+   ],
+   "fallback": "D01.Yard.Fallback",
+   "completions": [
+    {
+     "id": "practised",
+     "next": "D01.Board",
+     "writes": {
+      "facts": [
+       "D01.Yard.Practised"
+      ],
+      "learn": [
+       "brace",
+       "evade"
+      ]
+     }
+    },
+    {
+     "id": "walked_on",
+     "optional": true,
+     "next": "D01.Board",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D01.Board",
+   "objective": "D01.Board.Obj",
+   "verbs": [
+    "board"
+   ],
+   "saveAnchor": "D01.Chariot.Boarded",
+   "completions": [
+    {
+     "id": "boarded",
+     "next": "D01.Alongside",
+     "writes": {
+      "facts": [
+       "D01.Boarded"
+      ],
+      "learn": [
+       "board"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Alongside",
+   "objective": "D01.Alongside.Obj",
+   "verbs": [
+    "call.alongside"
+   ],
+   "fallback": "D01.Alongside.Fallback",
+   "completions": [
+    {
+     "id": "alongside_bhima",
+     "next": "D01.Between",
+     "writes": {
+      "set": {
+       "D01.FirstStandard": "bhima"
+      },
+      "learn": [
+       "call.alongside"
+      ],
+      "recognise": {
+       "arjuna": [
+        "bhima"
+       ]
+      }
+     }
+    },
+    {
+     "id": "alongside_yudhishthira",
+     "next": "D01.Between",
+     "writes": {
+      "set": {
+       "D01.FirstStandard": "yudhishthira"
+      },
+      "learn": [
+       "call.alongside"
+      ],
+      "recognise": {
+       "arjuna": [
+        "yudhishthira"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Between",
+   "objective": "D01.Between.Obj",
+   "verbs": [
+    "look",
+    "recognise"
+   ],
+   "saveAnchor": "D01.Between.Armies",
+   "fallback": "D01.Between.Fallback",
+   "completions": [
+    {
+     "id": "saw_elders",
+     "next": "D01.Memory",
+     "writes": {
+      "facts": [
+       "D01.Recognised.Bhishma",
+       "D01.Recognised.Drona"
+      ],
+      "learn": [
+       "recognise"
+      ],
+      "recognise": {
+       "arjuna": [
+        "bhishma",
+        "drona"
+       ]
+      }
+     }
+    },
+    {
+     "id": "saw_many",
+     "optional": true,
+     "next": "D01.Memory",
+     "writes": {
+      "facts": [
+       "D01.Recognised.Bhishma",
+       "D01.Recognised.Drona",
+       "D01.Recognised.Wider"
+      ],
+      "learn": [
+       "recognise"
+      ],
+      "recognise": {
+       "arjuna": [
+        "bhishma",
+        "drona",
+        "kripa",
+        "shalya"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Memory",
+   "objective": "",
+   "verbs": [
+    "walk",
+    "look"
+   ],
+   "skip": "summarised",
+   "skipSummary": "D01.Memory.Skip",
+   "completions": [
+    {
+     "id": "remembered",
+     "next": "D01.Crisis",
+     "writes": {
+      "facts": [
+       "Know.Gesture.Bhishma",
+       "D01.Memory.Played"
+      ]
+     }
+    },
+    {
+     "id": "summarised",
+     "next": "D01.Crisis",
+     "writes": {
+      "facts": [
+       "Know.Gesture.Bhishma"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Crisis",
+   "objective": "",
+   "verbs": [
+    "look"
+   ],
+   "completions": [
+    {
+     "id": "rested_on_krishna",
+     "next": "D01.Question",
+     "writes": {
+      "set": {
+       "D01.Gaze": "krishna"
+      }
+     }
+    },
+    {
+     "id": "turned_to_field",
+     "next": "D01.Question",
+     "writes": {
+      "set": {
+       "D01.Gaze": "field"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Question",
+   "objective": "D01.Question.Obj",
+   "verbs": [
+    "speak"
+   ],
+   "saveAnchor": "D01.Conversation",
+   "completions": [
+    {
+     "id": "ask_grief",
+     "next": "D01.Teaching",
+     "writes": {
+      "set": {
+       "D01.Question": "grief"
+      }
+     }
+    },
+    {
+     "id": "ask_ruin",
+     "next": "D01.Teaching",
+     "writes": {
+      "set": {
+       "D01.Question": "ruin"
+      }
+     }
+    },
+    {
+     "id": "ask_guidance",
+     "next": "D01.Teaching",
+     "writes": {
+      "set": {
+       "D01.Question": "guidance"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Teaching",
+   "objective": "",
+   "verbs": [
+    "listen"
+   ],
+   "skip": "heard_concise",
+   "skipSummary": "D01.Teaching.Skip",
+   "completions": [
+    {
+     "id": "heard_full",
+     "next": "D01.Vastness",
+     "writes": {
+      "facts": [
+       "D01.Teaching.Heard"
+      ],
+      "set": {
+       "D01.Listening": "full"
+      }
+     }
+    },
+    {
+     "id": "heard_concise",
+     "next": "D01.Vastness",
+     "writes": {
+      "facts": [
+       "D01.Teaching.Heard"
+      ],
+      "set": {
+       "D01.Listening": "concise"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Vastness",
+   "objective": "",
+   "verbs": [
+    "look"
+   ],
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "held",
+     "next": "D01.Conches",
+     "writes": {
+      "facts": [
+       "D01.Resolved.ToFight"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Conches",
+   "objective": "D01.Conches.Obj",
+   "verbs": [
+    "call.alongside",
+    "brace"
+   ],
+   "saveAnchor": "D01.Battle.Joined",
+   "completions": [
+    {
+     "id": "joined",
+     "next": "D01.BrokenLine",
+     "writes": {
+      "facts": [
+       "D01.Battle.Joined"
+      ],
+      "learn": [
+       "brace",
+       "evade"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.BrokenLine",
+   "objective": "D01.BrokenLine.Obj",
+   "verbs": [
+    "call.around",
+    "recognise",
+    "dismount"
+   ],
+   "saveAnchor": "D01.BrokenLine",
+   "fallback": "D01.BrokenLine.Fallback",
+   "completions": [
+    {
+     "id": "carry_entrust",
+     "requires": {
+      "promise": "Promise.Bells",
+      "is": "Accepted"
+     },
+     "next": "D01.Grove",
+     "writes": {
+      "facts": [
+       "D01.Chose.Mitra"
+      ],
+      "set": {
+       "D01.Route": "grove"
+      },
+      "learn": [
+       "dismount",
+       "carry"
+      ],
+      "promises": [
+       {
+        "id": "Promise.Bells",
+        "op": "entrust",
+        "holder": "dhruva",
+        "witnesses": [
+         "krishna"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "carry_only",
+     "next": "D01.Grove",
+     "writes": {
+      "facts": [
+       "D01.Chose.Mitra"
+      ],
+      "set": {
+       "D01.Route": "grove"
+      },
+      "learn": [
+       "dismount",
+       "carry"
+      ]
+     }
+    },
+    {
+     "id": "follow_channel",
+     "next": "D01.Channel",
+     "writes": {
+      "facts": [
+       "D01.Chose.Company"
+      ],
+      "set": {
+       "D01.Route": "channel"
+      },
+      "learn": [
+       "dismount"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Grove",
+   "objective": "D01.Grove.Obj",
+   "verbs": [
+    "carry",
+    "brace",
+    "evade",
+    "stillness"
+   ],
+   "saveAnchor": "D01.Grove.Edge",
+   "skip": "through_struggling",
+   "skipSummary": "D01.Encounter.Skip",
+   "fallback": "D01.Grove.Fallback",
+   "completions": [
+    {
+     "id": "through_clean",
+     "next": "D01.Reconnect",
+     "writes": {
+      "facts": [
+       "D01.Mitra.Carried",
+       "D01.Encounter.Clean"
+      ],
+      "learn": [
+       "stillness"
+      ],
+      "roll": [
+       {
+        "id": "mitra",
+        "status": "present",
+        "testimony": "Roll.Mitra.CarriedByArjuna"
+       }
+      ]
+     }
+    },
+    {
+     "id": "through_struggling",
+     "next": "D01.Reconnect",
+     "writes": {
+      "facts": [
+       "D01.Mitra.Carried"
+      ],
+      "roll": [
+       {
+        "id": "mitra",
+        "status": "present",
+        "testimony": "Roll.Mitra.CarriedByArjuna"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Channel",
+   "objective": "D01.Channel.Obj",
+   "verbs": [
+    "brace",
+    "evade",
+    "stillness",
+    "recognise"
+   ],
+   "saveAnchor": "D01.Channel.Mouth",
+   "skip": "reached_struggling",
+   "skipSummary": "D01.Encounter.Skip",
+   "fallback": "D01.Channel.Fallback",
+   "completions": [
+    {
+     "id": "reached_clean",
+     "next": "D01.Reconnect",
+     "writes": {
+      "facts": [
+       "D01.Vasu.Met",
+       "D01.Encounter.Clean"
+      ],
+      "learn": [
+       "stillness"
+      ],
+      "roll": [
+       {
+        "id": "vasu",
+        "status": "wounded",
+        "testimony": "Roll.Vasu.SeenByArjuna"
+       },
+       {
+        "id": "mitra",
+        "status": "present",
+        "testimony": "Roll.Mitra.CarriedByDhruva"
+       }
+      ]
+     }
+    },
+    {
+     "id": "reached_struggling",
+     "next": "D01.Reconnect",
+     "writes": {
+      "facts": [
+       "D01.Vasu.Met"
+      ],
+      "roll": [
+       {
+        "id": "vasu",
+        "status": "wounded",
+        "testimony": "Roll.Vasu.SeenByArjuna"
+       },
+       {
+        "id": "mitra",
+        "status": "present",
+        "testimony": "Roll.Mitra.CarriedByDhruva"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D01.Reconnect",
+   "objective": "D01.Reconnect.Obj",
+   "verbs": [
+    "call.back",
+    "board"
+   ],
+   "saveAnchor": "D01.Reconnect",
+   "fixedFacts": [
+    "Fixed.D01.UttaraFalls",
+    "Fixed.D01.ShvetaFalls"
+   ],
+   "completions": [
+    {
+     "id": "dhruva_returns",
+     "requires": {
+      "promise": "Promise.Bells",
+      "is": "Entrusted"
+     },
+     "next": "D01.Roll",
+     "writes": {
+      "facts": [
+       "D01.Dhruva.BroughtBell"
+      ],
+      "roll": [
+       {
+        "id": "vasu",
+        "status": "unknown",
+        "testimony": "Roll.Vasu.BellOnly"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rode_back",
+     "requires": {
+      "not": {
+       "promise": "Promise.Bells",
+       "is": "Entrusted"
+      }
+     },
+     "next": "D01.Roll",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D01.Roll",
+   "objective": "D01.Roll.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D01.Camp.Dusk",
+   "completions": [
+    {
+     "id": "spoke_truth",
+     "requires": {
+      "all": [
+       "D01.Vasu.Met",
+       {
+        "promise": "Promise.Bells",
+        "is": "Accepted"
+       }
+      ]
+     },
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D01.Roll.Answered"
+      ],
+      "set": {
+       "D01.RollAnswer": "spoken",
+       "Ila.Regard": "trusts"
+      },
+      "promises": [
+       {
+        "id": "Promise.Bells",
+        "op": "fulfil",
+        "method": "personally",
+        "witnesses": [
+         "ila",
+         "vasu"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "saw_him_unasked",
+     "requires": {
+      "all": [
+       "D01.Vasu.Met",
+       {
+        "not": {
+         "promise": "Promise.Bells",
+         "is": "Accepted"
+        }
+       }
+      ]
+     },
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D01.Roll.Answered"
+      ],
+      "set": {
+       "D01.RollAnswer": "spoken",
+       "Ila.Regard": "surprised"
+      }
+     }
+    },
+    {
+     "id": "delegated",
+     "requires": "D01.Dhruva.BroughtBell",
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D01.Roll.Answered"
+      ],
+      "set": {
+       "D01.RollAnswer": "delegated",
+       "Ila.Regard": "waits"
+      },
+      "promises": [
+       {
+        "id": "Promise.Bells",
+        "op": "defer",
+        "method": "through Dhruva",
+        "witnesses": [
+         "ila",
+         "dhruva"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "uncertain",
+     "requires": {
+      "not": "D01.Vasu.Met"
+     },
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D01.Roll.Answered"
+      ],
+      "set": {
+       "D01.RollAnswer": "uncertain",
+       "Ila.Regard": "waits"
+      }
+     }
+    },
+    {
+     "id": "silent",
+     "next": "@end",
+     "writes": {
+      "set": {
+       "D01.RollAnswer": "silent",
+       "Ila.Regard": "guarded"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

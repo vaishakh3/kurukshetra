@@ -1,0 +1,73 @@
+{
+ "id": "D03",
+ "order": 30,
+ "day": 3,
+ "titleKey": "D03.Title",
+ "perspective": "arjuna",
+ "map": "The open field before Bhishma's car",
+ "uniqueRule": "The companion call goes unanswered: Krishna has left the driving seat.",
+ "startBeat": "D03.Open",
+ "next": "D04",
+ "entersWith": [],
+ "sourceLedger": [
+  "BhP.D03.Discus"
+ ],
+ "beats": [
+  {
+   "id": "D03.Open",
+   "objective": "D03.Open.Obj",
+   "saveAnchor": "D03.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D03.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D03.Turn",
+   "objective": "",
+   "saveAnchor": "D03.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "spoke_first",
+     "next": "D03.Close",
+     "writes": {
+      "set": {
+       "D03.Pledge": "spoke_first"
+      }
+     }
+    },
+    {
+     "id": "held_him_first",
+     "next": "D03.Close",
+     "writes": {
+      "set": {
+       "D03.Pledge": "held_him_first"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D03.Close",
+   "objective": "",
+   "saveAnchor": "D03.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D03.KrishnaAdvancesOnBhishma",
+    "Fixed.D03.ArjunaRestrainsKrishna"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}

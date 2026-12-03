@@ -1,0 +1,73 @@
+{
+ "id": "D12",
+ "order": 120,
+ "day": 12,
+ "titleKey": "D12.Title",
+ "perspective": "arjuna",
+ "map": "The southern ground, far from the camp's sound",
+ "uniqueRule": "Distance is heard and seen: calls from home thin out and stop.",
+ "startBeat": "D12.Open",
+ "next": "D13",
+ "entersWith": [],
+ "sourceLedger": [
+  "DrP.D12.Samsaptakas",
+  "DrP.D12.Bhagadatta"
+ ],
+ "beats": [
+  {
+   "id": "D12.Open",
+   "objective": "D12.Open.Obj",
+   "saveAnchor": "D12.Start",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "arrived",
+     "next": "D12.Turn",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D12.Turn",
+   "objective": "",
+   "saveAnchor": "D12.Turn",
+   "placeholder": true,
+   "completions": [
+    {
+     "id": "looked_back",
+     "next": "D12.Close",
+     "writes": {
+      "set": {
+       "D12.Return": "looked_back"
+      }
+     }
+    },
+    {
+     "id": "kept_on",
+     "next": "D12.Close",
+     "writes": {
+      "set": {
+       "D12.Return": "kept_on"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D12.Close",
+   "objective": "",
+   "saveAnchor": "D12.End",
+   "placeholder": true,
+   "fixedFacts": [
+    "Fixed.D12.BhagadattaFalls"
+   ],
+   "completions": [
+    {
+     "id": "ended",
+     "next": "@end",
+     "writes": {}
+    }
+   ]
+  }
+ ]
+}
