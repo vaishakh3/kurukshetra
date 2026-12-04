@@ -122,18 +122,18 @@ export const beats = {
       if (g.input.consume('cycle')) { g.camYaw = acc._t ? g.chariot.yaw + 0.5 : g.chariot.yaw - 0.02; g.camPitch = acc._t ? 0.5 : 0.05; acc._t = !acc._t; }
       if (acc.k > 1.8) pick = 'rested_on_krishna'; if (acc.f > 1.8) pick = 'turned_to_field';
     }
-    g.ui.setReticle(false); g.ui.setObjective('', ''); g.krishnaPose = 'stand'; g.krishnaYawOff = 2.6; await g.wait(0.6); await g.say('D01.Crisis.Krishna.Seen', { hold: 0.8 });
+    g.ui.setReticle(false); g.ui.setObjective('', ''); g.krishnaPose = 'stand'; g.krishnaYawOff = 2.95; await g.wait(0.6); await g.say('D01.Crisis.Krishna.Seen', { hold: 0.8 });
     core.complete(pick);
   },
   async 'D01.Question'(g) {
-    stageTalk(g); g.objective('D01.Question.Obj');
+    stageTalk(g); g.objective('D01.Question.Obj'); await g.wait(0.3); g.twoShot(g.player, g.krishna, { dist: 3.4, fov: 32, up: 0.25, toward: V(Math.cos(g.chariot.yaw), 0, -Math.sin(g.chariot.yaw)) });
     const q = await g.choose('', [{ id: 'grief', text: t('D01.Question.Grief') }, { id: 'ruin', text: t('D01.Question.Ruin') }, { id: 'guidance', text: t('D01.Question.Guidance') }]);
     core.complete('ask_' + q);
   },
   async 'D01.Teaching'(g) {
     stageTalk(g); g.ui.setObjective('', ''); const q = core.state().values['D01.Question'], c = g.chariot.pos, y = c.y;
     const left = V(Math.cos(g.chariot.yaw), 0, -Math.sin(g.chariot.yaw)), K = g.krishna, A = g.player;
-    const two = () => g.twoShot(A, K, { dist: 3.6, toward: left, fov: 30 }), onK = () => g.overShot(A, K, { toward: left, back: 1.5, side: 0.9, up: 0.5 }), onA = () => g.overShot(K, A, { toward: left, back: 1.4, side: 0.8, up: 0.45, fov: 32 });
+    const two = () => g.twoShot(A, K, { dist: 3.6, toward: left, fov: 30 }), onK = () => { const h = g.head(K); g.shot(g.chariot.group.localToWorld(V(0.85, 0, -1.55)).setY(h.y + 0.12).toArray(), [h.x, h.y - 0.08, h.z], { fov: 30 }); g.cine.drift = left.clone().multiplyScalar(0.03); }, onA = () => g.overShot(K, A, { toward: left, back: 1.4, side: 0.8, up: 0.45, fov: 32 });
     const wide = () => { g.shot([c.x - 9, y + 3.2, c.z + 13], [c.x, y + 1.8, c.z - 4], { fov: 40 }); g.cine.drift = V(0.25, 0, 0); };
     await g.wait(0.6);
     two(); const open = { grief: ['D01.Teaching.Krishna.Grief', 'D01.Teaching.Krishna.Abides'], ruin: ['D01.Teaching.Krishna.Ruin'], guidance: ['D01.Teaching.Krishna.Guidance'] }[q] || ['D01.Teaching.Krishna.Grief'];
@@ -245,5 +245,5 @@ function battle(g) { g.world.setSky('battle', g.fresh ? 0 : 6); g.world.dustAmou
 function stageTalk(g, standing = false) {
   g.world.setSky('morning', g.fresh ? 0 : 4); if (!standing) g.sound.mood({ wind: 0.12, crowd: 0.02, drone: 0.16 });
   if (g.fresh) { g.placeChariot(P.between[0], P.between[1], Math.PI); g.mount(); g.ui.fade(0, 1.2); }
-  if (!standing) { g.player.setPose('slump'); g.player.dy = -0.42; g.bow.visible = false; g.krishnaPose = 'stand'; g.krishnaYawOff = 2.6; } else { g.player.setPose('bow'); g.player.dy = 0; g.bow.visible = true; }
+  if (!standing) { g.player.setPose('slump'); g.player.dy = -0.42; g.bow.visible = false; g.krishnaPose = 'stand'; g.krishnaYawOff = 2.95; } else { g.player.setPose('bow'); g.player.dy = 0; g.bow.visible = true; }
 }

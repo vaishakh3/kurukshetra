@@ -98,12 +98,19 @@ export class Game {
   twoShot(a, b, { dist = 3.4, fov = 32, toward = null, up = 0.05, drift = 0.04 } = {}) {
     const ha = this.head(a), hb = this.head(b), mid = ha.clone().add(hb).multiplyScalar(0.5), d = hb.clone().sub(ha).setY(0).normalize(), perp = V(-d.z, 0, d.x), pref = toward || this.world.sunDir;
     if (perp.dot(pref) < 0) perp.negate(); const pos = mid.clone().addScaledVector(perp, dist); pos.y += up; pos.y = Math.max(pos.y, ground(pos.x, pos.z) + 0.4);
-    this.cine = { pos, look: mid, fov, drift: d.clone().multiplyScalar(drift) }; this.snapCam = true;
+    this.cine = { pos, look: mid, fov, drift: d.clone().multiplyScalar(drift) }; this.snapCam = true; this.clearPole();
   }
   // Over `from`'s shoulder at `to`.
   overShot(from, to, { back = 1.3, side = 0.75, fov = 30, toward = null, up = 0.22 } = {}) {
     const hf = this.head(from), ht = this.head(to), d = hf.clone().sub(ht).setY(0).normalize(), perp = V(-d.z, 0, d.x), pref = toward || this.world.sunDir; if (perp.dot(pref) < 0) perp.negate();
-    const pos = hf.clone().addScaledVector(d, back).addScaledVector(perp, side); pos.y += up; this.cine = { pos, look: ht.clone(), fov, drift: perp.clone().multiplyScalar(0.03) }; this.snapCam = true;
+    const pos = hf.clone().addScaledVector(d, back).addScaledVector(perp, side); pos.y += up; this.cine = { pos, look: ht.clone(), fov, drift: perp.clone().multiplyScalar(0.03) }; this.snapCam = true; this.clearPole();
+  }
+  // The standard's pole stands at the car's rear corner; swing a staged camera round its subject until the pole is out of the line of sight.
+  clearPole() {
+    const k = this.cine, c = this.chariot; if (!k || !c) return; c.group.updateMatrixWorld(true); const p = V(-0.62, 0, -0.92).applyMatrix4(c.group.matrixWorld), o = k.pos.clone().sub(k.look);
+    const blocked = q => { const ax = k.look.x - q.x, az = k.look.z - q.z, L = Math.hypot(ax, az) || 1, px = p.x - q.x, pz = p.z - q.z, t = (px * ax + pz * az) / L; if (t < 0.15 || t > L + 3) return false; const d = Math.abs(px * az - pz * ax) / L; return d < 0.1 + t * Math.tan(k.fov * 0.5 * Math.PI / 180) * 1.5; };
+    if (!blocked(k.pos)) return;
+    for (const a of [0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85, 1.1, -1.1]) { const q = o.clone().applyAxisAngle(V(0, 1, 0), a).add(k.look); if (!blocked(q)) { k.pos.copy(q); return; } }
   }
   endShot() { this.cine = null; this.snapCam = true; }
   // ---------- recognition ----------
@@ -192,7 +199,7 @@ export class Game {
     cam.updateMatrixWorld(); _pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv);
     const seen = (p, r, far = 170) => { _sp.center.copy(p); _sp.center.y += 1; _sp.radius = r; return p.distanceToSquared(cam.position) < far * far && _fr.intersectsSphere(_sp); };
     for (const h of Object.values(this.cast)) h.model.visible = seen(h.pos, 5); for (const h of this.ambient) h.model.visible = seen(h.pos, 5);
-    for (const k of [c, ...Object.values(this.world.kuruCars || {})]) { const v = seen(k.pos, 12, 240); k.model.visible = v; for (const hs of k.horses) hs.model.visible = v; }
+    c.ghostStaff(cam.position); for (const k of [c, ...Object.values(this.world.kuruCars || {})]) { const v = seen(k.pos, 12, 240); k.model.visible = v; for (const hs of k.horses) hs.model.visible = v; }
     pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position); for (const h of this.ambient) h.update(dt, cam.position);
     // reins from Krishna's hands to the bits
     const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'hand_l' : 'hand_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); p.setXYZ(0, _a.x, _a.y, _a.z); p.setXYZ(1, _b.x, _b.y + 0.1, _b.z); p.needsUpdate = true; });

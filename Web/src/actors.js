@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 
-const loader = new GLTFLoader(); const cache = {};
+const loader = new GLTFLoader(), _sv = new THREE.Vector3(); const cache = {};
 // pale hair cards: lossy texture compression leaves black under transparent texels, which shows as dark fringes; repaint the colour and keep the alpha
 function bleed(t, rgb) { const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
   for (let i = 0; i < p.length; i += 4) { const k = 0.82 + 0.18 * ((i * 2654435761 >>> 24) / 255); p[i] = rgb[0] * k; p[i + 1] = rgb[1] * k; p[i + 2] = rgb[2] * k; } x.putImageData(d, 0, 0);
@@ -164,13 +164,19 @@ const _v = new THREE.Vector3();
 export class Chariot {
   constructor({ horses = 4, driver = null, canopy = true, far = false } = {}) {
     this.group = new THREE.Group(); this.model = asset(far ? 'chariot_far' : 'chariot').clone(true); this.group.add(this.model);
-    this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
+    this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (/^Chariot_(Staff|StaffMetal|Banner)$/.test(o.name)) (this.staff ||= []).push(o); if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
     this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : [-0.5, 0.5];
     for (const x of xs) { const h = new Horse(); h.group.position.set(x, 0, 3.0); h.group.scale.setScalar(0.92); this.group.add(h.group); this.horses.push(h); }
-    this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.path = null; this.maxSpeed = 9; this.seats = { driver: new THREE.Vector3(0.30, 0.80, 0.95), rider: new THREE.Vector3(-0.26, 0.87, -0.05) }; this.t = 0; this.jolt = 0;
+    this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.path = null; this.maxSpeed = 9; this.seats = { driver: new THREE.Vector3(0.27, 0.87, 0.36), rider: new THREE.Vector3(-0.24, 0.87, -0.42) }; this.t = 0; this.jolt = 0;
   }
   drive(points, { speed = 9, done = null } = {}) { this.path = points.map(p => new THREE.Vector3(p[0], 0, p[1])); this.maxSpeed = speed; this.done = done; }
   stop() { this.path = null; }
+  // Thin the standard out as the camera closes on it, so it never stands as a bar across the riders.
+  ghostStaff(cam) {
+    if (!this.staff) return; const p = _sv.set(-0.62, 0, -0.92).applyMatrix4(this.group.matrixWorld), d = Math.hypot(cam.x - p.x, cam.z - p.z), k = Math.max(0, Math.min(1, (d - 3.2) / 3.5));
+    if (k === this._sk) return; this._sk = k;
+    for (const o of this.staff) { if (!o.userData.own) { o.material = o.material.clone(); o.material.alphaHash = true; o.userData.own = true; } o.material.opacity = k; o.visible = k > 0.02; o.castShadow = k > 0.5; }
+  }
   seat(name, out = new THREE.Vector3()) { return out.copy(this.seats[name]).applyMatrix4(this.group.matrixWorld); }
   update(dt, ground, cam) {
     this.t += dt; let target = 0;

@@ -148,7 +148,6 @@ def frame(bm):
     cyl(bm, (-1.02, 0, R), (1.02, 0, R), 0.050, seg=14)
     tube(bm, pole, [0.060 - 0.018 * i / len(pole) for i in range(len(pole))], seg=12)
     tube(bm, yoke_pts(), 0.042, seg=10)
-    cyl(bm, (-0.62, -0.62, FZ - 0.1), (-0.62, -0.62, R + 4.1), 0.032, seg=12)              # standard pole
     for sx in (-1, 1): tube(bm, [Vector((sx * 0.50, -0.55, FZ - 0.14)), Vector((sx * 0.30, -1.2, R + 0.03)), Vector((sx * 0.06, -1.9, 0.86))], 0.028, seg=8)   # pole braces
 obj("Chariot_Frame", frame, m_dark, smooth=True, uv=2.0)
 def frame_metal(bm):
@@ -159,10 +158,16 @@ def frame_metal(bm):
         for sx in (-1, 1): lathe(bm, (hx + sx * 0.10 - 0.02, YY + 0.0, YZ + 0.04), (1, 0, 0), [(0, 0.05), (0.04, 0.05)], seg=12)
     for sx in (-1, 1): ball(bm, (sx * 1.62, YY + 0.03, YZ + 0.11), 0.05)
     ball(bm, (0, YY, YZ + 0.07), 0.07, (1, 1, 0.8))
-    for z in (R + 0.9, R + 1.7, R + 2.5, R + 3.2): lathe(bm, (-0.62, -0.62, z), (0, 0, 1), [(0, 0.038), (0.015, 0.046), (0.04, 0.046), (0.055, 0.038)], seg=12)
-    lathe(bm, (-0.62, -0.62, R + 4.08), (0, 0, 1), [(0, 0.035), (0.03, 0.06), (0.08, 0.07), (0.14, 0.04), (0.22, 0.012), (0.24, 0)], seg=14)          # finial
     for sx in (-1, 1): lathe(bm, (sx * 0.72, 0, R), (sx, 0, 0), [(0, 0.075), (0.05, 0.075)], seg=14)
 obj("Chariot_FrameMetal", frame_metal, m_bronze, smooth=True, uv=3.0)
+# the standard is its own pair of objects so the runtime can thin it out when it stands between the camera and the riders
+def staff(bm):
+    cyl(bm, (-0.62, 0.92, FZ - 0.1), (-0.62, 0.92, R + 4.1), 0.032, seg=12)              # standard pole
+obj("Chariot_Staff", staff, m_dark, smooth=True, uv=2.0)
+def staff_metal(bm):
+    for z in (R + 0.9, R + 1.7, R + 2.5, R + 3.2): lathe(bm, (-0.62, 0.92, z), (0, 0, 1), [(0, 0.038), (0.015, 0.046), (0.04, 0.046), (0.055, 0.038)], seg=12)
+    lathe(bm, (-0.62, 0.92, R + 4.08), (0, 0, 1), [(0, 0.035), (0.03, 0.06), (0.08, 0.07), (0.14, 0.04), (0.22, 0.012), (0.24, 0)], seg=14)          # finial
+obj("Chariot_StaffMetal", staff_metal, m_bronze, smooth=True, uv=3.0)
 def lash(bm):                                  # leather lashings where the pole meets the yoke and the car
     for i in (1, 2, len(pole) - 3, len(pole) - 2):
         p = pole[i]; t = (pole[min(i + 1, len(pole) - 1)] - pole[i - 1]).normalized(); lathe(bm, p - t * 0.045, t, [(0, 0.064), (0.03, 0.068), (0.06, 0.068), (0.09, 0.064)], seg=12)
@@ -202,7 +207,7 @@ def banner_tex(n=256):
     return np.clip(c, 0, 1) ** (1 / 2.2)
 m_banner = K.principled("Banner_Kapi", rough=0.8, image=K.image_from_array("Banner_Kapi_D", banner_tex(), f"{tex}/Banner_Kapi_D.png"))
 def banner(bm):
-    n = 12; uv = bm.loops.layers.uv.new("UVMap"); vs = [[bm.verts.new((-0.62, -0.62 + 1.15 * i / n, R + 3.25 + j * 0.80)) for j in range(2)] for i in range(n + 1)]
+    n = 12; uv = bm.loops.layers.uv.new("UVMap"); vs = [[bm.verts.new((-0.62, 0.92 + 1.15 * i / n, R + 3.25 + j * 0.80)) for j in range(2)] for i in range(n + 1)]
     for i in range(n):
         f = bm.faces.new((vs[i][0], vs[i + 1][0], vs[i + 1][1], vs[i][1]))
         for l, c2 in zip(f.loops, ((i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1))): l[uv].uv = c2
