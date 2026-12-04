@@ -1,0 +1,31 @@
+# Visual upgrade plan (owner feedback, 4 Dec: "graphics very bad, characters look like toy dolls, no originality; make it 1000x better; evaluate Blender first, else go three.js-native; permission given, do not wait")
+
+Reference target: `ArtSource/Reference/Art/Characters/{Arjuna,Krishna,Day-01-Chariot}.png` (photoreal concept: wavy tied-back dark hair, stubble, aged dark-bronze leaf-scale cuirass over dark blue quilt with gold trim, leather baldric with buckle, deep red fringed sash, cream dhoti with deep folds and rust border, engraved bracers; Krishna blue-grey skin, curly shoulder-length hair, gold diadem + peacock feather, saffron pitambara with brocade border; carved bronze-and-wood chariot with lotus reliefs; hazy warm battlefield).
+
+## Why the first pass reads as dolls (diagnosis from our own renders)
+1. Skin: the 2K photographic MakeHuman diffuse was flattened by luminance-normalised tinting; no pores/normal map, no subsurface, uniform specular.
+2. Hair is a solid helmet mesh; no strands, no stubble, thin brows; eyes have no wet highlight or lid shadow.
+3. Costume is clean procedural shells: no real scales, no folds, no wear, no fringe.
+4. A-pose procedural motion; flat lighting; no image-based light, AO, bloom, grading; empty flat ground; skin-modifier horse.
+
+## Decision being evaluated
+Blender is the authoring/baking tool; three.js is only the interim renderer. "Blender vs three.js" is therefore decided per feature: author in Blender, then check how much survives in the browser renderer.
+Evaluation step: build Arjuna v2 bust in Blender (Cycles), compare to reference; then export and render the same asset in three.js with an upgraded pipeline; compare all three side by side and report honestly.
+
+## Work list (in order)
+A. `Tools/blender/hero_lib.py` + `arjuna2.py`:
+   - skin: keep photographic detail (colour-grade in linear, do not flatten), stubble/brow/lip masks rasterised into UV space from vertex positions, pore normal map from high-pass of diffuse, roughness map, Cycles SSS.
+   - hair: procedurally generated strands (flow over the skull to a bun; loose wavy locks at temples and nape). Cycles: curves + hair BSDF. Realtime: hair cards (ribbons) with a multi-strand alpha texture + dark scalp cap.
+   - cuirass: real leaf-scale geometry placed row by row on the torso by raycast (BVH), each scale rigidly weighted to its nearest body vertex; aged bronze with rim wear; dark blue quilt shell underneath with gold trim; leather baldric + buckle.
+   - cloth: deep pleats for the dhoti (try Blender cloth sim pinned at the waist; fall back to sculpted pleat displacement), fringed sash, woven normal maps.
+   - eyes: cornea/wet highlight, lid shadow.
+B. Same for Krishna (`krishna2.py`): curly hair locks, diadem, feather with real barbs (alpha card), brocade border.
+C. three.js renderer: PMREM environment from the sky, MeshPhysicalMaterial skin with wrap/subsurface term, anisotropic hair shader for cards, GTAO + bloom + grade + vignette + grain (postprocessing), cinematic depth of field in dialogue shots, PBR ground with tiling albedo/normal, grass cards, lit dust.
+D. Motion: MPFB can build a `cmu_mb` rig that matches CMU mocap BVH (free licence; record in ledger) — use real walk/idle/run clips instead of procedural legs.
+E. Horse: rebuild with ring lofts (barrel, neck, head, jointed legs), hair-card mane and tail.
+F. Supporting cast and ranks reuse A–C.
+
+## Facts needed to resume
+- MPFB data: `~/.config/blender/4.5/extensions/.user/user_default/mpfb/data/` (skins 2048² diffuse only, 12 eyebrow sets, 4 eyelash sets, hair meshes are low-poly helmets, eyes high-poly + materials).
+- Existing library `Tools/blender/kuru_human.py` (build_human, shell, loft, prop, strip_helpers, export_glb with children_recursive, setup_render, shoot).
+- Web build: see PIPELINE_NOTES "Browser interim build". Preview server: `cd Web && npx vite preview --host 0.0.0.0 --port 5173` (must be restarted after VM sleep; then call browser_preview again).
