@@ -5,7 +5,7 @@ import { V, P, ground, Intent, core, t } from './game.js';
 import { standard } from './actors.js';
 
 const HINTS = { shaft: 'The palm dips before he looses', low: 'A low shaft: he drops his left shoulder', draw: 'Loose as the string comes to your ear' };
-const LEFT = [-70, 44], STAND = [-5, -4], CAR = [0, -58], SILENT = 'Companion.Reason.NoOneAnswers';
+const LEFT = [-70, 44], STAND = [-5, -4], CAR = [0, -42], SILENT = 'Companion.Reason.NoOneAnswers';
 function field(g, sky = 'battle') { g.world.setSky(sky, g.fresh ? 0 : 6); g.world.dustAmount = 0.9; g.sound.mood({ wind: 0.1, crowd: 0.16, drone: 0 }); g.krishnaPose = null; g.krishnaYawOff = 0; }
 // Bhishma's car is brought forward of its line for the day, with its palm standard, an escort and two elephants; all of it is put back by resetStage
 function stage(g) {
@@ -13,7 +13,7 @@ function stage(g) {
   K.pos.set(CAR[0], ground(...CAR), CAR[1]); S.position.set(CAR[0] + 1.6, ground(CAR[0] + 1.6, CAR[1] - 1), CAR[1] - 1); K.group.updateMatrixWorld(true);
   const p = K.seat('rider'), bh = d.bhishma = g.spawn('bhishma', p.x, p.z, { face: [p.x, 300], pose: 'spear' }); bh.ground = null; bh.pos.y = p.y;
   for (let i = 0; i < 8; i++) { const x = CAR[0] + (i < 4 ? -5 - i * 2.4 : 5 + (i - 4) * 2.4), z = CAR[1] + 4 + (i % 2) * 1.8, h = g.spawn('kuru' + i, x, z, { face: [x, 300], role: 'rival' }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.setPose('spear'); d.men.push(h); }
-  d.els = [[-19, -47], [21, -51]].map(([x, z], i) => g.elephant(x, z, { face: [x * 0.4, 60], scale: 1.05, rider: 'kalinga' + (7 + i) }));
+  d.els = [[-10, -35], [11, -38]].map(([x, z], i) => g.elephant(x, z, { face: [x * 0.4, 60], scale: 1.05, rider: 'kalinga' + (7 + i) }));
   // the left company: Kanu under Hari's standard if it was left with him yesterday, under a waistcloth on a spear if it went home to Ila
   const stayed = core.state().values?.['D02.Banner'] === 'left_with_company', f = stayed ? standard('horse_mend', '#c9a23a', '#3a2412', 6.5, 2.4) : standard('plain', '#d8b23a', '#d8b23a', 3.4, 1.0);
   f.position.set(LEFT[0] + 0.35, ground(...LEFT), LEFT[1] + 0.2); f.rotation.y = 0.4; g.scene.add(f); g.world.flags.push(f); d.extra.push(f); d.stayed = stayed;
@@ -78,15 +78,15 @@ export const beats = {
     d.bhishma.setPose('bow'); g.objective('D03.Down.Obj', 'D03.Down.Fallback'); core.askSilent(SILENT);
     // Arjuna is looking at his left when Krishna gets down; the player finds out by calling
     g.camYaw = Math.atan2(LEFT[0] - c.pos.x, LEFT[1] - c.pos.z); g.camPitch = 0.08; g.snapCam = true;
-    const k = afoot(g, STAND[0] + 1.6, STAND[1] - 9, CAR); k.setPose('discus'); d.discus.visible = true; let spinning = true; (async () => { try { while (spinning) { await g.frame(); d.spin(); } } catch { } })();
+    const k = afoot(g, STAND[0] + 1.6, STAND[1] - 16, CAR); k.setPose('discus'); d.discus.visible = true; let spinning = true; (async () => { try { while (spinning) { await g.frame(); d.spin(); } } catch { } })();
     await g.say('D03.Down.Arjuna.01'); await call(g, 'Ask Krishna to take you around');
     g.sound.mood({ wind: 0.05, crowd: 0.03, drone: 0.1 }, 0.8); { const r = await g.request(Intent.TakeUsAround, 'left', 'Take us around'); g.showAsk('Take us around', r.state, t(r.reason || SILENT)); }
     await g.wait(1.6); await g.say('D03.Down.Arjuna.02'); await call(g, 'Call Krishna'); { const r = await g.request(Intent.TakeUsAround, 'left', 'Krishna'); g.showAsk('Krishna', r.state, t(r.reason || SILENT)); } await g.wait(1.2);
     // the driver's place, empty
     { c.group.updateMatrixWorld(true); const s = c.seat('driver'); g.shot([s.x + 1.5, s.y + 1.5, s.z + 2.3], [s.x - 0.1, s.y + 0.75, s.z - 0.6], { fov: 34 }); g.cine.drift = V(-0.04, 0, -0.03); } await g.say('D03.Down.Arjuna.03');
     // and where he has gone: small, on foot, under the palm and the elephants
-    k.walkTo = { x: CAR[0] + 0.6, z: CAR[1] + 10, speed: 1.0 };
-    { const y = ground(k.pos.x, k.pos.z); g.shot([k.pos.x + 2.6, y + 0.7, k.pos.z + 5.5], [k.pos.x, y + 1.9, k.pos.z - 6], { fov: 44 }); g.cine.track = () => V(k.pos.x, k.pos.y + 1.9, k.pos.z - 6); } g.sound.bell(0, 660); await g.say('D03.Down.Arjuna.04', { hold: 0.6 }); g.endShot();
+    k.walkTo = { x: CAR[0] + 0.6, z: CAR[1] + 10, speed: 0.85 };
+    { const y = ground(k.pos.x, k.pos.z); g.shot([k.pos.x + 1.6, y + 0.5, k.pos.z + 6.5], [k.pos.x - 0.6, y + 2.6, k.pos.z - 8], { fov: 40 }); g.cine.track = () => V(k.pos.x - 0.6, k.pos.y + 2.6, k.pos.z - 8); } g.sound.bell(0, 660); await g.say('D03.Down.Arjuna.04', { hold: 0.6 }); g.endShot();
     try { for (;;) { await g.frame(); g.ui.setPrompt('interact', 'Step down from the car'); if (g.input.consume('interact')) break; } } finally { g.ui.setPrompt(); }
     g.sound.step(0.14); g.dismount(1); g.player.setPose('stand'); g.bow.visible = false; g.control = true; g.camDist = 7.5; g.camYaw = Math.PI; g.camPitch = 0.16; g.objective('D03.Down.Obj.Run', 'D03.Down.Fallback.Run');
     // the ground between: the elephants cross it, and Bhishma has put his bow down
@@ -95,11 +95,11 @@ export const beats = {
       for (const e of d.els) if (Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 9) g.shake = Math.max(g.shake, 0.16);
       if (Math.hypot(k.pos.x - p.x, k.pos.z - p.z) < 2.4) break; } } finally { g.marker.visible = false; g.navTarget = null; }
     await g.until(() => !g.speaker); g.control = false; g.camDist = 4.4; k.walkTo = { x: k.pos.x, z: k.pos.z - 14, speed: 0.75 };
-    const behind = (gap = 0.62) => { const p = g.player; p.pos.set(k.pos.x + 0.12, k.pos.y, k.pos.z + gap); p.face(k.pos.x, k.pos.z - 4); p.group.position.copy(p.pos); };
+    const behind = (gap = 0.4) => { const p = g.player; p.pos.set(k.pos.x + 0.12, k.pos.y, k.pos.z + gap); p.face(k.pos.x, k.pos.z - 4); p.group.position.copy(p.pos); };
     { const y = k.pos.y; g.shot([k.pos.x - 3.4, y + 1.2, k.pos.z - 4.6], [k.pos.x, y + 1.5, k.pos.z], { fov: 36 }); g.cine.track = () => V(k.pos.x, k.pos.y + 1.5, k.pos.z + 0.3); }
     const pick = await g.choose('He does not turn round', [{ id: 'spoke_first', text: t('D03.Down.Choice.Spoke'), note: t('D03.Down.Choice.Spoke.Note') }, { id: 'held_him_first', text: t('D03.Down.Choice.Held'), note: t('D03.Down.Choice.Held.Note') }]); g.control = false;
-    const hold = async secs => { g.player.setPose('support'); for (let tt = 0; tt < secs; tt += await g.frame()) behind(); };
-    if (pick === 'spoke_first') { g.player.face(k.pos.x, k.pos.z); await g.say('D03.Down.Arjuna.Spoke'); await hold(1.6); k.walkTo = null; k.speed = 0; behind(); await g.say('D03.Down.Krishna.Spoke'); }
+    const hold = async secs => { g.player.setPose('restrain'); for (let tt = 0; tt < secs; tt += await g.frame()) behind(); };
+    if (pick === 'spoke_first') { let talking = true; const line = g.say('D03.Down.Arjuna.Spoke').finally(() => { talking = false; }); g.player.setPose('point'); while (talking) { await g.frame(); behind(1.5); g.player.speed = 0.75; } await line; g.player.speed = 0; await hold(1.8); k.walkTo = null; k.speed = 0; behind(); await g.say('D03.Down.Krishna.Spoke'); }
     else { g.sound.thud(); g.shake = 0.25; await hold(3.4); k.walkTo = null; k.speed = 0; behind(); await g.say('D03.Down.Arjuna.Held'); }
     // the tenth step: the wheel is gone from his hand
     spinning = false; d.discus.visible = false; k.setPose('stand'); k.grip = null; g.sound.bell(0, 880); g.player.setPose('stand'); { const p = g.player; p.pos.set(k.pos.x + 0.5, k.pos.y, k.pos.z + 1.5); p.group.position.copy(p.pos); } k.face(g.player.pos.x, g.player.pos.z); g.player.face(k.pos.x, k.pos.z); await g.wait(0.5);
@@ -107,7 +107,7 @@ export const beats = {
   },
   async 'D03.Return'(g) {
     field(g); const d = stage(g), c = g.chariot; core.askSilent(SILENT); d.bhishma.setPose('glove');
-    if (g.fresh) { g.placeChariot(STAND[0], STAND[1], Math.PI); g.placePlayer(1.1, -36, 0); g.player.setPose('stand'); g.bow.visible = false; afoot(g, 0.6, -37.5, [c.pos.x, c.pos.z]).setPose('stand'); for (const m of d.left.slice(0, 4)) m.pos.z += 60; }
+    if (g.fresh) { g.placeChariot(STAND[0], STAND[1], Math.PI); g.placePlayer(1.1, -30, 0); g.player.setPose('stand'); g.bow.visible = false; afoot(g, 0.6, -31.5, [c.pos.x, c.pos.z]).setPose('stand'); for (const m of d.left.slice(0, 4)) m.pos.z += 60; }
     const k = g.krishna; k.grip = null; d.discus.visible = false; g.objective('D03.Return.Obj', 'D03.Return.Fallback'); g.sound.mood({ wind: 0.1, crowd: 0.06, drone: 0.08 }, 2);
     // he walks only while you are level with him
     const [wx, wz] = wheelSide(g), goal = [c.pos.x + 1.4, c.pos.z + 3.4]; g.marker.position.set(wx, ground(wx, wz), wz); g.marker.visible = true; g.navTarget = V(wx, 0, wz);
@@ -116,7 +116,7 @@ export const beats = {
       if (left < 0.6 && Math.hypot(p.x - wx, p.z - wz) < 2.2) { g.ui.setPrompt('interact', 'Step up behind the wheel'); if (g.input.consume('interact')) break; } else g.ui.setPrompt(); } } finally { g.marker.visible = false; g.navTarget = null; g.ui.setPrompt(); }
     g.sound.step(0.12); k.ground = null; g.krishnaDrives = true; g.mount(); g.bow.visible = true; core.askSilent(''); await g.wait(0.8);
     g.objective('D03.Return.Obj.Call'); await g.say('D03.Return.Krishna.01'); await call(g, 'Ask Krishna to take you around');
-    { const label = 'Take us around', req = await g.request(Intent.TakeUsAround, 'bhishma', label); g.say('D03.Return.Krishna.02').catch(() => { }); g.sound.mood({ wind: 0.1, crowd: 0.2, drone: 0 }, 1.5); await g.driveTo([[-16, -12], [-26, -30], [-22, -46]], { speed: 10, req, label }); }
+    { const label = 'Take us around', req = await g.request(Intent.TakeUsAround, 'bhishma', label); g.say('D03.Return.Krishna.02').catch(() => { }); g.sound.mood({ wind: 0.1, crowd: 0.2, drone: 0 }, 1.5); await g.driveTo([[-16, -12], [-26, -20], [-25, -29]], { speed: 10, req, label }); }
     g.objective('D03.Return.Obj.Loose'); g.camYaw = Math.atan2(CAR[0] - c.pos.x, CAR[1] - c.pos.z); g.world.setSky('dusk', 14); for (let i = 0; i < 8; i++) g.sound.drum(i * 0.45);
     const beat = (b, kd) => { if (kd === 'cue') { g.player.setPose('bow'); g.sound.drum(0); } else if (kd === 'window') { } else { g.sound.twang(); const m = d.men[b * 2] || d.men[0], n = d.men[b * 2 + 1]; shaft(g, chest(g.player), chest(m)); if (kd !== 'missed') for (const h of [m, n]) if (h) { h.setPose('stand'); h.walkTo = { x: h.pos.x + (h.pos.x < 0 ? -10 : 10), z: h.pos.z - 60, speed: 4 }; } if (b === 2) for (const e of d.els) e.walkTo = { x: e.pos.x * 1.6, z: -130, speed: 3.6 }; } };
     await g.exchange([{ cue: 'draw', answer: 'act', anticipationMs: 1200 }, { cue: 'draw', answer: 'act', anticipationMs: 1000 }, { cue: 'draw', answer: 'act', anticipationMs: 900 }, { cue: 'draw', answer: 'act', anticipationMs: 800 }], { hints: HINTS, onBeat: beat, allowSkip: false });

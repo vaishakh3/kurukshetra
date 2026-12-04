@@ -100,6 +100,7 @@ export const POSES = {
   strike: { upperarm_r: [-120, 0, ARM - 30], lowerarm_r: [-50, 0, 0], upperarm_l: [-20, 0, -ARM], lowerarm_l: [-40, 0, 0], thigh_l: [-34, 0, 0], calf_l: [40, 0, 0], thigh_r: [14, 0, 0], spine_01: [16, 0, 0] },
   discus: { upperarm_r: [-150, 0, ARM - 40], lowerarm_r: [-28, 0, 0], upperarm_l: [10, 0, -ARM + 6], spine_02: [-5, 0, 0] },
   windup: { upperarm_r: [40, 0, ARM - 60], lowerarm_r: [-80, 0, 0], upperarm_l: [-30, 0, -ARM], lowerarm_l: [-40, 0, 0], spine_02: [-8, -24, 0], thigh_r: [10, 0, 0] },
+  restrain: { upperarm_l: [-46, 0, -ARM + 20], lowerarm_l: [-40, 0, 38], upperarm_r: [-46, 0, ARM - 20], lowerarm_r: [-40, 0, -38], spine_01: [12, 0, 0], thigh_l: [-24, 0, 0], calf_l: [30, 0, 0], thigh_r: [14, 0, 0], calf_r: [10, 0, 0] },
   support: { upperarm_l: [-10, 0, -ARM + 46], lowerarm_l: [-60, 0, 30], upperarm_r: [0, 0, ARM], lowerarm_r: [-20, 0, 0], spine_01: [4, 0, 8] },
   leaning: { upperarm_r: [0, 0, ARM - 62], lowerarm_r: [-40, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-30, 0, 0], spine_01: [10, 0, -10], head: [18, 0, 0] },
   point: { upperarm_r: [-80, 0, ARM - 20], lowerarm_r: [-8, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
