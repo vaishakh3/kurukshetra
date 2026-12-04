@@ -1,0 +1,302 @@
+{
+ "chapter": "D02",
+ "lines": [
+  {
+   "key": "D02.Open.Ila.Trusts",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.Waits",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.Guarded",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.Surprised",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.00",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.01",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.02",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.03",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.04",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Ila.05",
+   "speaker": "ila",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, second day: the Krauncha array"
+  },
+  {
+   "key": "D02.Wind.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Arjuna.Whole",
+   "speaker": "arjuna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Krishna.Whole",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Arjuna.Mend",
+   "speaker": "arjuna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Arjuna.NoMend",
+   "speaker": "arjuna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Krishna.Ack",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Arjuna.Wrong",
+   "speaker": "arjuna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Krishna.Wrong",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Arjuna.Wrong2",
+   "speaker": "arjuna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Wind.Krishna.Wrong2",
+   "speaker": "krishna",
+   "beat": "D02.Wind",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D02.Kalinga",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, second day: Bhima and the Kalingas"
+  },
+  {
+   "key": "D02.Kalinga.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D02.Kalinga",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D02.Kalinga",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Krishna.Clean",
+   "speaker": "krishna",
+   "beat": "D02.Kalinga",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Krishna.Rough",
+   "speaker": "krishna",
+   "beat": "D02.Kalinga",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D02.Kalinga",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Kalinga.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D02.Kalinga",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, second day: Bhima and the Kalingas"
+  },
+  {
+   "key": "D02.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Kanu.01",
+   "speaker": "kanu",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Kanu.02",
+   "speaker": "kanu",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Krishna.Choice",
+   "speaker": "krishna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Arjuna.Home",
+   "speaker": "arjuna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Kanu.Home",
+   "speaker": "kanu",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Arjuna.Stay",
+   "speaker": "arjuna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Kanu.Stay",
+   "speaker": "kanu",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Turn.Krishna.After",
+   "speaker": "krishna",
+   "beat": "D02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.01",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.Cloth",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.NoCloth",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Arjuna.Named",
+   "speaker": "arjuna",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.Named",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.GaveCloth",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.Silent",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D02.Close.Ila.02",
+   "speaker": "ila",
+   "beat": "D02.Close",
+   "kind": "original"
+  }
+ ]
+}

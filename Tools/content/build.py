@@ -2,7 +2,7 @@
 """Emit runtime JSON under Content/Kurukshetra from the authoring sources in this folder."""
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import day01, outline
+import day01, day02, outline
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "Content" / "Kurukshetra"
 
@@ -11,25 +11,30 @@ def write(rel, data):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
-strings = dict(day01.STRINGS)
-strings.update(outline.PEOPLE_STRINGS)
+strings = dict(outline.PEOPLE_STRINGS)
 
-# Day 1
-write("Chapters/010_D01.json", day01.CHAPTER)
+# Authored days
 lines = []
-for row in day01.LINES:
-    key, speaker, beat, text = row[:4]
-    kind = row[4] if len(row) > 4 else "original"
-    entry = {"key": key, "speaker": speaker, "beat": beat, "kind": kind}
-    if len(row) > 5: entry["source"] = row[5]
-    if len(row) > 6: entry.update(row[6])
-    lines.append(entry)
-    assert key not in strings, key
-    strings[key] = text
-write("Dialogue/D01.json", {"chapter": "D01", "lines": lines})
+for day in (day01, day02):
+    cid = day.CHAPTER["id"]; strings.update({k: v for k, v in day.STRINGS.items()})
+    write(f"Chapters/{day.CHAPTER['order']:03d}_{cid}.json", day.CHAPTER)
+    dl = []
+    for row in day.LINES:
+        key, speaker, beat, text = row[:4]
+        kind = row[4] if len(row) > 4 else "original"
+        entry = {"key": key, "speaker": speaker, "beat": beat, "kind": kind}
+        if len(row) > 5: entry["source"] = row[5]
+        if len(row) > 6: entry.update(row[6])
+        dl.append(entry)
+        assert key not in strings, key
+        strings[key] = text
+    write(f"Dialogue/{cid}.json", {"chapter": cid, "lines": dl}); lines += dl
+outline.CHAPTERS = [c for c in outline.CHAPTERS if c["id"] != "D02"]
+outline.LEDGER = list(outline.LEDGER) + day02.LEDGER
+outline.PEOPLE = list(outline.PEOPLE) + day02.PEOPLE
 
 # Days 2-18 and aftermath
-order = [day01.CHAPTER["id"]] + [c["id"] for c in outline.CHAPTERS]
+order = [day01.CHAPTER["id"], day02.CHAPTER["id"]] + [c["id"] for c in outline.CHAPTERS]
 for i, c in enumerate(outline.CHAPTERS):
     cid = c["id"]
     nxt = outline.CHAPTERS[i + 1]["id"] if i + 1 < len(outline.CHAPTERS) else "@credits"
@@ -59,6 +64,6 @@ write("Knowledge/secrets.json", outline.SECRETS)
 write("Ledger/sources.json", [dict(id=i, status=s, summary=t, source=src, verified=v) for i, s, t, src, v in outline.LEDGER])
 
 ledger_ids = {row[0] for row in outline.LEDGER}
-missing = sorted({l for c in [day01.CHAPTER] + [{"sourceLedger": c["ledger"]} for c in outline.CHAPTERS] for l in c["sourceLedger"]} - ledger_ids)
+missing = sorted({l for c in [day01.CHAPTER, day02.CHAPTER] + [{"sourceLedger": c["ledger"]} for c in outline.CHAPTERS] for l in c["sourceLedger"]} - ledger_ids)
 if missing: sys.exit(f"ledger ids referenced but not defined: {missing}")
-print(f"wrote {len(order)} chapters, {len(lines)} Day 1 lines, {len(strings)} strings, {len(ledger_ids)} ledger entries")
+print(f"wrote {len(order)} chapters, {len(lines)} authored lines, {len(strings)} strings, {len(ledger_ids)} ledger entries")

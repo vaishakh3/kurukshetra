@@ -278,5 +278,19 @@
   "summary": "Sanjaya tells the war to Dhritarashtra; the closing question is original.",
   "source": "Bhishma Parva frame",
   "verified": false
+ },
+ {
+  "id": "BhP.D02.Krauncha",
+  "status": "fixed",
+  "summary": "On the second day the Pandava host is drawn up in the Krauncha (heron) array.",
+  "source": "Bhishma Parva (Ganguli), second day's battle",
+  "verified": false
+ },
+ {
+  "id": "INV.D02.Hari",
+  "status": "invention",
+  "summary": "Hari the standard-bearer, the boy Kanu, the mended horse standard and the look-alike banners are original to this game.",
+  "source": "Original",
+  "verified": true
  }
 ]

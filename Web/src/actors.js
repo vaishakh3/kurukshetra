@@ -253,6 +253,7 @@ const EMBLEMS = {
 };
 // A dhvaja: a long swallow-tailed pennant of dyed cloth, bordered and painted, flown from the hoist. Returns the mesh; mesh.userData.wave(t) moves the cloth.
 export function pennant(emblem, cloth = '#8a1f14', ink = '#e8c468', w = 2.6, h = 1.5, lit = false) {
+  const mend = /_mend$/.test(emblem); emblem = emblem.replace(/_mend$/, '');
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = cloth; c.fillRect(0, 0, 512, 256);
   for (let y = 0; y < 256; y += 3) { c.fillStyle = `rgba(0,0,0,${0.05 + 0.05 * Math.sin(y * 1.7)})`; c.fillRect(0, y, 512, 1); }                    // weave
   for (let x = 0; x < 512; x += 4) { c.fillStyle = `rgba(255,240,200,${0.03 + 0.03 * Math.sin(x * 0.9)})`; c.fillRect(x, 0, 1, 256); }
@@ -261,6 +262,8 @@ export function pennant(emblem, cloth = '#8a1f14', ink = '#e8c468', w = 2.6, h =
   c.fillStyle = cloth; for (let x = 12; x < 512; x += 22) { c.beginPath(); c.arc(x, 10, 4.5, 0, 7); c.arc(x, 246, 4.5, 0, 7); c.fill(); }
   c.fillStyle = c.strokeStyle = ink; c.lineWidth = 4; c.beginPath(); c.arc(150, 128, 98, 0, 7); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(150, 128, 90, 0, 7); c.stroke();
   c.save(); c.translate(150 - 128 * 0.7, 128 - 128 * 0.7); c.scale(0.7, 0.7); EMBLEMS[emblem](c); c.restore();
+  // a tear sewn shut in dark red thread, low on the fly: a patch shaped like a crooked leaf, with the stitches showing
+  if (mend) { c.save(); c.translate(400, 196); c.rotate(-0.35); c.fillStyle = '#6a1210'; c.beginPath(); c.moveTo(-46, 4); c.quadraticCurveTo(-14, -30, 40, -10); c.quadraticCurveTo(52, 6, 30, 16); c.quadraticCurveTo(-8, 26, -46, 4); c.fill(); c.strokeStyle = '#2a0808'; c.lineWidth = 2.5; c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(-40, 4); c.quadraticCurveTo(-4, -6, 36, -4); c.stroke(); c.restore(); }
   c.fillStyle = c.strokeStyle = ink; for (let i = 0; i < 3; i++) { c.lineWidth = 5; c.beginPath(); c.moveTo(280 + i * 70, 128); c.quadraticCurveTo(300 + i * 70, 100, 330 + i * 70, 128); c.quadraticCurveTo(300 + i * 70, 156, 280 + i * 70, 128); c.stroke(); }   // leaf sprigs along the fly
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const geo = new THREE.PlaneGeometry(w, h, 18, 6); geo.translate(w / 2, 0, 0); const p = geo.attributes.position;

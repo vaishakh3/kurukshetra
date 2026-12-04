@@ -3,8 +3,10 @@
  "order": 20,
  "day": 2,
  "titleKey": "D02.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "arjuna",
- "map": "The Kalinga ground in a morning wind",
+ "map": "Kurukshetra_PandavaCamp+Field_West (Kalinga ground)",
+ "lighting": "D02_WindDust_to_Dusk",
  "uniqueRule": "Banners lie. Find people by cloth repairs, hands and a recurring call.",
  "startBeat": "D02.Open",
  "next": "D03",
@@ -12,17 +14,111 @@
   "Fixed.D01.UttaraFalls"
  ],
  "sourceLedger": [
-  "BhP.D02.Kalingas"
+  "BhP.D02.Krauncha",
+  "BhP.D02.Kalingas",
+  "INV.D02.Hari"
  ],
  "beats": [
   {
    "id": "D02.Open",
    "objective": "D02.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D02.Start",
-   "placeholder": true,
+   "fallback": "D02.Open.Fallback",
    "completions": [
     {
-     "id": "arrived",
+     "id": "heard_mend",
+     "next": "D02.Wind",
+     "writes": {
+      "facts": [
+       "D02.Spoke.Ila",
+       "D02.Know.Mend"
+      ]
+     }
+    },
+    {
+     "id": "walked_past",
+     "optional": true,
+     "next": "D02.Wind",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D02.Wind",
+   "objective": "D02.Wind.Obj",
+   "verbs": [
+    "look",
+    "recognise",
+    "call.alongside"
+   ],
+   "saveAnchor": "D02.Wind",
+   "fallback": "D02.Wind.Fallback",
+   "completions": [
+    {
+     "id": "read_mend",
+     "next": "D02.Kalinga",
+     "writes": {
+      "facts": [
+       "D02.Found.Company"
+      ],
+      "set": {
+       "D02.Reading": "clean"
+      },
+      "recognise": {
+       "arjuna": [
+        "hari"
+       ]
+      }
+     }
+    },
+    {
+     "id": "misled_once",
+     "next": "D02.Kalinga",
+     "writes": {
+      "facts": [
+       "D02.Found.Company"
+      ],
+      "set": {
+       "D02.Reading": "misled"
+      },
+      "recognise": {
+       "arjuna": [
+        "hari"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D02.Kalinga",
+   "objective": "D02.Kalinga.Obj",
+   "verbs": [
+    "brace",
+    "evade"
+   ],
+   "saveAnchor": "D02.Kalinga",
+   "skip": "held_struggling",
+   "skipSummary": "D02.Kalinga.Skip",
+   "fixedFacts": [
+    "Fixed.D02.KalingaKingFalls"
+   ],
+   "completions": [
+    {
+     "id": "held_clean",
+     "next": "D02.Turn",
+     "writes": {
+      "facts": [
+       "D02.Press.Clean"
+      ]
+     }
+    },
+    {
+     "id": "held_struggling",
      "next": "D02.Turn",
      "writes": {}
     }
@@ -30,9 +126,14 @@
   },
   {
    "id": "D02.Turn",
-   "objective": "",
+   "objective": "D02.Turn.Obj",
+   "verbs": [
+    "dismount",
+    "carry",
+    "speak"
+   ],
    "saveAnchor": "D02.Turn",
-   "placeholder": true,
+   "fallback": "D02.Turn.Fallback",
    "completions": [
     {
      "id": "carried_home",
@@ -40,7 +141,14 @@
      "writes": {
       "set": {
        "D02.Banner": "carried_home"
-      }
+      },
+      "roll": [
+       {
+        "id": "hari",
+        "status": "fallen",
+        "testimony": "Roll.Hari.StandardCarried"
+       }
+      ]
      }
     },
     {
@@ -49,24 +157,63 @@
      "writes": {
       "set": {
        "D02.Banner": "left_with_company"
-      }
+      },
+      "roll": [
+       {
+        "id": "hari",
+        "status": "fallen",
+        "testimony": "Roll.Hari.StandardKept"
+       }
+      ]
      }
     }
    ]
   },
   {
    "id": "D02.Close",
-   "objective": "",
-   "saveAnchor": "D02.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D02.KalingaKingFalls"
+   "objective": "D02.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
    ],
+   "saveAnchor": "D02.End",
    "completions": [
     {
-     "id": "ended",
+     "id": "named_him",
      "next": "@end",
-     "writes": {}
+     "writes": {
+      "facts": [
+       "D02.Roll.Answered"
+      ],
+      "set": {
+       "D02.RollAnswer": "named"
+      }
+     }
+    },
+    {
+     "id": "gave_the_cloth",
+     "requires": {
+      "value": "D02.Banner",
+      "is": "carried_home"
+     },
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D02.Roll.Answered"
+      ],
+      "set": {
+       "D02.RollAnswer": "cloth"
+      }
+     }
+    },
+    {
+     "id": "silent",
+     "next": "@end",
+     "writes": {
+      "set": {
+       "D02.RollAnswer": "silent"
+      }
+     }
     }
    ]
   }

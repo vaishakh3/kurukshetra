@@ -15,6 +15,7 @@ const TINT = {
   child: ['man', 0.6, { Cast_Upper: 0xe8c468, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xa01818 }], dhruva: ['man', 0.95, { Cast_Upper: 0x8a6a2a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   mitra: ['man', 0.97, { Cast_Upper: 0x5a6a7a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x4a3a2a }], vasu: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc8a860, Cast_Wrap: 0xa01818 }],
   rival: ['soldier', 1.07, { Cast_Metal: 0x3a3a42, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x2a2a2a }], guard: ['soldier', 1.0, { Cast_Metal: 0xb08a4a, Cast_Lower: 0xb0623a, Cast_Wrap: 0x8a2a1a }],
+  hari: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc9a23a, Cast_Wrap: 0x6a1210 }], kanu: ['man', 0.72, { Cast_Upper: 0xc9a23a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x6a1210 }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
 };
 const INTENT_TEXT = ['Come alongside', 'Hold here', 'Take us around', 'Bring me back', 'Let me down'];
@@ -54,6 +55,7 @@ export class Game {
     mesh.castShadow = true; h.group.updateMatrixWorld(true); const b = h.rig.byName.hand_r.o; b.getWorldPosition(_a); h.model.add(mesh); mesh.position.copy(h.model.worldToLocal(_a)); mesh.position.y += m[3] / h.scale; mesh.rotation.z = -50 * Math.PI / 180; mesh.scale.setScalar(1 / h.scale); b.attach(mesh); return mesh;
   }
   resetStage() {
+    for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null;
     for (const id of Object.keys(this.cast)) this.despawn(id); for (const a of this.ambient) this.scene.remove(a.group); this.ambient = [];
     this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
     this.player.setPose('bow'); this.player.pitch = 0; this.player.dy = 0; this.bow.visible = true; this.ui.hideHud(); this.ui.setAsk(''); this.fresh = true; this.world.dustAmount = 0.3;

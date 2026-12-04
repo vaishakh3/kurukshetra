@@ -6,7 +6,9 @@ import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { loadAssets, POSES } from './actors.js';
 import { Game, CANCEL } from './game.js';
-import { beats } from './day01.js';
+import { beats as day01 } from './day01.js';
+import { beats as day02 } from './day02.js';
+const beats = { ...day01, ...day02 }, PLAYABLE = ['D01', 'D02'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -69,7 +71,8 @@ async function run() {
     while (id === game.runId) {
       const b = core.beat();
       if (b.finished) { await chapterEnd(); continue; }
-      if (b.chapter !== 'D01') { await outline(); return; }
+      if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
+      if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
       if (b.saveAnchor && game.lastAnchor !== b.saveAnchor) { game.lastAnchor = b.saveAnchor; const slot = await core.autosave(); if (!String(slot).startsWith('!')) ui.toast('Saved'); }
       game.skippable = !!b.skip && ['D01.Memory', 'D01.Teaching'].includes(b.beat); if (game.skippable) ui.toast(`${input.label('skip')} · skip this scene`, 5000);
       game.control = true; const wasFresh = game.fresh; await beats[b.beat](game, b); if (wasFresh && game.fresh && !['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false; else if (!['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false;
@@ -83,12 +86,18 @@ async function skipScene() {
 async function start(fresh) {
   game.cancelAll(); ui.closeMenu(); sound.start(); game.resetStage(); game.lastAnchor = null; await ui.fade(1, 0.6);
   if (fresh) { core.newGame('D01'); ui.fade(0, 2.5); run(); ui.title('Day One', t('D01.Title'), 'Kurukshetra, before the conches'); }
-  else { const b = core.beat(); game.lastAnchor = b.saveAnchor; if (b.chapter === 'D01' && b.beat !== 'D01.Roll' && b.beat !== 'D01.Crisis') ui.fade(0, 1.5); run(); }
+  else { const b = core.beat(); game.lastAnchor = b.saveAnchor; if (PLAYABLE.includes(b.chapter) && !['D01.Roll', 'D01.Crisis', 'D02.Close'].includes(b.beat)) { if (b.beat === 'D02.Open') game.titled = 'D02'; ui.fade(0, 1.5); } run(); }
 }
-function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids) core.complete(i); game.resetStage(); ui.closeMenu(); ui.fade(0, 0.3); sound.start(); run(); }
+function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids) { if (i === '@next') core.advance(); else core.complete(i); } game.resetStage(); ui.closeMenu(); ui.fade(0, 0.3); sound.start(); run(); }
 
 async function chapterEnd() {
   const s = core.state(); await core.autosave(); game.ui.hideHud();
+  if (s.chapterId === 'D02') {
+    const rows = Object.entries(s.roll || {}).filter(([, r]) => r.day === 2).map(([id, r]) => `<tr><td>${id[0].toUpperCase() + id.slice(1)}</td><td>${r.status}</td><td>${t(r.testimony || '')}</td></tr>`).join('');
+    const said = { named: 'You told Ila his name and how he fell.', cloth: 'You gave Ila the cloth and let it speak.', silent: 'You told Ila nothing.' }[s.values?.['D02.RollAnswer']] || '';
+    await new Promise(res => ui.menu('The roll, second evening', [{ html: `<table>${rows}<tr><td>The Kalinga king</td><td>fallen</td><td>By Bhima, fighting on foot</td></tr></table><p style="font-size:.9em">${said} ${s.values?.['D02.Reading'] === 'misled' ? 'You read a cloth before you read the hands under it.' : 'You found the left by its mend.'}</p>` }, { text: 'Continue to the third morning', run: res }], { note: 'What Ila wrote is what the campaign carries forward into Day 3.' }));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
   const rows = Object.entries(s.roll || {}).map(([id, r]) => `<tr><td>${id[0].toUpperCase() + id.slice(1)}</td><td>${r.status}</td><td>${t(r.testimony || '')}</td></tr>`).join('') || '<tr><td colspan="3">No names were added by your hand today.</td></tr>';
   const pr = s.promises?.['Promise.Bells'], prTxt = !pr || pr.state === 'None' ? 'No promise was made.' : `The question for Vasu: <b>${pr.state.toLowerCase()}</b>${pr.method ? ' (' + pr.method + ')' : ''}.`;
   await new Promise(res => ui.menu('The roll, first evening', [{ html: `<table>${rows}<tr><td>Uttara</td><td>fallen</td><td>Struck down by Shalya</td></tr><tr><td>Shveta</td><td>fallen</td><td>By Bhishma's hand</td></tr></table><p style="font-size:.9em">${prTxt}</p>` }, { text: 'Continue to the second morning', run: res }], { note: 'What Ila wrote is what the campaign carries forward into Day 2.' }));
@@ -96,11 +105,11 @@ async function chapterEnd() {
 }
 async function outline() {
   running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
-  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp');
-  ui.setObjective('The second morning', 'Day 1 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 1 complete · saved', 5000);
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Three', t('D03.Title'), 'The third morning');
+  ui.setObjective('The third morning', 'Day 2 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 2 complete · saved', 5000);
 }
 function outlineMenu() {
-  const ch = ['D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
+  const ch = ['D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
   ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
     { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
 }
@@ -114,10 +123,10 @@ function title() {
     { text: 'Continue', note: has ? 'From the most recent save' : 'No save yet', disabled: !has, run: () => { const st = core.load(''); if (st === 'Ok' || st === 'RecoveredFromBackup') { if (st !== 'Ok') ui.toast('The newest save was damaged; the backup was used.', 5000); start(false); } } },
     { text: 'New game', note: 'Day 1 · Between Two Armies', run: () => start(true) },
     { text: 'Load', run: () => savesMenu('load', title) }, { text: 'Settings and accessibility', run: () => settingsMenu(title) }, { text: 'About this build', run: () => about(title) },
-  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Day 1 is playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Day 1 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
+  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Days 1 and 2 are playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Days 1 and 2 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
 }
 function pauseMenu() {
-  const b = core.beat(), inD1 = b.chapter === 'D01' && !b.finished;
+  const b = core.beat(), inD1 = PLAYABLE.includes(b.chapter) && !b.finished;
   ui.menu('Paused', [
     { text: 'Resume', run: () => ui.closeMenu() },
     { text: 'Save', disabled: !inD1 || game.inExchange, note: inD1 ? 'Resumes from the start of this scene' : '', run: () => savesMenu('save', pauseMenu) }, { text: 'Load', run: () => savesMenu('load', pauseMenu) },

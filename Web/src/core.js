@@ -7,7 +7,7 @@ const extra = {
   'UI.Interim': 'Interim browser build · not the Unreal build',
   'Speaker.arjuna': 'Arjuna', 'Speaker.krishna': 'Krishna', 'Speaker.ila': 'Ila', 'Speaker.nakula': 'Nakula', 'Speaker.bhima': 'Bhima',
   'Speaker.yudhishthira': 'Yudhishthira', 'Speaker.bhishma': 'Bhishma', 'Speaker.child': 'Arjuna, as a boy', 'Speaker.dhruva': 'Dhruva',
-  'Speaker.mitra': 'Water-carrier', 'Speaker.rival': 'Kalinga captain', 'Speaker.vasu': 'Vasu',
+  'Speaker.mitra': 'Water-carrier', 'Speaker.rival': 'Kalinga captain', 'Speaker.vasu': 'Vasu', 'Speaker.kanu': 'Kanu', 'Speaker.hari': 'Hari',
 };
 export const lines = Object.fromEntries(d01.lines.map(l => [l.key, l]));
 export const t = k => en[k] ?? extra[k] ?? k;
