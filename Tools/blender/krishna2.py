@@ -31,7 +31,7 @@ old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code =
 a, b = code.index("def crown(bm):"), code.index("def feather_tex")
 code = code[:a] + code[b:]; code = code.replace("b0 = Vector((0.012, -0.128, hz + 0.150))", "b0 = Vector((0.012, -0.118, hz + 0.112))").replace("* 0.20; rt =", "* 0.135; rt =").replace("* 0.052", "* 0.036").replace("np.array([0.10, 0.30, 0.10])", "np.array([0.05, 0.14, 0.06])"); code = "\n".join(l for l in code.split("\n") if not l.startswith('K.trim(parts["Hair"]'))
 exec(code)
-H.skull_band(hb, rig, "Krishna_Crown", m_gold, elev=0.50, width=0.008, lift=0.012, dip=0.12)
+H.skull_band(hb, rig, "Krishna_Crown", m_gold, elev=0.50, width=0.008, lift=0.012, dip=0.12, crest="mukut", gem=H.pbr("Krishna_Stone", color=(0.45, 0.012, 0.03), rough=0.12))
 # replace the flat first-pass materials with worn ones
 swap = {"Krishna_Gold": H.worn(tex, "Krishna_Gold2", (0.62, 0.40, 0.12), rough=0.34, metal=1.0, seed=11, uv_scale=3, contrast=0.6),
         "Krishna_Leather": H.worn(tex, "Krishna_Leather2", (0.16, 0.08, 0.04), rough=0.6, seed=12, uv_scale=4)}

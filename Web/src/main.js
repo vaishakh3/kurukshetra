@@ -45,7 +45,7 @@ let game = null, running = false, atTitle = true;
 async function boot() {
   applyQuality(); ui.fade(1, 0); ui.card.style.display = 'flex'; ui.card.style.opacity = 1; ui.card.innerHTML = '<div class="a">Kurukshetra</div><div class="c" id="ld">Loading…</div>';
   try {
-    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'chariot_far', 'horse', 'man', 'soldier', 'elder', 'youth', 'bhima', 'yudhishthira', 'drona', 'rank', 'rank_near'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
+    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'chariot_far', 'horse', 'man', 'soldier', 'elder', 'youth', 'bhima', 'yudhishthira', 'drona', 'nakula', 'kripa', 'shalya', 'rank', 'rank_near'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
   } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
   game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, POSES, settings, start, title, jump, look, get composer() { return composer; } };
   renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();

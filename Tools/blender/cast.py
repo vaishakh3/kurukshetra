@@ -27,7 +27,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     if hair.startswith("braid"):   # centre-parted, combed down over the ears to a low knot at the nape, with a long tail down the back
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
-        hbd = H.HairBuilder(base, hd); nape = hd.c + np.array([0, hd.ry * 0.98, -hd.rz * 0.42], np.float32)
+        hbd = H.HairBuilder(base, hd); nape = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.12], np.float32)
         for root, nrm in hbd.roots(2200, hd.scalp): hbd.swept(root, nrm, nape, wave=0.002)
         hbd.coil(nape + np.array([0, 0.02, -0.005], np.float32), 0.034, 320, squash=(1.15, 0.8, 1.0))
         for root, nrm in hbd.roots(420, lambda p: (hd.scalp(p) > 0) * (p[:, 1] > hd.c[1] + hd.ry * 0.55) * (p[:, 2] < hd.c[2] - hd.rz * 0.1)): hbd.falling(root, nrm, 0.30 * (0.8 + rr() * 0.3), curl=0.004, out=0.002, back=0.006)
@@ -123,3 +123,6 @@ make("Youth", dict(gender=0.0, age=0.33, muscle=0.4, weight=0.4, height=0.4, pro
 make("Bhima", dict(gender=1.0, age=0.5, muscle=1.0, weight=0.7, height=0.72, proportions=0.8, race=race), {}, "middleage_asian_male", (0.26, 0.135, 0.078), "short04", (0.015, 0.012, 0.010), False, False)
 make("Yudhishthira", dict(gender=1.0, age=0.62, muscle=0.5, weight=0.4, height=0.56, proportions=0.8, race=race), {}, "middleage_asian_male", (0.31, 0.17, 0.10), "long01", (0.018, 0.014, 0.012), False, True)
 make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.34, 0.33, 0.31), True, True)
+make("Nakula", dict(gender=1.0, age=0.38, muscle=0.6, weight=0.38, height=0.55, proportions=0.9, race=race), {}, "young_asian_male", (0.33, 0.185, 0.11), "long01", (0.014, 0.011, 0.010), False, False)
+make("Kripa", dict(gender=1.0, age=0.78, muscle=0.5, weight=0.34, height=0.52, proportions=0.8, race=race), {}, "old_asian_male", (0.29, 0.16, 0.095), "short01", (0.20, 0.20, 0.19), True, True)
+make("Shalya", dict(gender=1.0, age=0.66, muscle=0.7, weight=0.62, height=0.6, proportions=0.8, race=race), {}, "middleage_asian_male", (0.27, 0.145, 0.085), "short04", (0.06, 0.055, 0.05), True, False)

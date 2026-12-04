@@ -95,7 +95,7 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     jaw = np.clip((hd.nose_z - 0.012 - z) / 0.02, 0, 1) * np.clip((z - (hd.chin_z - 0.035)) / 0.03, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.25 - y) / 0.03, 0, 1) * (hd.w > 0.3)
     side = np.clip((hd.nose_z + 0.03 - z) / 0.03, 0, 1) * np.clip((x - hd.rx * 0.72) / 0.012, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.2 - y) / 0.03, 0, 1) * np.clip((z - hd.chin_z) / 0.02, 0, 1) * (hd.w > 0.3)
     mb = blur(raster_vertex_mask(me, np.maximum(jaw, side * 0.8), n), 5)
-    sc = np.clip(hd.scalp(co, **scalp_args) / 0.10, 0, 1) * (hd.w > 0.5); ms = blur(raster_vertex_mask(me, sc, n), 4)
+    sc = np.clip(hd.scalp(co, **scalp_args) / 0.045, 0, 1) * (hd.w > 0.5); ms = blur(raster_vertex_mask(me, sc, n), 4)
     noise = rng.random((n, n)).astype(np.float32); dots = np.clip((blur(noise, 1) - 0.5) * 9 + 0.55, 0, 1)
     st = mb * (1 - lips) * stubble * (0.78 + 0.22 * dots)
     hc = np.array(hair_col, np.float32)
@@ -380,20 +380,60 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
     for p in m2.polygons: p.use_smooth = False
     print("SCALES", name, count); return ob
 
-def skull_band(hb, rig, name, material, elev=0.52, width=0.0055, lift=0.011, dip=0.10, plate=True):
-    """A circlet that follows the skull: lower at the forehead, rising toward the back."""
-    hd = hb.hd; vs, fs = [], []; n = 64
+def skull_band(hb, rig, name, material, elev=0.52, width=0.0055, lift=0.011, dip=0.10, plate=True, crest="leaf", gem=None):
+    """A worked circlet that follows the skull (lower at the forehead, rising toward the back): a band with rolled rims and a beaded centre line,
+    and at the brow a raised leaf (`crest="leaf"`) or a three-leaf mukut crest (`crest="mukut"`) set with a stone."""
+    hd = hb.hd; vs, fs, gf = [], [], []; n = 128; t = 0.0028
+    def frame(a, extra=0.0):
+        e = elev + dip * (1 - math.cos(a)) / 2 - dip / 2; d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)], np.float32)
+        p, nrm = hb.on_skull(hd.c + d * np.array([hd.rx, hd.ry, hd.rz]) * 1.3, lift + extra); up = np.array([0, 0, 1.0], np.float32) - nrm * nrm[2]; up /= max(np.linalg.norm(up), 1e-6)
+        return np.array(p, np.float32), np.array(nrm, np.float32), up
+    prof = [(-1, -0.3), (-1, 1), (-0.74, 1), (-0.62, 0.42), (-0.3, 0.7), (0, 0.8), (0.3, 0.7), (0.62, 0.42), (0.74, 1), (1, 1), (1, -0.3)]; m = len(prof)
     for i in range(n + 1):
-        a = i / n * 2 * math.pi; e = elev + dip * (1 - math.cos(a)) / 2 - dip / 2; d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)], np.float32)
-        p, nrm = hb.on_skull(hd.c + d * np.array([hd.rx, hd.ry, hd.rz]) * 1.3, lift); up = np.array([0, 0, 1.0], np.float32) - nrm * nrm[2]; up /= max(np.linalg.norm(up), 1e-6)
-        vs += [tuple(p - up * width), tuple(p + up * width)]
-        if i: fs.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
+        p, nrm, up = frame(i / n * 2 * math.pi)
+        for (v, o) in prof: vs.append(tuple(p + up * width * v + nrm * t * o))
+        if i:
+            for k in range(m): a, b = (i - 1) * m + k, (i - 1) * m + (k + 1) % m; fs.append((a, b, b + m, a + m))
+    def ball(c, r, sq=(1, 1, 1), ax=None, into=None, lat=5, lon=8):
+        b = len(vs); X, Y, Z = ax if ax else (np.array([1, 0, 0.]), np.array([0, 1, 0.]), np.array([0, 0, 1.])); into = fs if into is None else into
+        for la in range(lat + 1):
+            th = math.pi * la / lat
+            for lo in range(lon): ph = 2 * math.pi * lo / lon; vs.append(tuple(c + r * (X * math.sin(th) * math.cos(ph) * sq[0] + Y * math.sin(th) * math.sin(ph) * sq[1] + Z * math.cos(th) * sq[2])))
+        for la in range(lat):
+            for lo in range(lon): a0 = b + la * lon + lo; a1 = b + la * lon + (lo + 1) % lon; into.append((a0, a1, a1 + lon, a0 + lon))
+    for i in range(0, n, 3):
+        a = i / n * 2 * math.pi
+        if plate and min(a, 2 * math.pi - a) < 0.12: continue
+        p, nrm, up = frame(a); ball(p + nrm * t * 0.95, width * 0.36)
+    def leaf(a, H, W, lean=0.0, splay=0.0, stone=0.0):
+        p, nrm, up = frame(a, 0.0015); right = np.cross(up, nrm); right /= np.linalg.norm(right); upv = up + nrm * lean + right * splay; upv /= np.linalg.norm(upv); p = p - up * width * 1.25
+        S, U = 14, 8; b = len(vs)
+        for side in (1, -1):
+            for si in range(S + 1):
+                sv = si / S; hw = W * (math.sin(math.pi * min(1, sv * 1.25) ** 0.8) * 0.55 + 0.45 * 4 * sv * (1 - sv)) * (1 - sv ** 3) ** 0.5 if sv < 1 else 0.0
+                for ui in range(U + 1):
+                    u = ui / U * 2 - 1; rib = 0.0016 * math.exp(-(u * 3.2) ** 2) + 0.0009 * math.exp(-((abs(u) - 0.86) * 9) ** 2)
+                    dome = 0.004 * (1 - u * u) * math.sin(math.pi * sv) ** 0.6 + rib
+                    vs.append(tuple(p + right * u * hw + upv * sv * H + nrm * (dome if side > 0 else -0.0012)))
+            o = b if side > 0 else b + (S + 1) * (U + 1)
+            for si in range(S):
+                for ui in range(U):
+                    q = (o + si * (U + 1) + ui, o + si * (U + 1) + ui + 1, o + (si + 1) * (U + 1) + ui + 1, o + (si + 1) * (U + 1) + ui); fs.append(q if side > 0 else q[::-1])
+        if stone: ball(p + upv * H * 0.36 + nrm * 0.005, stone, sq=(0.8, 0.55, 1.25), ax=(right, nrm, upv), into=gf if gem else fs, lat=6, lon=10); ball(p + upv * H * 0.36 + nrm * 0.0042, stone * 1.28, sq=(0.86, 0.3, 1.26), ax=(right, nrm, upv), lat=5, lon=10)
+        return p, nrm, upv, right
     if plate:
-        p, nrm = hb.on_skull(hd.c + np.array([0, -hd.ry * 1.3, hd.rz * math.sin(elev - dip / 2) * 1.3], np.float32), lift + 0.002); b = len(vs)
-        for o in ((-0.012, 0), (0, -0.014), (0.012, 0), (0, 0.022)): vs.append((p[0] + o[0], p[1], p[2] + o[1]))
-        fs.append((b, b + 1, b + 2, b + 3))
-    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.materials.append(material); ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
-    ob.vertex_groups.new(name="head").add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig; sol = ob.modifiers.new("Solid", "SOLIDIFY"); sol.thickness = 0.002; return ob
+        if crest == "mukut":
+            leaf(0.0, 0.074, 0.021, lean=-0.10, stone=0.0062); leaf(0.30, 0.046, 0.014, lean=-0.06, splay=0.22, stone=0.0034); leaf(-0.30, 0.046, 0.014, lean=-0.06, splay=-0.22, stone=0.0034)
+            leaf(0.56, 0.030, 0.010, lean=-0.04, splay=0.3); leaf(-0.56, 0.030, 0.010, lean=-0.04, splay=-0.3)
+        else:
+            leaf(0.0, 0.040, 0.0135, lean=-0.06, stone=0.0042); leaf(0.26, 0.022, 0.008, lean=-0.03, splay=0.25); leaf(-0.26, 0.022, 0.008, lean=-0.03, splay=-0.25)
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs + gf); me.materials.append(material)
+    if gem and gf:
+        me.materials.append(gem)
+        for pl in me.polygons[len(fs):]: pl.material_index = 1
+    for pl in me.polygons: pl.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
+    ob.vertex_groups.new(name="head").add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig; return ob
 
 def ensure_uvs(scale=6.0):
     """Garment shells have no UVs; give every such mesh a cylindrical layout so tiling textures and normal maps work."""

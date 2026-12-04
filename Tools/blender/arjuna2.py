@@ -43,7 +43,7 @@ code = "\n".join(l for l in code.split("\n") if not l.strip().startswith(tuple(d
 exec(code)
 vf = vest_field(zp - 0.075, 0.012)
 H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp - 0.09, zn - 0.03, axis_y=B["spine_02"].head_local.y)
-H.skull_band(hairb, rig, "Arjuna_Browband", m_bronze)
+H.skull_band(hairb, rig, "Arjuna_Browband", m_bronze, gem=H.pbr("Arjuna_Stone", color=(0.02, 0.10, 0.22), rough=0.15))
 H.ensure_uvs()
 K.strip_helpers(base, hidden=lambda co: vf(co) > 0.035 and abs(co.x) < sx - 0.05)
 

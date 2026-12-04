@@ -16,13 +16,26 @@ export async function loadAssets(names, onProgress) {
   for (const s of Object.values(cache)) s.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; let m = o.material; const nm = m.name || ''; if (m.map) m.map.anisotropy = 8;
     if (/hair|long01|short0|braid|ponytail|eyebrow|eyelash|feather/i.test(nm)) { m.transparent = false; m.alphaTest = /eyelash/i.test(nm) ? 0.55 : 0.12; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide; m.roughness = Math.max(m.roughness, 0.45); m.metalness = 0; if ('anisotropy' in m) m.anisotropy = 0;  if (/ManeHair/.test(nm) && m.map?.image) { m.map = bleed(m.map, [200, 192, 176]); o.receiveShadow = false; m.alphaTest = 0.3; } }
-    else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.45, 0.16, 0.09); p.specularIntensity = 0.4; if (p.normalMap) p.normalScale.set(0.6, 0.6); o.material = p; }
+    else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.45, 0.16, 0.09); p.specularIntensity = 0.4; if (p.normalMap) p.normalScale.set(0.9, 0.9); p.roughness *= 0.86; skinScatter(p, /krishna/i.test(nm) ? [0.35, 0.42, 1.0] : [1.0, 0.30, 0.16]); o.material = p; }
     else if (/^Chariot_(CarvedWood|Wood)|Quiver|BowWood/.test(nm)) { DET.w ||= wood(); if (!m.normalMap) { m.normalMap = DET.w.normalMap; m.normalScale.set(0.8, 0.8); } if (/Carved/.test(nm)) m.color.setRGB(0.5, 0.42, 0.36); m.roughness = 0.62; m.envMapIntensity = 0.7; }
     else if (/Horse_Coat/.test(nm)) { DET.h ||= hairCoat(); m.color.setRGB(0.86, 0.86, 0.86); m.normalMap = DET.h; m.normalScale.set(0.06, 0.06); m.roughness = 0.5; m.metalness = 0; }
     else if (/Bronze|Gold|Metal/.test(nm) && !m.roughnessMap) { DET.m ||= metalWear(); m.roughnessMap = DET.m; m.metalnessMap = null; m.roughness = Math.min(1, m.roughness * 1.25); m.metalness = 1; m.envMapIntensity = 1.5; }
     else if (m.transparent) { m.transparent = false; m.alphaTest = 0.35; m.depthWrite = true; m.side = THREE.DoubleSide; }
   });
   for (const s of Object.values(cache)) mergeSkinned(s);
+}
+// Skin is not chalk: light that enters near the shadow line comes back out warm, and the grazing edge picks up the sky.
+function skinScatter(m, tint) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uScatter = { value: new THREE.Color(...tint) };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uScatter;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+      { float ndl = dot(normal, directionalLights[0].direction); float band = smoothstep(-0.5, 0.1, ndl) * (1.0 - smoothstep(0.05, 0.6, ndl));
+        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * uScatter * band * 0.20;
+        float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * rim * 0.22 * smoothstep(-0.3, 0.6, normal.y); }
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'skin' + tint.join();
 }
 // Draw calls, not triangles, are what the browser pays for: fold every skinned mesh that shares a material and a skeleton into one.
 function mergeSkinned(root) {
