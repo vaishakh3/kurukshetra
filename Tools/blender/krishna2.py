@@ -27,7 +27,7 @@ hb.group(0.0048, cols=(0, 1, 2), taper=0.7)
 def lock(root): k = int((math.atan2(root[0] - hd.c[0], root[1] - hd.c[1]) + 3.2) * 4.6); return k * 2.399 + (rr() - 0.5) * 0.35, ((k * 7919) % 13) / 13.0
 for root, nrm in hb.roots(3400, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 0.8)): ph, u = lock(root); hb.falling(root, nrm, 0.14 + u * 0.05 + rr() * 0.02, curl=0.017, freq=62, out=0.012, back=0.004, ph=ph)
 for root, nrm in hb.roots(1900, lambda p: (hd.scalp(p) > 0.05) & (hd.polar(p)[0] > 1.5)): ph, u = lock(root); hb.falling(root, nrm, 0.19 + u * 0.05 + rr() * 0.02, curl=0.020, freq=56, out=0.016, back=0.008, ph=ph)
-H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0)
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.55)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]
