@@ -1,11 +1,13 @@
 import { t } from './core.js';
+// Names as they are written in Devanagari, set beside the Latin in the speaker line.
+const DEVA = { Arjuna: 'अर्जुन', Krishna: 'कृष्ण', Bhishma: 'भीष्म', Drona: 'द्रोण', Kripa: 'कृप', Shalya: 'शल्य', Yudhishthira: 'युधिष्ठिर', Bhima: 'भीम', Ila: 'इला', Dhruva: 'ध्रुव', Mitra: 'मित्र', Vasu: 'वसु', Nakula: 'नकुल' }, NUM = '१२३४५६७८९';
 const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
 export class UI {
   constructor(root, input, sound, settings) {
     this.root = root; this.input = input; this.sound = sound; this.s = settings;
     this.banner = root.appendChild(el('banner', t('UI.Interim')));
     this.objective = root.appendChild(el('objective'));
-    this.reticle = root.appendChild(el('reticle', '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(244,234,216,.35)" stroke-width="1.5"/><circle class="ring" cx="32" cy="32" r="26" fill="none" stroke="#e3c27a" stroke-width="3" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="1.6" fill="#f4ead8"/></svg><div class="lbl"></div>'));
+    this.reticle = root.appendChild(el('reticle', '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(246,233,207,.4)" stroke-width="1.5"/><circle class="ring" cx="32" cy="32" r="26" fill="none" stroke="#f0c463" stroke-width="3" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="1.6" fill="#f4ead8"/></svg><div class="lbl"></div>'));
     this.ex = root.appendChild(el('ex', '<div class="cue"></div><div class="act"></div><div class="bar"><i></i></div><div class="pips"></div><div class="still"></div>'));
     this.ask = root.appendChild(el('ask')); this.prompt = root.appendChild(el('prompt'));
     this.sub = root.appendChild(el('sub')); this.choices = root.appendChild(el('choices'));
@@ -18,7 +20,7 @@ export class UI {
   setObjective(o, h) { this.objective.innerHTML = (o ? `<div class="o">${o}</div>` : '') + (h ? `<div class="h">${h}</div>` : ''); }
   setPrompt(action, text) { if (!text) { this.prompt.style.display = 'none'; return; } this.prompt.style.display = ''; const h = `<kbd>${this.input.label(action)}</kbd>${text}`; if (this.prompt.innerHTML !== h) this.prompt.innerHTML = h; }
   showSub(who, text, src, adv) {
-    this.sub.style.display = ''; this.sub.innerHTML = (who ? `<div class="who">${who}</div>` : '') + `<div class="txt">${text}</div>` + (src ? `<div class="src">${src}</div>` : '') + (adv ? `<div class="adv">${adv}</div>` : '');
+    this.sub.style.display = ''; this.sub.innerHTML = (who ? `<div class="who">${DEVA[who] ? `<b lang="sa">${DEVA[who]}</b>` : ''}<span>${who}</span></div>` : '') + `<div class="txt">${text}</div>` + (src ? `<div class="src">${src}</div>` : '') + (adv ? `<div class="adv">${adv}</div>` : '');
   }
   hideSub() { this.sub.style.display = 'none'; }
   setReticle(on, label = '', dwell = 0, known = false) {
@@ -44,7 +46,7 @@ export class UI {
   choose(question, options, isCancelled) {
     return new Promise((resolve, reject) => {
       let sel = 0; const c = this.choices; c.style.display = 'flex';
-      c.innerHTML = (question ? `<div class="q">${question}</div>` : '') + options.map((o, i) => `<button data-i="${i}"><span class="n">${i + 1}</span>${o.text}${o.note ? `<small>${o.note}</small>` : ''}</button>`).join('');
+      c.innerHTML = (question ? `<div class="q">${question}</div>` : '') + options.map((o, i) => `<button data-i="${i}"><span class="n" title="${i + 1}">${NUM[i] || i + 1}</span>${o.text}${o.note ? `<small>${o.note}</small>` : ''}</button>`).join('');
       const bs = [...c.querySelectorAll('button')]; const paint = () => bs.forEach((b, i) => b.classList.toggle('sel', i === sel)); paint();
       const done = i => { cancelAnimationFrame(raf); c.style.display = 'none'; this.sound.ui(); resolve(options[i].id); };
       bs.forEach((b, i) => { b.onclick = () => done(i); b.onmouseenter = () => { sel = i; paint(); }; });

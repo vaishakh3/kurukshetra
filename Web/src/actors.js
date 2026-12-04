@@ -173,7 +173,7 @@ export class Chariot {
   stop() { this.path = null; }
   // Thin the standard out as the camera closes on it, so it never stands as a bar across the riders.
   ghostStaff(cam) {
-    if (!this.staff) return; const p = _sv.set(-0.62, 0, -0.92).applyMatrix4(this.group.matrixWorld), d = Math.hypot(cam.x - p.x, cam.z - p.z), k = Math.max(0, Math.min(1, (d - 3.2) / 3.5));
+    if (!this.staff) return; const p = _sv.set(-0.62, 0, -0.92).applyMatrix4(this.group.matrixWorld), d = Math.hypot(cam.x - p.x, cam.z - p.z), k = Math.max(0, Math.min(1, (d - 4.6) / 1.4));
     if (k === this._sk) return; this._sk = k;
     for (const o of this.staff) { if (!o.userData.own) { o.material = o.material.clone(); o.material.alphaHash = true; o.userData.own = true; } o.material.opacity = k; o.visible = k > 0.02; o.castShadow = k > 0.5; }
   }

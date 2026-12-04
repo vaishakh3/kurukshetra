@@ -50,3 +50,7 @@
 - Export gotcha: MPFB hair/eyes/brows are children of the body, not the rig; `export_glb` uses `children_recursive`.
 - Route smoke test: `node Web/tests/autoplay.mjs <outDir> "<choice indexes>" 3 "" [miss]` drives the running build through Day 1 via Chrome CDP (port 29229) with synthetic input and screenshots each beat. Needs playwright-core (installed in `~/tools/pw`). Three routes verified reaching D02 with 0 console errors: grove+entrust, channel+no promise, and all encounter inputs missed.
 - Dev hook: `__kuru.jump([...completion ids])` starts at any beat. 60 fps on the T4 (about 1.5 M triangles in the field).
+
+## Interface type and style (browser build)
+The interface is drawn as a palm-leaf pothi: leaf-coloured folios with ruled sindoor margins, lamp-black ink, gold leaf, Devanagari names beside the Latin and Devanagari numerals on choices. All of it is CSS in `Web/src/style.css`; no image assets.
+Bundled fonts (SIL Open Font License 1.1, shipped in the build, no network at run time): Eczar (Rosetta Type Foundry), Rozha One (Indian Type Foundry), Tiro Devanagari Sanskrit (Tiro Typeworks), installed from the `@fontsource/*` npm packages.
