@@ -4,21 +4,17 @@ import bpy, bmesh, sys, os, math, glob
 import numpy as np
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(__file__))
-import kuru_human as K, hero_lib as H
+import kuru_human as K, hero_lib as H, faces
 
 out = sys.argv[sys.argv.index("--") + 1]; tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-base, rig, parts = K.build_human(
-    "Krishna",
-    macro=dict(gender=1.0, age=0.44, muscle=0.66, weight=0.42, height=0.58, proportions=0.9, race={"asian": 0.36, "caucasian": 0.48, "african": 0.16}),
-    targets={"head-oval": 0.5, "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3, "chin-bones-decr": 0.15, "nose-scale-vert-incr": 0.2, "nose-width2-decr": 0.3,
-             "l-eye-scale-incr": 0.2, "r-eye-scale-incr": 0.2, "mouth-angles-up": 0.35, "mouth-cupidsbow-incr": 0.3, "mouth-lowerlip-volume-incr": 0.2,
-             "eyebrows-angle-up": 0.1, "l-eye-corner2-up": 0.15, "r-eye-corner2-up": 0.15},
-    skin="young_asian_male", tint=(0.115, 0.135, 0.21), tex_dir=tex, hair="short01", hair_tint=(0.012, 0.010, 0.012))
+F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) lives in faces.py
+base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="short01", hair_tint=(0.012, 0.010, 0.012))
 bpy.data.objects.remove(parts["Hair"])
 hd = H.Head(base, rig)
-src = glob.glob(os.path.join(K.USER, "skins", "young_asian_male", "*.png"))[0]
-d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=(0.105, 0.135, 0.20), stubble=0.0)
+src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna")
+d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
+                        paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
 # hair: parted and swept back over the crown, then falling in loose curls to the shoulders
 hm = H.hair_material("Krishna_Hair", H.hair_texture(os.path.join(tex, "Krishna_Hair.png"), "Krishna_Hair", col=(0.012, 0.010, 0.012)))

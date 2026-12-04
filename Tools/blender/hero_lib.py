@@ -75,14 +75,21 @@ class Head:
         line = np.where(t < 0.42, front + (side - front) * (t / 0.42) ** 1.6, side + (back - side) * ((t - 0.42) / 0.58) ** 0.8)
         return el - line
 
-def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}):
+def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""
-    src = s2l(load_rgb(src_path)); me = base.data; n = src.shape[0]
+    src = s2l(load_rgb(src_path)); me = base.data
+    if up > 1: src = blur(np.repeat(np.repeat(src, up, 0), up, 1), 1)          # room for hair-fine marks
+    n = src.shape[0]
     lum = src.mean(2); skin_px = lum > 0.03; mean = np.array([np.median(src[..., i][skin_px]) for i in range(3)])
     lin = src / mean * np.array(target, np.float32)
     lin = np.clip(lin + (lin - blur(lin, 6)) * 0.6, 0, 1)                       # micro-contrast
     red = src[..., 0] / np.maximum(src[..., 1], 1e-3) / (mean[0] / mean[1]); lips = np.clip((blur(red, 2) - 1.22) * 4, 0, 1)
+    try:
+        mc = (hd.co[load_target_verts("mouthSmileLeft", 6)].mean(0) + hd.co[load_target_verts("mouthSmileRight", 6)].mean(0)) / 2
+        lips = lips * np.clip(blur(raster_vertex_mask(me, np.clip(1.6 - np.linalg.norm(hd.co - mc, axis=1) / 0.03, 0, 1) * (hd.w > 0.3), n), 3), 0, 1)
+    except OSError: pass
+    if chroma < 1: lin = lin.mean(2, keepdims=True) * np.array(target, np.float32) / np.mean(target) * (1 - chroma) + lin * chroma   # keep the pores, drop the photograph's flush
     co = hd.co; z = co[:, 2]; x = np.abs(co[:, 0]); y = co[:, 1]
     # beard zone: below the nose, forward of the ear, excluding the neck far below the jaw
     jaw = np.clip((hd.nose_z - 0.012 - z) / 0.02, 0, 1) * np.clip((z - (hd.chin_z - 0.035)) / 0.03, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.25 - y) / 0.03, 0, 1) * (hd.w > 0.3)
@@ -94,13 +101,100 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     hc = np.array(hair_col, np.float32)
     lin = lin * (1 - st[..., None]) + (hc * 2.2 + lin * 0.10) * st[..., None]
     lin = lin * (1 - ms[..., None]) + hc * 1.3 * ms[..., None]
-    lipc = lin.mean(2, keepdims=True) * np.array([1.25, 0.80, 0.72], np.float32) * 0.8; lin = lin * (1 - lips[..., None] * 0.75) + lipc * lips[..., None] * 0.75
+    lipc = lin.mean(2, keepdims=True) * np.array(lip_tint, np.float32) * 0.8; lin = lin * (1 - lips[..., None] * lip_mix) + lipc * lips[..., None] * lip_mix
+    if paint: lin = paint(lin, lips)
     d = save_img(name + "_Skin_D", l2s(lin), os.path.join(tex_dir, name + "_Skin_D.png"))
     hp = lum - blur(lum, 3); height = hp * 1.3 + (blur(noise, 1) - 0.5) * 0.025 + st * (dots - 0.5) * 0.25
     nm = save_img(name + "_Skin_N", K.height_to_normal(height, 2.2), os.path.join(tex_dir, name + "_Skin_N.png"), "Non-Color")
     rough = np.clip(0.56 - (lum / np.median(lum[skin_px]) - 1) * 0.12 + st * 0.2 + ms * 0.3 - lips * 0.06, 0.3, 0.95)
     r = save_img(name + "_Skin_R", np.dstack([rough] * 3), os.path.join(tex_dir, name + "_Skin_R.png"), "Non-Color")
     return d, nm, r
+
+# ---------------------------------------------------------------- face painting
+def load_target_verts(name, top=12):
+    """Indices of the vertices a face-unit target moves most (used as facial landmarks)."""
+    rows = [l.split() for l in open(os.path.join(K.USER, "targets", "faceunits", name + ".target")) if l.strip() and not l.startswith("#")]
+    rows.sort(key=lambda r: -(float(r[1]) ** 2 + float(r[2]) ** 2 + float(r[3]) ** 2)); return [int(r[0]) for r in rows[:top]]
+
+class Patch:
+    """A locally flat piece of the face: maps (x, z) offsets in metres about `centre` to pixels of the skin texture, so marks can be drawn at true size."""
+    def __init__(self, base, hd, centre, radius, n):
+        me = base.data; uvl = me.uv_layers.active.data; vu = np.zeros((len(me.vertices), 2), np.float32)
+        for l in me.loops: vu[l.vertex_index] = uvl[l.index].uv[:]
+        c = np.array(centre, np.float32); d = hd.co - c; near = (np.linalg.norm(d, axis=1) < radius) & (hd.w > 0.3)
+        nrm = np.array([v.normal[:] for v in me.vertices], np.float32); near &= (nrm[:, 1] < -0.25) & (np.abs(d[:, 1]) < radius * 0.6)
+        A = np.c_[d[near][:, 0], d[near][:, 2], np.ones(near.sum())]; B = vu[near] * n; keep = np.ones(len(A), bool)
+        for _ in range(6):      # drop vertices whose UVs lie on another island (inner lids, mouth interior)
+            sol, *_ = np.linalg.lstsq(A[keep], B[keep], rcond=None); res = np.linalg.norm(A @ sol - B, axis=1); keep = res < max(6.0, 2.5 * np.median(res[keep]))
+        self.M = sol[:2].T; self.t = sol[2]; self.Mi = np.linalg.inv(self.M); self.n = n; self.r = radius
+    def paint(self, lin, fn, colour, keep=None):
+        """fn(x, z) -> coverage 0..1 over the patch; blends `colour` (linear rgb, or a function of the pixels beneath) into lin."""
+        ext = int(np.abs(self.M).sum(1).max() * self.r) + 2; n = self.n
+        x0, y0 = np.clip((self.t - ext).astype(int), 0, n - 1); x1, y1 = np.clip((self.t + ext).astype(int), 0, n - 1)
+        px, py = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5); q = np.stack([px - self.t[0], py - self.t[1]], -1) @ self.Mi.T
+        a = np.clip(fn(q[..., 0], q[..., 1]), 0, 1) * (np.hypot(q[..., 0], q[..., 1]) < self.r)
+        if keep is not None: a = a * keep[n - 1 - y1:n - y0][::-1][:, x0:x1 + 1] if False else a * keep[y0:y1 + 1, x0:x1 + 1]
+        sub = lin[y0:y1 + 1, x0:x1 + 1]; col = colour(sub) if callable(colour) else np.array(colour, np.float32)
+        lin[y0:y1 + 1, x0:x1 + 1] = sub * (1 - a[..., None]) + col * a[..., None]
+        return a
+
+def hairs(x, z, slope, freq=2600.0, seed=0.0):
+    """Fine combed strokes for painted brows and moustache."""
+    u = x * slope + z; return 0.84 + 0.16 * np.sin(u * freq + seed)
+
+def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None, hair_col=(0.012, 0.010, 0.009), brow_arch=0.0035, brow_thick=0.0052, tilak_size=1.0):
+    """Returns paint(lin, lips) for grade_skin: brows drawn hair by hair, kohl along the lash line, a moustache and a tilak."""
+    co = hd.co; hc = np.array(hair_col, np.float32)
+    bro = np.array([base.matrix_world.inverted() @ parts["Eyebrows"].matrix_world @ v.co for v in parts["Eyebrows"].data.vertices], np.float32)
+    lash = np.array([base.matrix_world.inverted() @ parts["Eyelashes"].matrix_world @ v.co for v in parts["Eyelashes"].data.vertices], np.float32)
+    cl, cr = co[load_target_verts("mouthSmileLeft", 6)].mean(0), co[load_target_verts("mouthSmileRight", 6)].mean(0); mouth = (cl + cr) / 2; mw = abs(cl[0] - cr[0]) / 2
+    def paint(lin, lips):
+        ink = lambda sub: hc * 1.6 + sub * 0.06
+        if brow > 0:
+            for sgn in (1, -1):
+                b = bro[bro[:, 0] * sgn > 0]; xi, xo = np.abs(b[:, 0]).min(), np.abs(b[:, 0]).max(); L = xo - xi + 0.006; zc = np.median(b[:, 2]); c = (sgn * (xi + xo) / 2, b[:, 1].mean(), zc)
+                def f(x, z, sgn=sgn, xi=xi, L=L, cx=(xi + xo) / 2):
+                    s = np.clip((np.abs(x + sgn * cx) - xi + 0.004) / L, 0, 1); zz = z - (brow_arch * np.sin(np.pi * s ** 0.85) - 0.0022 * s ** 3 - 0.001)
+                    th = brow_thick * (0.55 + 0.45 * np.clip(s / 0.12, 0, 1)) * (1 - 0.72 * s ** 1.7)
+                    body = np.clip((th - np.abs(zz)) / 0.0016, 0, 1) * np.clip(s / 0.04, 0, 1) * np.clip((1 - s) / 0.05, 0, 1)
+                    return body * hairs(x * sgn, z, 0.9 - 1.9 * s, seed=sgn) * brow
+                Patch(base, hd, c, 0.034, n).paint(lin, f, ink)
+        if kohl > 0:
+            from mathutils import kdtree
+            kd = kdtree.KDTree(len(lash)); [kd.insert(p, i) for i, p in enumerate(lash)]; kd.balance()
+            near = np.array([max(0.0, 1 - kd.find(p)[2] / 0.0042) if hd.w[i] > 0.3 else 0.0 for i, p in enumerate(co)], np.float32)
+            k = blur(raster_vertex_mask(base.data, near, n), 2) * kohl; lin[:] = lin * (1 - k[..., None]) + np.array([0.006, 0.005, 0.006], np.float32) * k[..., None]
+        if moustache > 0:
+            lo, hi = mouth[2] + 0.0068, hd.nose_z - 0.0075; c0 = (0.0, mouth[1], (lo + hi) / 2)
+            def f(x, z):
+                s = np.abs(x) / (mw * 1.3); droop = 0.014 * s ** 2.2; mid = (lo + hi) / 2 - droop - c0[2]; th = (hi - lo) / 2 * (1.5 - 0.7 * s ** 1.5)
+                return np.clip((th - np.abs(z - mid)) / 0.0018, 0, 1) * np.clip((1 - s) / 0.10, 0, 1) * np.clip(np.abs(x) / 0.0015, 0.3, 1) * 0.93 * moustache
+            Patch(base, hd, c0, 0.05, n).paint(lin, f, ink)
+        if tilak:
+            bz = np.median(bro[:, 2]); by = co[(np.abs(co[:, 0]) < 0.006) & (np.abs(co[:, 2] - bz - 0.02) < 0.006) & (hd.w > 0.3)][:, 1].min(); c = (0.0, by, bz + 0.016 * tilak_size + 0.002); P = Patch(base, hd, c, 0.036, n); _p = P.paint; P.paint = lambda lin, fn, col: _p(lin, lambda x, z: fn(x / tilak_size, z / tilak_size), col)
+            sind = np.array([0.42, 0.012, 0.008], np.float32); chandan = np.array([0.62, 0.50, 0.30], np.float32); e = lambda v, w=0.0009: np.clip(v / w, 0, 1)
+            if tilak == "flame":      # a single upward stroke of sindoor, broad at the root and drawn to a point
+                P.paint(lin, lambda x, z: e(0.0034 * (1 - np.clip((z + 0.008) / 0.027, 0, 1) ** 1.5) * e(z + 0.0085, 0.002) - np.abs(x)) * (z < 0.019) * 0.92, sind)
+            elif tilak == "urdhva":   # two sandal-paste lines rising from the bridge with a red flame between them
+                P.paint(lin, lambda x, z: e(0.0012 - np.abs(np.abs(x) - (0.0022 + 0.0042 * np.clip((z + 0.012) / 0.03, 0, 1) ** 0.7))) * (z > -0.0125) * (z < 0.020) * 0.9
+                        + e(0.0034 - np.hypot(x, (z + 0.0125) * 1.3)) * 0.9, chandan)
+                P.paint(lin, lambda x, z: e(0.0016 * (1 - np.clip((z + 0.006) / 0.022, 0, 1) ** 2) - np.abs(x)) * (z > -0.006) * (z < 0.016) * 0.9, sind)
+        return lin
+    return paint
+
+def eye_grade(eyes, tex_dir, name, iris=(0.13, 0.05, 0.018), sclera=(0.70, 0.62, 0.55)):
+    """Near-black brown irises with a dark limbal ring, and whites that are not paper white."""
+    for slot in eyes.material_slots:
+        for nd in slot.material.node_tree.nodes:
+            if nd.type != "TEX_IMAGE" or not nd.image: continue
+            w, h = nd.image.size; px = np.empty(w * h * 4, np.float32); nd.image.pixels.foreach_get(px); px = px.reshape(h, w, 4); lin = s2l(px[..., :3])
+            mx, mn = lin.max(2), lin.min(2); sat = (mx - mn) / np.maximum(mx, 1e-3); lum = lin.mean(2)
+            k = np.clip((sat - 0.25) / 0.2, 0, 1)[..., None] * np.clip(lum / 0.02, 0, 1)[..., None] * (lin[..., 0] > lin[..., 2])[..., None]; keepc = (lin[..., 2] >= lin[..., 0])[..., None] * (sat > 0.1)[..., None]; orig = lin.copy()
+            ir = np.clip(lum / max(1e-3, np.percentile(lum[sat > 0.4], 85)), 0, 1.4)[..., None] ** 1.4 * np.array(iris, np.float32)
+            lin = (lin * np.array(sclera, np.float32)) * (1 - k) + ir * k
+            lin = np.where(keepc, orig, lin)      # the cornea swatch stays as authored
+            img = bpy.data.images.new(name + "_Eye", w, h, alpha=True); px[..., :3] = l2s(np.clip(lin, 0, 1)); img.pixels.foreach_set(px.ravel())
+            img.filepath_raw = os.path.join(tex_dir, name + "_Eye.png"); img.file_format = "PNG"; img.save(); nd.image = img
 
 def skin_material(base, d, nm, r, sss=0.012):
     mat = base.material_slots[0].material; nt = mat.node_tree; nt.nodes.clear()

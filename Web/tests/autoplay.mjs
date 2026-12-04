@@ -18,7 +18,7 @@ if (process.argv[6]) await page.evaluate('window.__miss = true'); await page.eva
       const beat = core.beat(); if (beat.beat !== lastBeat) { lastBeat = beat.beat; K.log.push(beat.chapter + ':' + beat.beat + (beat.finished ? ':finished' : '')); }
       const vis = e => e && e.style.display !== 'none'; const ui = g.ui;
       if (ui.menuEl) { const bs = [...ui.menuEl.querySelectorAll('button')]; const c = bs.find(x => /Continue to/.test(x.textContent)); if (c) c.click(); return; }
-      if (vis(ui.choices)) { const bs = ui.choices.querySelectorAll('button'); const i = Math.min(bs.length - 1, ch[ci] ?? 0); K.log.push('choice ' + ci + ' -> ' + bs[i].textContent.slice(0, 50)); ci++; bs[i].click(); return; }
+      if (vis(ui.choices)) { if (K.choiceSeen !== ci) { K.choiceSeen = ci; K.choiceAt = performance.now(); K.log.push('menu ' + ci); } if (performance.now() - K.choiceAt < 3500) return; const bs = ui.choices.querySelectorAll('button'); const i = Math.min(bs.length - 1, ch[ci] ?? 0); K.log.push('choice ' + ci + ' -> ' + bs[i].textContent.slice(0, 50)); ci++; bs[i].click(); return; }
       if (vis(ui.ex)) { const a = ui.ex.querySelector('.act'); if (a.classList.contains('now')) { const k = a.querySelector('kbd')?.textContent; if (k && !window.__miss) press(keyFor[k] || 'Space'); } return; }
       if (vis(ui.sub)) press('KeyE');
       if (vis(ui.prompt)) { const k = ui.prompt.querySelector('kbd')?.textContent; press(keyFor[k] || 'KeyE'); }

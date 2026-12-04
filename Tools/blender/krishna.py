@@ -89,18 +89,23 @@ def gem(bm):
     bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.137, hz + 0.137)), verts=res["verts"])
 K.prop(rig, "head", "Krishna_CrownGem", gem, m_gem)
 
-def feather_tex(n=256):
+def feather_tex(n=512):
+    """A peacock eye feather: loose barbs that separate towards the edge, a bronze halo, a turquoise ring and a notched indigo heart."""
     y, x = np.mgrid[0:n, 0:n] / n
-    cx, cy = x - 0.5, y - 0.62
-    r = np.sqrt((cx / 0.36) ** 2 + (cy / 0.34) ** 2)
-    col = np.zeros((n, n, 3)) + np.array([0.10, 0.30, 0.10])
-    barb = 0.8 + 0.2 * np.sin(np.arctan2(cy + 0.5, cx) * 90)
-    col *= barb[..., None]
-    for rad, c in ((0.75, (0.45, 0.33, 0.06)), (0.52, (0.02, 0.35, 0.33)), (0.30, (0.03, 0.04, 0.30)), (0.14, (0.01, 0.01, 0.05))):
-        col = np.where((r < rad)[..., None], np.array(c)[None, None] * barb[..., None], col)
-    shape = (np.abs(cx) < 0.44 * np.sqrt(np.clip(1 - ((y - 0.55) / 0.45) ** 2, 0, 1))) | ((np.abs(cx) < 0.012) & (y < 0.5))
-    a = shape.astype(np.float32)
-    return np.dstack([np.clip(col, 0, 1) ** (1 / 2.2), a])
+    cx, cy = x - 0.5, y - 0.60
+    ang = np.arctan2(cx, y - 0.02); dist = np.hypot(cx, y - 0.02)          # barbs fan from the quill base
+    barb = 0.5 + 0.5 * np.sin(ang * 330 + np.sin(dist * 40) * 0.6)
+    r = np.sqrt((cx / 0.30) ** 2 + (cy / (0.30 + 0.06 * (cy < 0))) ** 2)
+    col = np.zeros((n, n, 3)) + np.array([0.10, 0.30, 0.10]) * (0.55 + 0.45 * barb[..., None])
+    mix = lambda col, c, rad, soft=0.05: col + (np.array(c)[None, None] * (0.6 + 0.4 * barb[..., None]) - col) * np.clip((rad - r) / soft, 0, 1)[..., None]
+    col = mix(col, (0.30, 0.20, 0.035), 0.95, 0.25); col = mix(col, (0.42, 0.27, 0.04), 0.74); col = mix(col, (0.015, 0.25, 0.24), 0.52); col = mix(col, (0.02, 0.03, 0.22), 0.33)
+    heart = np.sqrt((cx / 0.30) ** 2 + ((cy + 0.03) / 0.30) ** 2) < 0.17; notch = np.sqrt((cx / 0.30) ** 2 + ((cy + 0.10) / 0.30) ** 2) < 0.10
+    col = np.where((heart & ~notch)[..., None], np.array([0.006, 0.006, 0.03])[None, None], col)
+    edge = 0.40 * np.sqrt(np.clip(1 - ((y - 0.56) / 0.44) ** 2, 0, 1)) * (0.55 + 0.45 * np.clip(y / 0.5, 0, 1))
+    k = np.abs(cx) / np.maximum(edge, 1e-4)
+    a = (k < 1) & ((k < 0.72) | (barb > 0.25 + 0.75 * (k - 0.72) / 0.28))     # the fringe breaks into single barbs
+    quill = (np.abs(cx) < 0.006) & (y < 0.62); col = np.where(quill[..., None], np.array([0.45, 0.40, 0.28])[None, None], col)
+    return np.dstack([np.clip(col, 0, 1) ** (1 / 2.2), (a | quill).astype(np.float32)])
 fimg = K.image_from_array("Krishna_Feather_D", feather_tex(), f"{tex}/Krishna_Feather_D.png")
 m_feather = K.principled("Krishna_Feather", rough=0.5, image=fimg)
 nt = m_feather.node_tree; nt.links.new(nt.nodes["Image Texture"].outputs["Alpha"], nt.nodes["Principled BSDF"].inputs["Alpha"])
