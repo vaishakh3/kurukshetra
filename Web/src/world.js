@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { earth, canvasCloth, wood, grassCard, leafCard } from './textures.js';
-function tuftGeo() { const a = new THREE.PlaneGeometry(0.5, 0.42); a.translate(0, 0.21, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
+function tuftGeo() { const a = new THREE.PlaneGeometry(0.62, 0.5); a.translate(0, 0.25, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standard, asset, Chariot } from './actors.js';
 
@@ -28,10 +28,10 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { cl: 0.75, top: 0x6f7fa8, hor: 0xf2b7a0, sun: 0xffc9a0, sunI: 2.2, amb: 0xb8a8c0, ambI: 1.7, fog: 0xe6b3a0, dens: 0.0052, dir: [0.75, 0.22, 0.45], exp: 1.0 },
-  morning: { cl: 0.55, top: 0x86a3c8, hor: 0xf0d2a8, sun: 0xffe2b8, sunI: 2.9, amb: 0xb4b2bc, ambI: 1.5, fog: 0xe9cda6, dens: 0.0042, dir: [0.6, 0.5, 0.4], exp: 1.0 },
-  battle: { cl: 0.4, top: 0x9a9c98, hor: 0xd4b891, sun: 0xffe0b4, sunI: 2.6, amb: 0xb4a898, ambI: 1.5, fog: 0xcdb08a, dens: 0.0085, dir: [0.3, 0.75, 0.3], exp: 0.95 },
-  dusk: { cl: 0.85, top: 0x5c5a86, hor: 0xeaa070, sun: 0xffa868, sunI: 2.4, amb: 0xb09aa0, ambI: 1.6, fog: 0xc98a66, dens: 0.0048, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
+  dawn: { cl: 0.75, top: 0x4f6aa6, hor: 0xf4ae8c, sun: 0xffbe8c, sunI: 3.0, amb: 0xa9a0c4, ambI: 1.25, fog: 0xe0a892, dens: 0.0040, dir: [0.75, 0.22, 0.45], exp: 1.0 },
+  morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
+  battle: { cl: 0.46, top: 0x5f88bc, hor: 0xe2c79c, sun: 0xffdcae, sunI: 3.6, amb: 0xa9acb8, ambI: 1.1, fog: 0xd9bf98, dens: 0.0058, dir: [0.42, 0.62, 0.36], exp: 0.95 },
+  dusk: { cl: 0.85, top: 0x403f7c, hor: 0xf0965c, sun: 0xff9a58, sunI: 3.1, amb: 0xa08aa8, ambI: 1.25, fog: 0xc8825e, dens: 0.0040, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xd8522c, sun: 0xff6a3a, sunI: 3.2, amb: 0x8a6aa0, ambI: 1.3, fog: 0x8a4a48, dens: 0.019, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
   vast: { cl: 0.0, top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
@@ -86,11 +86,11 @@ export class World {
       diffuseColor.rgb *= mix(near, far, gd) * (0.62 + 0.62 * tc.g) * 1.25;`); };
     const m = new THREE.Mesh(g, gm); m.receiveShadow = true; this.scene.add(m);
     // scattered stones and dry tufts
-    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 16000), o = new THREE.Object3D();
+    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 44000), o = new THREE.Object3D();
     for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) + 0.03, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.45 + rnd() * 0.5) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
     // dry grass grows in clumps, thinner where the camp and the armies have trodden it
-    for (let i = 0; i < 16000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 10 + Math.floor(rnd() * 30), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
-      for (let j = 0; j < n && i < 16000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
+    for (let i = 0; i < 44000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 14 + Math.floor(rnd() * 44), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
+      for (let j = 0; j < n && i < 44000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
     tuft.receiveShadow = true; tuft.instanceMatrix.needsUpdate = true; tuft.computeBoundingSphere(); this.scene.add(tuft);
     // thorn scrub: low clumps of leaf sprays, kept off the lines the chariot drives and where the ranks stand

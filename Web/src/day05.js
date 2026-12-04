@@ -43,7 +43,7 @@ export const beats = {
   },
   async 'D05.Calls'(g) {
     g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 0.9; g.sound.mood({ wind: 0.1, crowd: 0.16, drone: 0 }); const d = field(g), s = satyaki(g, HOME[0], HOME[1], [HOME[0], -40]); g.camYaw = Math.PI; g.snapCam = true;
-    if (!s.spearProp) s.spearProp = g.give(s, 'spear'); s.grip = { r: 1 }; await g.ui.fade(0, 1.2);
+    if (!s.spearProp) s.spearProp = g.give(s, 'spear'); s.grip = { r: 1 }; s.setPose('spear'); await g.ui.fade(0, 1.2);
     const calls = { sons: { p: SONS, c: 0xffc860, who: d.sons[1] }, line: { p: LINE, c: 0xff7a4a, who: d.cap }, runner: { p: RUN, c: 0x9ad0ff, who: d.run } }, order = []; for (const k in calls) calls[k].b = beacon(g, calls[k].p, calls[k].c);
     // all three sound at once and keep sounding until answered
     let on = true; (async () => { let T = 0, n = 0; try { while (on) { T += await g.frame(); if (T > n * 1.5) { n++; if (!order.includes('sons')) g.sound.conch(0, 330, 0.5); if (!order.includes('line')) g.sound.drum(0); if (!order.includes('runner')) g.sound.bell(0, 880); } } } catch { } })();
