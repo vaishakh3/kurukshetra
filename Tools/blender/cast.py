@@ -8,7 +8,7 @@ import kuru_human as K, hero_lib as H, faces
 import glob
 import numpy as np
 
-out = sys.argv[sys.argv.index("--") + 1]
+out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 web = os.path.join(out, "..", "..", "Web", "public", "assets")
 
@@ -21,7 +21,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     # second-generation skin and hair (same pipeline as the heroes, at 1024)
     hd = H.Head(base, rig); src = glob.glob(os.path.join(K.USER, "skins", skin, "*.png"))[0]; bright = hair_tint[0] > 0.3
     H.eye_grade(parts["Eyes"], tex, name)
-    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), stubble=0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
+    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), scalp_args=F.get("scalp", {}), stubble=F.get("stubble", 0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55)), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
                                paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0], **{"hair_col": hair_tint, **F["marks"]}))
     H.skin_material(base, d_, n_, r_)
     if hair.startswith("braid"):   # centre-parted, combed down over the ears to a low knot at the nape, with a long tail down the back
@@ -39,6 +39,8 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         for root, nrm in hbd.roots(900, hd.scalp): hbd.swept(root, nrm, goal)
         ln = 0.16 if hair.startswith("long") else 0.035
         for root, nrm in hbd.roots(500 if ln > 0.1 else 260, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
+        if name == "Drona":   # a brahmin's topknot, wound high on the crown
+            hbd.coil(hd.c + np.array([0, hd.ry * 0.18, hd.rz * 1.02], np.float32), 0.036, 300, squash=(1.0, 1.0, 1.15))
         hbd.cards(name + "_HairCards", hm, rig=rig)
     c, ch = K.cloth_tex(n=256, colour=(0.8, 0.8, 0.8), border=(0.45, 0.45, 0.45), trim=(0.9, 0.9, 0.9))
     m_lower = H.pbr("Cast_Lower", H.save_img(name + "_Lower_D", c, f"{tex}/{name}_Lower_D.png"), H.save_img(name + "_Lower_N", K.height_to_normal(ch, 2.5), f"{tex}/{name}_Lower_N.png", "Non-Color"), rough=0.9)
@@ -51,13 +53,14 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     hz = B["head"].head_local.z; py = B["pelvis"].head_local.y + 0.012; k = zp / 1.03
     n = 12; bottom = 0.16 * k if long_lower else B["calf_l"].head_local.z - 0.10 * k
     def w(ri, a, co):
-        t = ri / (n - 1); side = "l" if co.x > 0 else "r"
-        return {"pelvis": max(0.0, 1 - t * 4), "thigh_" + side: min(1, t * 4) * (1 - max(0, (t - 0.55) * 2.2)), "calf_" + side: min(1, t * 4) * max(0, (t - 0.55) * 2.2)}
+        t = ri / (n - 1); u = max(0.0, min(1.0, co.x / (0.16 * k) + 0.5)); u = u * u * (3 - 2 * u)   # blend across the middle so the cloth hangs as one sheet between the legs
+        th, ca = min(1, t * 4) * (1 - max(0, (t - 0.55) * 2.2)), min(1, t * 4) * max(0, (t - 0.55) * 2.2)
+        return {"pelvis": max(0.0, 1 - t * 4), "thigh_l": th * u, "thigh_r": th * (1 - u), "calf_l": ca * u, "calf_r": ca * (1 - u)}
     rings = []
     for i in range(n):
         t = i / (n - 1); z = zp + 0.10 * k - t * (zp + 0.10 * k - bottom); e = math.sin(min(1.0, t * 3) * math.pi / 2)
-        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.034 * min(1, i / 2), 9))
-    K.loft(rig, name + "_Lower", rings, m_lower, segments=40, weights=w)
+        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.020 * min(1, i / 2), 26))   # many narrow hanging pleats: a few broad lobes read as trouser legs under a low sun
+    K.loft(rig, name + "_Lower", rings, m_lower, segments=78, weights=w)
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
     K.loft(rig, name + "_Wrap", wrap, m_wrap, segments=32, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
     torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.03 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
@@ -122,7 +125,8 @@ make("Elder", dict(gender=1.0, age=0.92, muscle=0.6, weight=0.4, height=0.62, pr
 make("Youth", dict(gender=0.0, age=0.33, muscle=0.4, weight=0.4, height=0.4, proportions=0.6, race=race), {}, "young_asian_female", (0.28, 0.15, 0.085), "braid01", (0.015, 0.012, 0.010), "vest", True)
 make("Bhima", dict(gender=1.0, age=0.5, muscle=1.0, weight=0.7, height=0.72, proportions=0.8, race=race), {}, "middleage_asian_male", (0.26, 0.135, 0.078), "short04", (0.015, 0.012, 0.010), False, False)
 make("Yudhishthira", dict(gender=1.0, age=0.62, muscle=0.5, weight=0.4, height=0.56, proportions=0.8, race=race), {}, "middleage_asian_male", (0.31, 0.17, 0.10), "long01", (0.018, 0.014, 0.012), False, True)
-make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.34, 0.33, 0.31), True, True)
+make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.34, 0.33, 0.31), "vest", True)
 make("Nakula", dict(gender=1.0, age=0.38, muscle=0.6, weight=0.38, height=0.55, proportions=0.9, race=race), {}, "young_asian_male", (0.33, 0.185, 0.11), "long01", (0.014, 0.011, 0.010), False, False)
 make("Kripa", dict(gender=1.0, age=0.78, muscle=0.5, weight=0.34, height=0.52, proportions=0.8, race=race), {}, "old_asian_male", (0.29, 0.16, 0.095), "short01", (0.20, 0.20, 0.19), True, True)
 make("Shalya", dict(gender=1.0, age=0.66, muscle=0.7, weight=0.62, height=0.6, proportions=0.8, race=race), {}, "middleage_asian_male", (0.27, 0.145, 0.085), "short04", (0.06, 0.055, 0.05), True, False)
+make("Boy", dict(gender=1.0, age=0.19, muscle=0.35, weight=0.4, height=0.5, proportions=0.6, race=race), {}, "young_asian_male", (0.29, 0.155, 0.09), "short04", (0.015, 0.012, 0.010), False, False)

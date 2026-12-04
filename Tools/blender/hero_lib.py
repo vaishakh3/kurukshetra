@@ -167,8 +167,8 @@ def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None
         if moustache > 0:
             lo, hi = mouth[2] + 0.0068, hd.nose_z - 0.0075; c0 = (0.0, mouth[1], (lo + hi) / 2)
             def f(x, z):
-                s = np.abs(x) / (mw * 1.3); droop = 0.014 * s ** 2.2; mid = (lo + hi) / 2 - droop - c0[2]; th = (hi - lo) / 2 * (1.5 - 0.7 * s ** 1.5)
-                return np.clip((th - np.abs(z - mid)) / 0.0018, 0, 1) * np.clip((1 - s) / 0.10, 0, 1) * np.clip(np.abs(x) / 0.0015, 0.3, 1) * 0.93 * moustache
+                s = np.abs(x) / (mw * 1.3); droop = 0.014 * s ** 2.2; mid = (lo + hi) / 2 - droop - c0[2]; th = (hi - lo) / 2 * (1.5 - 0.7 * s ** 1.5) * max(1.0, moustache) ** 0.5
+                return np.clip((th - np.abs(z - mid)) / 0.0018, 0, 1) * np.clip((1 - s) / 0.10, 0, 1) * np.clip(np.abs(x) / 0.0015, 0.3, 1) * min(1.0, 0.93 * moustache)
             Patch(base, hd, c0, 0.05, n).paint(lin, f, ink)
         if tilak:
             bz = np.median(bro[:, 2]); by = co[(np.abs(co[:, 0]) < 0.006) & (np.abs(co[:, 2] - bz - 0.02) < 0.006) & (hd.w > 0.3)][:, 1].min(); c = (0.0, by, bz + 0.016 * tilak_size + 0.002); P = Patch(base, hd, c, 0.036, n); _p = P.paint; P.paint = lambda lin, fn, col: _p(lin, lambda x, z: fn(x / tilak_size, z / tilak_size), col)

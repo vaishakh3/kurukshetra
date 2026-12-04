@@ -247,6 +247,7 @@ def loft(rig, name, rings, material, segments=40, weights=None, close_top=False)
         for s in range(segments):
             a, b = ri * segments + s, ri * segments + (s + 1) % segments
             faces.append((a, b, b + segments, a + segments))
+    if rings[0][0].z > rings[-1][0].z: faces = [f[::-1] for f in faces]   # rings run downward: wind the quads so the normals face out, or the cloth lights and shadows from the inside
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     for i, v in enumerate(verts):
