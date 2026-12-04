@@ -93,6 +93,7 @@ export const POSES = {
   reins: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [8, 0, ARM - 2], lowerarm_l: [-66, -10, 0], lowerarm_r: [-66, 10, 0], spine_02: [5, 0, 0], thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [14, 0, 0], calf_r: [14, 0, 0] },
   rail: { upperarm_l: [-52, 0, -ARM + 16], upperarm_r: [-52, 0, ARM - 16], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [10, 0, 0], thigh_l: [-14, 0, 0], thigh_r: [-14, 0, 0], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
   sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-25, 0, -ARM + 8], upperarm_r: [-25, 0, ARM - 8], lowerarm_l: [-50, 0, 0], lowerarm_r: [-50, 0, 0], spine_02: [14, 0, 0], head: [16, 0, 0] },
+  slumpGround: { thigh_l: [-82, 0, 12], thigh_r: [-66, 0, -14], calf_l: [14, 0, 0], calf_r: [58, 0, 0], foot_l: [-20, 0, 0], upperarm_l: [-14, 0, -ARM + 4], upperarm_r: [-20, 0, ARM - 4], lowerarm_l: [-24, 0, 0], lowerarm_r: [-36, 0, 0], spine_01: [18, 0, 4], spine_03: [20, 0, 0], head: [30, 0, 8] },
   slump: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-8, 0, -ARM], upperarm_r: [-8, 0, ARM], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [16, 0, 0], spine_03: [16, 0, 0], head: [28, 0, 0] },
   brace: { thigh_l: [-46, 0, 0], thigh_r: [8, 0, 0], calf_l: [58, 0, 0], calf_r: [34, 0, 0], upperarm_l: [-78, 0, -ARM + 30], lowerarm_l: [-70, 30, 0], upperarm_r: [-30, 0, ARM - 10], lowerarm_r: [-60, 0, 0], spine_01: [12, 0, 0] },
   evade: { thigh_l: [-20, 0, 22], thigh_r: [-58, 0, 0], calf_l: [30, 0, 0], calf_r: [80, 0, 0], upperarm_l: [10, 0, -ARM - 10], upperarm_r: [-20, 0, ARM + 14], spine_01: [18, 0, -14], head: [0, 0, 10] },
@@ -190,6 +191,43 @@ export class Horse {
 }
 const _v = new THREE.Vector3();
 
+// War elephant. Walks in the lateral sequence (hind, then fore on the same side); `rear` lifts the forehand and throws the trunk up, `fall` brings it down on its side.
+export class Elephant {
+  constructor({ scale = 1 } = {}) {
+    this.group = new THREE.Group(); this.model = SkeletonUtils.clone(asset('elephant')); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale; this.model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    this.rig = new Rig(this.model); this.rig.rate = 3; this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.phase = Math.random() * 6; this.t = Math.random() * 9; this.off = Math.random(); this.walkTo = null; this.rear = 0; this.fall = 0; this.rearK = 0; this.fallK = 0; this.swing = 0; this.swingK = 0; this.side = 1;
+  }
+  face(x, z) { this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
+  update(dt, cam) {
+    this.t += dt; const g = this.group, a = this.rig.add, ez = t => t * t * (3 - 2 * t);
+    this.rearK += (this.rear - this.rearK) * Math.min(1, dt * 2.6); this.fallK = Math.min(1, Math.max(0, this.fallK + (this.fall ? dt / 1.5 : -dt))); this.swingK += (this.swing - this.swingK) * Math.min(1, dt * 5);
+    if (this.walkTo && !this.fall) { const dx = this.walkTo.x - this.pos.x, dz = this.walkTo.z - this.pos.z, d = Math.hypot(dx, dz), sp = this.walkTo.speed || 1.6;
+      if (d < 0.4) { const done = this.walkTo.done; this.walkTo = null; this.speed = 0; done?.(); } else { this.yaw = Math.atan2(dx, dz); const st = Math.min(d, sp * dt); this.pos.x += dx / d * st; this.pos.z += dz / d * st; this.speed = sp; if (this.ground) this.pos.y = this.ground(this.pos.x, this.pos.z); } } else if (!this.walkTo) this.speed = 0;
+    let dy = this.yaw - g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); g.rotation.y += dy * Math.min(1, dt * 1.6);
+    if (cam) { const d2 = g.position.distanceToSquared(cam); lodShadow(this, d2 < 60 * 60); if (d2 > 220 * 220) return; }
+    const s = this.fall ? 0 : this.speed, k = Math.min(1, s / 5), f = ez(this.fallK), r = this.rearK;
+    if (s > 0.1) { this.phase += dt * (1.5 + s * 0.75) / this.scale; const amp = 13 + 13 * k;
+      const leg = (nm, o) => { const p = this.phase + o, sn = Math.sin(p), lift = Math.max(0, Math.cos(p)); a['b_' + nm.replace('*', 'thigh')] = [sn * amp, 0, 0]; a['b_' + nm.replace('*', 'knee')] = [(nm[0] === 'f' ? 1 : -1) * lift * amp * 1.5, 0, 0]; a['b_' + nm.replace('*', 'foot')] = [(nm[0] === 'f' ? -1 : 1) * lift * amp * 0.6, 0, 0]; };
+      leg('h*L', 0); leg('f*L', -1.2); leg('h*R', Math.PI); leg('f*R', Math.PI - 1.2);
+      this.model.position.y = Math.abs(Math.sin(this.phase)) * 0.04 * (1 + k); a.b_hip = [0, 0, Math.sin(this.phase) * 2.2]; a.b_chest = [0, 0, -Math.sin(this.phase - 1.2) * 2.2];
+      const st = Math.floor((this.phase + 0.6) / (Math.PI / 2)); if (st !== this._st) { this._st = st; this.onStep?.(); }
+    } else this.model.position.y = 0;
+    // head, ears, trunk and tail never quite stop
+    const w = this.t + this.off * 7, nod = Math.sin(this.phase * 2) * 2.5 * (s > 0.1 ? 1 : 0);
+    a.b_neck = [nod - r * 16 + this.swingK * 10, Math.sin(w * 0.33) * 5 + this.swingK * this.side * 22, this.swingK * this.side * 10]; a.b_head = [Math.sin(w * 0.5) * 3 - r * 26 - this.swingK * 14, Math.sin(w * 0.27) * 4 + this.swingK * this.side * 16, 0];
+    const flap = Math.max(0, Math.sin(w * 1.1)) ** 3 * 26 + k * 12 + r * 30; a.b_earL = [0, flap, 0]; a.b_earR = [0, -flap, 0];
+    for (let i = 1; i <= 5; i++) a['b_trunk' + i] = [-r * (22 + i * 9) + Math.sin(w * 0.8 - i * 0.5) * (3 + i) + k * i * 3 - this.swingK * i * 7, Math.sin(w * 0.47 - i * 0.6) * (3 + i * 2.2) * (1 - r) + this.swingK * this.side * i * 5, 0];
+    a.b_tail1 = [0, Math.sin(w * 1.9) * 16, 0]; a.b_tail2 = [0, Math.sin(w * 1.9 - 0.6) * 18, 0];
+    if (r > 0.02 && !f) { a.b_fthighL = [-r * 48, 0, 0]; a.b_fthighR = [-r * 34, 0, 0]; a.b_fkneeL = [r * 70, 0, 0]; a.b_fkneeR = [r * 52, 0, 0]; a.b_hthighL = [r * 20, 0, 0]; a.b_hthighR = [r * 20, 0, 0]; a.b_hkneeL = [-r * 14, 0, 0]; a.b_hkneeR = [-r * 14, 0, 0]; }
+    if (f) { const kn = ez(Math.min(1, this.fallK * 2.2)), ro = ez(Math.max(0, this.fallK * 1.7 - 0.7));   // the forehand buckles first, then the weight goes over
+      a.b_fthighL = [-kn * 40, 0, 0]; a.b_fthighR = [-kn * 46, 0, 0]; a.b_fkneeL = [kn * 110, 0, 0]; a.b_fkneeR = [kn * 118, 0, 0]; a.b_hthighL = [-ro * 30, 0, 0]; a.b_hthighR = [-ro * 36, 0, 0]; a.b_hkneeL = [ro * 62, 0, 0]; a.b_hkneeR = [ro * 70, 0, 0];
+      a.b_neck = [kn * 18, 0, ro * this.side * 14]; a.b_head = [kn * 14, 0, 0]; this.model.rotation.set(kn * 0.16 * (1 - ro), 0, this.side * ro * 1.32); this.model.position.y = -kn * 0.55 * this.scale + ro * 0.75 * this.scale;
+      if (ro > 0.9 && !this._down) { this._down = true; this.onDown?.(); }
+    } else { this.model.rotation.set(-r * 0.42, 0, 0); if (r > 0.02) this.model.position.y += r * 0.5 * this.scale; }
+    this.rig.apply(dt);
+  }
+}
+
 export class Chariot {
   constructor({ horses = 4, driver = null, canopy = true, far = false } = {}) {
     this.group = new THREE.Group(); this.model = asset(far ? 'chariot_far' : 'chariot').clone(true); this.group.add(this.model);
@@ -276,7 +314,7 @@ export function pennant(emblem, cloth = '#8a1f14', ink = '#e8c468', w = 2.6, h =
   return m;
 }
 export function standard(emblem, cloth = '#8a1f14', ink = '#e8c468', height = 6.5, size = 2.2) {
-  const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, height, 8), new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.7 })); pole.position.y = height / 2; pole.castShadow = true; g.add(pole);
+  const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.05, height, 8), new THREE.MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.75 })); pole.position.y = height / 2; pole.castShadow = true; g.add(pole);
   const flag = pennant(emblem, cloth, ink, size * 1.45, size * 0.8); flag.position.y = height - size * 0.45; g.add(flag);
   const top = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0xb8892f, metalness: 0.9, roughness: 0.35 })); top.position.y = height + 0.2; g.add(top);
   g.userData.wave = flag.userData.wave;

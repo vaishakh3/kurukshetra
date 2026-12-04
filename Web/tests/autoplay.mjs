@@ -34,7 +34,7 @@ if (process.argv[6]) await page.evaluate('window.__miss = true'); if (process.en
 }, [choiceStr, speed, jump]);
 let seen = 0, idle = 0, lastLen = 0, t0 = Date.now(), n = 0;
 while (Date.now() - t0 < 600000) {
-  await page.waitForTimeout(2500); const log = await page.evaluate('window.__kuru.log');
+  await page.waitForTimeout(+(process.env.EVERY || 2500)); if (process.env.EVERY) await page.screenshot({ path: `${out}/t${String(n++).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 72 }); const log = await page.evaluate('window.__kuru.log');
   for (; seen < log.length; seen++) { console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', log[seen]); if (!log[seen].startsWith('choice')) await page.screenshot({ path: `${out}/${String(n++).padStart(2, '0')}_${log[seen].replace(/[^\w.]/g, '_')}.jpg`, type: 'jpeg', quality: 70 }); }
   if (log.some(l => l.startsWith(process.env.UNTIL || 'D03'))) break; if (log.length === lastLen) idle++; else { idle = 0; lastLen = log.length; } if (idle > 40) { console.log('STALLED', JSON.stringify(await page.evaluate(() => { const g = window.__kuru.game, l = g.look; return l && { sel: l.sel, dwell: l.dwell, known: [...l.known], c: g.candidates(l.targets), yaw: g.camYaw, pitch: g.camPitch, riding: g.riding, cine: !!g.cine, time: g.time, waiters: g.waiters.length, sub: g.ui.sub.style.display, paused: g.paused, speaker: g.speaker && g.speaker.name, tris: window.__kuru.renderer?.info?.render?.triangles }; }))); await page.screenshot({ path: `${out}/stalled.jpg`, type: 'jpeg' }); break; }
 }

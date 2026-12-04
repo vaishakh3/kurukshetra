@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { core, t, lines, Intent } from './core.js';
-import { Human, Chariot, asset, POSES } from './actors.js';
+import { Human, Chariot, Elephant, asset, POSES } from './actors.js';
 import { World, ground, P } from './world.js';
 const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphere();
 
@@ -16,6 +16,7 @@ const TINT = {
   mitra: ['man', 0.97, { Cast_Upper: 0x5a6a7a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x4a3a2a }], vasu: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc8a860, Cast_Wrap: 0xa01818 }],
   rival: ['soldier', 1.07, { Cast_Metal: 0x3a3a42, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x2a2a2a }], guard: ['soldier', 1.0, { Cast_Metal: 0xb08a4a, Cast_Lower: 0xb0623a, Cast_Wrap: 0x8a2a1a }],
   hari: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc9a23a, Cast_Wrap: 0x6a1210 }], kanu: ['man', 0.72, { Cast_Upper: 0xc9a23a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x6a1210 }],
+  kalinga: ['soldier', 1.0, { Cast_Metal: 0x4a4a52, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x1a1a1a }], kalingaking: ['shalya', 1.04, { Cast_Metal: 0xc9a23a, Cast_Lower: 0x6a1a1a, Cast_Wrap: 0xe8c468 }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
 };
 const INTENT_TEXT = ['Come alongside', 'Hold here', 'Take us around', 'Bring me back', 'Let me down'];
@@ -48,14 +49,20 @@ export class Game {
     let h = this.cast[id]; if (!h) { const [kind, scale, tints] = TINT[role]; h = this.cast[id] = new Human(kind, { scale, tints, name: id, hide: ['bhishma', 'drona'].includes(role) ? /Helm/ : null }); this.scene.add(h.group); h.ground = ground; }
     h.pos.set(x, ground(x, z), z); if (face) { h.face(face[0], face[1]); h.group.rotation.y = h.yaw; } h.setPose(pose); h.group.visible = true; return h;
   }
+  elephant(x, z, { face = null, scale = 1, rider = null } = {}) {
+    const e = new Elephant({ scale }); e.ground = ground; e.pos.set(x, ground(x, z), z); if (face) { e.face(...face); e.group.rotation.y = e.yaw; } this.scene.add(e.group); (this.elephants ||= []).push(e);
+    e.onStep = () => { const d = e.pos.distanceTo(this.camera.position); if (d < 45) { this.sound.hoof(0.5 * (1 - d / 45)); if (d < 16 && e.speed > 3) this.shake = Math.max(this.shake, 0.18); } };
+    if (rider) { e.rider = this.spawn(rider, x, z, { pose: 'sit', role: rider.replace(/\d+$/, '') }); e.rider.ground = null; e.rider.dy = -0.5; }
+    return e;
+  }
   despawn(...ids) { for (const id of ids) { const h = this.cast[id]; if (h && id !== 'krishna' && id !== 'arjuna') { this.scene.remove(h.group); delete this.cast[id]; } } }
   give(h, kind) {
-    const m = { staff: [0.022, 1.7, 0x5a3a20, 0.25], mace: [0.035, 1.1, 0x3a3a42, 0.35], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 6), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
-    if (kind === 'mace') { const hd = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mesh.material); hd.position.y = 0.55; mesh.add(hd); }
+    const m = { staff: [0.022, 1.7, 0x5a3a20, 0.25], mace: [0.04, 1.35, 0x3a3a42, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 6), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
+    if (kind === 'mace') { const hd = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, roughness: 0.4, metalness: 0.9 })); hd.scale.y = 1.25; hd.position.y = 0.62; hd.castShadow = true; for (let i = 0; i < 6; i++) { const fl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.4, 0.43), hd.material); fl.rotation.y = i * Math.PI / 6; hd.add(fl); } mesh.add(hd); }
     mesh.castShadow = true; h.group.updateMatrixWorld(true); const b = h.rig.byName.hand_r.o; b.getWorldPosition(_a); h.model.add(mesh); mesh.position.copy(h.model.worldToLocal(_a)); mesh.position.y += m[3] / h.scale; mesh.rotation.z = -50 * Math.PI / 180; mesh.scale.setScalar(1 / h.scale); b.attach(mesh); return mesh;
   }
   resetStage() {
-    for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null;
+    for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null; for (const e of this.elephants || []) this.scene.remove(e.group); this.elephants = [];
     for (const id of Object.keys(this.cast)) this.despawn(id); for (const a of this.ambient) this.scene.remove(a.group); this.ambient = [];
     this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
     this.player.setPose('bow'); this.player.pitch = 0; this.player.dy = 0; this.bow.visible = true; this.ui.hideHud(); this.ui.setAsk(''); this.fresh = true; this.world.dustAmount = 0.3;
@@ -203,6 +210,7 @@ export class Game {
     for (const h of Object.values(this.cast)) h.model.visible = seen(h.pos, 5); for (const h of this.ambient) h.model.visible = seen(h.pos, 5);
     c.ghostStaff(cam.position); for (const k of [c, ...Object.values(this.world.kuruCars || {})]) { const v = seen(k.pos, 12, 240); k.model.visible = v; for (const hs of k.horses) hs.model.visible = v; }
     pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position); for (const h of this.ambient) h.update(dt, cam.position);
+    for (const e of this.elephants || []) { e.model.visible = seen(e.pos, 9, 240); e.update(dt, cam.position); const r = e.rider; if (r && !r.thrown) { e.group.updateMatrixWorld(true); _a.set(0, 3.16, -0.15).applyMatrix4(e.model.matrixWorld); r.pos.copy(_a); r.yaw = e.group.rotation.y; if (e.fallK > 0.55) { r.thrown = true; r.setPose('lie'); r.pitch = -Math.PI / 2; r.dy = 0.2; r.pos.set(_a.x + e.side * Math.cos(e.group.rotation.y) * 1.2, ground(_a.x, _a.z), _a.z); r.ground = null; } } }
     // reins from Krishna's hands to the bits
     const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'hand_l' : 'hand_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); p.setXYZ(0, _a.x, _a.y, _a.z); p.setXYZ(1, _b.x, _b.y + 0.1, _b.z); p.needsUpdate = true; });
     this.updateCamera(dt); this.world.focus = this.riding ? c.pos : pl.pos; this.world.update(dt, cam);

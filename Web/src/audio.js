@@ -59,5 +59,6 @@ export class Sound {
   clean() { this.tone(660, 0.12, { type: 'triangle', gain: 0.12 }); this.tone(990, 0.2, { type: 'triangle', gain: 0.10, when: 0.07 }); }
   ui() { this.tone(520, 0.06, { type: 'triangle', gain: 0.06 }); }
   twang() { this.tone(180, 0.5, { type: 'sawtooth', gain: 0.12, slide: 0.6 }); this.whoosh(); }
+  trumpet(g = 0.16) { const f = 380 + Math.random() * 60; for (const m of [1, 1.51, 2.02]) this.tone(f * m, 1.1, { type: 'sawtooth', gain: g / m, attack: 0.08, slide: 1.55 }); this.burst(1.0, { freq: 900, q: 2, gain: g * 0.7, slide: 1.8 }); }
   drum(when = 0) { this.tone(95, 0.4, { gain: 0.4, slide: 0.55, when }); this.burst(0.05, { freq: 300, gain: 0.15, when }); }
 }
