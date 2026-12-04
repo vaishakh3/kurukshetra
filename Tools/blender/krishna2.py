@@ -20,11 +20,14 @@ H.skin_material(base, d, nm, r)
 hm = H.hair_material("Krishna_Hair", H.hair_texture(os.path.join(tex, "Krishna_Hair.png"), "Krishna_Hair", col=(0.012, 0.010, 0.012)))
 hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
+hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
+hb.group(0.0055, cols=(0, 1, 2), taper=0.75)
 # locks: strands in the same sector of the head share a wave phase and length, so they read as locks, not frizz
 def lock(root): k = int((math.atan2(root[0] - hd.c[0], root[1] - hd.c[1]) + 3.2) * 3.4); return k * 2.399 + (rr() - 0.5) * 0.5, ((k * 7919) % 13) / 13.0
 for root, nrm in hb.roots(1700, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 0.9)): ph, u = lock(root); hb.falling(root, nrm, 0.12 + u * 0.05 + rr() * 0.02, curl=0.0075, freq=30, out=0.0055, back=0.004, ph=ph)
 for root, nrm in hb.roots(800, lambda p: (hd.scalp(p) > 0.05) & (hd.polar(p)[0] > 1.6)): ph, u = lock(root); hb.falling(root, nrm, 0.17 + u * 0.05 + rr() * 0.02, curl=0.009, freq=28, out=0.008, back=0.008, ph=ph)
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]

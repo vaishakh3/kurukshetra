@@ -213,17 +213,21 @@ def skin_material(base, d, nm, r, sss=0.012):
 
 # ---------------------------------------------------------------- hair
 def hair_texture(path, name, n=512, strands=46, col=(0.016, 0.011, 0.008)):
-    """A sheet of fine vertical strands with alpha; the left quarter is denser (under layer), the right is wispy."""
-    a = np.zeros((n, n), np.float32); shade = np.zeros((n, n), np.float32); ys = np.arange(n)
-    for i in range(strands):
-        x0 = rng.random() * n; amp = rng.random() * 5; ph = rng.random() * 6; wdt = 1.2 + rng.random() * 2.2; b = 0.5 + rng.random() * 0.9
-        xs = x0 + np.sin(ys / n * 6.283 * (0.5 + rng.random()) + ph) * amp; dens = 1.0 if x0 < n * 0.55 else 0.6
-        for dx in range(-3, 4):
-            xi = (np.round(xs).astype(int) + dx) % n; wgt = np.clip(1 - np.abs(dx + (np.round(xs) - xs)) / wdt, 0, 1) * dens
-            a[ys, xi] = np.maximum(a[ys, xi], wgt); shade[ys, xi] = np.maximum(shade[ys, xi], wgt * b)
-    v = ys / n; taper = np.clip(v / 0.04, 0, 1) * np.clip((1 - v) / 0.35, 0, 1) ** 0.7; a *= taper[:, None]
-    rgb = np.array(col, np.float32)[None, None] * (0.55 + shade[..., None] * 1.3)
-    img = np.dstack([l2s(rgb), np.clip(a * 1.6, 0, 1)])
+    """Four lock columns side by side: each is nearly solid along its core, breaks into single hairs at both edges and frays to a tip.
+    Column 3 is the thinnest (flyaways and facial hair). `strands` is kept for callers and scales the density."""
+    a = np.zeros((n, n), np.float32); shade = np.zeros((n, n), np.float32); ys = np.arange(n); v = ys / n; cw = n // 4; k = strands / 46.0
+    for c in range(4):
+        for i in range(int((150, 130, 110, 60)[c] * k)):
+            u = np.clip(rng.normal(0.5, (0.20, 0.22, 0.24, 0.26)[c]), 0.03, 0.97); ph = rng.random() * 6.283; amp = rng.random() * 0.035; wdt = 0.9 + rng.random() * 1.3; b = 0.35 + rng.random() * 1.0
+            length = 1.0 - rng.random() ** 2 * (0.5 if abs(u - 0.5) > 0.3 else 0.22); pinch = 1 - 0.55 * np.clip((v - 0.55) / 0.45, 0, 1) ** 1.5
+            xs = (c + 0.5 + ((u - 0.5) * pinch + np.sin(v * 6.283 * (0.4 + rng.random()) + ph) * amp)) * cw; live = (v < length) * np.clip((length - v) / 0.06, 0, 1)
+            for dx in range(-2, 3):
+                xi = np.clip(np.round(xs).astype(int) + dx, c * cw + 1, (c + 1) * cw - 2); wgt = np.clip(1 - np.abs(dx + (np.round(xs) - xs)) / wdt, 0, 1) * live
+                a[ys, xi] = np.maximum(a[ys, xi], wgt); shade[ys, xi] = np.maximum(shade[ys, xi], wgt * b)
+    a *= np.clip(v / 0.02, 0, 1)[:, None]
+    rgb = np.array(col, np.float32)[None, None] * (0.45 + shade[..., None] * 1.5)
+    rgb = np.where(a[..., None] > 0.02, rgb, np.array(col, np.float32)[None, None] * 1.1)      # colour bleeds under the cut-out edge
+    img = np.dstack([l2s(rgb), np.clip(a * 1.8, 0, 1)])
     return K.image_from_array(name, img.astype(np.float32), path)
 
 def hair_material(name, img, rough=0.5):
@@ -236,12 +240,23 @@ def hair_material(name, img, rough=0.5):
 class HairBuilder:
     """Collects strand polylines (with a surface normal per point) and turns them into ribbon cards."""
     def __init__(self, base, hd):
-        self.base = base; self.hd = hd; self.strands = []
+        self.base = base; self.hd = hd; self.strands = []; self.groups = []
         bm = bmesh.new(); bm.from_mesh(base.data); bmesh.ops.triangulate(bm, faces=bm.faces)
         keep = [f for f in bm.faces if all(hd.w[v.index] > 0.3 for v in f.verts)]
         self.tris = [(np.array([v.co[:] for v in f.verts], np.float32), np.array(f.normal[:], np.float32)) for f in keep]
         self.bvh = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in keep]); bm.free()
         self.area = np.array([np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) / 2 for t, _ in self.tris])
+    def group(self, width=None, cols=(0, 1, 2), taper=0.5):
+        """Strands added after this call are built as cards of this half-width, from these texture columns."""
+        self.groups.append((len(self.strands), width, cols, taper))
+    def fur(self, field, count, direction, length=(0.008, 0.014), lift=(0.0006, 0.003), steps=4):
+        """Short hairs that lie along the skin (moustache, brows, beard): field(points) > 0 marks the patch, direction(root) gives the comb."""
+        for root, nrm in self.roots(count, field):
+            L = length[0] + rng.random() * (length[1] - length[0]); d = np.array(direction(root), np.float32); p = root.copy(); pts = [(root + nrm * lift[0], nrm)]
+            for i in range(steps):
+                t = d - nrm * np.dot(d, nrm); t /= max(np.linalg.norm(t), 1e-6); p = p + t * L / steps; q, nrm = self.on_skull(p, 0); p = q
+                pts.append((q + nrm * (lift[0] + (lift[1] - lift[0]) * ((i + 1) / steps) ** 1.4), nrm))
+            self.strands.append(pts)
     def roots(self, count, field):
         """Area-weighted random points on head triangles where field(p) > 0."""
         cen = np.array([t.mean(0) for t, _ in self.tris]); ok = field(cen) > 0; p = self.area * ok; p /= p.sum(); idx = rng.choice(len(self.tris), count, p=p); out = []
@@ -284,12 +299,15 @@ class HairBuilder:
             self.strands.append(pts)
     def cards(self, name, material, width=0.007, rig=None, bone="head"):
         vs, fs, uvs = [], [], []
-        for pts in self.strands:
-            n = len(pts); col = int(rng.random() * 4) / 4.0; w0 = width * (0.7 + rng.random() * 0.6); base_i = len(vs)
+        for si, pts in enumerate(self.strands):
+            gw, cols, tp = width, (0, 1, 2, 3), 0.5
+            for g0, w_, c_, t_ in self.groups:
+                if si >= g0: gw, cols, tp = (w_ or width), c_, t_
+            n = len(pts); col = cols[int(rng.random() * len(cols))] / 4.0; w0 = gw * (0.7 + rng.random() * 0.6); base_i = len(vs); flip = rng.random() < 0.5
             for i, (p, nrm) in enumerate(pts):
                 a = pts[min(i + 1, n - 1)][0] - pts[max(i - 1, 0)][0]; a /= max(np.linalg.norm(a), 1e-6); s = np.cross(a, nrm); ln = np.linalg.norm(s)
-                s = s / ln if ln > 1e-4 else np.array([1, 0, 0], np.float32); t = i / (n - 1); w = w0 * (1 - 0.5 * t)
-                vs += [tuple(p - s * w), tuple(p + s * w)]; uvs += [(col, t), (col + 0.25, t)]
+                s = s / ln if ln > 1e-4 else np.array([1, 0, 0], np.float32); t = i / (n - 1); w = w0 * (1 - tp * t)
+                vs += [tuple(p - s * w), tuple(p + s * w)]; uvs += [(col + 0.25, t), (col, t)] if flip else [(col, t), (col + 0.25, t)]
             fs += [(base_i + 2 * i, base_i + 2 * i + 1, base_i + 2 * i + 3, base_i + 2 * i + 2) for i in range(n - 1)]
         me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); uvl = me.uv_layers.new(name="UVMap")
         for l in me.loops: uvl.data[l.index].uv = uvs[l.vertex_index]
@@ -298,6 +316,33 @@ class HairBuilder:
         if rig:
             ob.parent = rig; ob.vertex_groups.new(name=bone).add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig
         print("HAIR", name, len(self.strands), "strands", len(fs), "quads"); return ob
+
+def facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0, beard=0.0):
+    """Real hairs over the painted marks: a moustache combed out and down from the philtrum, brows combed outward, an optional beard."""
+    co = hd.co; cl, cr = co[load_target_verts("mouthSmileLeft", 6)].mean(0), co[load_target_verts("mouthSmileRight", 6)].mean(0); mouth = (cl + cr) / 2; mw = abs(cl[0] - cr[0]) / 2
+    if moustache > 0:
+        lo, hi = mouth[2] + 0.0055, hd.nose_z - 0.0065
+        def f(p):
+            sx = np.abs(p[:, 0]) / (mw * 1.28); mid = (lo + hi) / 2 - 0.014 * sx ** 2.2; th = (hi - lo) / 2 * (1.45 - 0.7 * sx ** 1.5)
+            return np.where((sx < 1) & (p[:, 1] < mouth[1] + 0.022), th - np.abs(p[:, 2] - mid), -1)
+        hb.group(0.00042, cols=(0,), taper=0.9)
+        hb.fur(f, int(2600 * moustache), lambda r: (math.copysign(1.0, r[0]) * (0.45 + 2.4 * abs(r[0]) / mw), -0.2, -0.75 - 0.5 * abs(r[0]) / mw), length=(0.004, 0.0078), lift=(0.0005, 0.0019))
+    if brows > 0 and "Eyebrows" in parts:
+        bro = np.array([base.matrix_world.inverted() @ parts["Eyebrows"].matrix_world @ v.co for v in parts["Eyebrows"].data.vertices], np.float32)
+        for sgn in (1, -1):
+            b = bro[bro[:, 0] * sgn > 0]; xi, xo = np.abs(b[:, 0]).min(), np.abs(b[:, 0]).max(); zc = np.median(b[:, 2]); ymax = b[:, 1].max() + 0.012
+            def f(p, sgn=sgn, xi=xi, xo=xo, zc=zc, ymax=ymax):
+                sx = (np.abs(p[:, 0]) - xi + 0.004) / (xo - xi + 0.006); zz = p[:, 2] - zc - (0.0035 * np.sin(np.pi * np.clip(sx, 0, 1) ** 0.85) - 0.0022 * np.clip(sx, 0, 1) ** 3 - 0.001)
+                return np.where((sx > 0) & (sx < 1) & (p[:, 0] * sgn > 0) & (p[:, 1] < ymax), 0.0040 * min(1.0, 0.55 + 0.45 * brows) * (1 - 0.7 * np.clip(sx, 0, 1) ** 1.7) - np.abs(zz), -1)
+            hb.group(0.0003, cols=(0,), taper=0.9)
+            hb.fur(f, int(1100 * brows), lambda r, sgn=sgn, xi=xi, xo=xo: (sgn * 1.0, -0.1, 0.9 - 1.5 * min(1.0, (abs(r[0]) - xi) / (xo - xi + 1e-4))), length=(0.0032, 0.0058), lift=(0.0004, 0.0013), steps=3)
+    if brows > 0 and "Eyebrows" in parts: bpy.data.objects.remove(parts.pop("Eyebrows"))   # the flat brow card is replaced by the hairs
+    if beard > 0:
+        def f(p):
+            az, el = hd.polar(p); jaw = (p[:, 2] < mouth[2] - 0.004) & (p[:, 2] > hd.chin_z - 0.028) & (p[:, 1] < hd.c[1] + 0.02)
+            return np.where(jaw | ((p[:, 2] < hd.nose_z + 0.002) & (p[:, 2] > hd.chin_z - 0.02) & (az > 0.75) & (az < 1.35)), 0.01, -1)
+        hb.group(0.0022, cols=(2, 3), taper=0.7)
+        hb.fur(f, int(2600 * beard), lambda r: (r[0] * 2.0, -0.35, -1.0), length=(0.012, 0.03 * beard + 0.01), lift=(0.001, 0.007))
 
 # ---------------------------------------------------------------- armour and worn materials
 def fbm(n, octaves=5, seed=0):

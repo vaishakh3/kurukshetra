@@ -28,19 +28,30 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); nape = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.12], np.float32)
+        hbd.group(0.010, cols=(0, 1), taper=0.25)
         for root, nrm in hbd.roots(2200, hd.scalp): hbd.swept(root, nrm, nape, wave=0.002)
         hbd.coil(nape + np.array([0, 0.02, -0.005], np.float32), 0.034, 320, squash=(1.15, 0.8, 1.0))
+        hbd.group(0.005, cols=(0, 1, 2), taper=0.7)
         for root, nrm in hbd.roots(420, lambda p: (hd.scalp(p) > 0) * (p[:, 1] > hd.c[1] + hd.ry * 0.55) * (p[:, 2] < hd.c[2] - hd.rz * 0.1)): hbd.falling(root, nrm, 0.30 * (0.8 + rr() * 0.3), curl=0.004, out=0.002, back=0.006)
+        H.facial_hair(hbd, base, hd, parts, moustache=F["marks"].get("moustache", 0.0), brows={"Boy": 0.4, "Youth": 0.5}.get(name, 1.0))
         hbd.cards(name + "_HairCards", hm, rig=rig)
     else:
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
-        for root, nrm in hbd.roots(900, hd.scalp): hbd.swept(root, nrm, goal)
+        hbd.group(0.010, cols=(0, 1), taper=0.25)
+        for root, nrm in hbd.roots(1300, hd.scalp): hbd.swept(root, nrm, goal)
+        hbd.group(0.0035, cols=(0, 1, 2), taper=0.8)
         ln = 0.16 if hair.startswith("long") else 0.035
-        for root, nrm in hbd.roots(500 if ln > 0.1 else 260, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
+        if ln > 0.1:
+            hbd.group(0.0075, cols=(0, 1, 2), taper=0.6)
+            for root, nrm in hbd.roots(1100, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
+        else:   # cropped hair lies along the skull, combed back and down to the nape
+            hbd.group(0.0045, cols=(0, 1, 2), taper=0.75)
+            hbd.fur(lambda p: np.where(hd.scalp(p) > 0, 0.01, -1.0), 1500, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.006), steps=5)
         if name == "Drona":   # a brahmin's topknot, wound high on the crown
             hbd.coil(hd.c + np.array([0, hd.ry * 0.18, hd.rz * 1.02], np.float32), 0.036, 300, squash=(1.0, 1.0, 1.15))
+        H.facial_hair(hbd, base, hd, parts, moustache=F["marks"].get("moustache", 0.0), brows={"Boy": 0.4, "Youth": 0.5}.get(name, 1.0))
         hbd.cards(name + "_HairCards", hm, rig=rig)
     c, ch = K.cloth_tex(n=256, colour=(0.8, 0.8, 0.8), border=(0.45, 0.45, 0.45), trim=(0.9, 0.9, 0.9))
     m_lower = H.pbr("Cast_Lower", H.save_img(name + "_Lower_D", c, f"{tex}/{name}_Lower_D.png"), H.save_img(name + "_Lower_N", K.height_to_normal(ch, 2.5), f"{tex}/{name}_Lower_N.png", "Non-Color"), rough=0.9)
