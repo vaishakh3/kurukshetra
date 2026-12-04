@@ -19,6 +19,7 @@ export async function loadAssets(names, onProgress) {
     else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.45, 0.16, 0.09); p.specularIntensity = 0.4; if (p.normalMap) p.normalScale.set(0.9, 0.9); p.roughness *= 0.86; skinScatter(p, /krishna/i.test(nm) ? [0.35, 0.42, 1.0] : [1.0, 0.30, 0.16]); o.material = p; }
     else if (/^Chariot_(CarvedWood|Wood)|Quiver|BowWood/.test(nm)) { DET.w ||= wood(); if (!m.normalMap) { m.normalMap = DET.w.normalMap; m.normalScale.set(0.8, 0.8); } if (/Carved/.test(nm)) m.color.setRGB(0.5, 0.42, 0.36); m.roughness = 0.62; m.envMapIntensity = 0.7; }
     else if (/Horse_Coat/.test(nm)) { DET.h ||= hairCoat(); m.color.setRGB(0.86, 0.86, 0.86); m.normalMap = DET.h; m.normalScale.set(0.06, 0.06); m.roughness = 0.5; m.metalness = 0; }
+    else if (/ScaleArmour|_Scale$/.test(nm)) { m.color.multiplyScalar(1.7); m.metalness = 0.85; m.roughness = Math.min(1, m.roughness * 0.9); m.envMapIntensity = 1.7; if (m.normalMap) m.normalScale.set(1.4, 1.4); }
     else if (/Bronze|Gold|Metal/.test(nm) && !m.roughnessMap) { DET.m ||= metalWear(); m.roughnessMap = DET.m; m.metalnessMap = null; m.roughness = Math.min(1, m.roughness * 1.25); m.metalness = 1; m.envMapIntensity = 1.5; }
     else if (m.transparent) { m.transparent = false; m.alphaTest = 0.35; m.depthWrite = true; m.side = THREE.DoubleSide; }
   });
