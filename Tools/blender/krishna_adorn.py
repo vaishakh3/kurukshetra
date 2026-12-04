@@ -133,9 +133,15 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
             for i, p in enumerate(gar):
                 marigold = i % 7 in (3, 4)
                 if marigold != which: continue
-                for k in range(3 if marigold else 4):
-                    q = p + rnd.normal(size=3) * (0.006 if marigold else 0.009); r = 0.0135 if marigold else 0.0085
-                    _ball(bm, q, r * (0.85 + rnd.random() * 0.3), sq=(1, 1, 0.62), u=7, v=4, rot=Matrix.Rotation(rnd.random() * 6.28, 4, Vector(rnd.normal(size=3)).normalized()))
+                for k in range(2 if marigold else 3):
+                    q = p + rnd.normal(size=3) * (0.005 if marigold else 0.008); ax = Vector(rnd.normal(size=3) + np.array([0, -1.5, 0])).normalized(); R = ax.to_track_quat("Z", "Y").to_matrix().to_4x4()
+                    if marigold:            # a ruffled pompom: rings of small petals round a domed heart
+                        _ball(bm, q, 0.0085, sq=(1, 1, 0.7), u=8, v=5, rot=R)
+                        for ring_r, n, h in ((0.0115, 11, -0.001), (0.0085, 9, 0.004), (0.0048, 6, 0.007)):
+                            for j in range(n): a2 = j / n * 6.283 + ring_r * 400; _ball(bm, q + np.array((R @ Vector((math.cos(a2) * ring_r, math.sin(a2) * ring_r, h)))[:]), 0.0036, sq=(1, 1, 0.6), u=5, v=3, rot=R)
+                    else:                   # jasmine: five pointed petals round a bud
+                        _ball(bm, q, 0.0028, u=5, v=3)
+                        for j in range(5): a2 = j / 5 * 6.283; _ball(bm, q + np.array((R @ Vector((math.cos(a2) * 0.0058, math.sin(a2) * 0.0058, 0.0012)))[:]), 0.0046, sq=(1.0, 0.45, 0.28), u=6, v=3, rot=R @ Matrix.Rotation(a2, 4, "Z"))
         return f
     jas = H.pbr("Krishna_Jasmine", color=(0.80, 0.76, 0.62), rough=0.7); mar = H.pbr("Krishna_Marigold", color=(0.78, 0.26, 0.02), rough=0.75)
     K.prop(rig, "spine_03", "Krishna_GarlandJasmine", flowers(False), jas); K.prop(rig, "spine_03", "Krishna_GarlandMarigold", flowers(True), mar)
