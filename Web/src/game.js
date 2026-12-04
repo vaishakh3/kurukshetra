@@ -7,7 +7,7 @@ const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphe
 export const CANCEL = Symbol('cancel');
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V();
 const TINT = {
-  ila: ['youth', 0.97, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
+  ila: ['youth', 1.17, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
   boy1: ['man', 0.74, { Cast_Upper: 0xb08a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }], boy2: ['man', 0.7, { Cast_Upper: 0x7a8a5a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   bhima: ['bhima', 1.0, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xd0b890, Cast_Wrap: 0xb8892f }], yudhishthira: ['yudhishthira', 1.0, { Cast_Upper: 0xe8dcc0, Cast_Lower: 0xf0e8d4, Cast_Wrap: 0xb8892f }],
   bhishma: ['elder', 1.0, { Cast_Metal: 0xd8dae0, Cast_Lower: 0xf0ece0, Cast_Wrap: 0xb8892f }], drona: ['drona', 1.0, { Cast_Metal: 0x6a5a40, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xd8a23a }],
@@ -30,7 +30,8 @@ export class Game {
     { const pl = this.player; pl.setPose('bow'); pl.rig.rate = 1e6; pl.rig.apply(1); pl.rig.rate = 7; pl.group.updateMatrixWorld(true); const h = pl.rig.byName.middle_01_l.o; h.getWorldPosition(_a); this.bow.position.copy(pl.model.worldToLocal(_a)); this.bow.rotation.set(0.16, 0.25, 0.06); pl.rig.byName.hand_l.o.attach(this.bow); this.player.grip = { l: 1 }; }
     this.krishna = new Human('krishna', { name: 'krishna' }); scene.add(this.krishna.group); this.cast.krishna = this.krishna; this.cast.arjuna = this.player;
     this.chariot = new Chariot({ horses: 4, canopy: false }); scene.add(this.chariot.group); this.chariot.horses[1].onHoof = () => { if (this.chariot.speed > 1) this.sound.hoof(0.10 + Math.min(0.14, this.chariot.speed * 0.012)); };
-    const rm = new THREE.LineBasicMaterial({ color: 0x2a1a10 }); this.reins = this.chariot.horses.map(() => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), rm); l.frustumCulled = false; scene.add(l); return l; });
+    // reins: flat leather straps from the driver's fists to each bit, hanging in a shallow curve that pulls straighter at speed
+    const rm = new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.8, side: THREE.DoubleSide }), RN = 12; this.reins = this.chariot.horses.map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RN + 1) * 6), 3)); const ix = []; for (let i = 0; i < RN; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const l = new THREE.Mesh(g, rm); l.frustumCulled = false; l.castShadow = false; scene.add(l); return l; });
     this.riding = false; this.krishnaDrives = true; this.mode = 'foot'; this.camYaw = Math.PI; this.camPitch = 0.12; this.camDist = 4.4; this.cine = null; this.control = true; this.moveScale = 1; this.crouch = false;
     this.look = null; this.interacts = []; this.bounds = null; this.askCard = null; this.speaker = null; this.shake = 0; this.marker = this.makeMarker(); this.ambient = [];
     this.camPos = V(0, 3, 300); this.camLook = V(0, 1.5, 290); camera.position.copy(this.camPos);
@@ -104,10 +105,12 @@ export class Game {
   shot(pos, look, { fov = 38 } = {}) { this.cine = { pos: V(...pos), look: V(...look), fov }; this.snapCam = true; }
   head(h, out = V()) { h.group.updateMatrixWorld(true); return h.rig.byName.head.o.getWorldPosition(out).setY(out.y + 0.08); }
   // Two people in profile. `toward` picks which side the camera stands on (defaults to the sun side so faces are lit).
-  twoShot(a, b, { dist = 3.4, fov = 32, toward = null, up = 0.05, drift = 0.04 } = {}) {
+  twoShot(a, b, { dist = 3.4, fov = 32, toward = null, up = 0.05, drift = 0.04, stand = null, low = 0.2 } = {}) {
+    if (stand && a === this.player) { a.pos.set(stand[0], ground(stand[0], stand[1]), stand[1]); a.group.position.copy(a.pos); a.face(b.pos.x, b.pos.z); a.group.rotation.y = a.yaw; b.face(a.pos.x, a.pos.z); }
+    { const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, L = Math.hypot(dx, dz); if (L > 0.05 && L < 1.3 && a === this.player && !this.riding) { a.pos.x = b.pos.x + dx / L * 1.3; a.pos.z = b.pos.z + dz / L * 1.3; a.pos.y = ground(a.pos.x, a.pos.z); a.group.position.copy(a.pos); } }
     const ha = this.head(a), hb = this.head(b), mid = ha.clone().add(hb).multiplyScalar(0.5), d = hb.clone().sub(ha).setY(0).normalize(), perp = V(-d.z, 0, d.x), pref = toward || this.world.sunDir;
-    if (perp.dot(pref) < 0) perp.negate(); const pos = mid.clone().addScaledVector(perp, dist); pos.y += up; pos.y = Math.max(pos.y, ground(pos.x, pos.z) + 0.4);
-    this.cine = { pos, look: mid, fov, drift: d.clone().multiplyScalar(drift) }; this.snapCam = true; this.clearPole();
+    if (perp.dot(pref) < 0) perp.negate(); mid.lerpVectors(ha, hb, 0.58); const pos = mid.clone().addScaledVector(perp, dist * 0.93).addScaledVector(d, -dist * 0.36); pos.y += up; pos.y = Math.max(pos.y, ground(pos.x, pos.z) + 0.4);
+    mid.y -= low; this.cine = { pos, look: mid, fov, drift: d.clone().multiplyScalar(drift) }; this.snapCam = true; this.clearPole();
   }
   // Over `from`'s shoulder at `to`.
   overShot(from, to, { back = 1.3, side = 0.75, fov = 30, toward = null, up = 0.22 } = {}) {
@@ -212,7 +215,9 @@ export class Game {
     pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position); for (const h of this.ambient) h.update(dt, cam.position);
     for (const e of this.elephants || []) { e.model.visible = seen(e.pos, 9, 240); e.update(dt, cam.position); const r = e.rider; if (r && !r.thrown) { e.group.updateMatrixWorld(true); _a.set(0, 3.16, -0.15).applyMatrix4(e.model.matrixWorld); r.pos.copy(_a); r.yaw = e.group.rotation.y; if (e.fallK > 0.55) { r.thrown = true; r.setPose('lie'); r.pitch = -Math.PI / 2; r.dy = 0.2; r.pos.set(_a.x + e.side * Math.cos(e.group.rotation.y) * 1.2, ground(_a.x, _a.z), _a.z); r.ground = null; } } }
     // reins from Krishna's hands to the bits
-    const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'hand_l' : 'hand_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); p.setXYZ(0, _a.x, _a.y, _a.z); p.setXYZ(1, _b.x, _b.y + 0.1, _b.z); p.needsUpdate = true; });
+    const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'middle_01_l' : 'middle_01_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); _b.y += 0.1;
+      const dx = _b.x - _a.x, dz = _b.z - _a.z, L = Math.hypot(dx, dz) || 1, wx = -dz / L * 0.014, wz = dx / L * 0.014, sag = 0.2 / (1 + Math.abs(c.speed) * 0.25), n = p.count / 2 - 1;
+      for (let j = 0; j <= n; j++) { const t = j / n, x = _a.x + dx * t, z = _a.z + dz * t, y = _a.y + (_b.y - _a.y) * t - Math.sin(t * Math.PI) * sag; p.setXYZ(j * 2, x - wx, y, z - wz); p.setXYZ(j * 2 + 1, x + wx, y, z + wz); } p.needsUpdate = true; ln.geometry.computeVertexNormals(); });
     this.updateCamera(dt); this.world.focus = this.riding ? c.pos : pl.pos; this.world.update(dt, cam);
     // HUD: reticle, objective hint, nav assist
     if (this.look && this.cine) this.ui.setReticle(false); else if (this.look) { const s = this.look.sel, known = s && this.look.known.has(s); this.ui.setReticle(true, s ? (known ? core.label(s) : (this.look.dwell > 0.05 ? '…' : '')) : '', s ? this.look.dwell : 0, !!known); }
@@ -222,7 +227,7 @@ export class Game {
   }
   updateCamera(dt) {
     const cam = this.camera, pl = this.player; let fov = 55;
-    if (this.cine) { _a.copy(this.cine.pos); _b.copy(this.cine.look); fov = this.cine.fov; if (this.cine.drift && !this.s.reduceMotion) this.cine.pos.addScaledVector(this.cine.drift, dt); if (this.cine.track) _b.copy(this.cine.track()); }
+    if (this.cine) { _a.copy(this.cine.pos); _b.copy(this.cine.look); fov = this.cine.fov; if (this.cine.drift && !this.s.reduceMotion) { const c = this.cine, L = c.drift.length() || 1, left = Math.max(0, 0.4 - (c.drifted || 0)), st = Math.min(left, L * dt * Math.min(1, left / 0.15)); c.drifted = (c.drifted || 0) + st; c.pos.addScaledVector(c.drift, st / L); } if (this.cine.track) _b.copy(this.cine.track()); }
     else if (this.riding) {
       const c = this.chariot; _c.set(0.35, 2.7, -0.5).applyMatrix4(c.group.matrixWorld); const d = 3.3, cp = Math.cos(this.camPitch);
       _a.set(_c.x - Math.sin(this.camYaw) * cp * d, _c.y + Math.sin(this.camPitch) * d * 0.5 + 0.1, _c.z - Math.cos(this.camYaw) * cp * d); _b.set(_c.x + Math.sin(this.camYaw) * 30, _c.y - Math.sin(this.camPitch) * 30 + 1.5, _c.z + Math.cos(this.camYaw) * 30); fov = 58;

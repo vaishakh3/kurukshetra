@@ -91,7 +91,7 @@ export const POSES = {
   bow: { upperarm_l: [4, 0, -ARM + 6], lowerarm_l: [4, 0, 0] },
   // fists low in front of the ribs, elbows hanging, knuckles up: a driver holding four horses, not offering his palms
   reins: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [8, 0, ARM - 2], lowerarm_l: [-66, -10, 0], lowerarm_r: [-66, 10, 0], spine_02: [5, 0, 0], thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [14, 0, 0], calf_r: [14, 0, 0] },
-  rail: { upperarm_l: [-52, 0, -ARM + 16], upperarm_r: [-52, 0, ARM - 16], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [10, 0, 0], thigh_l: [-14, 0, 0], thigh_r: [-14, 0, 0], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
+  rail: { upperarm_l: [-12, 0, -ARM + 8], upperarm_r: [-36, 0, ARM - 8], lowerarm_l: [-34, 0, 0], lowerarm_r: [-10, 0, 0], spine_01: [7, 0, 0], thigh_l: [-14, 0, -4], thigh_r: [-14, 0, 4], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
   sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-25, 0, -ARM + 8], upperarm_r: [-25, 0, ARM - 8], lowerarm_l: [-50, 0, 0], lowerarm_r: [-50, 0, 0], spine_02: [14, 0, 0], head: [16, 0, 0] },
   slumpGround: { thigh_l: [-82, 0, 12], thigh_r: [-66, 0, -14], calf_l: [14, 0, 0], calf_r: [58, 0, 0], foot_l: [-20, 0, 0], upperarm_l: [-14, 0, -ARM + 4], upperarm_r: [-20, 0, ARM - 4], lowerarm_l: [-24, 0, 0], lowerarm_r: [-36, 0, 0], spine_01: [18, 0, 4], spine_03: [20, 0, 0], head: [30, 0, 8] },
   slump: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-8, 0, -ARM], upperarm_r: [-8, 0, ARM], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [16, 0, 0], spine_03: [16, 0, 0], head: [28, 0, 0] },
