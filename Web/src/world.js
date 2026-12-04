@@ -71,9 +71,11 @@ export class World {
       diffuseColor.rgb *= mix(near, far, gd) * (0.62 + 0.62 * tc.g) * 1.25;`); };
     const m = new THREE.Mesh(g, gm); m.receiveShadow = true; this.scene.add(m);
     // scattered stones and dry tufts
-    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 700), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xd8c9a0 }), 2600), o = new THREE.Object3D();
-    for (let i = 0; i < 700; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180; o.position.set(x, ground(x, z) + 0.04, z); o.scale.set(0.5 + rnd() * 1.6, 0.3 + rnd() * 0.7, 0.5 + rnd() * 1.6); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
-    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180; if (Math.hypot(x, z - 244) < 70) { o.scale.setScalar(0); } else o.scale.set(0.6 + rnd() * 1.2, 0.5 + rnd() * 1.4, 0.6 + rnd() * 1.2); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); }
+    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xd8c9a0 }), 16000), o = new THREE.Object3D();
+    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) + 0.03, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.45 + rnd() * 0.5) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
+    // dry grass grows in clumps, thinner where the camp and the armies have trodden it
+    for (let i = 0; i < 16000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 10 + Math.floor(rnd() * 30), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
+      for (let j = 0; j < n && i < 16000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
   }
   place(obj, x, z, yaw = 0, dy = 0) { obj.position.set(x, ground(x, z) + dy, z); obj.rotation.y = yaw; this.scene.add(obj); return obj; }
@@ -102,7 +104,17 @@ export class World {
   }
   fire(x, z) {
     const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 5), M(0x2a1a10)); l.rotation.set(1.2, i * 1.3, 0); l.position.y = 0.12; g.add(l); }
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 7), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85 })); fl.position.y = 0.45; g.add(fl);
+    this.flameMat ||= new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+      vertexShader: 'varying vec2 vUv; varying float vO; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vO = fract(w.x * 0.37 + w.z * 0.61) * 20.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float t; varying vec2 vUv; varying float vO;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main(){ vec2 u = vUv; float tt = t + vO; float f = n(vec2(u.x * 4.0, u.y * 3.0 - tt * 2.6)) * 0.6 + n(vec2(u.x * 9.0 + 3.0, u.y * 7.0 - tt * 4.4)) * 0.4;
+          float x = abs(u.x - 0.5 + (f - 0.5) * 0.22 * u.y) * 2.0; float w = (1.0 - u.y) * (0.55 + 0.45 * f); float a = smoothstep(w, w * 0.35, x) * smoothstep(1.0, 0.25, u.y + (1.0 - f) * 0.5) * smoothstep(0.0, 0.08, u.y);
+          vec3 c = mix(vec3(1.0, 0.22, 0.03), vec3(1.0, 0.78, 0.32), clamp(a * 1.4 - u.y * 0.9, 0.0, 1.0)); gl_FragColor = vec4(c * a * 2.2, a); }` });
+    const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.1), this.flameMat); q.rotation.y = i * Math.PI / 3; q.position.y = 0.5; fl.add(q); } fl.position.y = 0.08; g.add(fl);
+    const stone = M(0x4a443e, 1); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * 0.3, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11 + rnd() * 0.06, 0), stone); st.position.set(Math.cos(a) * 0.52, 0.06, Math.sin(a) * 0.52); st.rotation.set(rnd() * 3, rnd() * 3, 0); st.scale.y = 0.7; g.add(st); }
+    const ash = new THREE.Mesh(new THREE.CircleGeometry(0.5, 14), new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 1, emissive: 0xff5a1a, emissiveIntensity: 0.25 })); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.025; g.add(ash);
     const li = new THREE.PointLight(0xff8a3c, 6, 14, 1.8); li.position.y = 0.8; g.add(li); this.fires.push({ fl, li, o: rnd() * 9 }); return this.place(g, x, z);
   }
   pot(x, z, s = 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.28 * s, 10, 8), M(0x8a4a2a, 0.8)); m.scale.y = 1.15; m.castShadow = true; return this.place(m, x, z, 0, 0.28 * s); }
@@ -127,11 +139,11 @@ export class World {
     for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.3, 6), post); this.place(p, 12 + i * 2.2, 200, 0, 0.65); }
   }
   // Ranks are instanced low figures; only people Arjuna speaks to or recognises are full characters.
-  ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) out.push(this.rankBlock(s.slice(i, i + 120), cloth, metal)); return out; }
-  rankBlock(list, cloth, metal) {
+  ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) { const far = this.rankBlock(s.slice(i, i + 120), cloth, metal), near = this.rankBlock(s.slice(i, i + 120), cloth, metal, 'rank_near', far); near.visible = false; (this.rankLod ||= []).push({ far, near }); out.push(far); } return out; }
+  rankBlock(list, cloth, metal, key = 'rank', like = null) {
     const shield = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 14); shield.rotateX(Math.PI / 2); shield.translate(-0.3, 1.12, 0.2); const spear = new THREE.CylinderGeometry(0.016, 0.016, 2.7, 4); spear.translate(0.3, 1.4, 0.32); const tip = new THREE.ConeGeometry(0.04, 0.22, 4); tip.translate(0.3, 2.86, 0.32);
     const mc = new THREE.Color(metal); const paint = (g, r, gg, b, tm = 0) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), t = new Float32Array(n).fill(tm); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gg; a[i * 3 + 2] = b; } if (tm < 0) { const P = g.attributes.position; for (let i = 0; i < n; i++) { const y = P.getY(i), z = P.getZ(i); if (y > 1.72 || (y > 1.58 && z < -0.035)) { a[i * 3] = 0.02; a[i * 3 + 1] = 0.017; a[i * 3 + 2] = 0.015; } } t.fill(0); } { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < n; i++) { const k = (0.62 + 0.38 * Math.min(1, P.getY(i) / 1.5)) * (0.8 + 0.2 * (N ? N.getY(i) * 0.5 + 0.5 : 1)); a[i * 3] *= k; a[i * 3 + 1] *= k; a[i * 3 + 2] *= k; } } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('tintMask', new THREE.BufferAttribute(t, 1)); return g.index ? g.toNonIndexed() : g; };
-    const sk = [0.19, 0.105, 0.065], parts = []; const src = asset('rank'); src.updateMatrixWorld(true);
+    const sk = [0.19, 0.105, 0.065], parts = []; const src = asset(key); src.updateMatrixWorld(true);
     src.traverse(m => { if (!m.isMesh) return; const g = m.geometry.clone().applyMatrix4(m.matrixWorld); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const nm = m.material.name;
       parts.push(/Skin/.test(nm) ? paint(g, ...sk, -1) : /Metal/.test(nm) ? paint(g, mc.r * 0.32, mc.g * 0.32, mc.b * 0.32, 0) : paint(g, 0.6, 0.6, 0.6, 1)); });
     for (const g of [shield, spear, tip]) g.deleteAttribute('uv');
@@ -140,7 +152,7 @@ export class World {
     mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float tintMask;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, tintMask);\n#endif'); };
     const im = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(), c = new THREE.Color(), base = new THREE.Color(cloth);
     list.forEach(([x, z, yaw], i) => { o.position.set(x, ground(x, z), z); o.rotation.y = yaw + (rnd() - 0.5) * 0.3; const s = 0.94 + rnd() * 0.14; o.scale.set(s, s, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); c.copy(base).offsetHSL((rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.16); im.setColorAt(i, c); });
-    im.castShadow = false; im.computeBoundingSphere(); im.boundingSphere.radius += 3; this.scene.add(im); return im;
+    if (like) { im.instanceMatrix = like.instanceMatrix; im.instanceColor = like.instanceColor; } im.castShadow = false; im.computeBoundingSphere(); im.boundingSphere.radius += 3; this.scene.add(im); return im;
   }
   flag(emblem, x, z, cloth, ink, h = 6.5, size = 2.2) { const f = standard(emblem, cloth, ink, h, size); this.place(f, x, z, rnd() * 0.6 - 0.3); this.flags.push(f); return f; }
   buildField() {
@@ -215,6 +227,8 @@ export class World {
     }
     this.dome.position.copy(cam.position); const f = cam.position; this.sun.target.position.copy(this.focus || f); this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 120);
     for (const fl of this.flags) if (fl.position.distanceToSquared(f) < 320 * 320) fl.userData.wave(this.t);
+    if (this.flameMat) this.flameMat.uniforms.t.value = this.t;
+    if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n; b.far.visible = !n; }
     for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
     const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.12 + this.dustAmount * 0.4; this.dustMat.color.set(this.scene.fog.color);
     for (let i = 0; i < p.count; i++) { let x = p.getX(i) + dt * (0.6 + this.dustAmount * 2), y = p.getY(i) + dt * 0.08 * Math.sin(i + this.t); if (x > 35) x -= 70; p.setX(i, x); p.setY(i, y); } p.needsUpdate = true;

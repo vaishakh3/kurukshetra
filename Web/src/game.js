@@ -186,7 +186,7 @@ export class Game {
         pl.pos.x = nx; pl.pos.z = nz; pl.speed = sp; } else pl.speed = 0;
       pl.pos.y = ground(pl.pos.x, pl.pos.z); pl.lookYaw = 0; pl.model.rotation.z = 0; pl.dy = this.crouch ? -0.28 : 0; if (this.crouch && pl.pose === 'bow') pl.rig.add.spine_01 = [30, 0, 0];
     } else if (!this.riding) { if (!pl.walkTo) pl.speed = 0; pl.pos.y = ground(pl.pos.x, pl.pos.z) ; }
-    if (this.krishnaDrives) { c.group.updateMatrixWorld(true); c.seat('driver', this.krishna.pos); this.krishna.yaw = c.yaw + (this.krishnaYawOff || 0); this.krishna.setPose(this.krishnaPose || 'reins'); this.krishna.lookYaw = this.krishnaLook || 0; }
+    if (this.krishnaDrives) { c.group.updateMatrixWorld(true); c.seat('driver', this.krishna.pos); this.krishna.yaw = c.yaw + (this.krishnaYawOff || 0); this.krishna.setPose(this.krishnaPose || 'reins'); this.krishna.grip = this.krishnaPose ? null : { l: 1, r: 1 }; this.krishna.gripFwd = !this.krishnaPose; this.krishna.lookYaw = this.krishnaLook || 0; }
     if (this.carrying) { const m = this.carrying, y = pl.group.rotation.y; m.pos.set(pl.pos.x + Math.cos(y) * 0.42, pl.pos.y, pl.pos.z - Math.sin(y) * 0.42); m.yaw = y; m.speed = pl.speed; m.setPose('leaning'); }
     // whole-figure culling: the skinned meshes themselves are never frustum-culled (their bounds do not follow the pose)
     cam.updateMatrixWorld(); _pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv);
