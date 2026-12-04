@@ -1,0 +1,241 @@
+{
+ "chapter": "D05",
+ "lines": [
+  {
+   "key": "D05.Open.Son.01",
+   "speaker": "son1",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Son.02",
+   "speaker": "son2",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Son.03",
+   "speaker": "son3",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Satyaki.01",
+   "speaker": "satyaki",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Sudha.01",
+   "speaker": "sudha",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Son.04",
+   "speaker": "son2",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Satyaki.02",
+   "speaker": "satyaki",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Son.05",
+   "speaker": "son1",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Chitra.01",
+   "speaker": "chitra",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Chitra.02",
+   "speaker": "chitra",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Satyaki.Yes",
+   "speaker": "satyaki",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Satyaki.No",
+   "speaker": "satyaki",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Open.Chitra.03",
+   "speaker": "chitra",
+   "beat": "D05.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Satyaki.01",
+   "speaker": "satyaki",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Line.01",
+   "speaker": "vcaptain",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Line.Late",
+   "speaker": "vcaptain",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Runner.01",
+   "speaker": "runner",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Runner.Late",
+   "speaker": "runner",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Son.01",
+   "speaker": "son2",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Son.Late",
+   "speaker": "son2",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Satyaki.02",
+   "speaker": "satyaki",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Son.02",
+   "speaker": "son1",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Bhuri.01",
+   "speaker": "bhurishravas",
+   "beat": "D05.Calls",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, fifth day: Bhurishravas kills the ten sons of Satyaki"
+  },
+  {
+   "key": "D05.Calls.Satyaki.03",
+   "speaker": "satyaki",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Bhuri.02",
+   "speaker": "bhurishravas",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Calls.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D05.Calls",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, fifth day: Bhima takes Satyaki up on his car"
+  },
+  {
+   "key": "D05.Calls.Satyaki.04",
+   "speaker": "satyaki",
+   "beat": "D05.Calls",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Satyaki.01",
+   "speaker": "satyaki",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Sudha.01",
+   "speaker": "sudha",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Satyaki.Sudha",
+   "speaker": "satyaki",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Sudha.02",
+   "speaker": "sudha",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Sudha.Second",
+   "speaker": "sudha",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Chitra.01",
+   "speaker": "chitra",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Satyaki.Chitra",
+   "speaker": "satyaki",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Chitra.02",
+   "speaker": "chitra",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Chitra.Second",
+   "speaker": "chitra",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Chitra.Horses",
+   "speaker": "chitra",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Satyaki.Horses",
+   "speaker": "satyaki",
+   "beat": "D05.Bench",
+   "kind": "original"
+  },
+  {
+   "key": "D05.Bench.Satyaki.NoHorses",
+   "speaker": "satyaki",
+   "beat": "D05.Bench",
+   "kind": "original"
+  }
+ ]
+}

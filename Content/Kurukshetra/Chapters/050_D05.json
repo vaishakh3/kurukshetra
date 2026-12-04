@@ -3,38 +3,105 @@
  "order": 50,
  "day": 5,
  "titleKey": "D05.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "satyaki",
- "map": "The Vrishni cooking fires",
+ "map": "Kurukshetra_VrishniFires+Field_Right",
+ "lighting": "D05_Clear_to_Dusk",
  "uniqueRule": "Simultaneous calls: the order you answer them in is remembered.",
  "startBeat": "D05.Open",
  "next": "D06",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D04.GhatotkachaRoutsKauravas"
+ ],
  "sourceLedger": [
-  "BhP.D05.Bhurishravas"
+  "BhP.D05.Bhurishravas",
+  "INV.D05.Bench"
  ],
  "beats": [
   {
    "id": "D05.Open",
    "objective": "D05.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D05.Start",
-   "placeholder": true,
+   "fallback": "D05.Open.Fallback",
    "completions": [
     {
-     "id": "arrived",
-     "next": "D05.Turn",
+     "id": "promised_horses",
+     "next": "D05.Calls",
+     "writes": {
+      "facts": [
+       "D05.Promised.Horses"
+      ]
+     }
+    },
+    {
+     "id": "no_promise",
+     "optional": true,
+     "next": "D05.Calls",
      "writes": {}
     }
    ]
   },
   {
-   "id": "D05.Turn",
-   "objective": "",
-   "saveAnchor": "D05.Turn",
-   "placeholder": true,
+   "id": "D05.Calls",
+   "objective": "D05.Calls.Obj",
+   "verbs": [
+    "walk",
+    "answer",
+    "brace",
+    "evade",
+    "strike"
+   ],
+   "saveAnchor": "D05.Calls",
+   "fallback": "D05.Calls.Fallback",
+   "fixedFacts": [
+    "Fixed.D05.SatyakiSonsFall"
+   ],
+   "completions": [
+    {
+     "id": "sons_first",
+     "next": "D05.Bench",
+     "writes": {
+      "set": {
+       "D05.CallOrder": "sons_first"
+      }
+     }
+    },
+    {
+     "id": "line_first",
+     "next": "D05.Bench",
+     "writes": {
+      "set": {
+       "D05.CallOrder": "line_first"
+      }
+     }
+    },
+    {
+     "id": "runner_first",
+     "next": "D05.Bench",
+     "writes": {
+      "set": {
+       "D05.CallOrder": "runner_first"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "D05.Bench",
+   "objective": "D05.Bench.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D05.End",
    "completions": [
     {
      "id": "mother_first",
-     "next": "D05.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D05.NewsFirst": "mother_first"
@@ -43,28 +110,12 @@
     },
     {
      "id": "youngest_first",
-     "next": "D05.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D05.NewsFirst": "youngest_first"
       }
      }
-    }
-   ]
-  },
-  {
-   "id": "D05.Close",
-   "objective": "",
-   "saveAnchor": "D05.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D05.SatyakiSonsFall"
-   ],
-   "completions": [
-    {
-     "id": "ended",
-     "next": "@end",
-     "writes": {}
     }
    ]
   }
