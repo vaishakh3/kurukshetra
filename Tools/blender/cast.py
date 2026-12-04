@@ -24,7 +24,15 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), stubble=0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
                                paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0], **{"hair_col": hair_tint, **F["marks"]}))
     H.skin_material(base, d_, n_, r_)
-    if not hair.startswith("braid"):
+    if hair.startswith("braid"):   # centre-parted, combed down over the ears to a low knot at the nape, with a long tail down the back
+        bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
+        hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
+        hbd = H.HairBuilder(base, hd); nape = hd.c + np.array([0, hd.ry * 0.98, -hd.rz * 0.42], np.float32)
+        for root, nrm in hbd.roots(2200, hd.scalp): hbd.swept(root, nrm, nape, wave=0.002)
+        hbd.coil(nape + np.array([0, 0.02, -0.005], np.float32), 0.034, 320, squash=(1.15, 0.8, 1.0))
+        for root, nrm in hbd.roots(420, lambda p: (hd.scalp(p) > 0) * (p[:, 1] > hd.c[1] + hd.ry * 0.55) * (p[:, 2] < hd.c[2] - hd.rz * 0.1)): hbd.falling(root, nrm, 0.30 * (0.8 + rr() * 0.3), curl=0.004, out=0.002, back=0.006)
+        hbd.cards(name + "_HairCards", hm, rig=rig)
+    else:
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
