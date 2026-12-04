@@ -199,3 +199,107 @@ class HairBuilder:
         if rig:
             ob.parent = rig; ob.vertex_groups.new(name=bone).add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig
         print("HAIR", name, len(self.strands), "strands", len(fs), "quads"); return ob
+
+# ---------------------------------------------------------------- armour and worn materials
+def fbm(n, octaves=5, seed=0):
+    r = np.random.default_rng(seed); out = np.zeros((n, n), np.float32); amp = 1.0
+    for o in range(octaves):
+        k = 4 * 2 ** o; g = r.random((k, k)).astype(np.float32); g = np.kron(g, np.ones((n // k, n // k), np.float32)); out += blur(g, max(1, n // k // 2)) * amp; amp *= 0.5
+    out -= out.min(); return out / out.max()
+
+def scale_texture(tex_dir, name, n=256, metal=(0.10, 0.062, 0.032)):
+    """One leaf scale in 0..1 UV: dark tarnished field, bright worn rim and ridge, pitted. Returns (diffuse, normal, roughness)."""
+    y, x = np.mgrid[0:n, 0:n] / (n - 1); u = (x - 0.5) * 2; v = y                         # v=0 top (attached), v=1 tip
+    half = np.where(v < 0.55, 1.0 - 0.25 * (v / 0.55) ** 2, 0.75 * np.clip(1 - ((v - 0.55) / 0.45) ** 1.6, 0, 1)); edge = np.clip((half - np.abs(u)) / 0.16, 0, 1)
+    ridge = np.clip(1 - np.abs(u) / 0.10, 0, 1) * np.clip(v / 0.2, 0, 1); f = fbm(n, 5, 3); pit = np.clip((fbm(n, 6, 5) - 0.62) * 6, 0, 1)
+    wear = np.clip((1 - edge) * 1.2 + ridge * 0.7 + (f - 0.5) * 0.6, 0, 1) * (np.abs(u) < half + 0.05)
+    base = np.array(metal, np.float32)[None, None] * (0.55 + 0.5 * f[..., None]); bright = np.array([0.36, 0.235, 0.10], np.float32)[None, None]; green = np.array([0.10, 0.13, 0.09], np.float32)[None, None]
+    col = base * (1 - wear[..., None] * 0.6) + bright * wear[..., None] * 0.6; col = col * (1 - pit[..., None] * 0.5) + green * pit[..., None] * 0.5
+    col *= (0.35 + 0.65 * np.clip(v / 0.25, 0, 1))[..., None]                              # shadow under the row above
+    height = edge * 0.6 + ridge * 0.5 - pit * 0.25 + f * 0.1; rough = np.clip(0.66 - wear * 0.28 + pit * 0.25, 0.25, 0.9)
+    return (save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(height, 3.0), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
+            save_img(name + "_R", np.dstack([rough] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"))
+
+def pbr(name, d=None, n=None, r=None, color=(0.8, 0.8, 0.8), rough=0.6, metal=0.0, uv_scale=1.0, normal_strength=1.0):
+    mat = bpy.data.materials.new(name); mat.use_nodes = True; nt = mat.node_tree; p = nt.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (*color, 1); p.inputs["Roughness"].default_value = rough; p.inputs["Metallic"].default_value = metal
+    mp = None
+    if uv_scale != 1.0:
+        tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (uv_scale, uv_scale, 1); nt.links.new(tc.outputs["UV"], mp.inputs[0])
+    def tex(img):
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img
+        if mp: nt.links.new(mp.outputs[0], t.inputs[0])
+        return t
+    if d: nt.links.new(tex(d).outputs[0], p.inputs["Base Color"])
+    if r: nt.links.new(tex(r).outputs[0], p.inputs["Roughness"])
+    if n:
+        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = normal_strength; nt.links.new(tex(n).outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], p.inputs["Normal"])
+    mat.use_backface_culling = False; return mat
+
+def worn(tex_dir, name, colour, n=512, contrast=0.5, grain=0.4, seed=1, rough=0.6, metal=0.0, uv_scale=3.0, bump=2.0):
+    """Tileable worn surface (leather, wood, cast bronze): mottled colour, grain bump, roughness variation."""
+    f = fbm(n, 6, seed); g = np.random.default_rng(seed).random((n, n)).astype(np.float32); fine = blur(g, 1)
+    col = np.array(colour, np.float32)[None, None] * (1 - contrast / 2 + contrast * f[..., None]) * (0.9 + 0.2 * fine[..., None]); h = f * 0.5 + fine * grain
+    rr = np.clip(rough + (f - 0.5) * 0.35, 0.15, 0.95)
+    return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h, bump), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
+               save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=metal, uv_scale=uv_scale)
+
+def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pitch=0.030, size=(0.037, 0.052), lift=0.013, tilt=0.20, margin=0.006):
+    """Real leaf scales laid in overlapping rows on the torso where field(co) > margin. Each scale follows its nearest body vertex rigidly."""
+    me = base.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.ensure_lookup_table()
+    names = [g.name for g in base.vertex_groups]; vw = [{names[g.group]: g.weight for g in v.groups} for v in me.vertices]
+    faces = [f for f in bm.faces if all(K.is_skin(vw[v.index]) for v in f.verts)]; bvh = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in faces])
+    w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.42), (-0.32, 0.74), (0, 1.0), (0.32, 0.74), (0.5, 0.42), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
+    nrows = int((z1 - z0) / row); count = 0
+    for ri in range(nrows + 1):
+        z = z1 - ri * row; ring = []
+        for k in range(72):                                                   # measure the torso outline at this height
+            a = k / 72 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); hit = bvh.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
+            if hit[0] is not None: ring.append((a, hit[0], hit[1], hit[2]))
+        if len(ring) < 8: continue
+        per = sum((ring[i][1] - ring[i - 1][1]).length for i in range(len(ring))); n = max(8, int(per / pitch)); off = 0.5 if ri % 2 else 0.0
+        for k in range(n):
+            a = (k + off) / n * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = bvh.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
+            if loc is None or field(loc) < margin or nrm.z > 0.8: continue
+            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); top = loc + nrm * lift
+            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * 0.6).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
+            for (ox, oz) in outline: vs.append(tuple(top + across * ox * w * jit + dn * oz * h * jit)); uvs.append((ox + 0.5, 1 - oz))
+            vs.append(tuple(top + dn * 0.12 * h + nn * -0.0035)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * -0.0045)); uvs.append((0.5, 0.30))   # ridge
+            fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]
+            near = min(faces[0].verts if fi is None else [v for f in [bm.faces[0]] for v in f.verts], key=lambda v: 0) if False else None
+            fv = bvh.find_nearest(loc); face = faces[fv[2]]; nv = min(face.verts, key=lambda v: (v.co - loc).length)
+            for g, wt in vw[nv.index].items():
+                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, b0 + 9), wt))
+            count += 1
+    bm.free(); m2 = bpy.data.meshes.new(name); m2.from_pydata(vs, [], fs); uvl = m2.uv_layers.new(name="UVMap")
+    for l in m2.loops: uvl.data[l.index].uv = uvs[l.vertex_index]
+    m2.materials.append(material); ob = bpy.data.objects.new(name, m2); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
+    for g, items in grp.items():
+        vg = ob.vertex_groups.new(name=g)
+        for rg, wt in items: vg.add(list(rg), wt, "REPLACE")
+    ob.modifiers.new("Armature", "ARMATURE").object = rig
+    for p in m2.polygons: p.use_smooth = False
+    print("SCALES", name, count); return ob
+
+def skull_band(hb, rig, name, material, elev=0.52, width=0.0055, lift=0.011, dip=0.10, plate=True):
+    """A circlet that follows the skull: lower at the forehead, rising toward the back."""
+    hd = hb.hd; vs, fs = [], []; n = 64
+    for i in range(n + 1):
+        a = i / n * 2 * math.pi; e = elev + dip * (1 - math.cos(a)) / 2 - dip / 2; d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)], np.float32)
+        p, nrm = hb.on_skull(hd.c + d * np.array([hd.rx, hd.ry, hd.rz]) * 1.3, lift); up = np.array([0, 0, 1.0], np.float32) - nrm * nrm[2]; up /= max(np.linalg.norm(up), 1e-6)
+        vs += [tuple(p - up * width), tuple(p + up * width)]
+        if i: fs.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
+    if plate:
+        p, nrm = hb.on_skull(hd.c + np.array([0, -hd.ry * 1.3, hd.rz * math.sin(elev - dip / 2) * 1.3], np.float32), lift + 0.002); b = len(vs)
+        for o in ((-0.012, 0), (0, -0.014), (0.012, 0), (0, 0.022)): vs.append((p[0] + o[0], p[1], p[2] + o[1]))
+        fs.append((b, b + 1, b + 2, b + 3))
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.materials.append(material); ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
+    ob.vertex_groups.new(name="head").add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig; sol = ob.modifiers.new("Solid", "SOLIDIFY"); sol.thickness = 0.002; return ob
+
+def ensure_uvs(scale=6.0):
+    """Garment shells have no UVs; give every such mesh a cylindrical layout so tiling textures and normal maps work."""
+    for ob in bpy.data.objects:
+        if ob.type != "MESH" or ob.data.uv_layers: continue
+        me = ob.data; uvl = me.uv_layers.new(name="UVMap")
+        for l in me.loops:
+            c = me.vertices[l.vertex_index].co; uvl.data[l.index].uv = (math.atan2(c.x, -c.y) / (2 * math.pi) * scale * 0.9, c.z * scale)
