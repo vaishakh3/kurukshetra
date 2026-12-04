@@ -23,7 +23,8 @@ This repository is a work in progress, and this page says plainly what exists.
 |---|---|
 | **Day 1, "Between Two Armies"** | Playable start to finish in the browser, with two routes through the broken line and the evening roll |
 | **Day 2, "The Standard in the Dust"** | Playable start to finish in the browser: the morning with Ila, finding the left company by a mended standard, the Kalinga press, the fallen standard, the second evening roll. First pass: no elephants are modelled and Bhima's fight is told, not shown |
-| **Days 3–18, the night of Day 14, the aftermath** | Chapter outlines only |
+| **Day 3, "When the Driver Steps Down"** | Playable start to finish in the browser (first pass): the call that goes unanswered, Krishna on foot with the discus, the run across the field, the pledge choice, the walk back to the car, the third evening roll. Staging is rough: the restraint is a procedural pose, not authored animation |
+| **Days 4–18, the night of Day 14, the aftermath** | Chapter outlines only |
 | **Unreal Engine 5 build** (the intended shipping game) | Not started; needs engine access |
 | **Voices** | None recorded; sound is synthesised |
 | **Movement** | Procedural, not authored or captured |
@@ -115,7 +116,7 @@ The story rules live in one C++ library with no engine in it. The browser build 
 cmake -S Source/KurukshetraCore -B build/core && cmake --build build/core
 build/core/kuru_tests && build/core/kuru_audit Content/Kurukshetra
 
-# browser: drives Days 1 and 2 through to the Day 3 morning card (expects a Chrome with remote debugging)
+# browser: drives Days 1 to 3 through to the Day 4 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
 ```
 
@@ -139,7 +140,7 @@ All models, textures and interface art are made for this project or generated fr
 ## Roadmap
 
 1. Movement and performance: authored motion, recorded voices
-2. Day 3 onward, one playable day at a time
+2. Day 3 visual pass, then Day 4 onward, one playable day at a time
 3. The Unreal Engine 5 build, linking the same story core
 4. Hindi text
 
