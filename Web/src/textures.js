@@ -1,0 +1,57 @@
+// Procedural PBR textures generated at load (the build ships offline, with no downloaded texture packs).
+import * as THREE from 'three';
+let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+// tileable value noise, several octaves
+export function fbm(n, oct = 6, base = 4, gain = 0.5) {
+  const out = new Float32Array(n * n); let amp = 1, tot = 0;
+  for (let o = 0; o < oct; o++) {
+    const c = base << o; if (c > n) break; const g = new Float32Array(c * c); for (let i = 0; i < c * c; i++) g[i] = rnd();
+    const s = n / c;
+    for (let y = 0; y < n; y++) { const fy = y / s, y0 = fy | 0, ty = fy - y0, sy = ty * ty * (3 - 2 * ty), y1 = (y0 + 1) % c;
+      for (let x = 0; x < n; x++) { const fx = x / s, x0 = fx | 0, tx = fx - x0, sx = tx * tx * (3 - 2 * tx), x1 = (x0 + 1) % c;
+        out[y * n + x] += amp * ((g[y0 * c + x0] * (1 - sx) + g[y0 * c + x1] * sx) * (1 - sy) + (g[y1 * c + x0] * (1 - sx) + g[y1 * c + x1] * sx) * sy); } }
+    tot += amp; amp *= gain;
+  }
+  for (let i = 0; i < n * n; i++) out[i] /= tot; return out;
+}
+function tex(n, fill, srgb, repeat) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), im = x.createImageData(n, n); fill(im.data); x.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function normalFrom(h, n, strength, repeat = 1) {
+  return tex(n, d => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x, dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * strength, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * strength, l = 1 / Math.hypot(dx, dy, 1);
+    d[i * 4] = (-dx * l * 0.5 + 0.5) * 255; d[i * 4 + 1] = (dy * l * 0.5 + 0.5) * 255; d[i * 4 + 2] = (l * 0.5 + 0.5) * 255; d[i * 4 + 3] = 255; } }, false, repeat);
+}
+// trodden dry earth: cracks, pebbles, fine grit. Albedo is near-neutral so vertex colours carry the hue.
+export function earth(repeat) {
+  const n = 1024, a = fbm(n, 7, 4, 0.55), b = fbm(n, 6, 16, 0.6), c = fbm(n, 3, 128, 0.7), h = new Float32Array(n * n), al = new Float32Array(n * n);
+  for (let i = 0; i < n * n; i++) { const crack = Math.max(0, 1 - Math.abs(b[i] - 0.5) * 26); const peb = Math.max(0, c[i] - 0.66) * 3; h[i] = a[i] * 0.9 + b[i] * 0.35 - crack * 0.16 + peb * 0.5 + (rnd() - 0.5) * 0.03; al[i] = 0.72 + (a[i] - 0.5) * 0.5 + (b[i] - 0.5) * 0.25 - crack * 0.22 + peb * 0.25 + (rnd() - 0.5) * 0.06; }
+  const map = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = Math.max(0, Math.min(1, al[i])) * 255; d[i * 4] = v; d[i * 4 + 1] = v * 0.97; d[i * 4 + 2] = v * 0.92; d[i * 4 + 3] = 255; } }, true, repeat);
+  return { map, normalMap: normalFrom(h, n, 9, repeat) };
+}
+// heavy woven canvas with hanging folds and weathering (u runs around the tent, v up)
+export function canvasCloth(folds = 14) {
+  const n = 512, a = fbm(n, 6, 4, 0.55), h = new Float32Array(n * n), al = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, fold = Math.sin((x / n) * Math.PI * 2 * folds + a[i] * 5) * (0.35 + 0.65 * (1 - y / n)), weave = (Math.sin(x * 1.6) + Math.sin(y * 1.6)) * 0.02;
+    h[i] = fold * 0.5 + a[i] * 0.4 + weave; al[i] = 0.80 + fold * 0.07 + (a[i] - 0.5) * 0.35 - Math.max(0, y / n - 0.82) * 1.4 * a[i] + weave; }
+  const map = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = Math.max(0, Math.min(1, al[i])) * 255; d[i * 4] = v; d[i * 4 + 1] = v * 0.975; d[i * 4 + 2] = v * 0.93; d[i * 4 + 3] = 255; } }, true, 1);
+  return { map, normalMap: normalFrom(h, n, 5, 1) };
+}
+// rough timber
+export function wood() {
+  const n = 256, a = fbm(n, 5, 4, 0.5), h = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; h[i] = Math.sin(x * 0.5 + a[i] * 14) * 0.5 + a[i]; }
+  const map = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.62 + h[i] * 0.22) * 255; d[i * 4] = v; d[i * 4 + 1] = v * 0.95; d[i * 4 + 2] = v * 0.9; d[i * 4 + 3] = 255; } }, true, 1);
+  return { map, normalMap: normalFrom(h, n, 3, 1) };
+}
+// a clump of dry grass blades on an alpha card
+export function grassCard() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+  for (let i = 0; i < 70; i++) { const bx = 20 + rnd() * 216, hgt = 90 + rnd() * 150, lean = (rnd() - 0.5) * 90, l = 38 + rnd() * 30; x.strokeStyle = `hsl(${40 + rnd() * 22},${30 + rnd() * 25}%,${l}%)`; x.lineWidth = 1.5 + rnd() * 2.5; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * 0.2, 256 - hgt * 0.6, bx + lean, 256 - hgt); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// short directional coat hair (normal only)
+export function hairCoat() { const n = 256, a = fbm(n, 6, 8, 0.6), h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = Math.sin(x * 1.3 + a[y * n + x] * 9) * 0.3 + a[y * n + x]; const t = normalFrom(h, n, 2.5, 6); return t; }
+// roughness variation for handled metal: green channel carries roughness
+export function metalWear() { const n = 256, a = fbm(n, 6, 4, 0.6); const t = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.35 + a[i] * 0.55 + (rnd() - 0.5) * 0.08) * 255; d[i * 4] = 255; d[i * 4 + 1] = v; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; } }, false, 3); return t; }

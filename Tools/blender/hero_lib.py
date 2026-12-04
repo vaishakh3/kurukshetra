@@ -90,7 +90,7 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     mb = blur(raster_vertex_mask(me, np.maximum(jaw, side * 0.8), n), 5)
     sc = np.clip(hd.scalp(co, **scalp_args) / 0.10, 0, 1) * (hd.w > 0.5); ms = blur(raster_vertex_mask(me, sc, n), 4)
     noise = rng.random((n, n)).astype(np.float32); dots = np.clip((blur(noise, 1) - 0.5) * 9 + 0.55, 0, 1)
-    st = mb * (1 - lips) * stubble * (0.45 + 0.55 * dots)
+    st = mb * (1 - lips) * stubble * (0.78 + 0.22 * dots)
     hc = np.array(hair_col, np.float32)
     lin = lin * (1 - st[..., None]) + (hc * 2.2 + lin * 0.10) * st[..., None]
     lin = lin * (1 - ms[..., None]) + hc * 1.3 * ms[..., None]

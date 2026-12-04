@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { earth, canvasCloth, wood, grassCard } from './textures.js';
+function tuftGeo() { const a = new THREE.PlaneGeometry(0.5, 0.42); a.translate(0, 0.21, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standard, asset, Chariot } from './actors.js';
 
@@ -54,22 +56,38 @@ export class World {
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x2 = cv.getContext('2d'); const im = x2.createImageData(512, 512);
-    for (let i = 0; i < 512 * 512; i++) { const v = 200 + rnd() * 55 - (rnd() < 0.02 ? 60 : 0); im.data[i * 4] = v; im.data[i * 4 + 1] = v * 0.985; im.data[i * 4 + 2] = v * 0.96; im.data[i * 4 + 3] = 255; }
-    x2.putImageData(im, 0, 0); x2.globalAlpha = 0.25; x2.strokeStyle = '#6b5a44'; for (let i = 0; i < 90; i++) { x2.beginPath(); const a = rnd() * 512, b = rnd() * 512; x2.moveTo(a, b); x2.lineTo(a + rnd() * 40 - 20, b + rnd() * 40 - 20); x2.stroke(); }
-    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(260, 260); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 1 })); m.receiveShadow = true; this.scene.add(m);
+    const e = earth(S / 3.2); this.woodTex = wood(); this.clothTex = canvasCloth();
+    const gm = new THREE.MeshStandardMaterial({ map: e.map, normalMap: e.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: 0.96, metalness: 0 });
+    // break up the tiling: the same texture sampled again at two rotated, larger scales and blended by distance
+    gm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
+      vec2 uvA = vMapUv; vec2 uvB = mat2(0.80, -0.60, 0.60, 0.80) * vMapUv * 0.173 + 0.37; vec2 uvC = mat2(0.28, 0.96, -0.96, 0.28) * vMapUv * 0.031 + 0.11;
+      float gd = clamp(vViewPosition.z / 60.0, 0.0, 1.0);
+      vec3 ta = texture2D(map, uvA).rgb, tb = texture2D(map, uvB).rgb, tc = texture2D(map, uvC).rgb;
+      vec3 near = ta * (0.55 + 0.9 * tb.g); vec3 far = mix(tb, vec3(dot(tb, vec3(0.333))), 0.3) * 1.05;
+      diffuseColor.rgb *= mix(near, far, gd) * (0.62 + 0.62 * tc.g) * 1.25;`); };
+    const m = new THREE.Mesh(g, gm); m.receiveShadow = true; this.scene.add(m);
     // scattered stones and dry tufts
-    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 700), tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.34, 4), M(0x857a52, 1), 2600), o = new THREE.Object3D();
+    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 700), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xd8c9a0 }), 2600), o = new THREE.Object3D();
     for (let i = 0; i < 700; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180; o.position.set(x, ground(x, z) + 0.04, z); o.scale.set(0.5 + rnd() * 1.6, 0.3 + rnd() * 0.7, 0.5 + rnd() * 1.6); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
-    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180; if (Math.hypot(x, z - 244) < 70) { o.scale.setScalar(0); } else o.scale.set(0.6 + rnd() * 1.2, 0.5 + rnd() * 1.4, 0.6 + rnd() * 1.2); o.position.set(x, ground(x, z) + 0.12, z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); }
+    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180; if (Math.hypot(x, z - 244) < 70) { o.scale.setScalar(0); } else o.scale.set(0.6 + rnd() * 1.2, 0.5 + rnd() * 1.4, 0.6 + rnd() * 1.2); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); }
     stone.receiveShadow = true; this.scene.add(stone);
   }
   place(obj, x, z, yaw = 0, dy = 0) { obj.position.set(x, ground(x, z) + dy, z); obj.rotation.y = yaw; this.scene.add(obj); return obj; }
   tent(x, z, s = 1, colour = 0xd8c8a6) {
-    const g = new THREE.Group(), cloth = new THREE.Mesh(new THREE.ConeGeometry(2.6 * s, 3.0 * s, 8, 1, true), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.95, side: THREE.DoubleSide })); cloth.position.y = 1.5 * s; cloth.castShadow = cloth.receiveShadow = true;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(2.62 * s, 2.62 * s, 0.22 * s, 8, 1, true), M(0x8a2a1a)); band.position.y = 0.16 * s; const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.6 * s, 6), M(0x3a2412)); pole.position.y = 1.8 * s;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.3), new THREE.MeshStandardMaterial({ color: 0xb8451f, side: THREE.DoubleSide })); fl.position.set(0.36, 3.5 * s, 0); g.add(cloth, band, pole, fl); this.colliders.push([x, z, 2.5 * s]); return this.place(g, x, z, rnd() * 6);
+    // sagging canvas over a centre pole: lathe profile with pulled-out guy points, a door flap, ropes and pegs
+    const g = new THREE.Group(), R = 2.6 * s, Hh = 3.1 * s, seg = 40, rows = 14, geo = new THREE.BufferGeometry(), pos = [], uv = [], idx = [], door = 0.34;
+    for (let j = 0; j <= rows; j++) { const t = j / rows, sag = Math.sin(t * Math.PI) * 0.16; const wall = t < 0.3; const rr = wall ? R * (1 - 0.02 * t / 0.3) : R * 0.98 * (1 - (t - 0.3) / 0.7) * (1 - sag) + 0.03; const y = wall ? t / 0.3 * 1.15 * s : 1.15 * s + (t - 0.3) / 0.7 * (Hh - 1.15 * s) - sag * 0.25 * s * (1 - t);
+      for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, pull = 1 + 0.045 * Math.cos(a * 8) * (wall ? 1 : Math.max(0, 1 - (t - 0.3) * 2.2)), open = wall && Math.abs(a - Math.PI) < door ? 0.6 + 0.4 * Math.abs(a - Math.PI) / door : 1; pos.push(Math.sin(a) * rr * pull * open, y, Math.cos(a) * rr * pull * open); uv.push(i / seg, t); } }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const a0 = (i + 0.5) / seg * Math.PI * 2; if (j < 4 && Math.abs(a0 - Math.PI) < door * 0.55) continue; const p = j * (seg + 1) + i; idx.push(p, p + 1, p + seg + 1, p + 1, p + seg + 2, p + seg + 1); }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colour, map: this.clothTex.map, normalMap: this.clothTex.normalMap, normalScale: new THREE.Vector2(1.6, 1.6), roughness: 0.92, side: THREE.DoubleSide })); cloth.castShadow = cloth.receiveShadow = true;
+    const wm = new THREE.MeshStandardMaterial({ color: 0x6a4a30, map: this.woodTex.map, normalMap: this.woodTex.normalMap, roughness: 0.85 });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.035, R * 1.035, 0.2 * s, seg, 1, true, Math.PI + door, Math.PI * 2 - door * 2), new THREE.MeshStandardMaterial({ color: 0x7a2416, map: this.clothTex.map, roughness: 0.9, side: THREE.DoubleSide })); band.position.y = 1.12 * s;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, Hh + 0.6 * s, 8), wm); pole.position.y = (Hh + 0.6 * s) / 2; const inside = new THREE.Mesh(new THREE.CircleGeometry(R * 0.95, 20), new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 1 })); inside.rotation.x = -Math.PI / 2; inside.position.y = 0.02;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.3, 6, 1), new THREE.MeshStandardMaterial({ color: 0xa83a1a, side: THREE.DoubleSide, roughness: 0.9 })); fl.position.set(0.36, Hh + 0.42 * s, 0); const fp = fl.geometry.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getX(i) * 9) * 0.04); fl.geometry.computeVertexNormals();
+    const rope = new THREE.MeshStandardMaterial({ color: 0x9a8562, roughness: 1 });
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; if (Math.abs(a - Math.PI) < 0.2) continue; const top = new THREE.Vector3(Math.sin(a) * R * 1.03, 1.15 * s, Math.cos(a) * R * 1.03), end = new THREE.Vector3(Math.sin(a) * (R + 1.3 * s), 0.05, Math.cos(a) * (R + 1.3 * s)), r = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, top.distanceTo(end), 4), rope); r.position.copy(top).lerp(end, 0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(top).normalize()); const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.015, 0.3, 5), wm); peg.position.copy(end); peg.rotation.set(Math.cos(a) * 0.4, 0, -Math.sin(a) * 0.4); peg.castShadow = true; g.add(r, peg); }
+    g.add(cloth, band, pole, fl, inside); this.colliders.push([x, z, 2.5 * s]); return this.place(g, x, z, rnd() * 6);
   }
   cart(x, z, yaw = 0, tipped = false) {
     const g = new THREE.Group(), wood = M(0x4a3120, 0.8), bed = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 2.6), wood); bed.position.y = 0.8;
@@ -165,10 +183,14 @@ export class World {
   setSky(name, sec = 4) { this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
     this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir);
-    this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
+    this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
+  }
+  updateEnv() {
+    if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.renderer); this.envScene = new THREE.Scene(); this.envScene.add(new THREE.Mesh(this.dome.geometry, this.skyMat)); }
+    const rt = this.pmrem.fromScene(this.envScene, 0, 1, 3000); this.envRT?.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.85; this.envDirty = false; this.envAt = this.t;
   }
   update(dt, cam) {
-    this.t += dt;
+    this.t += dt; if (this.envDirty && (this.envAt === undefined || this.t - this.envAt > 1.5 || !this.skyTo)) this.updateEnv();
     if (this.skyTo) {
       this.skyT += dt / this.skyDur; const k = Math.min(1, this.skyT), a = this.skyFrom, b = this.skyTo, o = {}, c1 = new THREE.Color(), c2 = new THREE.Color();
       for (const key of Object.keys(b)) { if (key === 'dir') o.dir = a.dir.map((v, i) => v + (b.dir[i] - v) * k); else if (b[key] > 100) o[key] = c1.set(a[key]).lerp(c2.set(b[key]), k).getHex(); else o[key] = a[key] + (b[key] - a[key]) * k; }

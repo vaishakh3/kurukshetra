@@ -70,12 +70,12 @@ export class Game {
   dismount(side = -1) { const c = this.chariot; this.riding = false; const x = c.pos.x + Math.cos(c.yaw) * 1.9 * -side - Math.sin(c.yaw) * 1.2, z = c.pos.z - Math.sin(c.yaw) * 1.9 * -side - Math.cos(c.yaw) * 1.2; this.player.pos.set(x, ground(x, z), z); this.player.yaw = c.yaw; }
   // ---------- dialogue ----------
   async say(key, { hold = 0, who = null } = {}) {
-    const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null;
+    const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null; if (actor) actor.talking = true;
     const src = ln.source ? `${ln.kind === 'paraphrase' ? 'Paraphrase' : 'After'} · ${ln.source.replace(/^BG /, 'Bhagavad Gita ')}` : '';
     const dur = (1.3 + text.length * 0.058) * this.s.textSpeed + hold; let e = 0; this.input.consume('interact');
     this.ui.showSub(sp ? t('Speaker.' + sp) : '', text, src, this.s.autoAdvance ? '' : `${this.input.label('interact')} · continue`);
     while (true) { e += await this.frame(); if (e > 0.35 && this.input.consume('interact')) break; if (this.s.autoAdvance && e > dur) break; }
-    this.ui.hideSub(); this.speaker = null; await this.wait(0.12);
+    this.ui.hideSub(); if (this.speaker) this.speaker.talking = false; this.speaker = null; await this.wait(0.12);
   }
   async sayAll(keys) { for (const k of keys) await this.say(k); }
   async choose(question, options) { const id = this.runId; this.control = false; this.ui.setPrompt(); try { return await this.ui.choose(question, options, () => id !== this.runId); } catch { throw CANCEL; } finally { this.control = true; } }

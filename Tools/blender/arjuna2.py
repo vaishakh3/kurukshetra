@@ -53,6 +53,12 @@ H.ensure_uvs()
 K.strip_helpers(base, hidden=lambda co: vf(co) > 0.035 and abs(co.x) < sx - 0.05)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "Arjuna2.blend"))
+web = os.path.join(out, "..", "..", "Web", "public", "assets")
+bow_o.hide_render = "--bow" not in sys.argv
+if "--noexport" not in sys.argv:
+    K.export_glb(os.path.join(web, "arjuna.glb"), rig)
+    bpy.ops.object.select_all(action="DESELECT"); bow_o.select_set(True); loc = bow_o.location.copy(); bow_o.location = (0, 0, 0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(web, "gandiva.glb"), export_format="GLB", use_selection=True, export_yup=True, export_image_format="WEBP"); bow_o.location = loc
 if "--norender" not in sys.argv:
     cam = K.setup_render(samples=160, res=(1000, 1250)); z = hd.c[2] - 0.02
     bpy.context.scene.view_settings.look = 'AgX - Medium High Contrast'; bpy.context.scene.view_settings.exposure = -0.55

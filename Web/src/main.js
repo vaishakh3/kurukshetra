@@ -7,6 +7,12 @@ import { loadAssets } from './actors.js';
 import { Game, CANCEL } from './game.js';
 import { beats } from './day01.js';
 import { P } from './world.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const DEFAULTS = { assist: 1, textScale: 1, textSpeed: 1, autoAdvance: true, subtitleBg: true, highContrast: false, reduceMotion: false, navAssist: false, sensitivity: 1, invertY: false, pointerLock: true, rumble: true,
   volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, quality: 'medium', gameSpeed: 1, binds: {} };
@@ -18,7 +24,19 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.15, 3000);
 const applyQuality = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, { low: 1, medium: 1.5, high: 2 }[settings.quality])); renderer.shadowMap.enabled = settings.quality !== 'low'; resize(); };
-const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+let composer = null, gtao = null, gradePass = null;
+const Grade = { uniforms: { tDiffuse: { value: null }, time: { value: 0 }, grain: { value: 0.035 }, vig: { value: 0.32 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float time, grain, vig; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time) * 43758.5453); } void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.2126,0.7152,0.0722)); c = mix(vec3(l), c, 0.94); c = mix(c, c * c * (3.0 - 2.0 * c), 0.28); c *= vec3(1.03, 1.0, 0.96); vec2 d = vUv - 0.5; c *= 1.0 - vig * dot(d, d) * 1.6; c += (h(vUv * 800.0) - 0.5) * grain; gl_FragColor = vec4(c, 1.0); }' };
+function buildComposer() {
+  const pr = renderer.getPixelRatio(), w = innerWidth * pr, h = innerHeight * pr;
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera));
+  gtao = new GTAOPass(scene, camera, w, h); gtao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.3, thickness: 1.2, scale: 1.25, samples: settings.quality === 'high' ? 16 : 8 }); gtao.blendIntensity = 0.9; composer.addPass(gtao);
+  const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = () => { ov(); scene.traverse(o => { if (o.isPoints || o.isSprite || o.isLine) o.visible = false; else if (o.isMesh && (o === game?.world.dome || o.material.transparent || o.material.visible === false || o.material.depthWrite === false || o.material.blending !== THREE.NormalBlending)) o.visible = false; }); };
+  composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: Grade.vertexShader, fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bvec3 b = isnan(c.rgb); if (b.x || b.y || b.z) c.rgb = vec3(0.0); gl_FragColor = vec4(clamp(c.rgb, 0.0, 40.0), 1.0); }' }));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.22, 0.7, 0.92)); composer.addPass(new OutputPass()); gradePass = new ShaderPass(Grade); composer.addPass(gradePass);
+}
+const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (settings.quality !== 'low') buildComposer(); else composer = null; };
 addEventListener('resize', resize);
 const input = new Input(canvas, settings), sound = new Sound(settings), ui = new UI(uiRoot, input, sound, settings);
 let game = null, running = false, atTitle = true;
@@ -28,16 +46,19 @@ async function boot() {
   try {
     await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'horse', 'man', 'soldier', 'elder', 'youth'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
   } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
-  game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, settings, start, title, jump };
+  game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, settings, start, title, jump, look, get composer() { return composer; } };
   renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();
 }
-let last = performance.now();
+let last = performance.now(), lookCam = null;
+// look-dev: freeze the camera on an actor (used by the screenshot comparisons, not by play)
+function look(actor, dist = 1.1, h = 1.6, yaw = 0.5, fov = 28) { if (!actor) { lookCam = null; return; } const g = actor.group, a = g.rotation.y + yaw, t = new THREE.Vector3(g.position.x, g.position.y + h, g.position.z); lookCam = { t, fov, p: new THREE.Vector3(t.x + Math.sin(a) * dist, t.y + 0.04, t.z + Math.cos(a) * dist) }; uiRoot.style.display = 'none'; }
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000) * (settings.gameSpeed || 1); last = now; input.poll();
   if (running && !ui.menuEl && input.consume('pause')) pauseMenu();
   if (running && !ui.menuEl && game.skippable && input.consume('skip') && !game.inExchange) skipScene();
+  if (lookCam) { game.update(dt); camera.position.copy(lookCam.p); camera.fov = lookCam.fov; camera.updateProjectionMatrix(); camera.lookAt(lookCam.t); } else
   if (!ui.menuEl || atTitle) game.update(dt);
-  renderer.render(scene, camera); input.endFrame();
+  if (composer) { gradePass.uniforms.time.value = now * 0.001 % 10; gradePass.uniforms.grain.value = settings.reduceMotion ? 0 : 0.035; composer.render(); } else renderer.render(scene, camera); input.endFrame();
 }
 
 // ---------- the campaign runner: asks the core which beat is live, stages it, and repeats ----------

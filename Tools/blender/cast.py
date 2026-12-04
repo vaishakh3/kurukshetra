@@ -4,21 +4,35 @@ Material names the runtime may tint: Cast_Lower, Cast_Upper, Cast_Wrap, Cast_Met
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(__file__))
-import kuru_human as K
+import kuru_human as K, hero_lib as H
+import glob
+import numpy as np
 
 out = sys.argv[sys.argv.index("--") + 1]
-tex = os.path.join(out, "textures"); os.makedirs(tex, exist_ok=True)
+tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 web = os.path.join(out, "..", "..", "Web", "public", "assets")
 
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     base, rig, parts = K.build_human(name, macro=macro, targets=targets, skin=skin, tint=tint, tex_dir=tex, hair=hair, hair_tint=hair_tint,
                                      face_keys=False, max_tex=512)
-    c, _ = K.cloth_tex(n=256, colour=(0.8, 0.8, 0.8), border=(0.45, 0.45, 0.45), trim=(0.9, 0.9, 0.9))
-    m_lower = K.principled("Cast_Lower", rough=0.9, image=K.image_from_array(name + "_Lower_D", c, f"{tex}/{name}_Lower_D.png"))
-    m_upper = K.principled("Cast_Upper", color=(0.8, 0.8, 0.8), rough=0.85)
-    m_wrap = K.principled("Cast_Wrap", color=(0.8, 0.8, 0.8), rough=0.85)
-    m_metal = K.principled("Cast_Metal", color=(0.8, 0.8, 0.8), rough=0.45, metal=0.9)
+    # second-generation skin and hair (same pipeline as the heroes, at 1024)
+    hd = H.Head(base, rig); src = glob.glob(os.path.join(K.USER, "skins", skin, "*.png"))[0]; bright = hair_tint[0] > 0.3
+    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), stubble=0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55), hair_col=hair_tint, size=1024)
+    H.skin_material(base, d_, n_, r_)
+    if not hair.startswith("braid"):
+        bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
+        hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
+        hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
+        for root, nrm in hbd.roots(900, hd.scalp): hbd.swept(root, nrm, goal)
+        ln = 0.16 if hair.startswith("long") else 0.035
+        for root, nrm in hbd.roots(500 if ln > 0.1 else 260, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
+        hbd.cards(name + "_HairCards", hm, rig=rig)
+    c, ch = K.cloth_tex(n=256, colour=(0.8, 0.8, 0.8), border=(0.45, 0.45, 0.45), trim=(0.9, 0.9, 0.9))
+    m_lower = H.pbr("Cast_Lower", H.save_img(name + "_Lower_D", c, f"{tex}/{name}_Lower_D.png"), H.save_img(name + "_Lower_N", K.height_to_normal(ch, 2.5), f"{tex}/{name}_Lower_N.png", "Non-Color"), rough=0.9)
+    m_upper = H.worn(tex, "Cast_Upper", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=3, uv_scale=5, contrast=0.3)
+    m_wrap = H.worn(tex, "Cast_Wrap", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=4, uv_scale=5, contrast=0.3)
+    m_metal = H.worn(tex, "Cast_Metal", (0.8, 0.8, 0.8), n=256, rough=0.45, metal=0.9, seed=5, uv_scale=3, contrast=0.5)
     B = {b.name: b for b in rig.data.bones}
     zp, zn, zs, sx = B["pelvis"].head_local.z, B["neck_01"].head_local.z, B["upperarm_l"].head_local.z, B["upperarm_l"].head_local.x
     hz = B["head"].head_local.z; py = B["pelvis"].head_local.y + 0.012; k = zp / 1.03
@@ -50,6 +64,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
             t = (zs + 0.06 - co.z) / (zs - zp); centre = 0.125 - 0.30 * t
             return min(0.06 + 0.035 * t - abs(co.x - centre), co.z - (zp + 0.07))
         K.shell(base, rig, name + "_Upper", torso, band, 0.011, m_upper, thickness=0.005)
+    H.ensure_uvs()
     K.strip_helpers(base)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
     K.export_glb(os.path.join(web, name.lower() + ".glb"), rig)
