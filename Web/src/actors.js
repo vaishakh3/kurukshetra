@@ -16,7 +16,7 @@ export async function loadAssets(names, onProgress) {
   for (const s of Object.values(cache)) s.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; let m = o.material; const nm = m.name || ''; if (m.map) m.map.anisotropy = 8;
     if (/hair|long01|short0|braid|ponytail|eyebrow|eyelash|feather/i.test(nm)) { m.transparent = false; m.alphaTest = /eyelash/i.test(nm) ? 0.55 : 0.12; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide; m.roughness = Math.max(m.roughness, 0.45); m.metalness = 0; if ('anisotropy' in m) m.anisotropy = 0;  if (/ManeHair/.test(nm) && m.map?.image) { m.map = bleed(m.map, [200, 192, 176]); o.receiveShadow = false; m.alphaTest = 0.3; } }
-    else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.45, 0.16, 0.09); p.specularIntensity = 0.4; if (p.normalMap) p.normalScale.set(0.9, 0.9); p.roughness *= 0.86; skinScatter(p, /krishna/i.test(nm) ? [0.35, 0.42, 1.0] : [1.0, 0.30, 0.16]); o.material = p; }
+    else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.36, 0.20, 0.14); p.specularIntensity = 0.55; if (p.normalMap) p.normalScale.set(1.2, 1.2); p.roughness *= 0.78; skinScatter(p, /krishna/i.test(nm) ? [0.35, 0.42, 1.0] : [1.0, 0.30, 0.16]); o.material = p; }
     else if (/^Chariot_(CarvedWood|Wood)|Quiver|BowWood/.test(nm)) { DET.w ||= wood(); if (!m.normalMap) { m.normalMap = DET.w.normalMap; m.normalScale.set(0.8, 0.8); } if (/Carved/.test(nm)) m.color.setRGB(0.5, 0.42, 0.36); m.roughness = 0.62; m.envMapIntensity = 0.7; }
     else if (/Horse_Coat/.test(nm)) { DET.h ||= hairCoat(); m.color.setRGB(0.86, 0.86, 0.86); m.normalMap = DET.h; m.normalScale.set(0.06, 0.06); m.roughness = 0.5; m.metalness = 0; }
     else if (/ScaleArmour|_Scale$/.test(nm)) { m.color.multiplyScalar(1.7); m.metalness = 0.85; m.roughness = Math.min(1, m.roughness * 0.9); m.envMapIntensity = 1.7; if (m.normalMap) m.normalScale.set(1.4, 1.4); }
@@ -34,7 +34,7 @@ function skinScatter(m, tint) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uScatter;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       #if NUM_DIR_LIGHTS > 0
       { float ndl = dot(normal, directionalLights[0].direction); float band = smoothstep(-0.5, 0.1, ndl) * (1.0 - smoothstep(0.05, 0.6, ndl));
-        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * uScatter * band * 0.20;
+        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * uScatter * band * 0.13;
         float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * rim * 0.22 * smoothstep(-0.3, 0.6, normal.y); }
       #endif`);
   };
@@ -119,7 +119,7 @@ export class Human {
     this.group = new THREE.Group(); this.group.name = name; this.model = SkeletonUtils.clone(asset(kind)); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale;
     { this.model.updateMatrixWorld(true); let hb = null; const loose = []; this.model.traverse(o => { if (o.isBone && o.name === 'head') hb = o; if (o.isMesh && !o.isSkinnedMesh && /eyebrow|eyelash|poly|teeth|tongue|braid|ponytail|long0|short0/i.test(o.name)) loose.push(o); }); if (hb) for (const o of loose) hb.attach(o); }   // MPFB face parts export unskinned: pin them to the head bone
     this.model.traverse(o => {
-      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name.replace("_Scale", "")];
+      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name.replace(/_Scale|_Chased/, "")];
       if (c !== undefined) { o.material = o.material.clone(); o.material.color.set(c); }
     });
     this.faceMesh = null; this.model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'jawOpen' in o.morphTargetDictionary) this.faceMesh = o; }); this.blinkAt = 1 + Math.random() * 4; this.talking = false; this.jaw = 0;

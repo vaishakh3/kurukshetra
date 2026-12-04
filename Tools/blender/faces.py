@@ -1,15 +1,15 @@
 """Face designs for the principals, kept apart from the costume scripts so a face can be iterated on its own (see face_lab.py).
-The faces are built for the people of the story: deep brown and rain-cloud skin, long lotus-petal eyes lined with kohl, full lips, strong straight noses, heavy drawn brows."""
+The faces are built for the people of the story: deep brown and rain-cloud skin, long lotus-petal eyes lined with kohl, strong straight noses, heavy drawn brows."""
 ARJUNA = dict(
-    macro=dict(gender=1.0, age=0.52, muscle=0.86, weight=0.42, height=0.62, proportions=0.9, race={"asian": 0.20, "caucasian": 0.44, "african": 0.36}),
+    macro=dict(gender=1.0, age=0.52, muscle=0.86, weight=0.42, height=0.62, proportions=0.9, race={"asian": 0.2, "caucasian": 0.8, "african": 0.0}),
     targets={"head-rectangular": 0.35, "head-fat-decr": 0.35, "chin-bones-incr": 0.6, "chin-prominent-incr": 0.3, "chin-width-incr": 0.3, "chin-jaw-drop-incr": 0.25,
              "l-cheek-bones-incr": 0.6, "r-cheek-bones-incr": 0.6, "l-cheek-volume-decr": 0.4, "r-cheek-volume-decr": 0.4,
-             "nose-hump-incr": 0.3, "nose-scale-vert-incr": 0.35, "nose-point-down": 0.3, "nose-greek-incr": 0.3, "nose-nostrils-width-incr": 0.15, "nose-scale-depth-incr": 0.25,
+             "nose-hump-incr": 0.3, "nose-scale-vert-incr": 0.35, "nose-point-down": 0.3, "nose-greek-incr": 0.3, "nose-scale-depth-incr": 0.25,
              "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45, "l-eye-corner2-up": 0.4, "r-eye-corner2-up": 0.4, "l-eye-height2-incr": 0.4, "r-eye-height2-incr": 0.4,
              "eyebrows-trans-down": 0.5, "eyebrows-angle-down": 0.15, "eyebrows-trans-forward": 0.4,
-             "mouth-upperlip-volume-incr": 0.35, "mouth-lowerlip-volume-incr": 0.5, "mouth-scale-horiz-incr": 0.15, "mouth-cupidsbow-incr": 0.4, "mouth-scale-depth-incr": 0.2,
+             "mouth-upperlip-volume-incr": 0.1, "mouth-lowerlip-volume-incr": 0.2, "mouth-scale-horiz-incr": 0.15, "mouth-cupidsbow-incr": 0.4, "mouth-scale-depth-incr": 0.2,
              "neck-scale-horiz-incr": 0.4},
-    skin="middleage_asian_male", tone=(0.255, 0.128, 0.068), stubble=0.7, lip_tint=(1.15, 0.72, 0.62),
+    skin="middleage_asian_male", tone=(0.235, 0.135, 0.085), stubble=0.7, lip_tint=(1.15, 0.72, 0.62),
     chroma=1.0,
     marks=dict(brow=1.0, kohl=0.6, moustache=1.0, tilak="flame", brow_thick=0.0068))
 # Krishna follows the painted and screen tradition: shyama, the slate blue of a rain cloud rather than a flat bright blue; a young, full oval face;

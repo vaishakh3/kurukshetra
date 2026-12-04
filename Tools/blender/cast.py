@@ -36,14 +36,17 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         H.facial_hair(hbd, base, hd, parts, moustache=F["marks"].get("moustache", 0.0), brows={"Boy": 0.4, "Youth": 0.5}.get(name, 1.0))
         hbd.cards(name + "_HairCards", hm, rig=rig)
     else:
-        bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
+        sleek = hair.startswith("long") and armour is not True and hair_tint[0] < 0.1; rr = H.rng.random
+        if sleek: parts["Hair"].name = name + "_LongHair"
+        else: bpy.data.objects.remove(parts["Hair"])
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
         hbd.group(0.010, cols=(0, 1), taper=0.25)
-        for root, nrm in hbd.roots(1300, hd.scalp): hbd.swept(root, nrm, goal)
+        for root, nrm in hbd.roots(0 if sleek else 1300, hd.scalp): hbd.swept(root, nrm, goal)
         hbd.group(0.0035, cols=(0, 1, 2), taper=0.8)
         ln = 0.16 if hair.startswith("long") else 0.035
-        if ln > 0.1:
+        if sleek: pass
+        elif ln > 0.1:
             hbd.group(0.0075, cols=(0, 1, 2), taper=0.6)
             for root, nrm in hbd.roots(1100, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
         else:   # cropped hair lies along the skull, combed back and down to the nape
@@ -58,6 +61,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     m_upper = H.worn(tex, "Cast_Upper", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=3, uv_scale=5, contrast=0.3)
     m_wrap = H.worn(tex, "Cast_Wrap", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=4, uv_scale=5, contrast=0.3)
     m_metal = H.worn(tex, "Cast_Metal", (0.8, 0.8, 0.8), n=256, rough=0.45, metal=0.9, seed=5, uv_scale=3, contrast=0.5)
+    m_chased = H.engraved(tex, "Cast_Metal_Chased", [(0.0, 0.34, "vine", 2, 0.9), (0.34, 1.0, "petal", 3, 0.6)], colour=(0.8, 0.8, 0.8), n=512, depth=3.5, uv_scale=3, metal=0.9, rough=0.4)
     m_leather = H.worn(tex, "Cast_Leather", (0.16, 0.085, 0.045), n=256, rough=0.7, seed=6, uv_scale=4, contrast=0.5)
     B = {b.name: b for b in rig.data.bones}
     zp, zn, zs, sx = B["pelvis"].head_local.z, B["neck_01"].head_local.z, B["upperarm_l"].head_local.z, B["upperarm_l"].head_local.x
@@ -107,7 +111,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
             for i in range(14):
                 a_ = i / 14 * 6.2832; r = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=0.0045)
                 bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * 0.105, -0.012 - math.cos(a_) * 0.128, hz + 0.088)), verts=r["verts"])
-        K.prop(rig, "head", name + "_Helm", helm, m_metal)
+        K.prop(rig, "head", name + "_Helm", helm, m_chased)
     if not armour:
         def band(co):
             t = (zs + 0.06 - co.z) / (zs - zp); centre = 0.125 - 0.30 * t
@@ -129,7 +133,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         cam = K.setup_render(res=(700, 1000))
         K.shoot(cam, os.path.join(out, "renders", name.lower() + ".png"), (0, 0, 0.9 * k), 6.0, 20, lens=100)
 
-race = {"asian": 0.36, "caucasian": 0.48, "african": 0.16}
+race = {"asian": 0.2, "caucasian": 0.8, "african": 0.0}
 make("Man", dict(gender=1.0, age=0.5, muscle=0.62, weight=0.45, height=0.5, proportions=0.7, race=race), {}, "middleage_asian_male", (0.27, 0.14, 0.08), "short04", (0.015, 0.012, 0.010), False, False)
 make("Soldier", dict(gender=1.0, age=0.5, muscle=0.7, weight=0.45, height=0.52, proportions=0.7, race=race), {"head-square": 0.3}, "middleage_asian_male", (0.25, 0.13, 0.075), "short01", (0.015, 0.012, 0.010), True, False)
 make("Elder", dict(gender=1.0, age=0.92, muscle=0.6, weight=0.4, height=0.62, proportions=0.8, race=race), {"head-rectangular": 0.4, "nose-hump-incr": 0.3}, "old_asian_male", (0.30, 0.17, 0.10), "long01", (0.55, 0.55, 0.52), True, True)

@@ -488,7 +488,7 @@ def ensure_uvs(scale=6.0):
         for l in me.loops:
             c = me.vertices[l.vertex_index].co; uvl.data[l.index].uv = (math.atan2(c.x, -c.y) / (2 * math.pi) * scale * 0.9, c.z * scale)
 
-def engraved(tex_dir, name, bands, colour=(0.80, 0.53, 0.15), n=1024, depth=5.0, seed=3):
+def engraved(tex_dir, name, bands, colour=(0.80, 0.53, 0.15), n=1024, depth=5.0, seed=3, uv_scale=1.0, metal=1.0, rough=0.30):
     """Chased metal: a height field of bands laid along V and repeated around U, baked to colour (dark in the cuts), normal and roughness.
     bands: (v0, v1, kind, repeats, aspect) with kind in petal | medallion | flute | scale | vine | plate; aspect = cell width / cell height."""
     V, U = np.mgrid[0:n, 0:n].astype(np.float32) / n; h = np.full((n, n), 0.35, np.float32)
@@ -525,6 +525,6 @@ def engraved(tex_dir, name, bands, colour=(0.80, 0.53, 0.15), n=1024, depth=5.0,
     h = blur(np.clip(h, 0, 1.2), 1); g = np.random.default_rng(seed).random((n, n)).astype(np.float32); h2 = h + (blur(g, 1) - 0.5) * 0.05
     cav = np.clip((h - blur(h, max(2, n // 90))) * 2.2, -1, 1); col = np.array(colour, np.float32)[None, None] * np.clip(0.80 + 0.55 * cav + 0.12 * (fbm(n, 4, seed)[..., None] - 0.5), 0.22, 1.25)[..., None] if False else \
         np.array(colour, np.float32)[None, None] * np.clip(0.80 + 0.55 * cav[..., None] + 0.12 * (fbm(n, 4, seed)[..., None] - 0.5), 0.22, 1.25)
-    rr = np.clip(0.30 - 0.35 * cav, 0.16, 0.7)
+    rr = np.clip(rough - 0.35 * cav, 0.16, 0.8)
     return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h2, depth), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
-               save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=1.0)
+               save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=metal, uv_scale=uv_scale)
