@@ -487,3 +487,44 @@ def ensure_uvs(scale=6.0):
         me = ob.data; uvl = me.uv_layers.new(name="UVMap")
         for l in me.loops:
             c = me.vertices[l.vertex_index].co; uvl.data[l.index].uv = (math.atan2(c.x, -c.y) / (2 * math.pi) * scale * 0.9, c.z * scale)
+
+def engraved(tex_dir, name, bands, colour=(0.80, 0.53, 0.15), n=1024, depth=5.0, seed=3):
+    """Chased metal: a height field of bands laid along V and repeated around U, baked to colour (dark in the cuts), normal and roughness.
+    bands: (v0, v1, kind, repeats, aspect) with kind in petal | medallion | flute | scale | vine | plate; aspect = cell width / cell height."""
+    V, U = np.mgrid[0:n, 0:n].astype(np.float32) / n; h = np.full((n, n), 0.35, np.float32)
+    def groove(d, w): return np.clip(1 - np.abs(d) / w, 0, 1)
+    for v0, v1, kind, rep, asp in bands:
+        m = (V >= v0) & (V < v1); y = (V - v0) / max(1e-6, v1 - v0); x = (U * rep) % 1.0 - 0.5; b = np.full((n, n), 0.35, np.float32)
+        if kind == "petal":        # upright lotus petals, a second row behind
+            for off, top, lvl in ((0.5, 1.0, 0.55), (0.0, 0.88, 1.0)):
+                xx = ((U * rep + off) % 1.0) - 0.5; w = 0.47 * np.clip(1 - (y / top) ** 2.2, 0, 1) ** 0.55; ins = np.abs(xx) < w; t = np.abs(xx) / np.maximum(w, 1e-4)
+                p = lvl * (0.45 + 0.55 * np.sqrt(np.clip(1 - t * t, 0, 1))) - 0.30 * groove(t - 0.72, 0.10) - 0.35 * groove(xx, 0.03) * (y < top * 0.8)
+                b = np.where(ins, np.maximum(b, p), b)
+        elif kind == "medallion":  # a ringed seat for each stone, with paired leaves between
+            r = np.hypot(x * asp, y - 0.5); b = 0.35 + 0.5 * groove(r - 0.40, 0.07) + 0.3 * groove(r - 0.54, 0.035)
+            xl = (np.abs(x) - 0.5) * asp
+            for s in (1, -1):
+                d = np.hypot(xl * 1.9, (y - 0.5 - s * 0.2) * 1.0); b = np.maximum(b, np.where(np.abs(x) * asp > 0.62, 0.95 * np.clip(1 - d / 0.2, 0, 1) ** 0.5 - 0.3 * groove(xl, 0.03), 0))
+            b += 0.25 * (np.sin(r * 60) > 0.2) * (r > 0.6) * (r < 0.75) * 0
+        elif kind == "flute":
+            b = 0.25 + 0.75 * np.abs(np.sin(np.pi * U * rep)) ** 0.5
+        elif kind == "scale":      # overlapping feather scallops
+            rows = max(2, int(round(1.0 / max(asp, 1e-3)))) if asp < 1 else 2
+            for k in range(rows + 1):
+                yy = y * rows - k; xx = ((U * rep + 0.5 * (k % 2)) % 1.0) - 0.5; r = np.hypot(xx * 1.05, (yy + 0.15) * 0.62)
+                ins = (r < 0.5) & (yy > -0.9); b = np.where(ins, np.maximum(b * 0 + 0.3, 0.45 + 0.55 * (1 - r / 0.5) ** 0.35 - 0.4 * groove(xx, 0.035) * (yy < 0.3) - 0.3 * groove(r - 0.36, 0.05)), b)
+        elif kind == "vine":
+            c = 0.5 + 0.26 * np.sin(2 * np.pi * U * rep); b = 0.35 + 0.6 * groove(y - c, 0.10)
+            for s in (0.25, 0.75):
+                xx = ((U * rep - s) % 1.0) - 0.5; yc = 0.5 + (0.26 if s == 0.25 else -0.26) * 0.2; r = np.hypot(xx * asp, (y - yc)); b = np.maximum(b, 0.35 + 0.6 * groove(r - 0.2, 0.06) + 0.55 * (r < 0.07))
+        elif kind == "plate":      # a leaf-shaped plaque: nested outlines, midrib and veins
+            xx = U - 0.5; w = 0.5 * (np.clip(np.sin(np.pi * np.minimum(1, V * 1.3)), 0, 1) ** 0.7 * 0.6 + 0.4) * np.clip(1 - V ** 2.2, 0, 1) ** 0.6; t = np.abs(xx) / np.maximum(w, 1e-4)
+            b = 0.45 + 0.35 * np.sqrt(np.clip(1 - t * t, 0, 1)) + 0.45 * groove(t - 0.86, 0.08) - 0.35 * groove(t - 0.66, 0.05) + 0.4 * groove(xx, 0.035)
+            b += 0.3 * groove(((V * 9 - np.abs(xx) * 9) % 1.0) - 0.5, 0.16) * (t < 0.6) * (np.abs(xx) > 0.03)
+        b = np.maximum(b, 0.95 * groove(y - 0.045, 0.045)); b = np.maximum(b, 0.95 * groove(y - 0.955, 0.045)); h = np.where(m, b, h)
+    h = blur(np.clip(h, 0, 1.2), 1); g = np.random.default_rng(seed).random((n, n)).astype(np.float32); h2 = h + (blur(g, 1) - 0.5) * 0.05
+    cav = np.clip((h - blur(h, max(2, n // 90))) * 2.2, -1, 1); col = np.array(colour, np.float32)[None, None] * np.clip(0.80 + 0.55 * cav + 0.12 * (fbm(n, 4, seed)[..., None] - 0.5), 0.22, 1.25)[..., None] if False else \
+        np.array(colour, np.float32)[None, None] * np.clip(0.80 + 0.55 * cav[..., None] + 0.12 * (fbm(n, 4, seed)[..., None] - 0.5), 0.22, 1.25)
+    rr = np.clip(0.30 - 0.35 * cav, 0.16, 0.7)
+    return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h2, depth), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
+               save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=1.0)

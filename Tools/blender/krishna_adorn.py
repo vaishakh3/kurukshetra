@@ -28,25 +28,55 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
                       (0.76, 0.095), (0.80, 0.099), (0.80, 0.105), (0.69, 0.110), (0.57, 0.124), (0.61, 0.128), (0.61, 0.133), (0.49, 0.138), (0.36, 0.150), (0.25, 0.156), (0.17, 0.160), (0.22, 0.167), (0.22, 0.174), (0.11, 0.180), (0.07, 0.196), (0.0, 0.204)]
     def at(i, r, h): v = ring[i % N] - C; v = v - A * np.dot(v, A); return C + v * r + A * h * S + A * np.dot(ring[i % N] - C, A) * max(0.0, 1 - h * 25)
     walls = [(0.025, 1.03), (0.071, 0.96), (0.102, 0.80), (0.1305, 0.61)]; rims = [(0.010, 1.075), (0.0395, 1.085), (0.071, 0.965), (0.102, 0.805), (0.1305, 0.615), (0.1705, 0.225)]
-    def crown(bm):
+    # the shell carries UVs (U around, V up the profile) for the chased relief: stone seats on the walls, lotus petals and feather scales on the roofs
+    Rm = float(np.mean([np.linalg.norm((ring[i] - C) - A * np.dot(ring[i] - C, A)) for i in range(N)])); seg = [math.hypot((prof[j + 1][0] - prof[j][0]) * Rm, (prof[j + 1][1] - prof[j][1]) * S) for j in range(len(prof) - 1)]
+    vs = np.concatenate([[0], np.cumsum(seg)]); vs /= vs[-1]; bands = []; roof = 0; wall = 0
+    for j, L in enumerate(seg):
+        r0, r1 = prof[j][0], prof[j + 1][0]; circ = 2 * math.pi * Rm * (r0 + r1) / 2
+        if L < 0.0085: continue
+        if abs(r1 - r0) < 0.011: n = (12, 10, 8, 6)[min(wall, 3)]; wall += 1; bands.append((vs[j], vs[j + 1], "medallion", n, circ / n / L))
+        elif j >= len(seg) - 2: bands.append((vs[j], vs[j + 1], "flute", 12, 1))
+        else: n = max(8, int(round(circ / (L * (0.62 if roof % 2 == 0 else 0.5))))); bands.append((vs[j], vs[j + 1], "petal" if roof % 2 == 0 else "scale", n, circ / n / L)); roof += 1
+    chased = H.engraved(tex, "Krishna_CrownChased", bands); plaque = H.engraved(tex, "Krishna_CrownPlaque", [(0.0, 1.0, "plate", 1, 1)], n=512, depth=4.0)
+    def shell(bm):
+        uv = bm.loops.layers.uv.new("UVMap")
         g = [[bm.verts.new(tuple(at(i, r, h))) for i in range(N)] for r, h in prof[:-1]]; tip = bm.verts.new(tuple(at(0, 0, prof[-1][1])))
         for j in range(len(g) - 1):
-            for i in range(N): bm.faces.new((g[j][i], g[j][(i + 1) % N], g[j + 1][(i + 1) % N], g[j + 1][i]))
-        for i in range(N): bm.faces.new((g[-1][i], g[-1][(i + 1) % N], tip))
+            for i in range(N):
+                f = bm.faces.new((g[j][i], g[j][(i + 1) % N], g[j + 1][(i + 1) % N], g[j + 1][i]))
+                for l, (du, dj) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = ((i + du) / N, vs[j + dj])
+        for i in range(N):
+            f = bm.faces.new((g[-1][i], g[-1][(i + 1) % N], tip))
+            for l, q in zip(f.loops, (((i) / N, vs[-2]), ((i + 1) / N, vs[-2]), ((i + 0.5) / N, 1.0))): l[uv].uv = q
+    # hair under the crown is drawn inside the shell so none of it stands through the gold
+    for ob in [o for o in bpy.data.objects if o.type == "MESH" and "Hair" in o.name]:
+        M = np.array(ob.matrix_world); Mi = np.linalg.inv(M); hs = np.array([q[1] * S for q in prof]); rs = np.array([q[0] for q in prof])
+        for v in ob.data.vertices:
+            w = M[:3, :3] @ np.array(v.co) + M[:3, 3]; d = w - C; hgt = float(np.dot(d, A)); rad = d - A * hgt; rl = float(np.linalg.norm(rad))
+            if hgt < -0.004 or rl < 1e-5: continue
+            lim = float(np.interp(hgt, hs, rs)) * Rm * 0.86
+            if rl > lim: w = C + rad * (lim / rl) + A * min(hgt, 0.02 + 0.0 * rl); v.co = Mi[:3, :3] @ w + Mi[:3, 3]
+    K.prop(rig, "head", "Krishna_CrownShell", shell, chased)
+    def crown(bm):
         for k, (h, r) in enumerate(rims):                       # beaded rims
             n = max(10, int(46 * r));
             for q in range(n): f = q / n * N; i = int(f); t = f - i; _ball(bm, at(i, r, h) * (1 - t) + at(i + 1, r, h) * t, 0.0030 if k < 5 else 0.0022, u=6, v=4)
         for k, (h, r) in enumerate(walls):                      # bezels for the stones
             n = (12, 10, 8, 6)[k]
             for q in range(n): i = int(round(q / n * N)); p = at(i, r, h); out = p - C; out -= A * np.dot(out, A); out /= np.linalg.norm(out); _ball(bm, p + out * 0.0005, 0.0062 - k * 0.0007, sq=(1, 1, 1), u=10, v=5, rot=Vector(out).to_track_quat("Y", "Z").to_matrix().to_4x4() @ Matrix.Diagonal((1, 0.32, 1.25, 1)))
+        for s, r in ((0.12, 0.0026), (0.62, 0.0022), (0.82, 0.0018)): _ball(bm, at(0, 1.09, 0.004) + A * (s * 0.070 - 0.004) + (lambda o: o / np.linalg.norm(o))((ring[0] - C) - A * np.dot(ring[0] - C, A)) * 0.012, r, u=6, v=4)
+    K.prop(rig, "head", "Krishna_Crown", crown, gold)
+    def plates(bm):
+        uv = bm.loops.layers.uv.new("UVMap")
         # the brow medallion: a pointed plate rising from the front rim
         p0 = at(0, 1.09, 0.004); out = ring[0] - C; out -= A * np.dot(out, A); out /= np.linalg.norm(out); rt = np.cross(A, out); gv = []
         for si in range(11):
             s = si / 10; hw = 0.026 * (math.sin(math.pi * min(1, s * 1.3)) ** 0.7 * 0.6 + 0.4) * (1 - s ** 2.2) ** 0.6 if s < 1 else 0
             gv.append([bm.verts.new(tuple(p0 + rt * u * hw + A * (s * 0.070 - 0.004) + out * (0.006 * (1 - u * u) + 0.004 - 0.012 * s * s))) for u in (-1, -0.5, 0, 0.5, 1)])
         for si in range(10):
-            for ui in range(4): bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
-        for s, r in ((0.12, 0.0026), (0.62, 0.0022), (0.82, 0.0018)): _ball(bm, p0 + A * (s * 0.070 - 0.004) + out * 0.011, r, u=6, v=4)
+            for ui in range(4):
+                f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
+                for l, (du, ds) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = ((ui + du) / 4, (si + ds) / 10)
         # side wings over the temples
         for sg in (1, -1):
             i = int(N * (0.19 if sg > 0 else 0.81)); p = at(i, 1.09, 0.004); o2 = ring[i] - C; o2 -= A * np.dot(o2, A); o2 /= np.linalg.norm(o2); r2 = np.cross(A, o2); gv = []
@@ -54,8 +84,10 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
                 s = si / 8; hw = 0.016 * math.sin(math.pi * min(1, s * 1.2)) ** 0.7 * (1 - s ** 2.5) ** 0.6 if s < 1 else 0
                 gv.append([bm.verts.new(tuple(p + r2 * u * (hw + 0.004 * (1 - s)) + A * (s * 0.046 - 0.003) + o2 * (0.004 * (1 - u * u) + 0.003))) for u in (-1, 0, 1)])
             for si in range(8):
-                for ui in range(2): bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
-    K.prop(rig, "head", "Krishna_Crown", crown, gold)
+                for ui in range(2):
+                    f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
+                    for l, (du, ds) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = ((ui + du) / 2, (si + ds) / 8)
+    K.prop(rig, "head", "Krishna_CrownPlates", plates, plaque)
     def stones(which):
         def f(bm):
             for k, (h, r) in enumerate(walls):
