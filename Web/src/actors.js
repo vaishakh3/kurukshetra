@@ -164,7 +164,8 @@ const _v = new THREE.Vector3();
 export class Chariot {
   constructor({ horses = 4, driver = null, canopy = true, far = false } = {}) {
     this.group = new THREE.Group(); this.model = asset(far ? 'chariot_far' : 'chariot').clone(true); this.group.add(this.model);
-    this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (/^Chariot_(Staff|StaffMetal|Banner)$/.test(o.name)) (this.staff ||= []).push(o); if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
+    this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (/^Chariot_(Staff|StaffMetal)$/.test(o.name)) (this.staff ||= []).push(o); if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
+    if (this.banner) { this.banner.visible = false; const f = this.banner = far ? pennant('plain', '#7a1c12', '#c9a04a', 1.7, 0.9) : pennant('kapi', '#c2410c', '#f0c463', 2.5, 1.25, true); f.position.set(-0.62, 4.26, -0.92); f.rotation.y = Math.PI / 2; this.model.add(f); (this.staff ||= []).push(f); f.userData.wave(0); }
     this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : [-0.5, 0.5];
     for (const x of xs) { const h = new Horse(); h.group.position.set(x, 0, 3.0); h.group.scale.setScalar(0.92); this.group.add(h.group); this.horses.push(h); }
     this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.path = null; this.maxSpeed = 9; this.seats = { driver: new THREE.Vector3(0.27, 0.87, 0.36), rider: new THREE.Vector3(-0.24, 0.87, -0.42) }; this.t = 0; this.jolt = 0;
@@ -194,7 +195,7 @@ export class Chariot {
     this.group.rotation.set(-Math.atan2(yf - y0, 3) + rough + this.jolt * 0.05, this.yaw, (this.roll || 0) + rough * 0.7, 'YXZ');
     for (const w of this.wheels) w.rotation.x += this.speed * dt / 0.72;
     for (const h of this.horses) { h.speed = this.speed; h.update(dt, cam); }
-    if (this.banner) this.banner.rotation.y = Math.sin(this.t * 2.1) * 0.12 - Math.min(0.5, this.speed * 0.04);
+    if (this.banner && this.model.visible) { this.banner.rotation.y = Math.PI / 2 + Math.sin(this.t * 0.7) * 0.22 * Math.max(0, 1 - this.speed * 0.2); this.banner.userData.wave(this.t, 1 + Math.min(1.2, this.speed * 0.12)); }
   }
 }
 
@@ -207,17 +208,45 @@ const EMBLEMS = {
   lion(c) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.lineTo(128 + Math.cos(a) * 76, 128 + Math.sin(a) * 76); c.lineTo(128 + Math.cos(a + 0.26) * 52, 128 + Math.sin(a + 0.26) * 52); } c.fill(); },
   moon(c) { c.beginPath(); c.arc(128, 128, 64, 0, 7); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(156, 110, 56, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; c.beginPath(); c.arc(84, 190, 14, 0, 7); c.arc(172, 190, 14, 0, 7); c.fill(); },
   horse(c) { c.beginPath(); c.ellipse(128, 140, 70, 34, 0, 0, 7); c.fill(); c.fillRect(170, 70, 22, 70); c.fillRect(72, 160, 14, 60); c.fillRect(170, 160, 14, 60); },
+  // Hanuman in profile, striding with the mace on his shoulder: Arjuna's kapi-dhvaja.
+  kapi(c) {
+    c.lineCap = c.lineJoin = 'round'; const L = (w, ...p) => { c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+    c.beginPath(); c.ellipse(124, 132, 27, 40, 0.18, 0, 7); c.fill();                                             // chest
+    c.beginPath(); c.arc(140, 78, 21, 0, 7); c.fill(); c.beginPath(); c.ellipse(158, 86, 13, 10, 0.2, 0, 7); c.fill();   // head and muzzle
+    c.beginPath(); c.moveTo(124, 62); c.lineTo(140, 36); c.lineTo(156, 62); c.fill();                             // crown
+    L(17, 116, 160, 96, 196, 78, 226); L(17, 132, 164, 158, 194, 150, 228); L(12, 78, 228, 100, 228); L(12, 150, 228, 174, 228);   // legs and feet
+    L(13, 142, 112, 176, 122, 190, 96);                                                                           // arm to the mace
+    L(8, 190, 110, 196, 52); c.beginPath(); c.ellipse(197, 44, 17, 20, 0, 0, 7); c.fill();                        // mace
+    L(12, 110, 118, 84, 140, 90, 160);                                                                            // back arm
+    c.lineWidth = 9; c.beginPath(); c.moveTo(104, 162); c.bezierCurveTo(46, 176, 30, 110, 54, 70); c.bezierCurveTo(66, 48, 92, 56, 84, 76); c.stroke();   // tail
+  },
   plain() {},
 };
+// A dhvaja: a long swallow-tailed pennant of dyed cloth, bordered and painted, flown from the hoist. Returns the mesh; mesh.userData.wave(t) moves the cloth.
+export function pennant(emblem, cloth = '#8a1f14', ink = '#e8c468', w = 2.6, h = 1.5, lit = false) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = cloth; c.fillRect(0, 0, 512, 256);
+  for (let y = 0; y < 256; y += 3) { c.fillStyle = `rgba(0,0,0,${0.05 + 0.05 * Math.sin(y * 1.7)})`; c.fillRect(0, y, 512, 1); }                    // weave
+  for (let x = 0; x < 512; x += 4) { c.fillStyle = `rgba(255,240,200,${0.03 + 0.03 * Math.sin(x * 0.9)})`; c.fillRect(x, 0, 1, 256); }
+  const g = c.createLinearGradient(0, 0, 512, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = g; c.fillRect(0, 0, 512, 256);   // sun-faded toward the fly
+  c.fillStyle = ink; c.fillRect(0, 0, 512, 20); c.fillRect(0, 236, 512, 20); c.fillRect(0, 0, 16, 256);                                             // woven border
+  c.fillStyle = cloth; for (let x = 12; x < 512; x += 22) { c.beginPath(); c.arc(x, 10, 4.5, 0, 7); c.arc(x, 246, 4.5, 0, 7); c.fill(); }
+  c.fillStyle = c.strokeStyle = ink; c.lineWidth = 4; c.beginPath(); c.arc(150, 128, 98, 0, 7); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(150, 128, 90, 0, 7); c.stroke();
+  c.save(); c.translate(150 - 128 * 0.7, 128 - 128 * 0.7); c.scale(0.7, 0.7); EMBLEMS[emblem](c); c.restore();
+  c.fillStyle = c.strokeStyle = ink; for (let i = 0; i < 3; i++) { c.lineWidth = 5; c.beginPath(); c.moveTo(280 + i * 70, 128); c.quadraticCurveTo(300 + i * 70, 100, 330 + i * 70, 128); c.quadraticCurveTo(300 + i * 70, 156, 280 + i * 70, 128); c.stroke(); }   // leaf sprigs along the fly
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(w, h, 18, 6); geo.translate(w / 2, 0, 0); const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w, v = p.getY(i) / h; p.setXYZ(i, p.getX(i) - w * 0.34 * u * u * (1 - 2 * Math.abs(v)), p.getY(i) * (1 - 0.32 * u), 0); }
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.92 })); m.castShadow = true;
+  const base = p.array.slice(), ph = Math.random() * 6;
+  m.userData.wave = (t, wind = 1) => { for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], u = x / w;
+    p.setZ(i, (Math.sin(x * 2.3 - t * 3.4 * wind + ph) * 0.17 + Math.sin(x * 5.2 - t * 5.6 * wind + ph) * 0.05 + Math.sin(y * 4 + x * 3 - t * 4.3) * 0.035) * u * (0.6 + 0.4 * wind));
+    p.setY(i, y - 0.16 * u * u * h * (1.6 - Math.min(1.4, wind)) + Math.sin(x * 2.3 - t * 3.4 * wind + ph + 1.2) * 0.03 * u); } p.needsUpdate = true; if (lit) geo.computeVertexNormals(); };
+  return m;
+}
 export function standard(emblem, cloth = '#8a1f14', ink = '#e8c468', height = 6.5, size = 2.2) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = cloth; c.fillRect(0, 0, 256, 256);
-  c.strokeStyle = ink; c.lineWidth = 10; c.strokeRect(10, 10, 236, 236); c.fillStyle = ink; EMBLEMS[emblem](c);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, height, 8), new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.7 })); pole.position.y = height / 2; pole.castShadow = true; g.add(pole);
-  const geo = new THREE.PlaneGeometry(size, size * 0.8, 10, 4); geo.translate(size / 2, 0, 0);
-  const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.y = height - size * 0.45; flag.castShadow = true; g.add(flag);
-  const top = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xb8892f, metalness: 0.9, roughness: 0.35 })); top.position.y = height; g.add(top);
-  const base = geo.attributes.position.array.slice(); const ph = Math.random() * 6;
-  g.userData.wave = t => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3]; p.setZ(i, Math.sin(x * 2.4 - t * 3.2 + ph) * 0.13 * (x / size) + Math.sin(x * 5 - t * 5 + ph) * 0.03 * (x / size)); } p.needsUpdate = true; };
+  const flag = pennant(emblem, cloth, ink, size * 1.45, size * 0.8); flag.position.y = height - size * 0.45; g.add(flag);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0xb8892f, metalness: 0.9, roughness: 0.35 })); top.position.y = height + 0.2; g.add(top);
+  g.userData.wave = flag.userData.wave;
   return g;
 }
