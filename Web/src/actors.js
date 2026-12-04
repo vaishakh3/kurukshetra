@@ -46,10 +46,11 @@ export class Rig {
   }
 }
 
-const ARM = 50;
+const ARM = 38;
 export const POSES = {
-  stand: { upperarm_l: [0, 0, -ARM], upperarm_r: [0, 0, ARM], lowerarm_l: [-14, 0, 0], lowerarm_r: [-14, 0, 0] },
-  bow: { upperarm_l: [-18, 0, -ARM + 6], lowerarm_l: [-48, 0, 0], upperarm_r: [0, 0, ARM], lowerarm_r: [-14, 0, 0] },
+  // relaxed contrapposto: weight on the right leg, left knee soft, hips and shoulders counter-tilted, hands slightly turned in
+  stand: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [4, 0, ARM], lowerarm_l: [14, 0, 0], lowerarm_r: [26, 0, 0], thigh_l: [-6, 0, -7], thigh_r: [0, 0, 5], calf_l: [12, 0, 0], pelvis: [0, 4, 3], spine_01: [2, -3, -2], spine_03: [1, -2, -2], foot_l: [0, 14, 0], foot_r: [0, -8, 0] },
+  bow: { upperarm_l: [4, 0, -ARM + 6], lowerarm_l: [4, 0, 0] },
   reins: { upperarm_l: [-38, 0, -ARM + 12], upperarm_r: [-38, 0, ARM - 12], lowerarm_l: [-58, 0, 0], lowerarm_r: [-58, 0, 0], spine_02: [8, 0, 0] },
   rail: { upperarm_l: [-52, 0, -ARM + 16], upperarm_r: [-52, 0, ARM - 16], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [10, 0, 0], thigh_l: [-14, 0, 0], thigh_r: [-14, 0, 0], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
   sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-25, 0, -ARM + 8], upperarm_r: [-25, 0, ARM - 8], lowerarm_l: [-50, 0, 0], lowerarm_r: [-50, 0, 0], spine_02: [14, 0, 0], head: [16, 0, 0] },
@@ -67,6 +68,7 @@ export const POSES = {
   lie: { upperarm_l: [0, 0, -ARM + 20], upperarm_r: [0, 0, ARM - 10], thigh_r: [-20, 0, 0], calf_r: [40, 0, 0] },
   spear: { upperarm_r: [-30, 0, ARM - 6], lowerarm_r: [-80, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
 };
+const FINGERS = ['index', 'middle', 'ring', 'pinky'];
 const mix = (a, b) => ({ ...POSES.stand, ...a, ...b });
 
 export class Human {
@@ -104,6 +106,7 @@ export class Human {
     } else { const br = Math.sin(this.t * 1.3), sw = Math.sin(this.t * 0.31 + this.phase); a.spine_02 = [br * 1.4, sw * 1.5, 0]; a.spine_03 = [br * 1.2 + 1, 0, sw * 1.2]; if (this.pose === 'stand' || this.pose === 'bow') { a.pelvis = [0, 0, sw * 2.2]; a.thigh_l = [-2, 0, -sw * 2.2 + 2]; a.thigh_r = [-2, 0, -sw * 2.2 - 2]; a.clavicle_l = [0, 0, -br * 0.8]; a.clavicle_r = [0, 0, br * 0.8]; } }
     if (this.faceMesh && !this.far) { const f = this.faceMesh.morphTargetInfluences, d = this.faceMesh.morphTargetDictionary; this.blinkAt -= dt; const b = this.blinkAt < 0.14 ? Math.sin(Math.max(0, this.blinkAt) / 0.14 * Math.PI) : 0; if (this.blinkAt < 0) this.blinkAt = 2 + Math.random() * 4; f[d.eyeBlinkLeft] = f[d.eyeBlinkRight] = b;
       const tj = this.talking ? Math.max(0, Math.sin(this.t * 11) * 0.5 + Math.sin(this.t * 17.3) * 0.35) * 0.32 : 0; this.jaw += (tj - this.jaw) * Math.min(1, dt * 18); f[d.jawOpen] = this.jaw; if (d.mouthFunnel !== undefined) f[d.mouthFunnel] = this.jaw * 0.5 * (0.5 + 0.5 * Math.sin(this.t * 5)); if (d.browInnerUp !== undefined) f[d.browInnerUp] = this.talking ? 0.15 + 0.1 * Math.sin(this.t * 2.1) : 0; }
+    if (!this.far) for (const sd of ['l', 'r']) { const g = this.grip?.[sd] || 0, z = sd === 'l' ? -1 : 1, c = 16 + 52 * g; for (const fn of FINGERS) { a[fn + '_01_' + sd] = [0, 0, z * c * 0.9]; a[fn + '_02_' + sd] = [0, 0, z * c * 1.2]; a[fn + '_03_' + sd] = [0, 0, z * c * 0.8]; } a['thumb_02_' + sd] = [-(8 + 22 * g), 0, 0]; a['thumb_03_' + sd] = [-(6 + 20 * g), 0, 0]; }
     a.head = [(a.head?.[0] || 0) + this.lean, this.lookYaw / D * 0.6, 0]; a.neck_01 = [0, this.lookYaw / D * 0.4, 0];
     this.rig.apply(dt);
   }

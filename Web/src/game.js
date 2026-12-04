@@ -24,7 +24,7 @@ export class Game {
     this.world = new World(scene, renderer, settings); this.cast = {}; this.runId = 0; this.waiters = []; this.time = 0; this.paused = false; this.fresh = true;
     this.player = new Human('arjuna', { name: 'arjuna' }); scene.add(this.player.group); this.player.onStep = () => this.sound.step(this.carrying ? 0.09 : 0.06);
     this.bow = asset('gandiva').clone(true); this.player.model.add(this.bow); this.player.group.updateMatrixWorld(true);
-    { const h = this.player.rig.byName.hand_l.o; h.getWorldPosition(_a); this.bow.position.copy(this.player.model.worldToLocal(_a)); this.bow.rotation.set(0.3, 0, 0.85); h.attach(this.bow); }
+    { const pl = this.player; pl.setPose('bow'); pl.rig.rate = 1e6; pl.rig.apply(1); pl.rig.rate = 7; pl.group.updateMatrixWorld(true); const h = pl.rig.byName.middle_01_l.o; h.getWorldPosition(_a); this.bow.position.copy(pl.model.worldToLocal(_a)); this.bow.rotation.set(0.16, 0.25, 0.06); pl.rig.byName.hand_l.o.attach(this.bow); this.player.grip = { l: 1 }; }
     this.krishna = new Human('krishna', { name: 'krishna' }); scene.add(this.krishna.group); this.cast.krishna = this.krishna; this.cast.arjuna = this.player;
     this.chariot = new Chariot({ horses: 4, canopy: false }); scene.add(this.chariot.group); this.chariot.horses[1].onHoof = () => { if (this.chariot.speed > 1) this.sound.hoof(0.10 + Math.min(0.14, this.chariot.speed * 0.012)); };
     const rm = new THREE.LineBasicMaterial({ color: 0x2a1a10 }); this.reins = this.chariot.horses.map(() => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), rm); l.frustumCulled = false; scene.add(l); return l; });
