@@ -13,6 +13,7 @@ tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 web = os.path.join(out, "..", "..", "Web", "public", "assets")
 
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
+    if "--only" in sys.argv and name not in sys.argv[sys.argv.index("--only") + 1].split(","): return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     F = faces.CAST[name]; targets = {**targets, **F["targets"]}
     base, rig, parts = K.build_human(name, macro=macro, targets=targets, skin=skin, tint=tint, tex_dir=tex, hair=hair, hair_tint=hair_tint,
@@ -111,3 +112,6 @@ make("Man", dict(gender=1.0, age=0.5, muscle=0.62, weight=0.45, height=0.5, prop
 make("Soldier", dict(gender=1.0, age=0.5, muscle=0.7, weight=0.45, height=0.52, proportions=0.7, race=race), {"head-square": 0.3}, "middleage_asian_male", (0.25, 0.13, 0.075), "short01", (0.015, 0.012, 0.010), True, False)
 make("Elder", dict(gender=1.0, age=0.92, muscle=0.6, weight=0.4, height=0.62, proportions=0.8, race=race), {"head-rectangular": 0.4, "nose-hump-incr": 0.3}, "old_asian_male", (0.30, 0.17, 0.10), "long01", (0.55, 0.55, 0.52), True, True)
 make("Youth", dict(gender=0.0, age=0.33, muscle=0.4, weight=0.4, height=0.4, proportions=0.6, race=race), {}, "young_asian_female", (0.28, 0.15, 0.085), "braid01", (0.015, 0.012, 0.010), "vest", True)
+make("Bhima", dict(gender=1.0, age=0.5, muscle=1.0, weight=0.7, height=0.72, proportions=0.8, race=race), {}, "middleage_asian_male", (0.26, 0.135, 0.078), "short04", (0.015, 0.012, 0.010), False, False)
+make("Yudhishthira", dict(gender=1.0, age=0.62, muscle=0.5, weight=0.4, height=0.56, proportions=0.8, race=race), {}, "middleage_asian_male", (0.31, 0.17, 0.10), "long01", (0.018, 0.014, 0.012), False, True)
+make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.34, 0.33, 0.31), True, True)

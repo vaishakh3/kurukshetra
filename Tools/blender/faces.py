@@ -37,4 +37,17 @@ CAST = dict(
     Youth=dict(targets={"head-oval": 0.7, "l-eye-scale-incr": 0.7, "r-eye-scale-incr": 0.7, "l-eye-corner2-up": 0.5, "r-eye-corner2-up": 0.5, "l-eye-height2-incr": 0.2, "r-eye-height2-incr": 0.2,
                         "nose-scale-vert-incr": 0.15, "nose-width2-decr": 0.2, "nose-greek-incr": 0.2, "mouth-lowerlip-volume-incr": 0.5, "mouth-upperlip-volume-incr": 0.35, "mouth-cupidsbow-incr": 0.4,
                         "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3, "chin-width-decr": 0.2},
-               marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62)))
+               marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62)),
+    # named people who used to share a template
+    Bhima=dict(targets={"head-square": 0.6, "chin-width-incr": 0.6, "chin-bones-incr": 0.6, "chin-jaw-drop-incr": 0.3, "nose-width2-incr": 0.45, "nose-nostrils-width-incr": 0.4, "nose-volume-incr": 0.3,
+                        "l-cheek-volume-incr": 0.3, "r-cheek-volume-incr": 0.3, "eyebrows-trans-down": 0.6, "eyebrows-angle-down": 0.35, "mouth-scale-horiz-incr": 0.35,
+                        "mouth-lowerlip-volume-incr": 0.45, "neck-scale-horiz-incr": 0.8, "neck-scale-depth-incr": 0.6, "l-eye-scale-incr": 0.15, "r-eye-scale-incr": 0.15},
+               marks=dict(brow=1.0, kohl=0.3, moustache=1.0, tilak="flame", tilak_size=1.0, brow_thick=0.0080)),
+    Yudhishthira=dict(targets={"head-oval": 0.5, "head-rectangular": 0.25, "nose-scale-vert-incr": 0.4, "nose-greek-incr": 0.35, "nose-width2-decr": 0.2, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35,
+                               "l-cheek-volume-decr": 0.3, "r-cheek-volume-decr": 0.3, "l-eye-scale-incr": 0.4, "r-eye-scale-incr": 0.4, "l-eye-corner2-down": 0.25, "r-eye-corner2-down": 0.25,
+                               "eyebrows-angle-up": 0.3, "mouth-scale-horiz-decr": 0.15, "mouth-lowerlip-volume-incr": 0.25, "chin-height-incr": 0.3},
+                      marks=dict(brow=1.0, kohl=0.4, moustache=0.75, tilak="urdhva", tilak_size=0.7, brow_thick=0.0056, brow_arch=0.0042)),
+    Drona=dict(targets={"head-triangular": 0.35, "head-rectangular": 0.2, "nose-hump-incr": 0.6, "nose-point-down": 0.5, "nose-scale-vert-incr": 0.3, "nose-width2-decr": 0.2,
+                        "l-cheek-bones-incr": 0.7, "r-cheek-bones-incr": 0.7, "l-cheek-volume-decr": 0.7, "r-cheek-volume-decr": 0.7, "eyebrows-trans-down": 0.55, "eyebrows-angle-down": 0.3,
+                        "mouth-scale-horiz-decr": 0.2, "chin-prominent-incr": 0.4, "chin-width-decr": 0.3, "l-eye-scale-decr": 0.15, "r-eye-scale-decr": 0.15},
+               marks=dict(brow=1.0, kohl=0.2, moustache=1.0, tilak="tripundra", brow_thick=0.0066)))
