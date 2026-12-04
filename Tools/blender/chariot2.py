@@ -253,6 +253,10 @@ print("CHARIOT tris", sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "Chariot2.blend"))
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(web, "chariot.glb"), export_format="GLB", use_selection=True, export_apply=True, export_image_format="WEBP", export_image_quality=85, export_yup=True)
+# far copy for the parked cars of the other line: same objects and names, a fifth of the triangles
+for o in [o for o in bpy.context.selected_objects if o.type == "MESH"]:
+    d = o.modifiers.new("far", "DECIMATE"); d.ratio = 0.3 if "Wheel" in o.name else 0.18
+bpy.ops.export_scene.gltf(filepath=os.path.join(web, "chariot_far.glb"), export_format="GLB", use_selection=True, export_apply=True, export_materials="PLACEHOLDER", export_yup=True)
 print("EXPORTED", round(os.path.getsize(os.path.join(web, "chariot.glb")) / 1e6, 2), "MB")
 if "--norender" not in sys.argv:
     for nm in ("Chariot_Canopy", "Chariot_Posts", "Chariot_PostRings"): bpy.data.objects[nm].hide_render = True

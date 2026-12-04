@@ -72,7 +72,7 @@ for side, sg in (("l", 1), ("r", -1)):
         z = zp + 0.05 - t * (zp + 0.05 - (cf.head_local.z - 0.17))
         cx = sg * (0.088 + 0.062 * t)
         cy = th.head_local.y + (cf.head_local.y - th.head_local.y) * t - 0.002
-        rings.append((Vector((cx, cy, z)), prof[i], prof[i] * 0.98, 0.05 * min(1.0, i / 2) * (1.0 if i < n - 1 else 0.4), 7))
+        rings.append((Vector((cx, cy, z)), prof[i], prof[i] * 0.98, 0.075 * min(1.0, i / 2) * (1.0 if i < n - 1 else 0.4), 7))
     K.loft(rig, "Arjuna_Dhoti_" + side.upper(), rings, m_dhoti, segments=54, weights=leg_w(side, n))
 
 # Waist sash, wrapped twice, with a hanging tail on the left hip.

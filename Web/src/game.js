@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { core, t, lines, Intent } from './core.js';
 import { Human, Chariot, asset, POSES } from './actors.js';
 import { World, ground, P } from './world.js';
+const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphere();
 
 export const CANCEL = Symbol('cancel');
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V();
@@ -187,6 +188,11 @@ export class Game {
     } else if (!this.riding) { if (!pl.walkTo) pl.speed = 0; pl.pos.y = ground(pl.pos.x, pl.pos.z) ; }
     if (this.krishnaDrives) { c.group.updateMatrixWorld(true); c.seat('driver', this.krishna.pos); this.krishna.yaw = c.yaw + (this.krishnaYawOff || 0); this.krishna.setPose(this.krishnaPose || 'reins'); this.krishna.lookYaw = this.krishnaLook || 0; }
     if (this.carrying) { const m = this.carrying, y = pl.group.rotation.y; m.pos.set(pl.pos.x + Math.cos(y) * 0.42, pl.pos.y, pl.pos.z - Math.sin(y) * 0.42); m.yaw = y; m.speed = pl.speed; m.setPose('leaning'); }
+    // whole-figure culling: the skinned meshes themselves are never frustum-culled (their bounds do not follow the pose)
+    cam.updateMatrixWorld(); _pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv);
+    const seen = (p, r, far = 170) => { _sp.center.copy(p); _sp.center.y += 1; _sp.radius = r; return p.distanceToSquared(cam.position) < far * far && _fr.intersectsSphere(_sp); };
+    for (const h of Object.values(this.cast)) h.model.visible = seen(h.pos, 5); for (const h of this.ambient) h.model.visible = seen(h.pos, 5);
+    for (const k of [c, ...Object.values(this.world.kuruCars || {})]) { const v = seen(k.pos, 12, 240); k.model.visible = v; for (const hs of k.horses) hs.model.visible = v; }
     pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position); for (const h of this.ambient) h.update(dt, cam.position);
     // reins from Krishna's hands to the bits
     const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'hand_l' : 'hand_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); p.setXYZ(0, _a.x, _a.y, _a.z); p.setXYZ(1, _b.x, _b.y + 0.1, _b.z); p.needsUpdate = true; });

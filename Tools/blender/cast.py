@@ -33,6 +33,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     m_upper = H.worn(tex, "Cast_Upper", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=3, uv_scale=5, contrast=0.3)
     m_wrap = H.worn(tex, "Cast_Wrap", (0.8, 0.8, 0.8), n=256, rough=0.88, seed=4, uv_scale=5, contrast=0.3)
     m_metal = H.worn(tex, "Cast_Metal", (0.8, 0.8, 0.8), n=256, rough=0.45, metal=0.9, seed=5, uv_scale=3, contrast=0.5)
+    m_leather = H.worn(tex, "Cast_Leather", (0.16, 0.085, 0.045), n=256, rough=0.7, seed=6, uv_scale=4, contrast=0.5)
     B = {b.name: b for b in rig.data.bones}
     zp, zn, zs, sx = B["pelvis"].head_local.z, B["neck_01"].head_local.z, B["upperarm_l"].head_local.z, B["upperarm_l"].head_local.x
     hz = B["head"].head_local.z; py = B["pelvis"].head_local.y + 0.012; k = zp / 1.03
@@ -43,14 +44,24 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     rings = []
     for i in range(n):
         t = i / (n - 1); z = zp + 0.10 * k - t * (zp + 0.10 * k - bottom); e = math.sin(min(1.0, t * 3) * math.pi / 2)
-        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.022 * min(1, i / 2), 11))
+        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.034 * min(1, i / 2), 9))
     K.loft(rig, name + "_Lower", rings, m_lower, segments=40, weights=w)
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
     K.loft(rig, name + "_Wrap", wrap, m_wrap, segments=32, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
     torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.03 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
     if armour:
         f = lambda co: min(co.z - (zp + 0.02 * k), sx - 0.012 - abs(co.x), (zn - 0.05 * k) - co.z)
-        K.shell(base, rig, name + "_Cuirass", torso, f, 0.014, m_metal if armour is True else m_upper, thickness=0.005)
+        if armour is True:
+            # a quilted coat under real overlapping scales, a leather belt and bracers
+            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp - 0.03 * k), sx + 0.004 - abs(co.x), (zn - 0.035 * k) - co.z), 0.009, m_upper, thickness=0.004)
+            sd, sn, sr = H.scale_texture(tex, "Cast_Scale", metal=(0.62, 0.62, 0.62)); m_sc = H.pbr("Cast_Metal_Scale", sd, sn, sr, metal=0.9)
+            H.scale_armour(base, rig, name + "_Cuirass", f, m_sc, zp - 0.02, zn - 0.03, axis_y=B["spine_02"].head_local.y, row=0.034, pitch=0.042, size=(0.050, 0.070))
+            for side in "lr":
+                t, r = K.along(B["lowerarm_" + side])
+                K.shell(base, rig, name + "_Bracer_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("lowerarm_" + side, 0) > 0.15 and r(co) < 0.08,
+                        lambda co, t=t: min(t(co) - 0.45, 0.96 - t(co)), 0.007, m_leather, thickness=0.004)
+        else:
+            K.shell(base, rig, name + "_Cuirass", torso, f, 0.014, m_upper, thickness=0.005)
     if armour is True:
         def helm(bm):
             r = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.118)
@@ -58,12 +69,32 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hz + 0.085], context="VERTS")
             r = bmesh.ops.create_cone(bm, segments=8, radius1=0.02, radius2=0.004, depth=0.07, cap_ends=True)
             bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.012, hz + 0.24)), verts=r["verts"])
+            # brow band, crest ridge and riveted neck guard so the helm reads as made, not turned
+            for zz, rr_, th in ((hz + 0.088, 0.121, 0.009), (hz + 0.20, 0.045, 0.006)):
+                r = bmesh.ops.create_cone(bm, segments=28, radius1=rr_, radius2=rr_ * 0.985, depth=th * 2, cap_ends=False)
+                bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.012, zz)) @ Matrix.Diagonal((0.86, 1.05, 1, 1)), verts=r["verts"])
+            for i in range(11):
+                a_ = math.radians(-75 + i * 15); 
+                for j in range(3):
+                    r = bmesh.ops.create_cube(bm, size=1.0)
+                    bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * 0.108, -0.012 + math.cos(a_) * 0.130, hz + 0.066 - j * 0.026)) @ Matrix.Rotation(-a_, 4, "Z") @ Matrix.Rotation(math.radians(8 + j * 5), 4, "X") @ Matrix.Diagonal((0.027, 0.004, 0.031, 1)), verts=r["verts"])
+            for i in range(14):
+                a_ = i / 14 * 6.2832; r = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=0.0045)
+                bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * 0.105, -0.012 - math.cos(a_) * 0.128, hz + 0.088)), verts=r["verts"])
         K.prop(rig, "head", name + "_Helm", helm, m_metal)
     if not armour:
         def band(co):
             t = (zs + 0.06 - co.z) / (zs - zp); centre = 0.125 - 0.30 * t
             return min(0.06 + 0.035 * t - abs(co.x - centre), co.z - (zp + 0.07))
         K.shell(base, rig, name + "_Upper", torso, band, 0.011, m_upper, thickness=0.005)
+    # belt with a buckle, and sandals
+    belt = [(Vector((0, py, zp + (0.062 - i * 0.017) * k)), [0.186, 0.190, 0.190, 0.186][i] * k * 1.035, [0.146, 0.150, 0.150, 0.146][i] * k * 1.05, 0.0, 1) for i in range(4)]
+    K.loft(rig, name + "_Belt", belt, m_leather, segments=24, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
+    for side in "lr":
+        S = side.upper(); foot = lambda co, ww, side=side: K.is_skin(ww) and ww.get("foot_" + side, 0) + ww.get("ball_" + side, 0) + ww.get("calf_" + side, 0) > 0.5 and co.z < 0.2
+        K.shell(base, rig, name + "_Sole_" + S, foot, lambda co: 0.013 - co.z, 0.002, m_leather, thickness=0.012)
+        t, _ = K.along(B["foot_" + side])
+        K.shell(base, rig, name + "_Straps_" + S, foot, lambda co, t=t: max(min(co.z - 0.016, min(t(co) - 0.50, 0.66 - t(co))), min(co.z - 0.016, min(t(co) - 0.86, 1.02 - t(co))), min(co.z - 0.100, 0.128 - co.z)), 0.004, m_leather, thickness=0.003)
     H.ensure_uvs()
     K.strip_helpers(base)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))

@@ -3,6 +3,7 @@ import { wood, hairCoat, metalWear } from './textures.js';
 const DET = {};
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 
 const loader = new GLTFLoader(); const cache = {};
 // pale hair cards: lossy texture compression leaves black under transparent texels, which shows as dark fringes; repaint the colour and keep the alpha
@@ -11,6 +12,7 @@ function bleed(t, rgb) { const im = t.image, c = document.createElement('canvas'
   const n = new THREE.CanvasTexture(c); n.colorSpace = THREE.SRGBColorSpace; n.flipY = t.flipY; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.anisotropy = 8; return n; }
 export async function loadAssets(names, onProgress) {
   let n = 0; await Promise.all(names.map(async k => { cache[k] = (await loader.loadAsync(`./assets/${k}.glb`)).scene; onProgress?.(++n / names.length); }));
+  if (cache.chariot_far) { const M = {}; cache.chariot.traverse(o => { if (o.isMesh) M[o.material.name] = o.material; }); cache.chariot_far.traverse(o => { if (o.isMesh && M[o.material.name]) o.material = M[o.material.name]; }); }   // the far copy carries no textures of its own
   for (const s of Object.values(cache)) s.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; let m = o.material; const nm = m.name || ''; if (m.map) m.map.anisotropy = 8;
     if (/hair|long01|short0|braid|ponytail|eyebrow|eyelash|feather/i.test(nm)) { m.transparent = false; m.alphaTest = 0.12; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide; m.roughness = Math.max(m.roughness, 0.45); m.metalness = 0; if ('anisotropy' in m) m.anisotropy = 0;  if (/ManeHair/.test(nm) && m.map?.image) { m.map = bleed(m.map, [200, 192, 176]); o.receiveShadow = false; m.alphaTest = 0.3; } }
@@ -20,6 +22,23 @@ export async function loadAssets(names, onProgress) {
     else if (/Bronze|Gold|Metal/.test(nm) && !m.roughnessMap) { DET.m ||= metalWear(); m.roughnessMap = DET.m; m.metalnessMap = null; m.roughness = Math.min(1, m.roughness * 1.25); m.metalness = 1; m.envMapIntensity = 1.5; }
     else if (m.transparent) { m.transparent = false; m.alphaTest = 0.35; m.depthWrite = true; m.side = THREE.DoubleSide; }
   });
+  for (const s of Object.values(cache)) mergeSkinned(s);
+}
+// Draw calls, not triangles, are what the browser pays for: fold every skinned mesh that shares a material and a skeleton into one.
+function mergeSkinned(root) {
+  const groups = new Map(); root.updateMatrixWorld(true);
+  root.traverse(o => { if (!o.isSkinnedMesh || Array.isArray(o.material) || /Helm/.test(o.name) || Object.keys(o.geometry.morphAttributes).length) return;
+    const k = o.material.uuid + '|' + o.skeleton.bones.length + '|' + o.skeleton.bones[0]?.uuid + '|' + o.bindMatrix.elements.map(v => v.toFixed(4)).join(','); (groups.get(k) || groups.set(k, []).get(k)).push(o); });
+  for (const list of groups.values()) { if (list.length < 2) continue;
+    try {
+      const keep = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].filter(a => list.every(o => o.geometry.attributes[a]));
+      const flat = (g, a) => { const t = g.attributes[a]; if (!t) return; const n = t.itemSize, f = new Float32Array(t.count * n); for (let i = 0; i < t.count; i++) for (let j = 0; j < n; j++) f[i * n + j] = t.getComponent(i, j); g.setAttribute(a, new THREE.BufferAttribute(f, n)); };
+      const gs = list.map(o => { let g = o.geometry.clone(); for (const a of Object.keys(g.attributes)) if (!keep.includes(a)) g.deleteAttribute(a); if (!g.index) g = BufferGeometryUtils.mergeVertices(g);
+        const si = g.attributes.skinIndex, u = new Uint16Array(si.count * 4); for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) u[i * 4 + j] = si.getComponent(i, j); g.setAttribute('skinIndex', new THREE.BufferAttribute(u, 4));
+        for (const a of ['position', 'normal', 'uv', 'skinWeight']) flat(g, a); g.morphAttributes = {}; return g; });
+      const m = BufferGeometryUtils.mergeGeometries(gs, false); if (!m) continue; list[0].geometry = m; for (const o of list.slice(1)) o.parent.remove(o);
+    } catch (e) { console.info('merge skipped', list[0].name, e.message); }
+  }
 }
 export const asset = k => cache[k];
 const D = Math.PI / 180, _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), ID = new THREE.Quaternion();
@@ -80,7 +99,7 @@ export class Human {
     this.group = new THREE.Group(); this.group.name = name; this.model = SkeletonUtils.clone(asset(kind)); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale;
     { this.model.updateMatrixWorld(true); let hb = null; const loose = []; this.model.traverse(o => { if (o.isBone && o.name === 'head') hb = o; if (o.isMesh && !o.isSkinnedMesh && /eyebrow|eyelash|poly|teeth|tongue|braid|ponytail|long0|short0/i.test(o.name)) loose.push(o); }); if (hb) for (const o of loose) hb.attach(o); }   // MPFB face parts export unskinned: pin them to the head bone
     this.model.traverse(o => {
-      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name];
+      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name.replace("_Scale", "")];
       if (c !== undefined) { o.material = o.material.clone(); o.material.color.set(c); }
     });
     this.faceMesh = null; this.model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'jawOpen' in o.morphTargetDictionary) this.faceMesh = o; }); this.blinkAt = 1 + Math.random() * 4; this.talking = false; this.jaw = 0;
@@ -143,8 +162,8 @@ export class Horse {
 const _v = new THREE.Vector3();
 
 export class Chariot {
-  constructor({ horses = 4, driver = null, canopy = true } = {}) {
-    this.group = new THREE.Group(); this.model = asset('chariot').clone(true); this.group.add(this.model);
+  constructor({ horses = 4, driver = null, canopy = true, far = false } = {}) {
+    this.group = new THREE.Group(); this.model = asset(far ? 'chariot_far' : 'chariot').clone(true); this.group.add(this.model);
     this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
     this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : [-0.5, 0.5];
     for (const x of xs) { const h = new Horse(); h.group.position.set(x, 0, 3.0); h.group.scale.setScalar(0.92); this.group.add(h.group); this.horses.push(h); }

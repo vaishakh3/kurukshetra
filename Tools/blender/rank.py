@@ -16,7 +16,8 @@ rot("upperarm_l", "Y", 38); rot("upperarm_r", "Y", -38); rot("lowerarm_l", "X", 
 rot("thigh_l", "Y", 4); rot("thigh_r", "Y", -4)
 
 mats = {n: bpy.data.materials.new(n) for n in ("Rank_Skin", "Rank_Cloth", "Rank_Metal", "Rank_Hair")}
-parts = [("Soldier", "Rank_Skin", 0.028), ("Soldier_Cuirass", "Rank_Metal", 0.22), ("Soldier_Helm", "Rank_Metal", 1), ("Soldier_Lower", "Rank_Cloth", 0.45), ("Soldier_Wrap", "Rank_Cloth", 1)]
+TARGET = {"Soldier": 320, "Soldier_Cuirass": 160, "Soldier_Helm": 110, "Soldier_Lower": 150, "Soldier_Wrap": 60}
+parts = [(n, m, 0) for n, m in (("Soldier", "Rank_Skin"), ("Soldier_Cuirass", "Rank_Metal"), ("Soldier_Helm", "Rank_Metal"), ("Soldier_Lower", "Rank_Cloth"), ("Soldier_Wrap", "Rank_Cloth"))]
 dg = bpy.context.evaluated_depsgraph_get(); made = []
 for name, mat, ratio in parts:
     src = bpy.data.objects[name]
@@ -27,6 +28,7 @@ for name, mat, ratio in parts:
     o = bpy.data.objects.new("R_" + name, me); o.matrix_world = src.matrix_world; bpy.context.scene.collection.objects.link(o)
     me.materials.clear(); me.materials.append(mats[mat])
     for p in me.polygons: p.material_index = 0; p.use_smooth = True
+    ratio = min(1.0, TARGET[name] / max(1, sum(len(p.vertices) - 2 for p in me.polygons)))
     if ratio < 1:
         d = o.modifiers.new("d", "DECIMATE"); d.ratio = ratio; bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.ops.object.modifier_apply(modifier="d")
     made.append(o)

@@ -68,6 +68,13 @@ for sx in (-1, 1):
     cap((sx * 0.20, 0.52, 0.90), (sx * 0.20, 0.72, 0.60), 0.105, 0.056, 0.85); ell((sx * 0.20, 0.755, 0.565), (0.050, 0.068, 0.072), -15)
     cap((sx * 0.20, 0.74, 0.52), (sx * 0.20, 0.70, 0.23), 0.043, 0.036, 0.9); ell((sx * 0.20, 0.695, 0.19), (0.044, 0.052, 0.048))
     cap((sx * 0.20, 0.685, 0.16), (sx * 0.20, 0.655, 0.09), 0.038, 0.043)
+    # surface muscle: point of shoulder, triceps, pectoral, forearm, masseter, point of hip, stifle, quadriceps, hamstring, gaskin, rib spring
+    ell((sx * 0.20, -0.575, 1.16), (0.075, 0.085, 0.10), -10); ell((sx * 0.235, -0.27, 1.19), (0.075, 0.13, 0.17), -30)
+    ell((sx * 0.085, -0.585, 1.05), (0.09, 0.08, 0.11)); ell((sx * 0.215, -0.47, 0.86), (0.062, 0.078, 0.13))
+    ell((sx * 0.082, -1.16, 1.90), (0.034, 0.085, 0.10), 20)
+    ell((sx * 0.175, 0.36, 1.47), (0.07, 0.10, 0.06)); ell((sx * 0.205, 0.42, 1.02), (0.075, 0.10, 0.11))
+    ell((sx * 0.235, 0.60, 1.22), (0.075, 0.19, 0.20), 14)
+    ell((sx * 0.212, 0.60, 0.78), (0.058, 0.08, 0.13), -30); ell((sx * 0.265, 0.05, 1.26), (0.075, 0.30, 0.22))
     for y in (-0.505, 0.635):                                                          # hooves: sloped frusta
         q = bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.068, radius2=0.050, depth=0.10)
         bmesh.ops.transform(bm, matrix=Matrix.Translation((sx * (0.19 if y < 0 else 0.20), y, 0.05)) @ Matrix.Diagonal((0.9, 1.08, 1, 1)), verts=q["verts"])
@@ -80,10 +87,10 @@ r = horse.modifiers.new("R", "REMESH"); r.mode = "VOXEL"; r.voxel_size = 0.011; 
 m = horse.data; co = np.zeros(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
 vg = horse.vertex_groups.new(name="smooth"); wsm = np.clip((co[:, 2] - 0.55) / 0.5, 0.12, 1.0); wsm[(co[:, 1] < -1.08)] *= 0.45; wsm[co[:, 2] < 0.11] = 0.0
 for i, v in enumerate(wsm): vg.add([i], float(v), "REPLACE")
-s = horse.modifiers.new("S", "LAPLACIANSMOOTH"); s.iterations = 9; s.lambda_factor = 2.0; s.vertex_group = "smooth"; s.use_volume_preserve = True
+s = horse.modifiers.new("S", "LAPLACIANSMOOTH"); s.iterations = 7; s.lambda_factor = 2.0; s.vertex_group = "smooth"; s.use_volume_preserve = True
 bpy.ops.object.modifier_apply(modifier="S")
-s = horse.modifiers.new("S2", "SMOOTH"); s.iterations = 6; s.factor = 0.5; bpy.ops.object.modifier_apply(modifier="S2")
-d = horse.modifiers.new("D", "DECIMATE"); d.ratio = 16000 / max(1, len(m.polygons) * 2); bpy.ops.object.modifier_apply(modifier="D")
+s = horse.modifiers.new("S2", "SMOOTH"); s.iterations = 5; s.factor = 0.5; bpy.ops.object.modifier_apply(modifier="S2")
+d = horse.modifiers.new("D", "DECIMATE"); d.ratio = 26000 / max(1, len(m.polygons) * 2); bpy.ops.object.modifier_apply(modifier="D")
 horse.vertex_groups.remove(horse.vertex_groups["smooth"])
 for p in m.polygons: p.use_smooth = True
 print("HORSE tris", sum(len(p.vertices) - 2 for p in m.polygons))
@@ -120,6 +127,15 @@ em = np.exp(-(((np.abs(x) - 0.095) / 0.035) ** 2 + ((y + 1.225) / 0.045) ** 2 + 
 lm = (1 - sm(0.12, 0.75, z)) * 0.30; c = c * (1 - lm[:, None]) + grey * 1.5 * lm[:, None]
 c *= (0.80 + 0.20 * sm(0.9, 1.5, z))[:, None]                                         # belly and inner legs a little dirtier
 hoof = z < 0.105; c[hoof] = np.array([0.045, 0.038, 0.032]) * (0.7 + 0.6 * nz[hoof])[:, None]
+m.calc_loop_triangles() if False else None
+_n = np.zeros(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("normal", _n); _n = _n.reshape(-1, 3)
+_e = np.zeros(len(m.edges) * 2, np.int32); m.edges.foreach_get("vertices", _e); _e = _e.reshape(-1, 2)
+_P = np.c_[x, y, z]; _acc = np.zeros_like(_P); _cnt = np.zeros(len(_P))
+np.add.at(_acc, _e[:, 0], _P[_e[:, 1]]); np.add.at(_acc, _e[:, 1], _P[_e[:, 0]]); np.add.at(_cnt, _e[:, 0], 1); np.add.at(_cnt, _e[:, 1], 1)
+_cv = ((_acc / np.maximum(_cnt, 1)[:, None] - _P) * _n).sum(1)
+for _ in range(6):
+    _a2 = np.zeros(len(_P)); np.add.at(_a2, _e[:, 0], _cv[_e[:, 1]]); np.add.at(_a2, _e[:, 1], _cv[_e[:, 0]]); _cv = 0.5 * _cv + 0.5 * _a2 / np.maximum(_cnt, 1)
+_k = np.clip(1.0 - np.clip(_cv, 0, None) * 900.0, 0.72, 1.0) * (1 + np.clip(-_cv, 0, None) * 150.0).clip(1, 1.04); c = c * _k[:, None]
 ca = m.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[c, np.ones(len(c))].astype(np.float32).ravel()); m.color_attributes.active_color = ca; m.color_attributes.render_color_index = 0
 m_coat = bpy.data.materials.new("Horse_Coat"); m_coat.use_nodes = True; nt = m_coat.node_tree; pb = nt.nodes["Principled BSDF"]
 a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"; nt.links.new(a.outputs[0], pb.inputs["Base Color"]); pb.inputs["Roughness"].default_value = 0.5

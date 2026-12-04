@@ -73,7 +73,7 @@ def scales_tex(n=512, rows=8, metal=(0.30, 0.19, 0.085)):
 def cloth_tex(n=512, colour=(0.62, 0.52, 0.36), border=None, band=0.07, trim=(0.55, 0.36, 0.10), motif=False):
     y, x = np.mgrid[0:n, 0:n] / n
     weave = 0.93 + 0.04 * np.sin(x * n * 1.6) * np.sin(y * n * 1.6) + 0.05 * _rng.random((n, n))
-    fold = 0.88 + 0.12 * np.sin(x * 2 * math.pi * 5 + np.sin(y * 9) * 1.2) * np.sin(y * 3.1 + 1.0)
+    fold = 0.96 + 0.04 * np.sin(x * 2 * math.pi * 2 + np.sin(y * 2 * math.pi) * 1.2) * np.sin(y * 2 * math.pi * 2 + 1.0)  # dye variation only; folds are geometry
     col = np.array(colour)[None, None] * (weave * fold)[..., None]
     if border is not None:
         m = (y < band)[..., None]; stripe = (((y > band * 0.30) & (y < band * 0.42)) | ((y > band * 0.80) & (y < band * 0.90)))[..., None]
@@ -224,12 +224,25 @@ def finish_garment(ob, rig, material, uv=None):
 def loft(rig, name, rings, material, segments=40, weights=None, close_top=False):
     """Draped cloth as stacked rings. rings: list of (centre Vector, rx, ry, pleat_amp, pleat_freq).
     weights(ring_index, angle, co) -> {bone: w}."""
+    # resample: cloth needs more spans than the control rings give, and folds that are irregular, sharp in the valleys and drifting down the drape
+    import zlib; sd = (zlib.crc32(name.encode()) % 997) * 0.731; n0 = len(rings); UP = 3 if n0 > 2 else 1
+    def ring_at(f):
+        i = min(n0 - 2, int(f)); t = f - i; A, B = rings[i], rings[i + 1]
+        return (A[0].lerp(B[0], t), A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t, A[3] + (B[3] - A[3]) * t, A[4])
+    fr = [i / UP for i in range((n0 - 1) * UP + 1)]; rings = [ring_at(f) for f in fr]; segments *= 2
+    w0 = weights; weights = lambda ri, a, co: w0(fr[ri], a, co)
     verts, faces = [], []
     for ri, (c, rx, ry, amp, freq) in enumerate(rings):
+        t = fr[ri] / max(1, n0 - 1)
         for s in range(segments):
             a = 2 * math.pi * s / segments
-            k = 1.0 + amp * math.sin(a * freq + ri * 0.35) + amp * 0.5 * math.sin(a * freq * 2.3 + 1.7)
-            verts.append((c.x + math.sin(a) * rx * k, c.y - math.cos(a) * ry * k, c.z))
+            ph = a * freq * 0.5 + 0.55 * math.sin(a * 2 + sd) + 0.35 * math.sin(a * 5 + sd * 1.7) + 0.9 * t * math.sin(a * 1.0 + sd * 0.3)
+            fold = 1.0 - 2.0 * abs(math.sin(ph)) ** 0.75
+            fold *= 0.55 + 0.45 * math.sin(a * 3 + sd * 2.1 + t * 1.5)
+            fine = 0.35 * math.sin(a * freq * 1.9 + 9.0 * t + sd) * math.sin(a * 2.0 + 14.0 * t)
+            k = 1.0 + amp * 2.4 * (fold + 0.7 + 0.35 * fine)
+            sag = amp * 0.25 * rx * math.sin(a * 4 + sd) * math.sin(t * 19.0 + a * 2.0)
+            verts.append((c.x + math.sin(a) * rx * k, c.y - math.cos(a) * ry * k, c.z + sag))
     for ri in range(len(rings) - 1):
         for s in range(segments):
             a, b = ri * segments + s, ri * segments + (s + 1) % segments
