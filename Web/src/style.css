@@ -1,6 +1,6 @@
-/* Interface in the manner of a palm-leaf pothi: leaf-coloured folios, lamp-black ink, sindoor rules and gold leaf. Type: Eczar, Rozha One, Tiro Devanagari Sanskrit (all OFL, bundled). */
+/* Interface in the manner of a palm-leaf pothi: leaf-coloured folios, lamp-black ink, sindoor rules and gold leaf. Type: Yatra One, Martel, Mukta, Tiro Devanagari Sanskrit (all OFL, bundled). */
 :root { --gold: #e2ae4a; --leafgold: #f0c463; --sindoor: #b3261e; --haldi: #e0a526; --indigo: #171b38; --black: #140a08; --leaf: #e6cf9c; --leaf2: #d6b97c; --inkd: #2a1408; --ink: #f6e9cf; --dim: #d9c7a3; --ts: 1;
-  --body: "Eczar", "Tiro Devanagari Sanskrit", Georgia, serif; --disp: "Rozha One", "Eczar", serif; --deva: "Tiro Devanagari Sanskrit", "Eczar", serif;
+  --body: "Martel", "Tiro Devanagari Sanskrit", Georgia, serif; --disp: "Yatra One", "Rozha One", serif; --lab: "Mukta", "Martel", sans-serif; --deva: "Tiro Devanagari Sanskrit", "Eczar", serif;
   --fibre: repeating-linear-gradient(0deg, rgba(90, 52, 14, .10) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(255, 244, 210, .10) 0 2px, transparent 2px 11px);
   --toran: radial-gradient(circle at 6px 0, var(--sindoor) 0 4.2px, transparent 4.8px) 0 0 / 12px 6px repeat-x; }
 * { box-sizing: border-box; }
@@ -69,3 +69,46 @@ kbd { display: inline-block; font: 600 .8em/1.5 var(--body); min-width: 1.9em; t
 .menu .note { font: 400 .74em/1.5 var(--body); color: var(--dim); margin-top: 16px; } .menu table { width: 100%; border-collapse: collapse; font-size: .85em; } .menu td { padding: 6px 8px; border-bottom: 1px solid rgba(226, 174, 74, .18); vertical-align: top; }
 .hc .sub, .hc .choices button, .hc .menu button, .hc .prompt, .hc .ask { background: #000; color: #fff; box-shadow: 0 0 0 2px #fff; filter: none; clip-path: none; } .hc { --dim: #fff; --ink: #fff; --gold: #ffd84a; --leafgold: #ffd84a; --sindoor: #ffd84a; }
 .hc .sub .who, .hc .sub .who b, .hc .sub .src, .hc .sub .adv, .hc .choices button .n, .hc button small { color: #ffd84a; }
+
+/* ---- Lacquer and gold leaf. Panels are dark lac-red and lamp-black with stepped temple-plinth corners and a hairline of gold; type is gold and ivory on dark, never ink on a pale card. */
+:root { --lac: #2a0a0c; --lac2: #12060a; --ivory: #f7e7c4; --kesar: #f08a24; --mor: #0e5c63;
+  --step: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0, calc(100% - 10px) 0, calc(100% - 10px) 5px, calc(100% - 5px) 5px, calc(100% - 5px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 5px) calc(100% - 10px), calc(100% - 5px) calc(100% - 5px), calc(100% - 10px) calc(100% - 5px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 5px), 5px calc(100% - 5px), 5px calc(100% - 10px), 0 calc(100% - 10px));
+  --plate: linear-gradient(180deg, rgba(64, 14, 16, .93), rgba(24, 7, 12, .95) 60%, rgba(14, 6, 14, .96));
+  --lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'%3E%3Cg fill='none' stroke='%23e2ae4a' stroke-width='1.3'%3E%3Cpath d='M32 3c4 5 4 12 0 17c-4-5-4-12 0-17z' fill='%23b3261e'/%3E%3Cpath d='M32 20c-2-7-8-11-14-11c1 6 6 11 14 11zM32 20c2-7 8-11 14-11c-1 6-6 11-14 11z'/%3E%3Cpath d='M30 20c-5-3-12-3-18 0c5 3 12 3 18 0zM34 20c5-3 12-3 18 0c-5 3-12 3-18 0z'/%3E%3C/g%3E%3C/svg%3E"); }
+.sub, .choices button, .menu button { color: var(--ivory); border-radius: 0; background: var(--plate); box-shadow: none; clip-path: var(--step); filter: none; }
+.sub { padding: 16px 64px 15px; filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 1px rgba(226, 174, 74, .8)) drop-shadow(0 12px 22px rgba(0, 0, 0, .6)); }
+.sub::before, .sub::after { top: 50%; bottom: auto; width: 44px; height: 17px; margin-top: -8px; border: 0; background: var(--lotus) center / contain no-repeat; opacity: .9; }
+.sub::before { left: 10px; transform: rotate(-90deg); } .sub::after { right: 10px; transform: rotate(90deg); }
+.sub .who { color: var(--gold); font: 600 .72em var(--lab); letter-spacing: .26em; align-items: center; gap: 12px; margin-bottom: 5px; padding-bottom: 5px; background: linear-gradient(90deg, transparent, rgba(226, 174, 74, .7) 30%, rgba(226, 174, 74, .7) 70%, transparent) 50% 100% / 100% 1px no-repeat; }
+.sub .who b { color: var(--leafgold); font: 400 1.9em/1.1 var(--deva); }
+.sub .txt { font: 400 1.16em/1.55 var(--body); color: var(--ivory); }
+.sub .src, .sub .adv { color: #c9a56a; font-family: var(--lab); } .sub .src::before, .sub .src::after { color: var(--kesar); }
+.choices .q { font: 400 1.25em var(--disp); color: var(--leafgold); margin-bottom: 6px; text-shadow: 0 2px 6px #000; }
+.choices { filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .55)); gap: 10px; }
+.choices button, .menu button { font: 400 .98em/1.5 var(--body); padding: 12px 24px 11px 66px; transition: transform .12s, background .12s; box-shadow: inset 0 0 0 1px rgba(226, 174, 74, .0); background: linear-gradient(180deg, rgba(64, 14, 16, .9), rgba(24, 7, 12, .93) 60%, rgba(14, 6, 14, .95)), var(--gold); }
+.choices button, .menu button { background: var(--plate); filter: drop-shadow(0 0 .8px var(--gold)) drop-shadow(0 0 .8px rgba(226, 174, 74, .7)); }
+.choices button.sel, .menu button.sel, .choices button:hover, .menu button:hover { filter: drop-shadow(0 0 1px var(--leafgold)) drop-shadow(0 0 1px var(--leafgold)) drop-shadow(0 0 8px rgba(240, 138, 36, .55)); }
+.choices button .n { width: 50px; border-right: 0; color: var(--lac2); font: 400 1.3em var(--deva); background: linear-gradient(180deg, #f6cf74, var(--gold) 55%, #a8741f); clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%); }
+.choices button small, .menu button small { color: #cfae78; font: 500 .8em var(--lab); letter-spacing: .02em; }
+.choices button.sel, .menu button.sel, .choices button:hover, .menu button:hover { box-shadow: none; background: linear-gradient(180deg, rgba(140, 30, 22, .96), rgba(74, 14, 16, .97)); transform: translateX(10px); color: #fff3d2; }
+.menu button { padding-left: 52px; font: 400 1.12em/1.4 var(--disp); letter-spacing: .03em; color: #ecd6a6; }
+.menu button::before { left: 20px; width: 11px; height: 11px; margin-top: -6px; border-radius: 0; transform: rotate(45deg); background: var(--gold); opacity: .5; }
+.menu button.sel::before, .menu button:hover::before { opacity: 1; background: var(--kesar); box-shadow: 0 0 10px var(--kesar); }
+.prompt { font-family: var(--lab); letter-spacing: .04em; background: var(--plate); border: 0; clip-path: none; padding: 8px 22px 7px 14px; box-shadow: inset 0 1px 0 var(--gold), inset 0 -1px 0 var(--gold); }
+kbd { font-family: var(--lab); border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); min-width: 2.6em; padding: 4px 8px 3px; }
+.banner, .toast { font-family: var(--lab); background: rgba(24, 7, 12, .78); border: 0; border-left: 3px solid var(--kesar); color: #d9b877; }
+.objective .o { font: 600 1.02em var(--body); color: var(--ivory); } .objective .h { font-family: var(--lab); }
+.ask { background: var(--plate); font-family: var(--lab); } .ask .k { color: var(--kesar); }
+.reticle .lbl, .ex .act { font-family: var(--disp); }
+.card .a { font-family: var(--lab); color: var(--kesar); letter-spacing: .5em; } .card .b { font: 400 3.9em/1.15 var(--disp); color: transparent; background: linear-gradient(180deg, #fff0c4 15%, var(--gold) 60%, #a06a1c); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .8)); }
+.card .b::after { height: 26px; background: var(--lotus) center / contain no-repeat, linear-gradient(90deg, transparent, var(--gold) 30%, transparent 42%, transparent 58%, var(--gold) 70%, transparent) 50% 62% / 100% 1px no-repeat; }
+.card .c { font: 400 1em/1.7 var(--body); color: #e2cfa6; }
+.menu { background: radial-gradient(ellipse at center, rgba(42, 10, 12, .62), rgba(10, 5, 10, .95)); }
+.menu.clear { background: linear-gradient(90deg, rgba(24, 6, 10, .94) 0, rgba(60, 12, 14, .5) 40%, rgba(12, 8, 6, 0) 66%); }
+.menu h1 { font: 400 4.6em/1.05 var(--disp); letter-spacing: .01em; }
+.menu h1::before { font: 400 .5em/1.3 var(--deva); letter-spacing: .04em; color: var(--kesar); -webkit-text-fill-color: var(--kesar); }
+.menu h2 { font-family: var(--disp); padding-bottom: 26px; background: var(--lotus) 0 100% / 52px 20px no-repeat, linear-gradient(90deg, var(--gold), transparent) 60px calc(100% - 9px) / 70% 1px no-repeat; }
+.menu .tag { font: 400 1em/1.7 var(--body); color: #e2cfa6; background: var(--lotus) 0 0 / 52px 20px no-repeat, linear-gradient(90deg, var(--gold), transparent 80%) 60px 10px / 100% 1px no-repeat; padding-top: 30px; }
+.menu .row, .menu .note, .menu table { font-family: var(--lab); } .menu .row select, .menu .row input { background: var(--lac2); }
+.hc .sub, .hc .choices button, .hc .menu button, .hc .prompt, .hc .ask { background: #000; color: #fff; clip-path: none; filter: none; box-shadow: 0 0 0 2px #fff; border: 0; } .hc .sub::before, .hc .sub::after, .hc .choices button::after, .hc .menu button::after { display: none; }
+.hc .sub .txt, .hc .menu button, .hc .choices button.sel, .hc .menu button.sel { color: #fff; } .hc .choices button.sel, .hc .menu button.sel { background: #000; box-shadow: 0 0 0 4px #ffd84a; } .hc .choices button .n { background: #000; color: #ffd84a; clip-path: none; } .hc .card .b { color: #fff; background: none; }

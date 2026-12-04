@@ -97,7 +97,8 @@ def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08
     base = HumanService.create_human(macro_detail_dict=m, scale=0.1)
     base.name = name
     for t, w in targets.items():
-        TargetService.load_target(base, TargetService.target_full_path(t), weight=w, name=t)
+        # 'fu:<unit>' bakes a face unit into the resting face (a held half smile, lowered lids)
+        TargetService.load_target(base, os.path.join(USER, "targets", "faceunits", t[3:] + ".target") if t.startswith("fu:") else TargetService.target_full_path(t), weight=w, name=t.replace(":", "_"))
     HumanService.set_character_skin(asset("skins", skin, ".mhmat"), base, skin_type="GAMEENGINE")
     parts = {}
     for kind, nm, typ in [("eyes", "high-poly", "Eyes"), ("eyebrows", "eyebrow001", "Eyebrows"), ("eyelashes", "eyelashes01", "Eyelashes"),

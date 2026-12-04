@@ -1,4 +1,4 @@
-import '@fontsource/eczar/400.css'; import '@fontsource/eczar/500.css'; import '@fontsource/eczar/600.css'; import '@fontsource/rozha-one/400.css'; import '@fontsource/tiro-devanagari-sanskrit/400.css';
+import '@fontsource/eczar/400.css'; import '@fontsource/eczar/500.css'; import '@fontsource/eczar/600.css'; import '@fontsource/rozha-one/400.css'; import '@fontsource/tiro-devanagari-sanskrit/400.css'; import '@fontsource/yatra-one/400.css'; import '@fontsource/martel/400.css'; import '@fontsource/martel/600.css'; import '@fontsource/martel/700.css'; import '@fontsource/mukta/500.css'; import '@fontsource/mukta/600.css';
 import * as THREE from 'three';
 import { core, t } from './core.js';
 import { Input, defaultBinds, keyName } from './input.js';
