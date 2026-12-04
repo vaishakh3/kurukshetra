@@ -9,8 +9,8 @@ import kuru_human as K, hero_lib as H, faces, krishna_adorn
 out = sys.argv[sys.argv.index("--") + 1]; tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) lives in faces.py
-base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="short01", hair_tint=(0.012, 0.010, 0.012))
-bpy.data.objects.remove(parts["Hair"])
+base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.030, 0.024, 0.022))
+parts["Hair"].name = "Krishna_LongHair"
 hd = H.Head(base, rig)
 src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", iris=(0.05, 0.022, 0.010))
 d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
@@ -22,11 +22,10 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0048, cols=(0, 1, 2), taper=0.7)
-# curls: strands in the same sector of the head share a wave phase and length, so they wind together as ringlets instead of frizz
-def lock(root): k = int((math.atan2(root[0] - hd.c[0], root[1] - hd.c[1]) + 3.2) * 4.6); return k * 2.399 + (rr() - 0.5) * 0.35, ((k * 7919) % 13) / 13.0
-for root, nrm in hb.roots(3400, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 0.8)): ph, u = lock(root); hb.falling(root, nrm, 0.14 + u * 0.05 + rr() * 0.02, curl=0.017, freq=62, out=0.012, back=0.004, ph=ph)
-for root, nrm in hb.roots(1900, lambda p: (hd.scalp(p) > 0.05) & (hd.polar(p)[0] > 1.5)): ph, u = lock(root); hb.falling(root, nrm, 0.19 + u * 0.05 + rr() * 0.02, curl=0.020, freq=56, out=0.016, back=0.008, ph=ph)
+hb.group(0.0050, cols=(0, 1, 2), taper=0.8)
+# two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
+for root, nrm in hb.roots(900, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
+    k = int(hd.polar(root)[0] * 5.0) + (7 if root[0] > hd.c[0] else 0); hb.falling(root, nrm, 0.20 + (k % 3) * 0.02 + rr() * 0.008, curl=0.0055, freq=40, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25)
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.55)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
