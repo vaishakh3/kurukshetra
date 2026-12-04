@@ -29,3 +29,11 @@ F. Supporting cast and ranks reuse A–C.
 - MPFB data: `~/.config/blender/4.5/extensions/.user/user_default/mpfb/data/` (skins 2048² diffuse only, 12 eyebrow sets, 4 eyelash sets, hair meshes are low-poly helmets, eyes high-poly + materials).
 - Existing library `Tools/blender/kuru_human.py` (build_human, shell, loft, prop, strip_helpers, export_glb with children_recursive, setup_render, shoot).
 - Web build: see PIPELINE_NOTES "Browser interim build". Preview server: `cd Web && npx vite preview --host 0.0.0.0 --port 5173` (must be restarted after VM sleep; then call browser_preview again).
+
+## Progress log
+- 4 Dec: `Tools/blender/hero_lib.py` + `Tools/blender/arjuna2.py` exist and run (about 2 min incl. two 160-sample Cycles renders): `blender -b --python Tools/blender/arjuna2.py -- $PWD/ArtSource/Characters` -> `ArtSource/Characters/Arjuna2.blend`, `textures2/Arjuna_{Skin_D,Skin_N,Skin_R,Hair}.png`, `renders/arjuna2_{head,side}.png`.
+  Verified result (viewed): face now reads as a real person, hair as real combed hair with a knot, stubble present, subsurface skin. Evaluation answer so far: **Blender can carry the characters**; the doll look came from our first-pass materials/hair, not from the tool.
+  hero_lib API: `Head(base, rig)` landmarks (`c`, `rx/ry/rz`, `nose_z`, `chin_z`, `polar(p)`, `scalp(p, front, side, back)`), `grade_skin(base, hd, src_png, tex_dir, name, target=linear rgb, stubble=)` -> (diffuse, normal, roughness) images, `skin_material(base, d, n, r)`, `hair_texture(path, name, col=)`, `hair_material(name, img)`, `HairBuilder(base, hd)` with `.roots(count, field)`, `.swept(root, nrm, goal)`, `.falling(root, nrm, length, curl=, out=, back=)`, `.coil(centre, radius, count)`, `.cards(name, material, width=, rig=)`.
+  Valid MPFB target names live under `~/.config/blender/4.5/extensions/user_default/mpfb/data/targets/<group>/` (an unknown name raises "Must specify a valid path").
+  Still to tune on the head: finer stubble dots, less grey hair sheen, slightly wavy locks, thicker brows (try eyebrow sets 006-012), eye wetness.
+- Next: leaf-scale cuirass geometry, quilt + trim, baldric, sash with fringe, dhoti folds, bracers, sandals in `arjuna2.py`; full-body render vs `Arjuna.png`; then export GLB (hair cards alpha-tested) and upgrade the three.js renderer (task C), then Krishna.
