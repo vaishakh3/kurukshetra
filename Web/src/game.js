@@ -71,7 +71,7 @@ export class Game {
   dismount(side = -1) { const c = this.chariot; this.riding = false; const x = c.pos.x + Math.cos(c.yaw) * 1.9 * -side - Math.sin(c.yaw) * 1.2, z = c.pos.z - Math.sin(c.yaw) * 1.9 * -side - Math.cos(c.yaw) * 1.2; this.player.pos.set(x, ground(x, z), z); this.player.yaw = c.yaw; }
   // ---------- dialogue ----------
   async say(key, { hold = 0, who = null } = {}) {
-    const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null; if (actor) actor.talking = true;
+    const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null; if (actor) actor.talking = true; if (actor && actor !== this.player) this.convo = actor; this.sayT = 0;
     const src = ln.source ? `${ln.kind === 'paraphrase' ? 'Paraphrase' : 'After'} · ${ln.source.replace(/^BG /, 'Bhagavad Gita ')}` : '';
     const dur = (1.3 + text.length * 0.058) * this.s.textSpeed + hold; let e = 0; this.input.consume('interact');
     this.ui.showSub(sp ? t('Speaker.' + sp) : '', text, src, this.s.autoAdvance ? '' : `${this.input.label('interact')} · continue`);
@@ -220,8 +220,15 @@ export class Game {
       const cp = Math.cos(this.camPitch), d = this.camDist * (this.carrying ? 1.1 : 1), sx = Math.cos(this.camYaw) * -0.55, sz = Math.sin(this.camYaw) * 0.55, hy = (this.crouch ? 1.25 : 1.55) * pl.scale;
       _b.set(pl.pos.x + sx, pl.pos.y + hy, pl.pos.z + sz); _a.set(_b.x - Math.sin(this.camYaw) * cp * d, _b.y + Math.sin(this.camPitch) * d, _b.z - Math.cos(this.camYaw) * cp * d);
       _a.y = Math.max(_a.y, ground(_a.x, _a.z) + 0.35); _b.addScaledVector(_c.set(Math.sin(this.camYaw), 0, Math.cos(this.camYaw)), 2).y += 0.1;
+      // a spoken line between two people standing close is framed as a conversation: over the listener's shoulder onto the speaker's face.
+      // Moving, or moving the camera, gives the view straight back.
+      const o = this.convo, sp = this.speaker; this.sayT = sp && pl.speed < 0.05 && Math.abs(this.camYaw - (this._lcy ?? this.camYaw)) < 1e-4 ? (this.sayT || 0) + dt : 0; this._lcy = this.camYaw;
+      if (sp && o && o.group.visible && this.sayT > 0.25 && !this.carrying) { const dx = o.pos.x - pl.pos.x, dz = o.pos.z - pl.pos.z, dd = Math.hypot(dx, dz);
+        if (dd > 0.8 && dd < 7) { const ux = dx / dd, uz = dz / dd, from = sp === pl ? o : pl, to = sp === pl ? pl : o, sg = sp === pl ? -1 : 1, hf = 1.5 * from.scale, ht = 1.56 * to.scale;
+          _b.set(to.pos.x, to.pos.y + ht, to.pos.z); _a.set(from.pos.x - sg * ux * 0.85 + uz * 0.55, from.pos.y + hf + 0.16, from.pos.z - sg * uz * 0.85 - ux * 0.55); _a.y = Math.max(_a.y, ground(_a.x, _a.z) + 0.5); fov = 34; this.talkCam = true;
+          pl.yaw = Math.atan2(dx, dz); if (!o.walkTo) { let d = Math.atan2(-dx, -dz) - o.group.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.lookYaw = Math.max(-1, Math.min(1, d)); } } }
     }
-    const k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : 14)); this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
+    const k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : this.talkCam ? 4 : 14)); this.talkCam = false; this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
     if (this.shake > 0 && !this.s.reduceMotion) { this.shake -= dt * 1.6; cam.position.x += (Math.random() - 0.5) * 0.12 * this.shake; cam.position.y += (Math.random() - 0.5) * 0.12 * this.shake; }
     cam.lookAt(this.camLook); if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
   }

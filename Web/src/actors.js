@@ -65,22 +65,22 @@ export class Rig {
     this.model = model; model.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(model.matrixWorld).invert(); this.bones = []; this.byName = {};
     model.traverse(o => { if (o.isBone) { const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld); const b = { o, name: o.name, restW: new THREE.Quaternion().setFromRotationMatrix(m), A: new THREE.Quaternion(), W: new THREE.Quaternion(), cur: null, parent: null }; this.bones.push(b); this.byName[o.name] = b; } });
     for (const b of this.bones) { b.parent = b.o.parent?.isBone ? this.byName[b.o.parent.name] : null; if (!b.parent) { b.parentW = new THREE.Quaternion(); b.o.parent.updateMatrixWorld(); b.parentW.setFromRotationMatrix(new THREE.Matrix4().multiplyMatrices(inv, b.o.parent.matrixWorld)); } }
-    this.target = {}; this.add = {}; this.rate = 7;
+    this.target = {}; this.add = {}; this.addQ = {}; this.rate = 7;
   }
   set(pose, rate) { this.target = pose; if (rate) this.rate = rate; }
   apply(dt) {
     const k = Math.min(1, dt * this.rate);
     for (const b of this.bones) {
-      const tg = this.target[b.name], ad = this.add[b.name];
-      if (tg || b.cur || ad) {
+      const tg = this.target[b.name], ad = this.add[b.name], aq = this.addQ[b.name];
+      if (tg || b.cur || ad || aq) {
         b.cur = b.cur || [0, 0, 0]; const g = tg || [0, 0, 0]; for (let i = 0; i < 3; i++) b.cur[i] += (g[i] - b.cur[i]) * k;
         const a = ad || [0, 0, 0]; _e.set((b.cur[0] + a[0]) * D, (b.cur[1] + a[1]) * D, (b.cur[2] + a[2]) * D, 'XYZ'); _q.setFromEuler(_e);
-        b.A.copy(_q); if (b.parent) b.A.multiply(b.parent.A);
+        b.A.copy(_q); if (b.parent) b.A.multiply(b.parent.A); if (aq) b.A.multiply(aq);   // addQ turns about an axis given in the rest pose, so it follows the limb
       } else b.A.copy(b.parent ? b.parent.A : ID);
       b.W.copy(b.A).multiply(b.restW);
       _q2.copy(b.parent ? b.parent.W : b.parentW).invert(); b.o.quaternion.copy(_q2).multiply(b.W);
     }
-    this.add = {};
+    this.add = {}; this.addQ = {};
   }
 }
 
@@ -89,7 +89,8 @@ export const POSES = {
   // relaxed contrapposto: weight on the right leg, left knee soft, hips and shoulders counter-tilted, hands slightly turned in
   stand: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [4, 0, ARM], lowerarm_l: [14, 0, 0], lowerarm_r: [26, 0, 0], thigh_l: [-6, 0, -7], thigh_r: [0, 0, 5], calf_l: [12, 0, 0], pelvis: [0, 4, 3], spine_01: [2, -3, -2], spine_03: [1, -2, -2], foot_l: [0, 14, 0], foot_r: [0, -8, 0] },
   bow: { upperarm_l: [4, 0, -ARM + 6], lowerarm_l: [4, 0, 0] },
-  reins: { upperarm_l: [-14, 0, -ARM + 8], upperarm_r: [-14, 0, ARM - 8], lowerarm_l: [-38, 0, 0], lowerarm_r: [-38, 0, 0], spine_02: [4, 0, 0] },
+  // fists low in front of the ribs, elbows hanging, knuckles up: a driver holding four horses, not offering his palms
+  reins: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [8, 0, ARM - 2], lowerarm_l: [-66, -10, 0], lowerarm_r: [-66, 10, 0], spine_02: [5, 0, 0], thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [14, 0, 0], calf_r: [14, 0, 0] },
   rail: { upperarm_l: [-52, 0, -ARM + 16], upperarm_r: [-52, 0, ARM - 16], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [10, 0, 0], thigh_l: [-14, 0, 0], thigh_r: [-14, 0, 0], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
   sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-25, 0, -ARM + 8], upperarm_r: [-25, 0, ARM - 8], lowerarm_l: [-50, 0, 0], lowerarm_r: [-50, 0, 0], spine_02: [14, 0, 0], head: [16, 0, 0] },
   slump: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-8, 0, -ARM], upperarm_r: [-8, 0, ARM], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [16, 0, 0], spine_03: [16, 0, 0], head: [28, 0, 0] },
@@ -121,6 +122,9 @@ export class Human {
     this.rig = new Rig(this.model); this.pose = 'stand'; this.rig.set(mix({})); this.phase = Math.random() * 6; this.speed = 0; this.t = Math.random() * 10;
     this.pos = this.group.position; this.yaw = 0; this.lookYaw = 0; this.lean = 0; this.dy = 0; this.pitch = 0; this.far = false; this._skip = 0;
     this.walkTo = null; this.props = [];
+    // each hand's knuckle line in the rest pose, in model axes: fingers curl about it, the thumb folds across the palm about the finger direction
+    this.curl = {}; this.fq = {}; const inv = new THREE.Matrix4().copy(this.model.matrixWorld).invert(), P = n => this.rig.byName[n] ? this.rig.byName[n].o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
+    for (const sd of ['l', 'r']) { const i1 = P('index_01_' + sd), p1 = P('pinky_01_' + sd), m1 = P('middle_01_' + sd), m2 = P('middle_02_' + sd); if (!i1 || !p1 || !m2) continue; const k = p1.clone().sub(i1).normalize(), d = m2.clone().sub(m1).normalize(); if (sd === 'r') k.negate(); this.curl[sd] = { k, d, n: new THREE.Vector3().crossVectors(k, d).normalize() }; this.fq[sd] = [0, 1, 2, 3].map(() => new THREE.Quaternion()); }
   }
   setPose(p) { if (this.pose === p) return; this.pose = p; this.rig.set(mix(POSES[p] || {})); }
   hold(obj, bone, pos = [0, 0, 0], rot = [0, 0, 0]) { const b = this.rig.byName[bone].o; b.add(obj); obj.position.set(...pos); obj.rotation.set(...rot); obj.scale.multiplyScalar(1 / 1); return obj; }
@@ -139,14 +143,23 @@ export class Human {
     if (s > 0.05) {
       const run = Math.min(1, s / 4.2), amp = 20 + 22 * run; this.phase += dt * (3.2 + s * 1.9) / Math.max(0.6, this.scale); const sn = Math.sin(this.phase), cs = Math.cos(this.phase);
       a.thigh_l = [-sn * amp - 4, 0, 0]; a.thigh_r = [sn * amp - 4, 0, 0]; a.calf_l = [Math.max(0, cs) * (34 + 30 * run) + 6, 0, 0]; a.calf_r = [Math.max(0, -cs) * (34 + 30 * run) + 6, 0, 0];
-      if (this.pose === 'stand' || this.pose === 'bow') { a.upperarm_r = [-sn * amp * 0.7, 0, 0]; if (this.pose === 'stand') a.upperarm_l = [sn * amp * 0.7, 0, 0]; a.lowerarm_l = [-8 - 14 * run, 0, 0]; a.lowerarm_r = [-8 - 14 * run, 0, 0]; }
-      a.spine_01 = [3 + 7 * run, sn * 5, 0]; a.pelvis = [0, -sn * 4, 0]; this._bob = Math.abs(cs) * 0.025 * this.scale; this.model.position.y += this._bob;
+      // the arm swings from the shoulder and the elbow closes as it comes forward; the foot lands on the heel and leaves from the toe
+      if (this.pose === 'stand' || this.pose === 'bow') { a.upperarm_r = [-sn * amp * 0.62, 0, 0]; if (this.pose === 'stand') a.upperarm_l = [sn * amp * 0.62, 0, 0]; a.lowerarm_l = [-10 - 16 * run - Math.max(0, -sn) * (20 + 30 * run), 0, 0]; a.lowerarm_r = [-10 - 16 * run - Math.max(0, sn) * (20 + 30 * run), 0, 0]; a.clavicle_l = [0, sn * 3, 0]; a.clavicle_r = [0, sn * 3, 0]; }
+      a.foot_l = [-sn * 15 - Math.max(0, cs) * 10, 0, 0]; a.foot_r = [sn * 15 - Math.max(0, -cs) * 10, 0, 0];
+      a.pelvis = [0, -sn * 5, cs * 2.5]; a.spine_01 = [3 + 8 * run, sn * 4, -cs * 1.5]; a.spine_03 = [0, sn * 6, -cs * 1.5]; a.head = [-2 - 3 * run, -sn * 5, 0]; this._bob = Math.abs(cs) * 0.025 * this.scale; this.model.position.y += this._bob;
       const st = Math.floor(this.phase / Math.PI); if (st !== this._st) { this._st = st; this.onStep?.(); }
     } else { const br = Math.sin(this.t * 1.3), sw = Math.sin(this.t * 0.31 + this.phase); a.spine_02 = [br * 1.4, sw * 1.5, 0]; a.spine_03 = [br * 1.2 + 1, 0, sw * 1.2]; if (this.pose === 'stand' || this.pose === 'bow') { a.pelvis = [0, 0, sw * 2.2]; a.thigh_l = [-2, 0, -sw * 2.2 + 2]; a.thigh_r = [-2, 0, -sw * 2.2 - 2]; a.clavicle_l = [0, 0, -br * 0.8]; a.clavicle_r = [0, 0, br * 0.8]; } }
     if (this.faceMesh && !this.far) { const f = this.faceMesh.morphTargetInfluences, d = this.faceMesh.morphTargetDictionary; this.blinkAt -= dt; const b = this.blinkAt < 0.14 ? Math.sin(Math.max(0, this.blinkAt) / 0.14 * Math.PI) : 0; if (this.blinkAt < 0) this.blinkAt = 2 + Math.random() * 4; f[d.eyeBlinkLeft] = f[d.eyeBlinkRight] = b;
       const tj = this.talking ? Math.max(0, Math.sin(this.t * 11) * 0.5 + Math.sin(this.t * 17.3) * 0.35) * 0.32 : 0; this.jaw += (tj - this.jaw) * Math.min(1, dt * 18); f[d.jawOpen] = this.jaw; if (d.mouthFunnel !== undefined) f[d.mouthFunnel] = this.jaw * 0.5 * (0.5 + 0.5 * Math.sin(this.t * 5)); if (d.browInnerUp !== undefined) f[d.browInnerUp] = this.talking ? 0.15 + 0.1 * Math.sin(this.t * 2.1) : 0; }
-    if (!this.far) for (const sd of ['l', 'r']) { const g = this.grip?.[sd] || 0, z = sd === 'l' ? -1 : 1, c = 16 + 52 * g; const ax = k => this.gripFwd ? [0, z * c * k, 0] : [0, 0, z * c * k]; for (const fn of FINGERS) { a[fn + '_01_' + sd] = ax(0.9); a[fn + '_02_' + sd] = ax(1.2); a[fn + '_03_' + sd] = ax(0.8); } a['thumb_02_' + sd] = [-(8 + 22 * g), 0, 0]; a['thumb_03_' + sd] = [-(6 + 20 * g), 0, 0]; }
-    a.head = [(a.head?.[0] || 0) + this.lean, this.lookYaw / D * 0.6, 0]; a.neck_01 = [0, this.lookYaw / D * 0.4, 0];
+    if (!this.far) for (const sd of ['l', 'r']) { const c = this.curl[sd]; if (!c) continue; const g = this.grip?.[sd] || 0, Q = this.fq[sd], aq = this.rig.addQ;
+      // a resting hand is half closed, more so toward the little finger; a gripping one is a fist
+      FINGERS.forEach((fn, i) => { const amt = (0.26 + i * 0.07) * (1 - g) + 1.05 * g + Math.sin(this.t * 0.7 + i) * 0.015; Q[0].setFromAxisAngle(c.k, amt * 0.9); Q[1].setFromAxisAngle(c.k, amt * 1.25); Q[2].setFromAxisAngle(c.k, amt * 0.8); aq[fn + '_01_' + sd] = Q[0]; aq[fn + '_02_' + sd] = Q[1]; aq[fn + '_03_' + sd] = Q[2]; });
+      Q[3].setFromAxisAngle(c.d, (sd === 'l' ? 1 : -1) * (0.25 + 0.5 * g)); aq['thumb_01_' + sd] = Q[3]; aq['thumb_02_' + sd] = Q[3]; }
+    // speaking moves more than the jaw: the head nods on the stresses and a free hand comes up and turns as the thought does
+    this.talkK = (this.talkK || 0) + ((this.talking ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3);
+    if (this.talkK > 0.02 && s < 0.05) { const k = this.talkK, w = this.t + this.phase, e = 0.5 + 0.5 * Math.sin(w * 0.9), b = Math.sin(w * 2.3) * Math.sin(w * 0.7); a.head = [(a.head?.[0] || 0) + k * (2 + 3.5 * Math.sin(w * 3.1) * e), k * 4 * Math.sin(w * 0.8), k * 2.5 * Math.sin(w * 0.53)];
+      if (this.pose === 'stand') { a.upperarm_r = [-k * (10 + 12 * e), 0, -k * 4]; a.lowerarm_r = [-k * (34 + 26 * e + 8 * b), k * 14 * b, 0]; a.spine_03 = [(a.spine_03?.[0] || 0) + k * 2 * b, k * 3 * Math.sin(w * 0.6), a.spine_03?.[2] || 0]; } }
+    a.head = [(a.head?.[0] || 0) + this.lean, (a.head?.[1] || 0) + this.lookYaw / D * 0.6, a.head?.[2] || 0]; a.neck_01 = [0, this.lookYaw / D * 0.4, 0];
     this.rig.apply(dt);
   }
 }
