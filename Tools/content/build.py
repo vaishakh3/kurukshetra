@@ -2,7 +2,8 @@
 """Emit runtime JSON under Content/Kurukshetra from the authoring sources in this folder."""
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import day01, day02, outline
+import day01, day02, day03, outline
+DAYS = (day01, day02, day03)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "Content" / "Kurukshetra"
 
@@ -15,7 +16,7 @@ strings = dict(outline.PEOPLE_STRINGS)
 
 # Authored days
 lines = []
-for day in (day01, day02):
+for day in DAYS:
     cid = day.CHAPTER["id"]; strings.update({k: v for k, v in day.STRINGS.items()})
     write(f"Chapters/{day.CHAPTER['order']:03d}_{cid}.json", day.CHAPTER)
     dl = []
@@ -29,12 +30,13 @@ for day in (day01, day02):
         assert key not in strings, key
         strings[key] = text
     write(f"Dialogue/{cid}.json", {"chapter": cid, "lines": dl}); lines += dl
-outline.CHAPTERS = [c for c in outline.CHAPTERS if c["id"] != "D02"]
-outline.LEDGER = list(outline.LEDGER) + day02.LEDGER
-outline.PEOPLE = list(outline.PEOPLE) + day02.PEOPLE
+outline.CHAPTERS = [c for c in outline.CHAPTERS if c["id"] not in {d.CHAPTER["id"] for d in DAYS}]
+for d in DAYS[1:]:
+    outline.LEDGER = list(outline.LEDGER) + d.LEDGER
+    outline.PEOPLE = list(outline.PEOPLE) + d.PEOPLE
 
 # Days 2-18 and aftermath
-order = [day01.CHAPTER["id"], day02.CHAPTER["id"]] + [c["id"] for c in outline.CHAPTERS]
+order = [d.CHAPTER["id"] for d in DAYS] + [c["id"] for c in outline.CHAPTERS]
 for i, c in enumerate(outline.CHAPTERS):
     cid = c["id"]
     nxt = outline.CHAPTERS[i + 1]["id"] if i + 1 < len(outline.CHAPTERS) else "@credits"
@@ -64,6 +66,6 @@ write("Knowledge/secrets.json", outline.SECRETS)
 write("Ledger/sources.json", [dict(id=i, status=s, summary=t, source=src, verified=v) for i, s, t, src, v in outline.LEDGER])
 
 ledger_ids = {row[0] for row in outline.LEDGER}
-missing = sorted({l for c in [day01.CHAPTER, day02.CHAPTER] + [{"sourceLedger": c["ledger"]} for c in outline.CHAPTERS] for l in c["sourceLedger"]} - ledger_ids)
+missing = sorted({l for c in [d.CHAPTER for d in DAYS] + [{"sourceLedger": c["ledger"]} for c in outline.CHAPTERS] for l in c["sourceLedger"]} - ledger_ids)
 if missing: sys.exit(f"ledger ids referenced but not defined: {missing}")
 print(f"wrote {len(order)} chapters, {len(lines)} authored lines, {len(strings)} strings, {len(ledger_ids)} ledger entries")

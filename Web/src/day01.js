@@ -24,7 +24,7 @@ export const beats = {
     g.objective('D01.Knot.Obj', 'D01.Knot.Fallback'); let rang = 0;
     const ring = (async () => { try { while (true) { await g.wait(2.6); if (dist(g.player, ...P.ila) < 26 && rang >= 0) g.sound.bell(0, 1760 + (rang++ % 3) * 190); } } catch { } })();
     await g.reach(P.ila[0] - 0.4, P.ila[1] + 1.3, { prompt: 'Speak to the attendant' }); rang = -1;
-    ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); g.control = false; ila.setPose('stand'); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3] });
+    ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); g.control = false; ila.setPose('stand'); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3], toward: V(0.75, 0, 0.45) });
     await g.sayAll(['D01.Knot.Ila.01', 'D01.Knot.Arjuna.01', 'D01.Knot.Ila.02', 'D01.Knot.Ila.03', 'D01.Knot.Ila.04', 'D01.Knot.Arjuna.02', 'D01.Knot.Ila.05']);
     const ask = await g.choose('', [{ id: 'tune', text: t('D01.Knot.Choice.Tune') }, { id: 'face', text: t('D01.Knot.Choice.Face') }]);
     if (ask === 'tune') { await g.say('D01.Knot.Ila.Tune'); g.sound.tune(true); await g.wait(1.6); } else await g.say('D01.Knot.Ila.Face');
@@ -229,7 +229,7 @@ export const beats = {
     g.world.setSky('dusk', 0); g.world.dustAmount = 0.25; g.sound.mood({ wind: 0.06, crowd: 0.03, drone: 0.14 }); g.populateCamp(); g.bounds = null; g.crouch = false; g.carrying = null; g.bow.visible = true;
     g.placeChariot(P.chariot[0], P.chariot[1], 0); g.placePlayer(P.chariot[0] - 3, P.chariot[1] + 6, 0); g.fresh = false;
     const ila = g.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' }); await g.ui.fade(0, 1.6);
-    g.objective('D01.Roll.Obj'); await g.reach(P.ila[0] - 0.4, P.ila[1] + 1.3, { prompt: 'Speak to Ila' }); g.control = false; ila.setPose('stand'); ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3] });
+    g.objective('D01.Roll.Obj'); await g.reach(P.ila[0] - 0.4, P.ila[1] + 1.3, { prompt: 'Speak to Ila' }); g.control = false; ila.setPose('stand'); ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3], toward: V(0.75, 0, 0.45) });
     const promised = !core.check({ promise: 'Promise.Bells', is: 'None' }); await g.say(promised ? 'D01.Roll.Ila.01' : 'D01.Roll.Ila.NoPromise');
     const av = core.beat().available, text = { spoke_truth: t('D01.Roll.Arjuna.Spoken'), saw_him_unasked: t('D01.Roll.Arjuna.Unasked'), delegated: t('D01.Roll.Arjuna.Delegated'), uncertain: t('D01.Roll.Arjuna.Uncertain'), silent: '(Say nothing.)' };
     const pick = await g.choose('', av.filter(id => text[id]).map(id => ({ id, text: text[id] })));

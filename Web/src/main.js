@@ -8,7 +8,8 @@ import { loadAssets, POSES } from './actors.js';
 import { Game, CANCEL } from './game.js';
 import { beats as day01 } from './day01.js';
 import { beats as day02 } from './day02.js';
-const beats = { ...day01, ...day02 }, PLAYABLE = ['D01', 'D02'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
+import { beats as day03 } from './day03.js';
+const beats = { ...day01, ...day02, ...day03 }, PLAYABLE = ['D01', 'D02', 'D03'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -73,6 +74,7 @@ async function run() {
       if (b.finished) { await chapterEnd(); continue; }
       if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
       if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
+      if (b.chapter === 'D03' && b.beat === 'D03.Open' && game.titled !== 'D03') { game.titled = 'D03'; ui.fade(0, 2); ui.title('Day Three', t('D03.Title'), 'The palm standard comes forward'); }
       if (b.saveAnchor && game.lastAnchor !== b.saveAnchor) { game.lastAnchor = b.saveAnchor; const slot = await core.autosave(); if (!String(slot).startsWith('!')) ui.toast('Saved'); }
       game.skippable = !!b.skip && ['D01.Memory', 'D01.Teaching'].includes(b.beat); if (game.skippable) ui.toast(`${input.label('skip')} · skip this scene`, 5000);
       game.control = true; const wasFresh = game.fresh; await beats[b.beat](game, b); if (wasFresh && game.fresh && !['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false; else if (!['D01.Memory', 'D01.Reconnect'].includes(b.beat)) game.fresh = false;
@@ -86,12 +88,18 @@ async function skipScene() {
 async function start(fresh) {
   game.cancelAll(); ui.closeMenu(); sound.start(); game.resetStage(); game.lastAnchor = null; await ui.fade(1, 0.6);
   if (fresh) { core.newGame('D01'); ui.fade(0, 2.5); run(); ui.title('Day One', t('D01.Title'), 'Kurukshetra, before the conches'); }
-  else { const b = core.beat(); game.lastAnchor = b.saveAnchor; if (PLAYABLE.includes(b.chapter) && !['D01.Roll', 'D01.Crisis', 'D02.Close'].includes(b.beat)) { if (b.beat === 'D02.Open') game.titled = 'D02'; ui.fade(0, 1.5); } run(); }
+  else { const b = core.beat(); game.lastAnchor = b.saveAnchor; if (PLAYABLE.includes(b.chapter) && !['D01.Roll', 'D01.Crisis', 'D02.Close', 'D03.Close'].includes(b.beat)) { if (b.beat === 'D02.Open') game.titled = 'D02'; if (b.beat === 'D03.Open') game.titled = 'D03'; ui.fade(0, 1.5); } run(); }
 }
 function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids) { if (i === '@next') core.advance(); else if (i[0] === '>') { for (let n = 0; n < 200 && core.beat().beat !== i.slice(1); n++) { const b = core.beat(); if (b.finished) core.advance(); else core.complete(b.available[0]); } } else core.complete(i); } game.resetStage(); ui.closeMenu(); ui.fade(0, 0.3); sound.start(); run(); }
 
 async function chapterEnd() {
   const s = core.state(); await core.autosave(); game.ui.hideHud();
+  if (s.chapterId === 'D03') {
+    const v = s.values || {}, pledge = v['D03.Pledge'] === 'spoke_first' ? 'You called your promise out before you touched him.' : 'You took hold of him and spoke only when he stopped.';
+    const said = { both: 'Ila wrote one line for each of you.', own: 'Ila wrote, small, that you did not fight until he made you.', silent: 'Ila wrote that the car held.' }[v['D03.RollAnswer']] || '';
+    await new Promise(res => ui.menu('The roll, third evening', [{ html: `<table><tr><td>Krishna</td><td>stepped down</td><td>Held by Arjuna at the tenth step</td></tr><tr><td>Arjuna</td><td>promised</td><td>To fight Bhishma in earnest. Krishna and Bhishma heard it</td></tr></table><p style="font-size:.9em">${pledge} ${said}</p>` }, { text: 'Continue to the fourth morning', run: res }], { note: 'What Ila wrote is what the campaign carries forward into Day 4.' }));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
   if (s.chapterId === 'D02') {
     const rows = Object.entries(s.roll || {}).filter(([, r]) => r.day === 2).map(([id, r]) => `<tr><td>${id[0].toUpperCase() + id.slice(1)}</td><td>${r.status}</td><td>${t(r.testimony || '')}</td></tr>`).join('');
     const said = { named: 'You told Ila his name and how he fell.', cloth: 'You gave Ila the cloth and let it speak.', silent: 'You told Ila nothing.' }[s.values?.['D02.RollAnswer']] || '';
@@ -105,11 +113,11 @@ async function chapterEnd() {
 }
 async function outline() {
   running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
-  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Three', t('D03.Title'), 'The third morning');
-  ui.setObjective('The third morning', 'Day 2 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 2 complete · saved', 5000);
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Four', t('D04.Title'), 'The fourth morning');
+  ui.setObjective('The fourth morning', 'Day 3 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 3 complete · saved', 5000);
 }
 function outlineMenu() {
-  const ch = ['D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
+  const ch = ['D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
   ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
     { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
 }

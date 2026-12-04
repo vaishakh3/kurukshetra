@@ -292,5 +292,19 @@
   "summary": "Hari the standard-bearer, the boy Kanu, the mended horse standard and the look-alike banners are original to this game.",
   "source": "Original",
   "verified": true
+ },
+ {
+  "id": "BhP.D03.Arrays",
+  "status": "fixed",
+  "summary": "On the third day the Kaurava host forms the Garuda array and the Pandava host the half-moon.",
+  "source": "Bhishma Parva (Ganguli), third day's battle",
+  "verified": false
+ },
+ {
+  "id": "INV.D03.Call",
+  "status": "invention",
+  "summary": "Ila listening for the call, Kanu's standard on the third day, the knotted reins and the evening question are original to this game.",
+  "source": "Original",
+  "verified": true
  }
 ]

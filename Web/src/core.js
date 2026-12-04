@@ -46,6 +46,7 @@ export const core = {
   ask: (intent, target, now, verdict = 0, reason = '') => J(M.companionIssue(intent, target, now, verdict, reason)),
   askTick: (now, verdict = 0, reason = '') => J(M.companionTick(now, verdict, reason)),
   askProgress: id => M.companionProgress(id), askComplete: id => M.companionComplete(id), askFail: (id, r) => M.companionFail(id, r),
+  askSilent: reason => M.companionSilent(reason || ''),
   askFind: id => J(M.companionFind(id)),
 };
 export const Intent = { ComeAlongside: 0, HoldHere: 1, TakeUsAround: 2, BringMeBack: 3, LetMeDown: 4 };

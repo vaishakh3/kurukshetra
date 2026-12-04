@@ -29,7 +29,7 @@ export const beats = {
       if (d < 2.2) { g.ui.setPrompt('interact', 'Speak to Ila'); if (g.input.consume('interact')) done = 'heard_mend'; } else g.ui.setPrompt();
       if (Math.hypot(p.x - P.chariot[0], p.z - P.chariot[1]) < 5) done = 'walked_past'; } } finally { g.marker.visible = false; g.navTarget = null; g.ui.setPrompt(); }
     if (done === 'heard_mend') {
-      ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); g.control = false; ila.setPose('stand'); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3] });
+      ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); g.control = false; ila.setPose('stand'); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3], toward: V(0.75, 0, 0.45) });
       const regard = core.state().values?.['Ila.Regard'] || 'guarded'; await g.say({ trusts: 'D02.Open.Ila.Trusts', waits: 'D02.Open.Ila.Waits', surprised: 'D02.Open.Ila.Surprised' }[regard] || 'D02.Open.Ila.Guarded');
       await g.sayAll(['D02.Open.Ila.00', 'D02.Open.Ila.01', 'D02.Open.Arjuna.01', 'D02.Open.Ila.02', 'D02.Open.Ila.03', 'D02.Open.Ila.04', 'D02.Open.Arjuna.02', 'D02.Open.Ila.05']); horn(g);
       g.endShot(); g.control = true; ila.setPose('work'); ila.face(P.ila[0] + 0.3, P.ila[1] - 2);
@@ -113,7 +113,7 @@ export const beats = {
     const home = core.state().values?.['D02.Banner'] === 'carried_home', ila = g.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
     let cloth = null; if (home) { cloth = standard('horse_mend', '#c9a23a', '#3a2412', 3.2, 2.0); cloth.position.set(P.ila[0] + 2.6, ground(...P.ila), P.ila[1] - 1.2); cloth.rotation.z = 0.12; g.scene.add(cloth); g.world.flags.push(cloth); (g.dayProps ||= []).push(() => { g.scene.remove(cloth); const i = g.world.flags.indexOf(cloth); if (i >= 0) g.world.flags.splice(i, 1); }); cloth.visible = false; }
     await g.ui.fade(0, 1.6); g.objective('D02.Close.Obj'); await g.reach(P.ila[0] - 0.4, P.ila[1] + 1.3, { prompt: 'Speak to Ila' });
-    g.control = false; ila.setPose('stand'); ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3] });
+    g.control = false; ila.setPose('stand'); ila.face(g.player.pos.x, g.player.pos.z); g.player.face(ila.pos.x, ila.pos.z); await g.wait(0.5); g.twoShot(g.player, ila, { dist: 3.0, stand: [P.ila[0] - 0.4, P.ila[1] + 1.3], toward: V(0.75, 0, 0.45) });
     await g.say('D02.Close.Ila.01'); if (home) cloth.visible = true; await g.say(home ? 'D02.Close.Ila.Cloth' : 'D02.Close.Ila.NoCloth');
     const av = core.beat().available, opts = [{ id: 'named_him', text: t('D02.Close.Choice.Named') }]; if (av.includes('gave_the_cloth')) opts.push({ id: 'gave_the_cloth', text: t('D02.Close.Choice.Cloth') }); opts.push({ id: 'silent', text: t('D02.Close.Choice.Silent') });
     const pick = await g.choose('', opts);

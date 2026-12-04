@@ -1,0 +1,287 @@
+{
+ "chapter": "D03",
+ "lines": [
+  {
+   "key": "D03.Open.Ila.Named",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.Cloth",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.Silent",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.Stayed",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.Home",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.01",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.02",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Ila.03",
+   "speaker": "ila",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D03.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: the Garuda and half-moon arrays"
+  },
+  {
+   "key": "D03.Palm.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.Along",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Kanu.Stayed",
+   "speaker": "kanu",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Kanu.Home",
+   "speaker": "kanu",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.Hold",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.Clean",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.Rough",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D03.Palm",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Palm.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D03.Palm",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: Arjuna fights Bhishma mildly while the host breaks"
+  },
+  {
+   "key": "D03.Down.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: Krishna leaves the car with the discus"
+  },
+  {
+   "key": "D03.Down.Bhishma.01",
+   "speaker": "bhishma",
+   "beat": "D03.Down",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: Bhishma welcomes Krishna"
+  },
+  {
+   "key": "D03.Down.Arjuna.Spoke",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Krishna.Spoke",
+   "speaker": "krishna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Arjuna.Held",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Krishna.Stop",
+   "speaker": "krishna",
+   "beat": "D03.Down",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: Arjuna stops Krishna at the tenth step"
+  },
+  {
+   "key": "D03.Down.Krishna.Promise",
+   "speaker": "krishna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Arjuna.Promise",
+   "speaker": "arjuna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Down.Krishna.Back",
+   "speaker": "krishna",
+   "beat": "D03.Down",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Return.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D03.Return",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Return.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D03.Return",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Return.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D03.Return",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, third day: Arjuna breaks the Kaurava host and the armies withdraw at dusk"
+  },
+  {
+   "key": "D03.Return.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D03.Return",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Return.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D03.Return",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.01",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.02",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.Both",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.Own",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.Silent",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D03.Close.Ila.03",
+   "speaker": "ila",
+   "beat": "D03.Close",
+   "kind": "original"
+  }
+ ]
+}

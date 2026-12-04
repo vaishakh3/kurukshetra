@@ -3,69 +3,203 @@
  "order": 30,
  "day": 3,
  "titleKey": "D03.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "arjuna",
- "map": "The open field before Bhishma's car",
+ "map": "Kurukshetra_PandavaCamp+Field_Centre (the open ground before Bhishma's car)",
+ "lighting": "D03_Clear_to_Dusk",
  "uniqueRule": "The companion call goes unanswered: Krishna has left the driving seat.",
  "startBeat": "D03.Open",
  "next": "D04",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D02.KalingaKingFalls"
+ ],
  "sourceLedger": [
-  "BhP.D03.Discus"
+  "BhP.D03.Arrays",
+  "BhP.D03.Discus",
+  "INV.D03.Call"
  ],
  "beats": [
   {
    "id": "D03.Open",
    "objective": "D03.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D03.Start",
-   "placeholder": true,
+   "fallback": "D03.Open.Fallback",
    "completions": [
     {
-     "id": "arrived",
-     "next": "D03.Turn",
+     "id": "heard_ila",
+     "next": "D03.Palm",
+     "writes": {
+      "facts": [
+       "D03.Spoke.Ila"
+      ]
+     }
+    },
+    {
+     "id": "walked_past",
+     "optional": true,
+     "next": "D03.Palm",
      "writes": {}
     }
    ]
   },
   {
-   "id": "D03.Turn",
-   "objective": "",
-   "saveAnchor": "D03.Turn",
-   "placeholder": true,
+   "id": "D03.Palm",
+   "objective": "D03.Palm.Obj",
+   "verbs": [
+    "call.alongside",
+    "call.hold",
+    "brace",
+    "evade"
+   ],
+   "saveAnchor": "D03.Palm",
+   "skip": "held_struggling",
+   "skipSummary": "D03.Palm.Skip",
    "completions": [
     {
-     "id": "spoke_first",
-     "next": "D03.Close",
+     "id": "held_clean",
+     "next": "D03.Down",
      "writes": {
-      "set": {
-       "D03.Pledge": "spoke_first"
-      }
+      "facts": [
+       "D03.Found.Left",
+       "D03.Arrows.Clean"
+      ]
      }
     },
     {
-     "id": "held_him_first",
-     "next": "D03.Close",
+     "id": "held_struggling",
+     "next": "D03.Down",
      "writes": {
-      "set": {
-       "D03.Pledge": "held_him_first"
-      }
+      "facts": [
+       "D03.Found.Left"
+      ]
      }
     }
    ]
   },
   {
-   "id": "D03.Close",
-   "objective": "",
-   "saveAnchor": "D03.End",
-   "placeholder": true,
+   "id": "D03.Down",
+   "objective": "D03.Down.Obj",
+   "verbs": [
+    "call",
+    "dismount",
+    "run",
+    "speak"
+   ],
+   "saveAnchor": "D03.Down",
+   "fallback": "D03.Down.Fallback",
    "fixedFacts": [
     "Fixed.D03.KrishnaAdvancesOnBhishma",
     "Fixed.D03.ArjunaRestrainsKrishna"
    ],
    "completions": [
     {
-     "id": "ended",
+     "id": "spoke_first",
+     "next": "D03.Return",
+     "writes": {
+      "set": {
+       "D03.Pledge": "spoke_first"
+      },
+      "promises": [
+       {
+        "id": "Promise.Fight",
+        "op": "accept",
+        "knownBy": [
+         "krishna",
+         "bhishma"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "held_him_first",
+     "next": "D03.Return",
+     "writes": {
+      "set": {
+       "D03.Pledge": "held_him_first"
+      },
+      "promises": [
+       {
+        "id": "Promise.Fight",
+        "op": "accept",
+        "knownBy": [
+         "krishna",
+         "bhishma"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D03.Return",
+   "objective": "D03.Return.Obj",
+   "verbs": [
+    "walk",
+    "call",
+    "loose"
+   ],
+   "saveAnchor": "D03.Return",
+   "fallback": "D03.Return.Fallback",
+   "completions": [
+    {
+     "id": "fought",
+     "next": "D03.Close",
+     "writes": {
+      "facts": [
+       "D03.Call.Answered",
+       "D03.Fought.InEarnest"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D03.Close",
+   "objective": "D03.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D03.End",
+   "completions": [
+    {
+     "id": "told_both",
      "next": "@end",
-     "writes": {}
+     "writes": {
+      "facts": [
+       "D03.Roll.Answered"
+      ],
+      "set": {
+       "D03.RollAnswer": "both"
+      }
+     }
+    },
+    {
+     "id": "told_own",
+     "next": "@end",
+     "writes": {
+      "facts": [
+       "D03.Roll.Answered"
+      ],
+      "set": {
+       "D03.RollAnswer": "own"
+      }
+     }
+    },
+    {
+     "id": "silent",
+     "next": "@end",
+     "writes": {
+      "set": {
+       "D03.RollAnswer": "silent"
+      }
+     }
     }
    ]
   }
