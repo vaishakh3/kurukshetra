@@ -10,7 +10,8 @@ const TINT = {
   ila: ['youth', 1.17, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
   boy1: ['man', 0.74, { Cast_Upper: 0xb08a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }], boy2: ['man', 0.7, { Cast_Upper: 0x7a8a5a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   bhima: ['bhima', 1.0, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xd0b890, Cast_Wrap: 0xb8892f }], yudhishthira: ['yudhishthira', 1.0, { Cast_Upper: 0xe8dcc0, Cast_Lower: 0xf0e8d4, Cast_Wrap: 0xb8892f }],
-  bhishma: ['elder', 1.0, { Cast_Metal: 0xd8dae0, Cast_Lower: 0xf0ece0, Cast_Wrap: 0xb8892f }], drona: ['drona', 1.0, { Cast_Metal: 0x6a5a40, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xd8a23a }],
+  bhishma: ['elder', 1.0, { Cast_Metal: 0xd8dae0, Cast_Lower: 0xf0ece0, Cast_Wrap: 0xb8892f }], ghatotkacha: ['bhima', 1.32, { 'Bhima.body': 0x8f7f86, Cast_Lower: 0x3a2a30, Cast_Wrap: 0x7a1414, Cast_Leather: 0x2a1a14 }, /Upper|HairCards|eyebrow/],
+  drona: ['drona', 1.0, { Cast_Metal: 0x6a5a40, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xd8a23a }],
   kripa: ['kripa', 1.0, { Cast_Metal: 0x8a8f98, Cast_Lower: 0x7a2f4a, Cast_Wrap: 0xe8dcc0 }], shalya: ['shalya', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Lower: 0x2f5a4a, Cast_Wrap: 0xe8c468 }],
   child: ['boy', 0.78, { Cast_Upper: 0xe8c468, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xa01818 }], dhruva: ['man', 0.95, { Cast_Upper: 0x8a6a2a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   mitra: ['man', 0.97, { Cast_Upper: 0x5a6a7a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x4a3a2a }], vasu: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc8a860, Cast_Wrap: 0xa01818 }],
@@ -47,7 +48,7 @@ export class Game {
   async until(pred) { while (!pred()) await this.frame(); }
   // ---------- cast ----------
   spawn(id, x, z, { face = null, pose = 'stand', role = id } = {}) {
-    let h = this.cast[id]; if (!h) { const [kind, scale, tints] = TINT[role]; h = this.cast[id] = new Human(kind, { scale, tints, name: id, hide: ['bhishma', 'drona'].includes(role) ? /Helm/ : null }); this.scene.add(h.group); h.ground = ground; }
+    let h = this.cast[id]; if (!h) { const [kind, scale, tints, hid] = TINT[role]; h = this.cast[id] = new Human(kind, { scale, tints, name: id, hide: hid || (['bhishma', 'drona'].includes(role) ? /Helm/ : null) }); this.scene.add(h.group); h.ground = ground; }
     h.pos.set(x, ground(x, z), z); if (face) { h.face(face[0], face[1]); h.group.rotation.y = h.yaw; } h.setPose(pose); h.group.visible = true; return h;
   }
   elephant(x, z, { face = null, scale = 1, rider = null } = {}) {
@@ -59,8 +60,14 @@ export class Game {
   despawn(...ids) { for (const id of ids) { const h = this.cast[id]; if (h && id !== 'krishna' && id !== 'arjuna') { this.scene.remove(h.group); delete this.cast[id]; } } }
   give(h, kind) {
     const m = { staff: [0.022, 1.7, 0x5a3a20, 0.25], mace: [0.04, 1.35, 0x3a3a42, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 6), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
-    if (kind === 'mace') { const hd = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, roughness: 0.4, metalness: 0.9 })); hd.scale.y = 1.25; hd.position.y = 0.62; hd.castShadow = true; for (let i = 0; i < 6; i++) { const fl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.4, 0.43), hd.material); fl.rotation.y = i * Math.PI / 6; hd.add(fl); } mesh.add(hd); }
+    if (kind === 'mace') { const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, roughness: 0.4, metalness: 0.9 })); hd.scale.y = 1.25; hd.position.y = 0.62; hd.castShadow = true; for (let i = 0; i < 6; i++) { const fl = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.3, 0.33), hd.material); fl.rotation.y = i * Math.PI / 6; hd.add(fl); } mesh.add(hd); }
     mesh.castShadow = true; h.group.updateMatrixWorld(true); const b = h.rig.byName.hand_r.o; b.getWorldPosition(_a); h.model.add(mesh); mesh.position.copy(h.model.worldToLocal(_a)); mesh.position.y += m[3] / h.scale; mesh.rotation.z = -50 * Math.PI / 180; mesh.scale.setScalar(1 / h.scale); b.attach(mesh); return mesh;
+  }
+  // play a chapter as someone other than Arjuna; resetStage gives the body back
+  playAs(id, x, z) {
+    if (!this.arjuna) this.arjuna = this.player; if (this.player !== this.arjuna && this.player.group.name === id) return this.player;
+    const h = this.spawn(id, x, z); h.ground = null; h.onStep = this.arjuna.onStep; this.arjuna.group.visible = false; this.player = h; this.riding = false; this.control = true;
+    (this.dayProps ||= []).push(() => { this.player = this.arjuna; this.arjuna.group.visible = true; this.fovWarp = 0; }); return h;
   }
   resetStage() {
     for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null; for (const e of this.elephants || []) this.scene.remove(e.group); this.elephants = [];
@@ -245,7 +252,7 @@ export class Game {
     }
     const k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : this.talkCam ? 4 : 14)); this.talkCam = false; this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
     if (this.shake > 0 && !this.s.reduceMotion) { this.shake -= dt * 1.6; cam.position.x += (Math.random() - 0.5) * 0.12 * this.shake; cam.position.y += (Math.random() - 0.5) * 0.12 * this.shake; }
-    cam.lookAt(this.camLook); if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+    cam.lookAt(this.camLook); fov += this.fovWarp || 0; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
   }
 }
 export { V, P, ground, Intent, core, t };

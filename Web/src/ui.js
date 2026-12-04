@@ -1,6 +1,6 @@
 import { t } from './core.js';
 // Names as they are written in Devanagari, set beside the Latin in the speaker line.
-const DEVA = { Arjuna: 'अर्जुन', Krishna: 'कृष्ण', Bhishma: 'भीष्म', Drona: 'द्रोण', Kripa: 'कृप', Shalya: 'शल्य', Yudhishthira: 'युधिष्ठिर', Bhima: 'भीम', Ila: 'इला', Dhruva: 'ध्रुव', Mitra: 'मित्र', Vasu: 'वसु', Nakula: 'नकुल' }, NUM = '१२३४५६७८९';
+const DEVA = { Arjuna: 'अर्जुन', Krishna: 'कृष्ण', Bhishma: 'भीष्म', Drona: 'द्रोण', Kripa: 'कृप', Shalya: 'शल्य', Yudhishthira: 'युधिष्ठिर', Bhima: 'भीम', Ila: 'इला', Dhruva: 'ध्रुव', Mitra: 'मित्र', Vasu: 'वसु', Nakula: 'नकुल', Ghatotkacha: 'घटोत्कच', Kanu: 'कनु' }, NUM = '१२३४५६७८९';
 const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
 export class UI {
   constructor(root, input, sound, settings) {

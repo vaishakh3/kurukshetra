@@ -3,34 +3,113 @@
  "order": 40,
  "day": 4,
  "titleKey": "D04.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "bhima",
- "map": "The eastern rise in late light",
+ "closingPerspective": "arjuna",
+ "map": "Kurukshetra_PandavaCamp+Field_EasternRise",
+ "lighting": "D04_Clear_to_OtherSky_to_Dusk",
  "uniqueRule": "Apparent scale and distance shift; fixed sound and sight anchors stay true.",
  "startBeat": "D04.Open",
  "next": "D05",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D03.ArjunaRestrainsKrishna"
+ ],
  "sourceLedger": [
-  "BhP.D04.Ghatotkacha"
+  "BhP.D04.Bhima",
+  "BhP.D04.Ghatotkacha",
+  "INV.D04.Son"
  ],
  "beats": [
   {
    "id": "D04.Open",
    "objective": "D04.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D04.Start",
-   "placeholder": true,
+   "fallback": "D04.Open.Fallback",
    "completions": [
     {
-     "id": "arrived",
-     "next": "D04.Turn",
+     "id": "ate_with_him",
+     "next": "D04.Rise",
+     "writes": {
+      "facts": [
+       "D04.Ate.WithSon"
+      ]
+     }
+    },
+    {
+     "id": "sent_him_on",
+     "optional": true,
+     "next": "D04.Rise",
      "writes": {}
     }
    ]
   },
   {
-   "id": "D04.Turn",
-   "objective": "",
-   "saveAnchor": "D04.Turn",
-   "placeholder": true,
+   "id": "D04.Rise",
+   "objective": "D04.Rise.Obj",
+   "verbs": [
+    "walk",
+    "strike",
+    "brace",
+    "evade"
+   ],
+   "saveAnchor": "D04.Rise",
+   "skip": "held_rough",
+   "skipSummary": "D04.Rise.Skip",
+   "completions": [
+    {
+     "id": "held_clean",
+     "next": "D04.Sky",
+     "writes": {
+      "facts": [
+       "D04.Rise.Clean"
+      ]
+     }
+    },
+    {
+     "id": "held_rough",
+     "next": "D04.Sky",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D04.Sky",
+   "objective": "D04.Sky.Obj",
+   "verbs": [
+    "walk",
+    "listen",
+    "look"
+   ],
+   "saveAnchor": "D04.Sky",
+   "fallback": "D04.Sky.Fallback",
+   "fixedFacts": [
+    "Fixed.D04.GhatotkachaRoutsKauravas"
+   ],
+   "completions": [
+    {
+     "id": "found_both",
+     "next": "D04.Farewell",
+     "writes": {
+      "facts": [
+       "D04.Found.Vasu",
+       "D04.Found.Mitra"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "D04.Farewell",
+   "objective": "D04.Farewell.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D04.Farewell",
    "completions": [
     {
      "id": "called_back",
@@ -38,7 +117,10 @@
      "writes": {
       "set": {
        "D04.Farewell": "called_back"
-      }
+      },
+      "facts": [
+       "D04.Son.Embraced"
+      ]
      }
     },
     {
@@ -54,20 +136,23 @@
   },
   {
    "id": "D04.Close",
-   "objective": "",
-   "saveAnchor": "D04.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D04.GhatotkachaRoutsKauravas"
+   "objective": "D04.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
    ],
+   "saveAnchor": "D04.End",
    "completions": [
     {
-     "id": "ended",
+     "id": "heard_roll",
      "next": "@end",
-     "writes": {}
+     "writes": {
+      "facts": [
+       "D04.Roll.Heard"
+      ]
+     }
     }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }

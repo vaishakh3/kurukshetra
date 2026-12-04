@@ -306,5 +306,19 @@
   "summary": "Ila listening for the call, Kanu's standard on the third day, the knotted reins and the evening question are original to this game.",
   "source": "Original",
   "verified": true
+ },
+ {
+  "id": "BhP.D04.Bhima",
+  "status": "fixed",
+  "summary": "On the fourth day Bhima fights on foot with his mace against the elephant division.",
+  "source": "Bhishma Parva (Ganguli), fourth day's battle",
+  "verified": false
+ },
+ {
+  "id": "INV.D04.Son",
+  "status": "invention",
+  "summary": "The morning meal and honey, Vasu's drum and Mitra's lamp, the shifting ground and the farewell are original to this game.",
+  "source": "Original",
+  "verified": true
  }
 ]

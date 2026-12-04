@@ -1,0 +1,229 @@
+{
+ "chapter": "D04",
+ "lines": [
+  {
+   "key": "D04.Open.Ghat.01",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Ghat.02",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Ghat.03",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Ghat.04",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Open.Bhima.04",
+   "speaker": "bhima",
+   "beat": "D04.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Mitra.01",
+   "speaker": "mitra",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D04.Rise",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, fourth day: Bhima on foot against the elephants"
+  },
+  {
+   "key": "D04.Rise.Bhima.Clean",
+   "speaker": "bhima",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Bhima.Rough",
+   "speaker": "bhima",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Rise.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D04.Rise",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Ghat.01",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Ghat.02",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Mitra.01",
+   "speaker": "mitra",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Bhima.04",
+   "speaker": "bhima",
+   "beat": "D04.Sky",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Sky.Ghat.03",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Sky",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, fourth day: Ghatotkacha drives the Kaurava host back at evening"
+  },
+  {
+   "key": "D04.Farewell.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Ghat.01",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Ghat.02",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Ghat.03",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Bhima.Called",
+   "speaker": "bhima",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Ghat.Called",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Bhima.Laugh",
+   "speaker": "bhima",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Farewell.Ghat.Laugh",
+   "speaker": "ghatotkacha",
+   "beat": "D04.Farewell",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Close.Ila.01",
+   "speaker": "ila",
+   "beat": "D04.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D04.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Close.Ila.02",
+   "speaker": "ila",
+   "beat": "D04.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D04.Close.Ila.03",
+   "speaker": "ila",
+   "beat": "D04.Close",
+   "kind": "original"
+  }
+ ]
+}
