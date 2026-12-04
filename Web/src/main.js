@@ -32,7 +32,7 @@ function buildComposer() {
   const pr = renderer.getPixelRatio(), w = innerWidth * pr, h = innerHeight * pr;
   composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera));
   gtao = new GTAOPass(scene, camera, w, h); gtao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.3, thickness: 1.2, scale: 1.25, samples: settings.quality === 'high' ? 16 : 8 }); gtao.blendIntensity = 0.9; composer.addPass(gtao);
-  const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = () => { ov(); scene.traverse(o => { if (o.isPoints || o.isSprite || o.isLine) o.visible = false; else if (o.isMesh && (o === game?.world.dome || o.material.transparent || o.material.visible === false || o.material.depthWrite === false || o.material.blending !== THREE.NormalBlending)) o.visible = false; }); };
+  const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = () => { ov(); scene.traverse(o => { if (o.isPoints || o.isSprite || o.isLine) o.visible = false; else if (o.isMesh && (o === game?.world.dome || o.material.transparent || o.material.alphaTest > 0 || o.material.visible === false || o.material.depthWrite === false || o.material.blending !== THREE.NormalBlending)) o.visible = false; }); };
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: Grade.vertexShader, fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bvec3 b = isnan(c.rgb); if (b.x || b.y || b.z) c.rgb = vec3(0.0); gl_FragColor = vec4(clamp(c.rgb, 0.0, 40.0), 1.0); }' }));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.22, 0.7, 0.92)); composer.addPass(new OutputPass()); gradePass = new ShaderPass(Grade); composer.addPass(gradePass);
 }
@@ -44,7 +44,7 @@ let game = null, running = false, atTitle = true;
 async function boot() {
   applyQuality(); ui.fade(1, 0); ui.card.style.display = 'flex'; ui.card.style.opacity = 1; ui.card.innerHTML = '<div class="a">Kurukshetra</div><div class="c" id="ld">Loading…</div>';
   try {
-    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'horse', 'man', 'soldier', 'elder', 'youth'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
+    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'horse', 'man', 'soldier', 'elder', 'youth', 'rank'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
   } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
   game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, settings, start, title, jump, look, get composer() { return composer; } };
   renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();

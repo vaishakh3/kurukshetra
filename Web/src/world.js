@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { earth, canvasCloth, wood, grassCard } from './textures.js';
+import { earth, canvasCloth, wood, grassCard, leafCard } from './textures.js';
 function tuftGeo() { const a = new THREE.PlaneGeometry(0.5, 0.42); a.translate(0, 0.21, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standard, asset, Chariot } from './actors.js';
@@ -123,14 +123,16 @@ export class World {
   }
   // Ranks are instanced low figures; only people Arjuna speaks to or recognises are full characters.
   ranks(list, cloth, metal) {
-    const body = new THREE.CylinderGeometry(0.21, 0.17, 0.62, 8); body.scale(1, 1, 0.72); body.translate(0, 1.2, 0); const skirt = new THREE.CylinderGeometry(0.17, 0.25, 0.5, 8); skirt.scale(1, 1, 0.8); skirt.translate(0, 0.72, 0);
-    const l1 = new THREE.CylinderGeometry(0.07, 0.05, 0.56, 5); l1.translate(-0.09, 0.28, 0); const l2 = l1.clone(); l2.translate(0.18, 0, 0); const legs = mergeGeometries([l1, l2, skirt]);
-    const a1 = new THREE.CylinderGeometry(0.05, 0.045, 0.6, 5); a1.rotateZ(0.2); a1.translate(-0.28, 1.2, 0.02); const a2 = new THREE.CylinderGeometry(0.05, 0.045, 0.6, 5); a2.rotateX(-0.9); a2.translate(0.27, 1.26, 0.16); const hd = new THREE.SphereGeometry(0.115, 8, 6); hd.translate(0, 1.66, 0); const head = mergeGeometries([hd, a1, a2]);
-    const helm = new THREE.SphereGeometry(0.125, 8, 5, 0, 6.283, 0, 1.6); helm.translate(0, 1.69, 0);
     const shield = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 14); shield.rotateX(Math.PI / 2); shield.translate(-0.3, 1.12, 0.2); const spear = new THREE.CylinderGeometry(0.016, 0.016, 2.7, 4); spear.translate(0.3, 1.4, 0.32); const tip = new THREE.ConeGeometry(0.04, 0.22, 4); tip.translate(0.3, 2.86, 0.32);
-    const mc = new THREE.Color(metal); const paint = (g, r, gg, b) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gg; a[i * 3 + 2] = b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
-    const geo = mergeGeometries([paint(body, mc.r * 0.9, mc.g * 0.9, mc.b * 0.9), paint(legs, 1, 1, 1), paint(head, 0.42, 0.26, 0.17), paint(helm, mc.r, mc.g, mc.b), paint(shield, mc.r * 0.8, mc.g * 0.8, mc.b * 0.8), paint(spear, 0.25, 0.17, 0.1), paint(tip, 0.7, 0.7, 0.72)]);
-    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), list.length), o = new THREE.Object3D(), c = new THREE.Color(), base = new THREE.Color(cloth);
+    const mc = new THREE.Color(metal); const paint = (g, r, gg, b, tm = 0) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), t = new Float32Array(n).fill(tm); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gg; a[i * 3 + 2] = b; } if (tm < 0) { const P = g.attributes.position; for (let i = 0; i < n; i++) { const y = P.getY(i), z = P.getZ(i); if (y > 1.72 || (y > 1.58 && z < -0.035)) { a[i * 3] = 0.02; a[i * 3 + 1] = 0.017; a[i * 3 + 2] = 0.015; } } t.fill(0); } { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < n; i++) { const k = (0.62 + 0.38 * Math.min(1, P.getY(i) / 1.5)) * (0.8 + 0.2 * (N ? N.getY(i) * 0.5 + 0.5 : 1)); a[i * 3] *= k; a[i * 3 + 1] *= k; a[i * 3 + 2] *= k; } } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('tintMask', new THREE.BufferAttribute(t, 1)); return g.index ? g.toNonIndexed() : g; };
+    const sk = [0.19, 0.105, 0.065], parts = []; const src = asset('rank'); src.updateMatrixWorld(true);
+    src.traverse(m => { if (!m.isMesh) return; const g = m.geometry.clone().applyMatrix4(m.matrixWorld); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const nm = m.material.name;
+      parts.push(/Skin/.test(nm) ? paint(g, ...sk, -1) : /Metal/.test(nm) ? paint(g, mc.r * 0.32, mc.g * 0.32, mc.b * 0.32, 0) : paint(g, 0.6, 0.6, 0.6, 1)); });
+    for (const g of [shield, spear, tip]) g.deleteAttribute('uv');
+    const geo = mergeGeometries([...parts, paint(shield, mc.r * 0.22, mc.g * 0.2, mc.b * 0.18, 0), paint(spear, 0.25, 0.17, 0.1, 0), paint(tip, 0.7, 0.7, 0.72, 0)]);
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
+    mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float tintMask;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, tintMask);\n#endif'); };
+    const im = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(), c = new THREE.Color(), base = new THREE.Color(cloth);
     list.forEach(([x, z, yaw], i) => { o.position.set(x, ground(x, z), z); o.rotation.y = yaw + (rnd() - 0.5) * 0.3; const s = 0.94 + rnd() * 0.14; o.scale.set(s, s, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); c.copy(base).offsetHSL((rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.16); im.setColorAt(i, c); });
     im.castShadow = false; im.frustumCulled = false; this.scene.add(im); return im;
   }
@@ -153,8 +155,17 @@ export class World {
     };
   }
   tree(x, z, s = 1) {
-    const g = new THREE.Group(), tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.3 * s, 3.4 * s, 7), M(0x4a3a2a, 1)); tr.position.y = 1.7 * s; tr.castShadow = true; g.add(tr); const leaf = M(0x5c6a34, 1);
-    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry((1.1 + rnd() * 0.9) * s, 0), leaf); b.position.set((rnd() - 0.5) * 2.4 * s, (3.4 + rnd() * 1.6) * s, (rnd() - 0.5) * 2.4 * s); b.castShadow = true; g.add(b); }
+    // trunk and forked limbs, then a canopy of leaf-spray cards gathered round the limb ends
+    this.leafMat ||= new THREE.MeshStandardMaterial({ map: leafCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }); this.barkMat ||= (() => { const w = wood(); return new THREE.MeshStandardMaterial({ map: w.map, normalMap: w.normalMap, color: 0x8a7a66, roughness: 0.95 }); })();
+    const g = new THREE.Group(), limbs = [], ends = [], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
+    const limb = (p, d, len, r, depth) => { const e = p.clone().addScaledVector(d, len), c = new THREE.CylinderGeometry(r * 0.62, r, len, depth ? 5 : 8, 1, true); c.translate(0, len / 2, 0); c.applyQuaternion(q.setFromUnitVectors(up, d)); c.translate(p.x, p.y, p.z); limbs.push(c);
+      if (depth >= 3) { ends.push(e); return; } const n = depth ? 2 + (rnd() < 0.4) : 3 + (rnd() < 0.5); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, sp = 0.45 + rnd() * 0.45; limb(e, new THREE.Vector3(d.x + Math.cos(a) * sp, d.y * 0.75 + 0.25, d.z + Math.sin(a) * sp).normalize(), len * (0.58 + rnd() * 0.2), r * 0.6, depth + 1); } };
+    limb(new THREE.Vector3(), new THREE.Vector3((rnd() - 0.5) * 0.16, 1, (rnd() - 0.5) * 0.16).normalize(), 2.3 * s, 0.26 * s, 0);
+    const tr = new THREE.Mesh(mergeGeometries(limbs), this.barkMat); tr.castShadow = true; g.add(tr);
+    const cards = [], m4 = new THREE.Matrix4(), e3 = new THREE.Euler(), sc = new THREE.Vector3(), pp = new THREE.Vector3();
+    for (const e of ends) for (let i = 0; i < 7; i++) { const c = new THREE.PlaneGeometry(1, 1), k = (1.3 + rnd() * 1.1) * s; pp.set(e.x + (rnd() - 0.5) * 1.5 * s, e.y + (rnd() - 0.3) * 1.1 * s, e.z + (rnd() - 0.5) * 1.5 * s); e3.set(rnd() * 3.14, rnd() * 6.283, rnd() * 3.14); c.applyMatrix4(m4.compose(pp, q.setFromEuler(e3), sc.set(k, k, k)));
+      const N = c.attributes.normal; for (let v = 0; v < 4; v++) { const P = c.attributes.position; pp.set(P.getX(v), P.getY(v) - 4.2 * s, P.getZ(v)).normalize(); N.setXYZ(v, pp.x, pp.y * 0.6 + 0.4, pp.z); } cards.push(c); }
+    const lf = new THREE.Mesh(mergeGeometries(cards), this.leafMat); lf.castShadow = true; lf.customDepthMaterial = this.leafDepth ||= new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.leafMat.map, alphaTest: 0.4 }); g.add(lf);
     this.colliders.push([x, z, 0.5 * s]); return this.place(g, x, z, rnd() * 6);
   }
   buildLeft() {

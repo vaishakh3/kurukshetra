@@ -55,3 +55,11 @@ export function grassCard() {
 export function hairCoat() { const n = 256, a = fbm(n, 6, 8, 0.6), h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = Math.sin(x * 1.3 + a[y * n + x] * 9) * 0.3 + a[y * n + x]; const t = normalFrom(h, n, 2.5, 6); return t; }
 // roughness variation for handled metal: green channel carries roughness
 export function metalWear() { const n = 256, a = fbm(n, 6, 4, 0.6); const t = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.35 + a[i] * 0.55 + (rnd() - 0.5) * 0.08) * 255; d[i * 4] = 255; d[i * 4 + 1] = v; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; } }, false, 3); return t; }
+// a spray of small leaves on twigs, for canopy cards
+export function leafCard() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
+  for (let t = 0; t < 9; t++) { let px = 256 + (rnd() - 0.5) * 60, py = 256 + (rnd() - 0.5) * 60; const a0 = rnd() * 6.283; x.strokeStyle = '#3a2c1c'; x.lineWidth = 3;
+    for (let k = 0; k < 16; k++) { const a = a0 + (rnd() - 0.5) * 1.1, nx = px + Math.cos(a) * 15, ny = py + Math.sin(a) * 15; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke(); px = nx; py = ny;
+      for (let l = 0; l < 5; l++) { const la = a + (rnd() - 0.5) * 2.6, ll = 13 + rnd() * 12; x.save(); x.translate(px + (rnd() - 0.5) * 12, py + (rnd() - 0.5) * 12); x.rotate(la); x.fillStyle = `hsl(${68 + rnd() * 30},${28 + rnd() * 22}%,${16 + rnd() * 22}%)`; x.beginPath(); x.ellipse(ll * 0.5, 0, ll * 0.5, ll * 0.2, 0, 0, 6.283); x.fill(); x.restore(); } } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}

@@ -164,9 +164,9 @@ class HairBuilder:
             pts.append((q + nrm * (lift[0] + (l1 - lift[0]) * min(1, (i + 1) / 4)), nrm))
         if len(pts) > 2: self.strands.append(pts)
         return pts
-    def falling(self, root, nrm, length, curl=0.008, freq=38, out=0.012, back=0.0, gravity=1.0):
+    def falling(self, root, nrm, length, curl=0.008, freq=38, out=0.012, back=0.0, gravity=1.0, ph=None):
         """A loose lock: leaves the scalp along the normal, then hangs with a wave."""
-        pts = []; ph = rng.random() * 6.283; n = max(4, int(length / 0.011)); p = root + nrm * 0.003; side = np.cross(nrm, [0, 0, 1.0]); side /= max(np.linalg.norm(side), 1e-6)
+        pts = []; ph = rng.random() * 6.283 if ph is None else ph; n = max(4, int(length / 0.011)); p = root + nrm * 0.003; side = np.cross(nrm, [0, 0, 1.0]); side /= max(np.linalg.norm(side), 1e-6)
         v = nrm * out + np.array([0, back, 0.004], np.float32)
         for i in range(n):
             t = i / n; pts.append((p.copy(), nrm)); v = v * 0.80 + np.array([0, 0, -0.0105 * gravity], np.float32) * 0.36
