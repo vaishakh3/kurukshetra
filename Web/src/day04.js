@@ -6,7 +6,7 @@ import { V, P, ground, core, t } from './game.js';
 const HINTS = { tusk: 'The ground shakes before the tusks come', trunk: 'The trunk swings wide: go under it', open: 'Strike when the head comes down' };
 const COOK = [20, 240], RISE = [78, 52], VASU = [70, 66], MITRA = [92, 60], FOE = [80, 14];
 const at = (h, p, d = 2.4) => Math.hypot(h.pos.x - p[0], h.pos.z - p[1]) < d;
-function bhima(g, x, z, face) { const b = g.playAs('bhima', x, z); if (g.fresh || !b.maceProp) { b.pos.set(x, ground(x, z), z); if (face) b.face(...face); } if (!b.maceProp) b.maceProp = g.give(b, 'mace'); b.grip = { r: 1 }; b.setPose('stand'); g.camDist = 5.2; return b; }
+function bhima(g, x, z, face) { const b = g.playAs('bhima', x, z); if (g.fresh || !b.maceProp) { b.pos.set(x, ground(x, z), z); if (face) b.face(...face); } if (!b.maceProp) b.maceProp = g.give(b, 'mace', true); b.grip = { r: 1 }; b.setPose('stand'); g.camDist = 5.2; return b; }
 // the rise: the drummer, the lamp on its pole, a few of Bhima's men, and the elephants below
 function stage(g) {
   if (g.d4) return g.d4; const d = g.d4 = { extra: [] };

@@ -62,7 +62,7 @@ export class Game {
     return e;
   }
   despawn(...ids) { for (const id of ids) { const h = this.cast[id]; if (h && id !== 'krishna' && id !== 'arjuna') { this.scene.remove(h.group); delete this.cast[id]; } } }
-  give(h, kind) {
+  give(h, kind, low) {
     const m = { staff: [0.022, 1.7, 0x5a3a20, 0.25], mace: [0.03, 1.35, 0x2c2622, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 12), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
     if (kind === 'mace') {   // a gada: a fluted bronze head turned on a lathe, with collars, a finial and a pommel
       const bronze = new THREE.MeshStandardMaterial({ color: 0xa87a34, roughness: 0.38, metalness: 1, envMapIntensity: 1.4 }), prof = [[0, -0.2], [0.05, -0.2], [0.062, -0.17], [0.05, -0.145], [0.085, -0.11], [0.135, -0.05], [0.15, 0.02], [0.135, 0.09], [0.09, 0.15], [0.05, 0.185], [0.058, 0.205], [0.03, 0.225], [0.022, 0.27], [0, 0.3]].map(v => new THREE.Vector2(v[0], v[1]));
@@ -71,7 +71,14 @@ export class Game {
       for (const [y, r] of [[-0.66, 0.05], [-0.3, 0.036], [0.2, 0.04]]) { const c = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 20), bronze); c.rotation.x = Math.PI / 2; c.position.y = y; mesh.add(c); }
       const pm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), bronze); pm.position.y = -0.69; pm.scale.y = 0.8; mesh.add(pm);
     }
-    mesh.castShadow = true; h.group.updateMatrixWorld(true); const b = h.rig.byName.hand_r.o; b.getWorldPosition(_a); h.model.add(mesh); mesh.position.copy(h.model.worldToLocal(_a)); mesh.position.y += m[3] / h.scale; mesh.rotation.z = -50 * Math.PI / 180; mesh.scale.setScalar(1 / h.scale); b.attach(mesh); return mesh;
+    if (kind === 'spear') {   // a leaf blade on a bronze socket, a bound grip, and a butt spike
+      const iron = new THREE.MeshStandardMaterial({ color: 0x8c8a86, roughness: 0.42, metalness: 1, envMapIntensity: 1.3 }), bronze = new THREE.MeshStandardMaterial({ color: 0xa87a34, roughness: 0.4, metalness: 1 });
+      const bl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.016, 0], [0.02, 0.05], [0.05, 0.14], [0.04, 0.26], [0.012, 0.4], [0, 0.44]].map(v => new THREE.Vector2(v[0], v[1])), 16), iron); bl.scale.z = 0.22; bl.position.y = 1.2; bl.castShadow = true; mesh.add(bl);
+      const so = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 0.12, 12), bronze); so.position.y = 1.17; mesh.add(so);
+      const bt = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.14, 10), bronze); bt.rotation.x = Math.PI; bt.position.y = -1.27; mesh.add(bt);
+      const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.3, 10), new THREE.MeshStandardMaterial({ color: 0x7a2418, roughness: 0.9 })); gr.position.y = -0.5; mesh.add(gr);
+    }
+    mesh.castShadow = true; h.group.updateMatrixWorld(true); const b = h.rig.byName.hand_r.o; b.getWorldPosition(_a); h.model.add(mesh); mesh.position.copy(h.model.worldToLocal(_a)); mesh.position.y += (low ? -m[3] * 0.9 : m[3]) / h.scale; mesh.rotation.z = (low ? 172 : -50) * Math.PI / 180; mesh.scale.setScalar(1 / h.scale); b.attach(mesh); return mesh;
   }
   // play a chapter as someone other than Arjuna; resetStage gives the body back
   playAs(id, x, z) {
