@@ -25,6 +25,8 @@ export async function loadAssets(names, onProgress) {
   for (const s of Object.values(cache)) mergeSkinned(s);
 }
 // Skin is not chalk: light that enters near the shadow line comes back out warm, and the grazing edge picks up the sky.
+// skinned shadow passes are the main cost: only figures near the camera cast
+function lodShadow(a, on) { if (a._sh === on) return; a._sh = on; (a.model || a.group).traverse(o => { if (o.isSkinnedMesh) o.castShadow = on && !/Hair|Eye|Lash|Brow/i.test(o.material.name); }); }
 function skinScatter(m, tint) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uScatter = { value: new THREE.Color(...tint) };
@@ -125,6 +127,7 @@ export class Human {
   face(x, z) { this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
   update(dt, cam) {
     this.t += dt; const g = this.group;
+    if (cam) { const d2 = g.position.distanceToSquared(cam); lodShadow(this, d2 < 30 * 30); const far = d2 > 150 * 150; if (far !== this._far) { this._far = far; this.model.visible = !far; } if (far) return; }
     if (this.walkTo) {
       const dx = this.walkTo.x - this.pos.x, dz = this.walkTo.z - this.pos.z, d = Math.hypot(dx, dz), sp = this.walkTo.speed || 1.4;
       if (d < 0.15) { const done = this.walkTo.done; this.walkTo = null; this.speed = 0; done?.(); } else { this.yaw = Math.atan2(dx, dz); const st = Math.min(d, sp * dt); this.pos.x += dx / d * st; this.pos.z += dz / d * st; this.speed = sp; if (this.ground) this.pos.y = this.ground(this.pos.x, this.pos.z); }
@@ -154,7 +157,7 @@ export class Horse {
     this.rig = new Rig(this.model); this.phase = Math.random() * 6; this.speed = 0; this.t = Math.random() * 9; this.off = Math.random();
   }
   update(dt, cam) {
-    this.t += dt; const a = this.rig.add, s = this.speed; if (cam && this.group.getWorldPosition(_v).distanceToSquared(cam) > 120 * 120) return;
+    this.t += dt; const a = this.rig.add, s = this.speed; if (cam) { const d2 = this.group.getWorldPosition(_v).distanceToSquared(cam); lodShadow(this, d2 < 40 * 40); if (d2 > 120 * 120) return; }
     if (s > 0.2) {
       const k = Math.min(1, s / 9), amp = 18 + 26 * k; this.phase += dt * (5 + s * 0.9);
       const leg = (side, front, o) => { const p = this.phase + o, sn = Math.sin(p), cs = Math.cos(p);

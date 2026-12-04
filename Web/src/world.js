@@ -28,27 +28,41 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { top: 0x6f7fa8, hor: 0xf2b7a0, sun: 0xffc9a0, sunI: 2.2, amb: 0xb8a8c0, ambI: 1.7, fog: 0xe6b3a0, dens: 0.0052, dir: [0.75, 0.22, 0.45], exp: 1.0 },
-  morning: { top: 0x86a3c8, hor: 0xf0d2a8, sun: 0xffe2b8, sunI: 2.9, amb: 0xb4b2bc, ambI: 1.5, fog: 0xe9cda6, dens: 0.0042, dir: [0.6, 0.5, 0.4], exp: 1.0 },
-  battle: { top: 0x9a9c98, hor: 0xd4b891, sun: 0xffe0b4, sunI: 2.6, amb: 0xb4a898, ambI: 1.5, fog: 0xcdb08a, dens: 0.0085, dir: [0.3, 0.75, 0.3], exp: 0.95 },
-  dusk: { top: 0x5c5a86, hor: 0xeaa070, sun: 0xffa868, sunI: 2.4, amb: 0xb09aa0, ambI: 1.6, fog: 0xc98a66, dens: 0.0048, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
-  memory: { top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
-  vast: { top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
+  dawn: { cl: 0.75, top: 0x6f7fa8, hor: 0xf2b7a0, sun: 0xffc9a0, sunI: 2.2, amb: 0xb8a8c0, ambI: 1.7, fog: 0xe6b3a0, dens: 0.0052, dir: [0.75, 0.22, 0.45], exp: 1.0 },
+  morning: { cl: 0.55, top: 0x86a3c8, hor: 0xf0d2a8, sun: 0xffe2b8, sunI: 2.9, amb: 0xb4b2bc, ambI: 1.5, fog: 0xe9cda6, dens: 0.0042, dir: [0.6, 0.5, 0.4], exp: 1.0 },
+  battle: { cl: 0.4, top: 0x9a9c98, hor: 0xd4b891, sun: 0xffe0b4, sunI: 2.6, amb: 0xb4a898, ambI: 1.5, fog: 0xcdb08a, dens: 0.0085, dir: [0.3, 0.75, 0.3], exp: 0.95 },
+  dusk: { cl: 0.85, top: 0x5c5a86, hor: 0xeaa070, sun: 0xffa868, sunI: 2.4, amb: 0xb09aa0, ambI: 1.6, fog: 0xc98a66, dens: 0.0048, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
+  memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
+  vast: { cl: 0.0, top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
 };
 
 export class World {
   constructor(scene, renderer, settings) {
     this.scene = scene; this.renderer = renderer; this.s = settings; this.t = 0; this.flags = []; this.fires = []; this.sky = { ...SKIES.dawn }; this.skyFrom = null; this.colliders = [];
     // sky dome
-    this.skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() } },
+    this.skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() }, cl: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 d; uniform vec3 top, hor, sunC, sunD; void main(){ vec3 n = normalize(d); float h = clamp(n.y,0.0,1.0); vec3 c = mix(hor, top, pow(h,0.55)); float s = max(dot(n, normalize(sunD)),0.0); c += sunC * (pow(s,300.0)*1.6 + pow(s,12.0)*0.28 + pow(s,3.0)*0.05); c = mix(c, hor, smoothstep(0.06,-0.02,n.y)); gl_FragColor = vec4(c,1.0); }' });
+      fragmentShader: `varying vec3 d; uniform vec3 top, hor, sunC, sunD; uniform float cl, t;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        float fbm(vec2 p){ float a = 0.5, v = 0.0; for (int i = 0; i < 5; i++) { v += a * n2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return v; }
+        void main(){ vec3 n = normalize(d); vec3 sd = normalize(sunD); float hh = clamp(n.y, 0.0, 1.0); vec3 c = mix(hor, top, pow(hh, 0.55)); float s = max(dot(n, sd), 0.0);
+          c += sunC * (pow(s, 12.0) * 0.28 + pow(s, 3.0) * 0.05);
+          // high streaked cloud, thicker toward the horizon, lit warm on the side facing the sun
+          vec2 q = n.xz / (n.y + 0.16) * vec2(0.55, 1.1) + vec2(t * 0.004, 0.0); float f = fbm(q * 1.3 + fbm(q * 0.6) * 0.8); float dens = smoothstep(1.0 - cl * 0.62, 1.0 - cl * 0.62 + 0.34, f) * smoothstep(0.0, 0.22, n.y);
+          vec3 lit = mix(mix(hor, vec3(1.0), 0.45), sunC * 1.25, pow(s, 2.0) * 0.8 + 0.15); vec3 shade = mix(top, hor, 0.55) * 0.82; float edge = smoothstep(0.0, 0.5, f - (1.0 - cl * 0.62));
+          c = mix(c, mix(lit, shade, edge * 0.75), dens * 0.85);
+          c += sunC * pow(s, 300.0) * 1.6 * (1.0 - dens * 0.7);
+          // two ranges of low hills far off, lost in haze
+          float az = atan(n.x, n.z); float r1 = 0.012 + 0.030 * fbm(vec2(az * 3.0, 1.7)) * (0.6 + 0.4 * sin(az * 2.0 + 1.0)); float r2 = 0.006 + 0.022 * fbm(vec2(az * 5.0 + 9.0, 4.2));
+          vec3 hz = mix(hor, top, 0.35); c = mix(c, mix(hor, hz * 0.78, 0.5), smoothstep(r1 + 0.002, r1 - 0.001, n.y) * 0.75 * step(cl, 0.99) * step(0.01, cl)); c = mix(c, mix(hor, hz * 0.6, 0.6), smoothstep(r2 + 0.0015, r2 - 0.001, n.y) * 0.8 * step(0.01, cl));
+          c = mix(c, hor, smoothstep(0.004, -0.02, n.y)); gl_FragColor = vec4(c, 1.0); }` });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 16), this.skyMat); this.dome.renderOrder = -10; scene.add(this.dome);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.sun.castShadow = true; const sh = this.sun.shadow; sh.mapSize.set(settings.quality === 'high' ? 4096 : 2048, settings.quality === 'high' ? 4096 : 2048);
     sh.camera.left = sh.camera.bottom = -34; sh.camera.right = sh.camera.top = 34; sh.camera.near = 1; sh.camera.far = 260; sh.bias = -0.0004; sh.normalBias = 0.04;
     scene.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a6f50, 1); scene.add(this.hemi);
     scene.fog = new THREE.FogExp2(0xffffff, 0.005);
-    this.buildGround(); this.buildCamp(); this.buildField(); this.buildLeft(); this.buildDust(); this.applySky(this.sky);
+    this.buildGround(); this.buildCamp(); this.buildField(); this.buildLeft(); this.mergeStatic(); this.buildDust(); this.applySky(this.sky);
   }
   buildGround() {
     const N = 300, S = 1500, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -71,12 +85,31 @@ export class World {
       diffuseColor.rgb *= mix(near, far, gd) * (0.62 + 0.62 * tc.g) * 1.25;`); };
     const m = new THREE.Mesh(g, gm); m.receiveShadow = true; this.scene.add(m);
     // scattered stones and dry tufts
-    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xd8c9a0 }), 16000), o = new THREE.Object3D();
+    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 16000), o = new THREE.Object3D();
     for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) + 0.03, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.45 + rnd() * 0.5) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
     // dry grass grows in clumps, thinner where the camp and the armies have trodden it
     for (let i = 0; i < 16000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 10 + Math.floor(rnd() * 30), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
       for (let j = 0; j < n && i < 16000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
+    tuft.receiveShadow = true; tuft.instanceMatrix.needsUpdate = true; tuft.computeBoundingSphere(); this.scene.add(tuft);
+    // thorn scrub: low clumps of leaf sprays, kept off the lines the chariot drives and where the ranks stand
+    const sprays = []; for (let i = 0; i < 7; i++) { const c = new THREE.PlaneGeometry(1, 0.8); c.translate(0, 0.36, 0); c.rotateX((rnd() - 0.5) * 0.9); c.rotateY(i * 0.9 + rnd()); c.translate((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5); const N = c.attributes.normal; for (let v = 0; v < 4; v++) N.setXYZ(v, 0, 1, 0); sprays.push(c); }
+    const bush = new THREE.InstancedMesh(mergeGeometries(sprays), new THREE.MeshStandardMaterial({ map: leafCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.95, color: 0xb0a070 }), 900);
+    for (let i = 0; i < 900;) { const x = rnd() * 640 - 340, z = rnd() * 560 - 200; if (Math.abs(x) < 14 || Math.hypot(x, z - 244) < 62 || (z > 100 && z < 140 && x > -170 && x < 170) || (z < -96 && z > -140) || (x < -100 && x > -215 && z > 0 && z < 125)) continue;
+      const k = 0.7 + rnd() * 1.5; o.position.set(x, ground(x, z) - 0.03, z); o.rotation.set(0, rnd() * 6, 0); o.scale.set(k * (0.8 + rnd() * 0.6), k * (0.7 + rnd() * 0.5), k * (0.8 + rnd() * 0.6)); o.updateMatrix(); bush.setMatrixAt(i++, o.matrix); }
+    bush.castShadow = true; bush.receiveShadow = true; bush.computeBoundingSphere(); this.scene.add(bush);
+  }
+  // Fold every static prop (tents, carts, trees, stakes) into a few meshes per 90 m cell and material.
+  // The scene had ~1,100 small static meshes; drawn three times a frame (colour, shadow, AO) they kept the CPU, not the GPU, busy.
+  mergeStatic() {
+    const by = new Map(), gone = [], mk = m => (m.type !== 'MeshStandardMaterial' || m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) ? m.uuid : [m.color.getHex(), m.roughness, m.metalness, m.map?.uuid, m.normalMap?.uuid, m.side, m.alphaTest, m.transparent, m.opacity, m.emissive.getHex(), m.normalScale.x].join();
+    for (const g of this.scene.children) { if (g.type !== 'Group' || g.name || g.userData.wave || !g.children.length || !g.children.every(o => o.type === 'Mesh' && !o.children.length && !Array.isArray(o.material) && !Object.keys(o.userData).length && !o.material.transparent)) continue;
+      g.updateMatrixWorld(true); const cell = Math.round(g.position.x / 90) + ',' + Math.round(g.position.z / 90);
+      for (const o of g.children) { let x = o.geometry.clone().applyMatrix4(o.matrixWorld); if (x.index) x = x.toNonIndexed(); for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(k)) x.deleteAttribute(k); if (!x.attributes.uv) x.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(x.attributes.position.count * 2), 2));
+        const k = cell + '|' + mk(o.material) + (o.castShadow ? 'c' : '') + (o.receiveShadow ? 'r' : '') + (o.customDepthMaterial?.uuid || ''); (by.get(k) || by.set(k, { gs: [], o }).get(k)).gs.push(x); }
+      gone.push(g); }
+    for (const g of gone) this.scene.remove(g);
+    for (const { gs, o } of by.values()) { const m = new THREE.Mesh(mergeGeometries(gs), o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; if (o.customDepthMaterial) m.customDepthMaterial = o.customDepthMaterial; m.matrixAutoUpdate = false; this.scene.add(m); for (const x of gs) x.dispose(); }
   }
   place(obj, x, z, yaw = 0, dy = 0) { obj.position.set(x, ground(x, z) + dy, z); obj.rotation.y = yaw; this.scene.add(obj); return obj; }
   tent(x, z, s = 1, colour = 0xd8c8a6) {
@@ -165,6 +198,20 @@ export class World {
     for (let i = 0; i < 26; i++) { this.flag('plain', -160 + i * 12.5 + rnd() * 5, 112 + rnd() * 18, ['#a8431f', '#c07a2a', '#8a2a1a'][i % 3], '#e8c468', 4.2, 1.0); this.flag('plain', -200 + i * 16 + rnd() * 5, -112 - rnd() * 22, ['#3a4a6a', '#5a3a5a', '#2f4f4a'][i % 3], '#c8c8d0', 4.4, 1.0); }
     this.parked = []; const park = (x, z, yaw) => { const c = new Chariot({ horses: 2, far: true }); c.pos.set(x, ground(x, z), z); c.yaw = yaw; c.group.rotation.y = yaw; this.scene.add(c.group); this.parked.push(c); return c; };
     this.kuruCars = { bhishma: park(P.bhishma[0], P.bhishma[1], 0), drona: park(P.drona[0], P.drona[1], 0), kripa: park(P.kripa[0], P.kripa[1], 0), shalya: park(P.shalya[0], P.shalya[1], 0) };
+    // the royal parasol over each commander's car: white cloth on ribs, a gold fringe and finial
+    const chhatra = (c, fringe) => { const g = new THREE.Group(), gold = M(0xc9a040, 0.35, 0.9), cloth = new THREE.MeshStandardMaterial({ color: 0xf0e8d6, map: this.clothTex.map, normalMap: this.clothTex.normalMap, roughness: 0.9, side: THREE.DoubleSide });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.9, 8), M(0x4a2c18, 0.6)); pole.position.y = 1.45;
+      const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector2(0.02 + u * 1.05, 0.34 * (1 - u * u) - 0.05 * Math.sin(u * Math.PI))); } const top = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), cloth); top.position.y = 2.72;
+      const tp = top.geometry.attributes.position; for (let i = 0; i < tp.count; i++) { const a = Math.atan2(tp.getZ(i), tp.getX(i)), r = Math.hypot(tp.getX(i), tp.getZ(i)); tp.setY(i, tp.getY(i) - 0.035 * Math.abs(Math.sin(a * 6)) * r); } top.geometry.computeVertexNormals();
+      const valance = new THREE.Mesh(new THREE.CylinderGeometry(1.07, 1.07, 0.16, 24, 1, true), new THREE.MeshStandardMaterial({ color: fringe, roughness: 0.85, side: THREE.DoubleSide })); valance.position.y = 2.64;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.07, 0.014, 5, 24), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 2.56;
+      const fin = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), gold); fin.position.y = 3.1; const spike = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.22, 8), gold); spike.position.y = 3.26;
+      g.add(pole, top, valance, rim, fin, spike); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.position.set(0.0, 0.85, -0.55); c.group.add(g); return g; };
+    chhatra(this.kuruCars.bhishma, 0xb8892f); chhatra(this.kuruCars.drona, 0xd8a23a); chhatra(this.kuruCars.kripa, 0x7a2f4a); chhatra(this.kuruCars.shalya, 0x2f5a4a);
+    // reserves standing further back, in blocks with lanes between them
+    const resP = [], resK = []; for (let b = 0; b < 7; b++) for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) { resP.push([-150 + b * 46 + i * 2.6 + rnd() * 0.6, 146 + r * 3 + rnd() * 0.6 + (b % 2) * 5, Math.PI]); }
+    for (let b = 0; b < 9; b++) for (let r = 0; r < 5; r++) for (let i = 0; i < 12; i++) { resK.push([-205 + b * 48 + i * 2.6 + rnd() * 0.6, -152 - r * 3 - rnd() * 0.6 - (b % 2) * 6, 0]); }
+    this.ranks(resP.filter(([x]) => Math.abs(x) > 9), 0xa8703a, 0xb08a4a); this.ranks(resK, 0x4a5468, 0x8a8f98);
     for (const [x, z] of [[-70, -110], [110, -108], [-120, -112]]) park(x, z, 0); for (const [x, z] of [[-80, 122], [80, 124]]) park(x, z, Math.PI);
     this.standards = {
       bhishma: this.flag('palm', P.bhishma[0] + 1.6, P.bhishma[1] - 1, '#e9e4d6', '#b8892f', 9, 3.2), drona: this.flag('altar', P.drona[0] + 1.6, P.drona[1] - 1, '#d8a23a', '#3a2412', 8, 2.8),
@@ -211,7 +258,7 @@ export class World {
   }
   setSky(name, sec = 4) { this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
-    this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir);
+    this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0;
     this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
   }
   updateEnv() {
@@ -227,7 +274,7 @@ export class World {
     }
     this.dome.position.copy(cam.position); const f = cam.position; this.sun.target.position.copy(this.focus || f); this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 120);
     for (const fl of this.flags) if (fl.position.distanceToSquared(f) < 320 * 320) fl.userData.wave(this.t);
-    if (this.flameMat) this.flameMat.uniforms.t.value = this.t;
+    if (this.flameMat) this.flameMat.uniforms.t.value = this.t; this.skyMat.uniforms.t.value = this.t;
     if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n; b.far.visible = !n; }
     for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
     const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.12 + this.dustAmount * 0.4; this.dustMat.color.set(this.scene.fog.color);
