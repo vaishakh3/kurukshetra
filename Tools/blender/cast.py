@@ -4,7 +4,7 @@ Material names the runtime may tint: Cast_Lower, Cast_Upper, Cast_Wrap, Cast_Met
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(__file__))
-import kuru_human as K, hero_lib as H
+import kuru_human as K, hero_lib as H, faces
 import glob
 import numpy as np
 
@@ -14,11 +14,14 @@ web = os.path.join(out, "..", "..", "Web", "public", "assets")
 
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    F = faces.CAST[name]; targets = {**targets, **F["targets"]}
     base, rig, parts = K.build_human(name, macro=macro, targets=targets, skin=skin, tint=tint, tex_dir=tex, hair=hair, hair_tint=hair_tint,
                                      face_keys=False, max_tex=512)
     # second-generation skin and hair (same pipeline as the heroes, at 1024)
     hd = H.Head(base, rig); src = glob.glob(os.path.join(K.USER, "skins", skin, "*.png"))[0]; bright = hair_tint[0] > 0.3
-    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), stubble=0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55), hair_col=hair_tint, size=1024)
+    H.eye_grade(parts["Eyes"], tex, name)
+    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), stubble=0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
+                               paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0], **{"hair_col": hair_tint, **F["marks"]}))
     H.skin_material(base, d_, n_, r_)
     if not hair.startswith("braid"):
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random

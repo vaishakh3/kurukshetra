@@ -179,6 +179,11 @@ def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None
                 P.paint(lin, lambda x, z: e(0.0012 - np.abs(np.abs(x) - (0.0022 + 0.0042 * np.clip((z + 0.012) / 0.03, 0, 1) ** 0.7))) * (z > -0.0125) * (z < 0.020) * 0.9
                         + e(0.0034 - np.hypot(x, (z + 0.0125) * 1.3)) * 0.9, chandan)
                 P.paint(lin, lambda x, z: e(0.0016 * (1 - np.clip((z + 0.006) / 0.022, 0, 1) ** 2) - np.abs(x)) * (z > -0.006) * (z < 0.016) * 0.9, sind)
+            elif tilak == "bindi":    # a round sindoor dot between the brows
+                P.paint(lin, lambda x, z: e(0.0036 - np.hypot(x, z + 0.006)) * 0.95, sind)
+            elif tilak == "tripundra":  # three bands of ash across the brow
+                P.paint(lin, lambda x, z: e(0.0011 - np.abs((z - 0.004) % 0.0052 - 0.0026)) * (z > -0.0036) * (z < 0.0118) * e(0.021 - np.abs(x), 0.004) * 0.7, np.array([0.60, 0.58, 0.54], np.float32))
+                P.paint(lin, lambda x, z: e(0.0022 - np.hypot(x, z - 0.004)) * 0.9, sind)
         return lin
     return paint
 
