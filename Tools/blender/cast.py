@@ -28,8 +28,11 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         bpy.data.objects.remove(parts["Hair"]); rr = H.rng.random
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); nape = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.12], np.float32)
-        hbd.group(0.010, cols=(0, 1), taper=0.25)
-        for root, nrm in hbd.roots(2200, hd.scalp): hbd.swept(root, nrm, nape, wave=0.002)
+        sc_ = lambda p: hd.scalp(p, **F.get("scalp", {}))
+        hbd.group(0.008, cols=(0, 1), taper=0.25, root=0.12)
+        for root, nrm in hbd.roots(3000, sc_): hbd.swept(root, nrm, nape, wave=0.002)
+        hbd.group(0.0035, cols=(0, 1, 2), taper=0.5, root=0.1)                         # fine hairs along the hairline, so the edge is hair and not the stepped ends of broad cards
+        for root, nrm in hbd.roots(1800, lambda p: (sc_(p) > 0) & (sc_(p) < 0.03)): hbd.swept(root, nrm, nape, wave=0.0015)
         hbd.coil(nape + np.array([0, 0.02, -0.005], np.float32), 0.034, 320, squash=(1.15, 0.8, 1.0))
         hbd.group(0.005, cols=(0, 1, 2), taper=0.7)
         for root, nrm in hbd.roots(420, lambda p: (hd.scalp(p) > 0) * (p[:, 1] > hd.c[1] + hd.ry * 0.55) * (p[:, 2] < hd.c[2] - hd.rz * 0.1)): hbd.falling(root, nrm, 0.30 * (0.8 + rr() * 0.3), curl=0.004, out=0.002, back=0.006)
@@ -87,7 +90,36 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
     K.loft(rig, name + "_Wrap", wrap, m_wrap, segments=32, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
     torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.07 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
-    if armour:
+    if name == "Youth":
+        # a woman's dress: a short-sleeved bodice with a round neck that hangs as cloth across the chest (not a skin-tight shell), and an upper cloth crossing from the left shoulder to the right hip
+        _arm = [K.along(B["upperarm_" + sd]) for sd in "lr"]; ay = B["spine_02"].head_local.y
+        sleeve = lambda co: min(max(0.42 - t(co), r(co) - 0.060 * k) for t, r in _arm)
+        neck = lambda co: math.hypot(co.x, (co.z - (zn + 0.012 * k)) * 1.15) - 0.080 * k
+        pre = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
+        def hang(ob, iters, push=0.0):
+            bm = bmesh.new(); bm.from_mesh(ob.data); vs = [v for v in bm.verts if zp + 0.06 * k < v.co.z < zn - 0.05 * k and v.co.y < ay + 0.02 and abs(v.co.x) < sx - 0.015]
+            if not vs: bm.free(); return
+            # cloth spans the chest as one surface: at each height it sits at the most forward point of the body, hangs down from there and rises more steeply to the collar
+            zb = lambda z: int((z - zp) / 0.008); row = {}
+            for v in vs:
+                if abs(v.co.x) < sx * 0.85: row[zb(v.co.z)] = min(row.get(zb(v.co.z), 9.0), v.co.y)
+            hung = {b: min(y2 + (0.22 if b2 > b else 0.7) * abs(b2 - b) * 0.008 for b2, y2 in row.items()) for b in row}
+            for v in vs:
+                b = zb(v.co.z)
+                if b in hung:   # only cloth already near the front is drawn onto that surface; the flanks stay on the body
+                    tg = hung[b] + 0.5 * max(0.0, abs(v.co.x) - sx * 0.66); gap = v.co.y - tg
+                    if gap > 0: v.co.y -= gap * max(0.0, min(1.0, (0.045 - gap) / 0.02))
+                    v.co.y -= push * max(0.0, min(1.0, (0.06 - max(gap, 0.0)) / 0.03))
+            for _ in range(iters):
+                ny = [sum(e.other_vert(v).co.y for e in v.link_edges) / len(v.link_edges) * 0.5 + v.co.y * 0.5 for v in vs]
+                for v, y in zip(vs, ny): v.co.y = min(v.co.y, y)
+            bm.to_mesh(ob.data); bm.free()
+        hang(K.shell(base, rig, name + "_Cuirass", pre, lambda co: min(co.z - (zp + 0.02 * k), neck(co), sleeve(co)), 0.009, m_upper, thickness=0.004), 14, push=0.002)
+        x0, z0, x1, z1 = 0.105 * k, zn - 0.02 * k, -0.150 * k, zp + 0.07 * k; L = math.hypot(x1 - x0, z1 - z0); lx, lz = (x1 - x0) / L, (z1 - z0) / L
+        perp = lambda co: (co.x - x0) * lz - (co.z - z0) * lx
+        hang(K.shell(base, rig, name + "_Drape", pre, lambda co: min(0.085 * k - abs(perp(co) - 0.01), co.z - (zp + 0.03 * k), sleeve(co) + 0.02), 0.017, m_wrap, thickness=0.004,
+                     uv=lambda c: (perp(c) * 9.0, ((c.x - x0) * lx + (c.z - z0) * lz) * 2.0 + (0.5 if c.y > ay else 0.0))), 14, push=0.011)
+    elif armour:
         f = lambda co: min(co.z - (zp + 0.02 * k), sx - 0.012 - abs(co.x), (zn - 0.05 * k) - co.z)
         # the armhole is a clean cut round each upper arm, not the ragged boundary of whichever arm faces fell inside the torso's width
         _arm = [K.along(B["upperarm_" + sd]) for sd in "lr"]

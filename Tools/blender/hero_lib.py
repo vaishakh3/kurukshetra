@@ -273,9 +273,9 @@ class HairBuilder:
         self.tris = [(np.array([v.co[:] for v in f.verts], np.float32), np.array(f.normal[:], np.float32)) for f in keep]
         self.bvh = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in keep]); bm.free()
         self.area = np.array([np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) / 2 for t, _ in self.tris])
-    def group(self, width=None, cols=(0, 1, 2), taper=0.5):
+    def group(self, width=None, cols=(0, 1, 2), taper=0.5, root=0.0):
         """Strands added after this call are built as cards of this half-width, from these texture columns."""
-        self.groups.append((len(self.strands), width, cols, taper))
+        self.groups.append((len(self.strands), width, cols, taper, root))   # root: the card starts from a point over this fraction of its length
     def fur(self, field, count, direction, length=(0.008, 0.014), lift=(0.0006, 0.003), steps=4):
         """Short hairs that lie along the skin (moustache, brows, beard): field(points) > 0 marks the patch, direction(root) gives the comb."""
         for root, nrm in self.roots(count, field):
@@ -332,13 +332,13 @@ class HairBuilder:
     def cards(self, name, material, width=0.007, rig=None, bone="head"):
         vs, fs, uvs = [], [], []
         for si, pts in enumerate(self.strands):
-            gw, cols, tp = width, (0, 1, 2, 3), 0.5
-            for g0, w_, c_, t_ in self.groups:
-                if si >= g0: gw, cols, tp = (w_ or width), c_, t_
+            gw, cols, tp, rt = width, (0, 1, 2, 3), 0.5, 0.0
+            for g0, w_, c_, t_, r_ in self.groups:
+                if si >= g0: gw, cols, tp, rt = (w_ or width), c_, t_, r_
             n = len(pts); col = cols[int(rng.random() * len(cols))] / 4.0; w0 = gw * (0.7 + rng.random() * 0.6); base_i = len(vs); flip = rng.random() < 0.5
             for i, (p, nrm) in enumerate(pts):
                 a = pts[min(i + 1, n - 1)][0] - pts[max(i - 1, 0)][0]; a /= max(np.linalg.norm(a), 1e-6); s = np.cross(a, nrm); ln = np.linalg.norm(s)
-                s = s / ln if ln > 1e-4 else np.array([1, 0, 0], np.float32); t = i / (n - 1); w = w0 * (1 - tp * t)
+                s = s / ln if ln > 1e-4 else np.array([1, 0, 0], np.float32); t = i / (n - 1); w = w0 * (1 - tp * t) * (min(1.0, 0.08 + t / rt) if rt else 1.0)
                 vs += [tuple(p - s * w), tuple(p + s * w)]; uvs += [(col + 0.25, t), (col, t)] if flip else [(col, t), (col + 0.25, t)]
             fs += [(base_i + 2 * i, base_i + 2 * i + 1, base_i + 2 * i + 3, base_i + 2 * i + 2) for i in range(n - 1)]
         me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); uvl = me.uv_layers.new(name="UVMap")

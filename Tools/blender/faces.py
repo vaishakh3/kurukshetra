@@ -43,7 +43,7 @@ CAST = dict(
     Youth=dict(targets={"head-oval": 0.7, "l-eye-scale-incr": 0.42, "r-eye-scale-incr": 0.42, "fu:eyeBlinkLeft": 0.14, "fu:eyeBlinkRight": 0.14, "l-eye-corner2-up": 0.5, "r-eye-corner2-up": 0.5, "l-eye-height2-incr": 0.2, "r-eye-height2-incr": 0.2,
                         "nose-scale-vert-incr": 0.15, "nose-width2-decr": 0.2, "nose-greek-incr": 0.2, "mouth-lowerlip-volume-incr": 0.5, "mouth-upperlip-volume-incr": 0.35, "mouth-cupidsbow-incr": 0.4,
                         "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3, "chin-width-decr": 0.2},
-               marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62), scalp=dict(side=0.04, front=0.58)),
+               marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62), scalp=dict(side=0.10, front=0.56)),
     # Ghatotkacha, "pot-headed and hairless": a great round bare skull, heavy brow shelf, broad flat nose bridge kept narrow at the tip, wide mouth, long pointed ears
     Ghatotkacha=dict(targets={"head-round": 0.7, "head-scale-horiz-incr": 0.45, "head-back-scale-depth-incr": 0.5, "forehead-scale-vert-incr": 0.6, "forehead-temple-incr": 0.4, "chin-width-incr": 0.8, "chin-bones-incr": 0.9,
                               "chin-prognathism-incr": 0.35, "chin-jaw-drop-incr": 0.4, "eyebrows-trans-down": 0.9, "eyebrows-angle-down": 0.6, "eyebrows-trans-forward": 0.8, "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45,
