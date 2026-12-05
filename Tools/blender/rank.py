@@ -22,6 +22,8 @@ def flat(name):
 def attention():
     rot("upperarm_l", "Y", 38); rot("upperarm_r", "Y", -38); rot("lowerarm_l", "X", -40); rot("lowerarm_r", "X", -20)
     rot("thigh_l", "Y", 4); rot("thigh_r", "Y", -4)
+def at_ease():  # the second man in every file: weight on one leg, a hip dropped, the head turned to his neighbour
+    attention(); rot("thigh_l", "Y", 7); rot("thigh_r", "X", -9); rot("calf_r", "X", 14); rot("spine_01", "Y", -3); rot("spine_03", "Z", 6); rot("neck_01", "Z", 14); rot("head", "Z", 12); rot("head", "X", 5)
 # The fallen are exported upright and laid down by the game, so every limb is thrown within the plane of the body
 # (about Y), and only a knee or the head leaves it.
 def fallen_a():  # on his back: one arm flung out above the head, the other across, a knee drawn up, head rolled aside
@@ -44,10 +46,10 @@ def fallen_d():  # face down, drawn in: both arms up by the head, one leg bent o
     rot("upperarm_l", "Y", -70); rot("lowerarm_l", "Y", -64); rot("upperarm_r", "Y", 66); rot("lowerarm_r", "Y", 80)
     rot("thigh_l", "Y", 34); rot("calf_l", "Y", -70); rot("thigh_r", "Y", -3); rot("spine_01", "Y", 9); rot("neck_01", "Z", 30)
 
-for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (6, "fallen_a.glb", fallen_a), (6, "fallen_b.glb", fallen_b), (6, "fallen_c.glb", fallen_c), (6, "fallen_d.glb", fallen_d)):
+for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (1, "rank_b.glb", at_ease), (6, "rank_near_b.glb", at_ease), (6, "fallen_a.glb", fallen_a), (6, "fallen_b.glb", fallen_b), (6, "fallen_c.glb", fallen_c), (6, "fallen_d.glb", fallen_d)):
     for pb in rig.pose.bones: pb.matrix_basis.identity()
     bpy.context.view_layer.update(); POSE()
-    if POSE is not attention:
+    if POSE not in (attention, at_ease):
         for sd in "lr":
             for bn in ("upperarm_", "lowerarm_", "hand_"): flat(bn + sd)
     dg = bpy.context.evaluated_depsgraph_get(); made = []

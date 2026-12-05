@@ -211,7 +211,7 @@ export class World {
     for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.3, 6), post); this.place(p, 12 + i * 2.2, 200, 0, 0.65); }
   }
   // Ranks are instanced low figures; only people Arjuna speaks to or recognises are full characters.
-  ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) { const far = this.rankBlock(s.slice(i, i + 120), cloth, metal), near = this.rankBlock(s.slice(i, i + 120), cloth, metal, 'rank_near', far); near.visible = false; (this.rankLod ||= []).push({ far, near }); out.push(far); } return out; }
+  ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) for (const v of ['', '_b']) { const part = s.slice(i, i + 120).filter((_, j) => ((j * 7 + 3) % 5 < 2) === (v === '_b')); if (!part.length) continue; const far = this.rankBlock(part, cloth, metal, 'rank' + v), near = this.rankBlock(part, cloth, metal, 'rank_near' + v, far); near.visible = false; (this.rankLod ||= []).push({ far, near }); out.push(far); } return out; }
   rankBlock(list, cloth, metal, key = 'rank', like = null, bare = false) {
     // a domed shield with a boss, not a flat disc
     const shield = new THREE.LatheGeometry([[0.27, 0], [0.26, 0.02], [0.2, 0.05], [0.1, 0.075], [0.07, 0.085], [0.05, 0.12], [0, 0.13]].map(v => new THREE.Vector2(v[0], v[1])), 12); shield.rotateX(Math.PI / 2); shield.translate(-0.3, 1.12, 0.2); const spear = new THREE.CylinderGeometry(0.016, 0.016, 2.7, 4); spear.translate(0.3, 1.4, 0.32); const tip = new THREE.ConeGeometry(0.04, 0.22, 4); tip.translate(0.3, 2.86, 0.32);
