@@ -6,7 +6,8 @@ const [out, choiceStr = '', speed = '3', jump = ''] = process.argv.slice(2); fs.
 const b = await chromium.connectOverCDP('http://localhost:29229'); const ctx = b.contexts()[0];
 let page = ctx.pages().find(p => p.url().includes(':5173')) || await ctx.newPage(); const errs = [];
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') { const s = m.text(); if (!s.includes('404')) { errs.push(s.slice(0, 300)); console.log(m.type(), s.slice(0, 300)); } } }); page.on('pageerror', e => { errs.push(e.message); console.log('PAGEERR', e.message); });
-await page.goto('http://localhost:5173/'); await page.waitForFunction('window.__kuru', null, { timeout: 60000 }); await page.waitForTimeout(1500);
+for (const p of ctx.pages()) if (p !== page && /:517\d\/poselab/.test(p.url())) await p.close();   // a leftover pose-viewer tab in front throttles the game's frames
+await page.bringToFront(); await page.goto('http://localhost:5173/'); await page.waitForFunction('window.__kuru', null, { timeout: 60000 }); await page.waitForTimeout(1500);
 if (process.argv[6]) await page.evaluate('window.__miss = true'); if (process.env.D5FIRST) await page.evaluate(`window.__d5first = '${process.env.D5FIRST}'`); if (process.env.D2FIRST) await page.evaluate(`window.__d2first = '${process.env.D2FIRST}'`); await page.evaluate(([choices, speed, jump]) => {
   const K = window.__kuru, g = K.game, core = K.core; K.settings.gameSpeed = +speed; K.settings.textSpeed = 0.5; K.log = []; let ci = 0; const ch = choices ? choices.split(',').map(Number) : [];
   if (jump) K.jump(jump.split(',')); else K.start(true);

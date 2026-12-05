@@ -428,7 +428,7 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
     # rays are cast at the trunk only: a hanging arm in the way left bare patches at the sides of the chest
     arm = lambda i: sum(vw[i].get(b + "_" + sd, 0) for b in ("upperarm", "lowerarm", "hand") for sd in "lr")
     trunk = [f for f in faces if all(arm(v.index) < 0.5 for v in f.verts)]; cast = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in trunk])
-    w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.55), (-0.34, 0.82), (0, 1.0), (0.34, 0.82), (0.5, 0.55), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
+    w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.62), (-0.36, 0.90), (0, 1.0), (0.36, 0.90), (0.5, 0.62), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
     nrows = int((z1 - z0) / row); count = 0
     for ri in range(nrows + 1):
         z = z1 - ri * row; ring = []
@@ -440,11 +440,20 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         for k in range(n):
             a = (k + off) / n * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
             if loc is None or field(loc) < margin or nrm.z > 0.8: continue
-            raw = nrm.copy(); nrm = (nrm + d * 0.9).normalized()                                # mostly the ring's outward direction: the raw facet normal turned each scale its own way and opened gaps
-            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); slope = max(0.0, raw.z); top = loc + raw * (lift + 0.002) + nrm * slope * 0.010   # on the sloping upper chest the scale stands off further, or it sinks into the coat
-            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * (0.45 + slope * 1.2)).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
+            # the scale's frame comes from the surface itself, measured a little to each side and above and below: every scale then lies flat on the body
+            # and turns with its neighbours, where the raw facet normal sent each its own way
+            def at(da, dz):
+                dd = Vector((math.sin(a + da), -math.cos(a + da), 0)); return cast.ray_cast(Vector((dd.x * 0.6, axis_y + dd.y * 0.6, z + dz)), -dd, 0.62)[0]
+            pl, pr, pu, pd = at(-0.10, 0), at(0.10, 0), at(0, 0.022), at(0, -0.022); raw = nrm.copy()
+            if None in (pl, pr, pu, pd) or max((q - loc).length for q in (pl, pr, pu, pd)) > 0.09:
+                nrm = (nrm + d * 0.9).normalized(); down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down)
+            else:
+                across = (pr - pl).normalized(); down = (pd - pu); down -= across * down.dot(across); down.normalize(); nrm = down.cross(across).normalized()
+                if nrm.dot(d) < 0: nrm = -nrm; across = -across
+            top = loc + nrm * lift; dn = (down * h + nrm * 0.006).normalized()
+            nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
             for (ox, oz) in outline: vs.append(tuple(top + across * ox * w * jit + dn * oz * h * jit)); uvs.append((ox + 0.5, 1 - oz))
-            vs.append(tuple(top + dn * 0.12 * h + nn * -0.0035)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * -0.0045)); uvs.append((0.5, 0.30))   # ridge
+            sg = 1 if nn.dot(nrm) > 0 else -1; vs.append(tuple(top + dn * 0.12 * h + nn * sg * 0.0015)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * sg * 0.0028)); uvs.append((0.5, 0.30))   # ridge
             fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]
             near = min(faces[0].verts if fi is None else [v for f in [bm.faces[0]] for v in f.verts], key=lambda v: 0) if False else None
             fv = bvh.find_nearest(loc); face = faces[fv[2]]; nv = min(face.verts, key=lambda v: (v.co - loc).length)

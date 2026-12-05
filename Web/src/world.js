@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { earth, canvasCloth, wood, grassCard, leafCard } from './textures.js';
 function tuftGeo() { const a = new THREE.PlaneGeometry(0.62, 0.5); a.translate(0, 0.25, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standard, asset, Chariot } from './actors.js';
 
 // ---- Places (x: Arjuna's right is +x when he faces the Kuru line; the Pandava camp is at +z, the Kuru line at -z) ----
@@ -86,8 +86,10 @@ export class World {
       diffuseColor.rgb *= mix(near, far, gd) * (0.62 + 0.62 * tc.g) * 1.25;`); };
     const m = new THREE.Mesh(g, gm); m.receiveShadow = true; this.scene.add(m);
     // scattered stones and dry tufts
-    const stone = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0), M(0x8a7860, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 44000), o = new THREE.Object3D();
-    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) + 0.03, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.45 + rnd() * 0.5) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
+    let stoneGeo = new THREE.IcosahedronGeometry(0.22, 1); stoneGeo.deleteAttribute('uv'); stoneGeo.deleteAttribute('normal'); stoneGeo = mergeVertices(stoneGeo, 1e-4); { // a weathered field stone: a lumpy rounded form, not a faceted solid
+      const p = stoneGeo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(), k = 1 + 0.22 * Math.sin(n.x * 3.1 + 1.3) * Math.sin(n.y * 2.7 + 0.4) + 0.14 * Math.sin(n.z * 5.3 + n.x * 4.1) + 0.06 * Math.sin(n.y * 11 + n.z * 9); v.copy(n).multiplyScalar(0.22 * k); p.setXYZ(i, v.x, v.y, v.z); } stoneGeo.computeVertexNormals(); }
+    const stone = new THREE.InstancedMesh(stoneGeo, M(0x6f5f4c, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 44000), o = new THREE.Object3D();
+    for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) - 0.02 * big, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.35 + rnd() * 0.4) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
     // dry grass grows in clumps, thinner where the camp and the armies have trodden it
     for (let i = 0; i < 44000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 14 + Math.floor(rnd() * 44), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
       for (let j = 0; j < n && i < 44000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }

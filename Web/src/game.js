@@ -7,7 +7,7 @@ const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphe
 
 export const CANCEL = Symbol('cancel');
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V();
-const TINT = {
+export const TINT = {
   ila: ['youth', 1.17, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
   boy1: ['man', 0.74, { Cast_Upper: 0xb08a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }], boy2: ['man', 0.7, { Cast_Upper: 0x7a8a5a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   bhima: ['bhima', 1.0, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xd0b890, Cast_Wrap: 0xb8892f }], yudhishthira: ['yudhishthira', 1.0, { Cast_Upper: 0xe8dcc0, Cast_Lower: 0xf0e8d4, Cast_Wrap: 0xb8892f }],
@@ -64,7 +64,7 @@ export class Game {
   }
   despawn(...ids) { for (const id of ids) { const h = this.cast[id]; if (h && id !== 'krishna' && id !== 'arjuna') { this.scene.remove(h.group); delete this.cast[id]; } } }
   give(h, kind, low) {
-    const m = { staff: [0.022, 1.7, 0x5a3a20, 0.25], mace: [0.03, 1.35, 0x2c2622, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 12), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
+    const m = { staff: [0.02, 1.25, 0x5a3a20, 0.2], mace: [0.03, 1.35, 0x2c2622, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 12), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
     if (kind === 'mace') {   // a gada: a fluted bronze head turned on a lathe, with collars, a finial and a pommel
       const bronze = new THREE.MeshStandardMaterial({ color: 0xa87a34, roughness: 0.38, metalness: 1, envMapIntensity: 1.4 }), prof = [[0, -0.2], [0.05, -0.2], [0.062, -0.17], [0.05, -0.145], [0.085, -0.11], [0.135, -0.05], [0.15, 0.02], [0.135, 0.09], [0.09, 0.15], [0.05, 0.185], [0.058, 0.205], [0.03, 0.225], [0.022, 0.27], [0, 0.3]].map(v => new THREE.Vector2(v[0], v[1]));
       const lg = new THREE.LatheGeometry(prof, 40), q = lg.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), r = Math.hypot(x, z); if (r > 0.07 && y > -0.13 && y < 0.17) { const k = 1 + 0.13 * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * 4)), 0.6) * Math.min(1, (r - 0.07) / 0.05); q.setX(i, x * k); q.setZ(i, z * k); } } lg.computeVertexNormals();

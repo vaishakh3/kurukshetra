@@ -269,7 +269,8 @@ export class Chariot {
       const want = Math.atan2(dx, dz); let dy = want - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       const turn = Math.min(1, Math.abs(dy) / 0.9); target = this.maxSpeed * (1 - 0.65 * turn); if (last) target = Math.min(target, Math.max(1.2, d * 0.8));
       this.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * (0.5 + this.speed * 0.11)); this.roll = (this.roll || 0) + (-Math.sign(dy) * turn * 0.05 * Math.min(1, this.speed / 5) - (this.roll || 0)) * dt * 3;
-      if (d < (last ? 0.8 : 5)) { this.path.shift(); if (!this.path.length) { const f = this.done; this.done = null; this.path = null; f?.(); } }
+      const past = last && d < 4 && d > (this._ld ?? 1e9) + 1e-4; this._ld = last ? d : 1e9;   // the car has gone by the last mark: stop there, never circle back for it
+      if (d < (last ? 0.8 : 5) || past) { this._ld = 1e9; this.path.shift(); if (!this.path.length) { const f = this.done; this.done = null; this.path = null; f?.(); } }
     } else this.roll = (this.roll || 0) * (1 - Math.min(1, dt * 3));
     this.speed += (target - this.speed) * Math.min(1, dt * (target > this.speed ? 0.9 : 1.8)); if (this.speed < 0.03) this.speed = 0;
     this.pos.x += Math.sin(this.yaw) * this.speed * dt; this.pos.z += Math.cos(this.yaw) * this.speed * dt;
