@@ -224,7 +224,7 @@ def hair_texture(path, name, n=512, strands=46, col=(0.016, 0.011, 0.008)):
             for dx in range(-2, 3):
                 xi = np.clip(np.round(xs).astype(int) + dx, c * cw + 1, (c + 1) * cw - 2); wgt = np.clip(1 - np.abs(dx + (np.round(xs) - xs)) / wdt, 0, 1) * live
                 a[ys, xi] = np.maximum(a[ys, xi], wgt); shade[ys, xi] = np.maximum(shade[ys, xi], wgt * b)
-    a *= np.clip(v / 0.02, 0, 1)[:, None]
+    a *= np.clip(v / 0.05, 0, 1)[:, None]
     rgb = np.array(col, np.float32)[None, None] * (0.45 + shade[..., None] * 1.5)
     rgb = np.where(a[..., None] > 0.02, rgb, np.array(col, np.float32)[None, None] * 1.1)      # colour bleeds under the cut-out edge
     img = np.dstack([l2s(rgb), np.clip(a * 1.8, 0, 1)])
@@ -259,11 +259,16 @@ class HairBuilder:
             self.strands.append(pts)
     def roots(self, count, field):
         """Area-weighted random points on head triangles where field(p) > 0."""
-        cen = np.array([t.mean(0) for t, _ in self.tris]); ok = field(cen) > 0; p = self.area * ok; p /= p.sum(); idx = rng.choice(len(self.tris), count, p=p); out = []
+        cen = np.array([t.mean(0) for t, _ in self.tris]); ok = np.asarray(field(cen) > 0)
+        for k_ in range(3): ok = ok | np.asarray(field(np.array([t[k_] for t, _ in self.tris], np.float32)) > 0)
+        p = self.area * ok; p /= p.sum(); idx = rng.choice(len(self.tris), count, p=p); out = []
         for i in idx:
             t, nrm = self.tris[i]; a, b = rng.random(2)
             if a + b > 1: a, b = 1 - a, 1 - b
             out.append((t[0] + (t[1] - t[0]) * a + (t[2] - t[0]) * b, nrm))
+        if out:   # the field is tested at each root, not per triangle, so the hairline is a smooth line and not a stair of faces
+            keep = np.asarray(field(np.array([o[0] for o in out], np.float32)) > 0)
+            out = [o for o, k_ in zip(out, keep) if k_]
         return out
     def on_skull(self, p, lift):
         loc, nrm, _, _ = self.bvh.find_nearest(Vector(p)); nrm = np.array(nrm[:], np.float32); return np.array(loc[:], np.float32) + nrm * lift, nrm
