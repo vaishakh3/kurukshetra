@@ -145,7 +145,7 @@ function title() {
     { text: 'Continue', note: has ? 'From the most recent save' : 'No save yet', disabled: !has, run: () => { const st = core.load(''); if (st === 'Ok' || st === 'RecoveredFromBackup') { if (st !== 'Ok') ui.toast('The newest save was damaged; the backup was used.', 5000); start(false); } } },
     { text: 'New game', note: 'Day 1 · Between Two Armies', run: () => start(true) },
     { text: 'Load', run: () => savesMenu('load', title) }, { text: 'Settings and accessibility', run: () => settingsMenu(title) }, { text: 'About this build', run: () => about(title) },
-  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Days 1 and 2 are playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Days 1 and 2 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
+  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Days 1 to 5 are playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Days 1 to 5 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
 }
 function pauseMenu() {
   const b = core.beat(), inD1 = PLAYABLE.includes(b.chapter) && !b.finished;
