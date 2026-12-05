@@ -9,10 +9,10 @@ import kuru_human as K, hero_lib as H, faces, krishna_adorn
 out = sys.argv[sys.argv.index("--") + 1]; tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) lives in faces.py
-base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.030, 0.024, 0.022))
+base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.013, 0.011, 0.012))
 parts["Hair"].name = "Krishna_LongHair"
 hd = H.Head(base, rig)
-src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", iris=(0.05, 0.022, 0.010))
+src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", iris=(0.10, 0.045, 0.018), sclera=(0.86, 0.80, 0.74))
 d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
@@ -26,7 +26,7 @@ hb.group(0.0050, cols=(0, 1, 2), taper=0.8)
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 for root, nrm in hb.roots(900, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
     k = int(hd.polar(root)[0] * 5.0) + (7 if root[0] > hd.c[0] else 0); hb.falling(root, nrm, 0.20 + (k % 3) * 0.02 + rr() * 0.008, curl=0.0055, freq=40, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25)
-H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.55)
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.3)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]
