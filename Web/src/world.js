@@ -29,7 +29,7 @@ const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roug
 
 export const SKIES = {
   dawn: { cl: 0.25, band: 0.3, top: 0x5a88b4, hor: 0xf6c66e, sun: 0xffc088, sunI: 2.6, amb: 0xc8b07a, ambI: 3.4, env: 0.12, fog: 0xdcc08c, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 1.0 },
-  morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
+  morning: { cl: 0.6, band: 0.4, top: 0x4c92cc, hor: 0xf2e2b6, sun: 0xffe0b0, sunI: 3.7, amb: 0xc2bca8, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x9c9680, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xb4583e, sun: 0xff8458, sunI: 2.5, amb: 0x8a6aa0, ambI: 1.3, fog: 0x6c4852, dens: 0.015, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
@@ -95,6 +95,12 @@ export class World {
     for (let i = 0; i < 44000;) { const cx = rnd() * 600 - 320, cz = rnd() * 520 - 180, camp = Math.hypot(cx, cz - 244) < 70, n = camp ? 4 : 14 + Math.floor(rnd() * 44), sp = 1.5 + rnd() * 5, k = 0.7 + rnd() * 0.9;
       for (let j = 0; j < n && i < 44000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
+    // short straw stubble lies in broad drifts over the plain, so the earth between the clumps is not bare
+    { const N = 150000, stub = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xc6b68a }), N); let i = 0;
+      for (let q = 0; q < N * 6 && i < N; q++) { const x = rnd() * 520 - 280, z = rnd() * 440 - 160; if (Math.hypot(x, z - 244) < 75) continue;
+        const dn = Math.sin(x * 0.043 + 1.7) * Math.sin(z * 0.051 + x * 0.013) + 0.5 * Math.sin(x * 0.19 + z * 0.11) * Math.sin(z * 0.23 - x * 0.07); if (dn < 0.05 + rnd() * 0.35) continue;
+        o.position.set(x, ground(x, z) - 0.02, z); o.scale.set(1.1 + rnd() * 1.0, 0.3 + rnd() * 0.4, 1.1 + rnd() * 1.0); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); stub.setMatrixAt(i++, o.matrix); }
+      stub.count = i; stub.receiveShadow = true; stub.instanceMatrix.needsUpdate = true; stub.computeBoundingSphere(); this.scene.add(stub); }
     tuft.receiveShadow = true; tuft.instanceMatrix.needsUpdate = true; tuft.computeBoundingSphere(); this.scene.add(tuft);
     // thorn scrub: low clumps of leaf sprays, kept off the lines the chariot drives and where the ranks stand
     const sprays = []; for (let i = 0; i < 7; i++) { const c = new THREE.PlaneGeometry(1, 0.8); c.translate(0, 0.36, 0); c.rotateX((rnd() - 0.5) * 0.9); c.rotateY(i * 0.9 + rnd()); c.translate((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5); const N = c.attributes.normal; for (let v = 0; v < 4; v++) N.setXYZ(v, 0, 1, 0); sprays.push(c); }

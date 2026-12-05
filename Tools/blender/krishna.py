@@ -43,7 +43,7 @@ rings = []
 for i in range(n):
     t = i / (n - 1); z = zp + 0.10 - t * (zp + 0.10 - 0.14)
     rx = 0.178 + 0.045 * math.sin(min(1.0, t * 3) * math.pi / 2) + 0.012 * t
-    ry = 0.135 + 0.030 * math.sin(min(1.0, t * 3) * math.pi / 2) + 0.012 * t
+    ry = 0.135 + 0.030 * math.sin(min(1.0, t * 3) * math.pi / 2) + 0.012 * t + 0.016 * math.sin(min(1.0, t * 1.6) * math.pi)   # room for the knee as it comes forward
     rings.append((Vector((0, B["pelvis"].head_local.y + 0.012 - 0.01 * t, z)), rx + 0.004 * min(1, i / 2), ry + 0.004 * min(1, i / 2), 0.040 * min(1, i / 2) * (1.0 if i < n - 1 else 0.6), 11))   # deep hanging folds; a shallow ripple read as a plain tube from behind
 K.loft(rig, "Krishna_Dhoti", rings, m_yellow, segments=64, weights=skirt_w)
 import hero_lib as H_
