@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import kuru_human as K, hero_lib as H, faces
 import glob
 import numpy as np
+import numpy as np
 
 out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
@@ -117,8 +118,15 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         hang(K.shell(base, rig, name + "_Cuirass", pre, lambda co: min(co.z - (zp + 0.02 * k), neck(co), sleeve(co)), 0.009, m_upper, thickness=0.004), 14, push=0.002)
         x0, z0, x1, z1 = 0.105 * k, zn - 0.02 * k, -0.150 * k, zp + 0.07 * k; L = math.hypot(x1 - x0, z1 - z0); lx, lz = (x1 - x0) / L, (z1 - z0) / L
         perp = lambda co: (co.x - x0) * lz - (co.z - z0) * lx
-        hang(K.shell(base, rig, name + "_Drape", pre, lambda co: min(0.085 * k - abs(perp(co) - 0.01), co.z - (zp + 0.03 * k), sleeve(co) + 0.02), 0.017, m_wrap, thickness=0.004,
-                     uv=lambda c: (perp(c) * 9.0, ((c.x - x0) * lx + (c.z - z0) * lz) * 2.0 + (0.5 if c.y > ay else 0.0))), 14, push=0.011)
+        # her upper cloth is woven, not flat colour: madder red with a small diamond buti, and a gold border down each edge
+        n_ = 512; yy, xx = np.mgrid[0:n_, 0:n_] / n_; wv = 0.90 + 0.06 * np.sin(xx * n_ * 1.57) * np.sin(yy * n_ * 1.57) + 0.05 * np.random.default_rng(7).random((n_, n_))
+        cl = np.array((0.30, 0.028, 0.026))[None, None] * wv[..., None] * np.ones((n_, n_, 1)); eu = np.abs(xx - 0.5)          # the cloth's two edges meet at u = 0.5
+        buti = (np.abs(((xx * 8) % 1.0) - 0.5) + np.abs(((yy * 8 + np.floor(xx * 8) * 0.5) % 1.0) - 0.5)) < 0.10
+        gold = np.array((0.62, 0.40, 0.10))[None, None] * wv[..., None]; cl = np.where((buti & (eu > 0.15))[..., None], gold, cl)
+        cl = np.where((((eu > 0.045) & (eu < 0.095)) | ((eu > 0.115) & (eu < 0.125)))[..., None], gold, cl)
+        m_drape = H.pbr("Youth_Wrap", H.save_img("Youth_Wrap_D", np.clip(cl, 0, 1) ** (1 / 2.2), f"{tex}/Youth_Wrap_D.png"), H.save_img("Youth_Wrap_N", K.height_to_normal(wv, 2.5), f"{tex}/Youth_Wrap_N.png", "Non-Color"), rough=0.85)
+        hang(K.shell(base, rig, name + "_Drape", pre, lambda co: min(0.085 * k - abs(perp(co) - 0.01), co.z - (zp + 0.03 * k), sleeve(co) + 0.02), 0.017, m_drape, thickness=0.004,
+                     uv=lambda c: ((perp(c) - 0.01) / (0.085 * k) * 0.46, ((c.x - x0) * lx + (c.z - z0) * lz) * 2.0 + (0.5 if c.y > ay else 0.0))), 14, push=0.011)
     elif armour:
         f = lambda co: min(co.z - (zp + 0.02 * k), sx - 0.012 - abs(co.x), (zn - 0.05 * k) - co.z)
         # the armhole is a clean cut round each upper arm, not the ragged boundary of whichever arm faces fell inside the torso's width
