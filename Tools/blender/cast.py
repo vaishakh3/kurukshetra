@@ -201,17 +201,20 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         armhole = lambda co: min(max((0.16 - t(co)) * 0.25, r(co) - 0.078 * k) for t, r in _arm)
         # a round bound neck: the coat was cut straight across at the collarbone and left raw
         _thr = lambda co: (lambda u: u * u * (3 - 2 * u))(min(1.0, max(0.0, (B["neck_01"].head_local.y + 0.03 * k - co.y) / (0.075 * k))))  # 1 on the throat, easing to 0 over the shoulder, so the neckline dips in front without a step
-        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(max(_rn(co) - 0.096 * k, (zn - 0.07 * k) - co.z), (zn + 0.012 * k) - co.z - 0.05 * k * _thr(co))
+        _bk = lambda co: (lambda u: u * u * (3 - 2 * u))(min(1.0, max(0.0, (co.y - B["neck_01"].head_local.y - 0.005 * k) / (0.04 * k))))   # 1 behind the neck: there the coat climbs to a round neckline instead of stopping level, which left a square of bare nape
+        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(max(_rn(co) - 0.096 * k, (zn - 0.07 * k + 0.07 * k * _bk(co)) - co.z), (zn + 0.012 * k + 0.06 * k * _bk(co)) - co.z - 0.05 * k * _thr(co))
+        # the coat and its binding take body faces a little higher than the other garments, so the raised back neckline has faces to stand on
+        torso_n = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.10 * k and abs(co.x) < sx + 0.07 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
         def bound(part, off):
             rad = lambda co: _rn(co) - 0.096 * k
-            K.shell(base, rig, name + "_NeckBind", torso, lambda co: min(rad(co) + 0.004, 0.011 - rad(co), co.z - (zn - 0.07 * k), (zn + 0.012 * k) - co.z - 0.042 * k * _thr(co),   # nothing of it on the throat under the chin
+            K.shell(base, rig, name + "_NeckBind", torso_n, lambda co: min(neck(co) + 0.004, 0.011 - neck(co), co.z - (zn - 0.09 * k),   # nothing of it on the throat under the chin
                      armhole(co), sx + 0.022 - abs(co.x)), off + 0.004, m_wrap, thickness=0.005, subdiv=3)
         # the waist cloth is wound on the body itself: the round sash sat inside the belly at the front, and bare skin showed under the hem of the coat
         # and it sits lower over the seat at the back, where the hips pressed through the valleys of the pleats below a level band
         K.shell(base, rig, name + "_Girdle", torso, lambda co: min(co.z - (zp + 0.015 * k - 0.075 * k * (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, (co.y - py + 0.02 * k) / (0.08 * k))))), (zp + 0.135 * k) - co.z), 0.019, m_wrap, thickness=0.006)
         if armour is True:
             # a quilted coat under real overlapping scales, a leather belt and bracers
-            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp + 0.095 * k), sx + 0.022 - abs(co.x), neck(co), armhole(co)), 0.009, m_upper, thickness=0.004); bound(name, 0.009)
+            K.shell(base, rig, name + "_Quilt", torso_n, lambda co: min(co.z - (zp + 0.095 * k), sx + 0.022 - abs(co.x), neck(co), armhole(co)), 0.009, m_upper, thickness=0.004); bound(name, 0.009)
             sd, sn, sr = H.scale_texture(tex, "Cast_Steel", metal=(0.30, 0.31, 0.33)); m_sc = H.pbr("Cast_Steel_Scale", sd, sn, sr, metal=0.9)
             # a corselet of rounded scales: it starts level under the arms beneath a leather binding and ends at the belt
             H.scale_armour(base, rig, name + "_Cuirass", fsc, m_sc, zp + 0.155 * k, B["upperarm_l"].head_local.z - 0.085 * k, axis_y=B["spine_02"].head_local.y, row=0.022, pitch=0.028, size=(0.046, 0.054), shape="round", band=m_leather)
@@ -220,7 +223,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
                 K.shell(base, rig, name + "_Bracer_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("lowerarm_" + side, 0) > 0.15 and r(co) < 0.08,
                         lambda co, t=t: min(t(co) - 0.45, 0.96 - t(co)), 0.007, m_leather, thickness=0.004)
         else:
-            K.shell(base, rig, name + "_Vest" if name == "Drona" else name + "_Cuirass", torso, (lambda co: min(co.z - (zp + 0.095 * k), sx + 0.022 - abs(co.x), neck(co), armhole(co))), 0.014 if name != "Drona" else 0.009, m_upper, thickness=0.005); bound(name, 0.014 if name != "Drona" else 0.009)
+            K.shell(base, rig, name + "_Vest" if name == "Drona" else name + "_Cuirass", torso_n, (lambda co: min(co.z - (zp + 0.095 * k), sx + 0.022 - abs(co.x), neck(co), armhole(co))), 0.014 if name != "Drona" else 0.009, m_upper, thickness=0.005); bound(name, 0.014 if name != "Drona" else 0.009)
             if name == "Drona":   # the teacher's coat of broad bronze plates over his cloth, and leather bracers: not Bhishma's fine steel scales
                 sd, sn, sr = H.scale_texture(tex, "Cast_Scale", metal=(0.62, 0.62, 0.62)); m_sc = H.pbr("Cast_Metal_Scale", sd, sn, sr, metal=0.9)
                 H.scale_armour(base, rig, name + "_Cuirass", fsc, m_sc, zp + 0.16 * k, B["upperarm_l"].head_local.z - 0.085 * k, axis_y=B["spine_02"].head_local.y, row=0.031, pitch=0.040, size=(0.064, 0.074), shape="round", band=m_leather)
