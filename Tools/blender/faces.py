@@ -15,18 +15,28 @@ ARJUNA = dict(
 # Krishna follows the painted and screen tradition: shyama, the slate blue of a rain cloud rather than a flat bright blue; a young, full oval face;
 # long lotus-petal eyes under lowered lids; soft arched brows; and the held half smile.
 KRISHNA = dict(
-    macro=dict(gender=1.0, age=0.36, muscle=0.60, weight=0.40, height=0.58, proportions=0.95, race={"asian": 0.2, "caucasian": 0.8, "african": 0.0}),
-    targets={"head-oval": 0.9, "head-scale-horiz-decr": 0.5, "head-fat-decr": 0.0, "chin-jaw-drop-incr": 0.25, "chin-width-decr": 0.4, "chin-prominent-incr": 0.1, "chin-bones-incr": 0.15,
-             "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-incr": 0.3, "r-cheek-volume-incr": 0.3,
-             "nose-scale-vert-incr": 0.3, "nose-greek-incr": 0.3, "nose-scale-horiz-decr": 0.45, "nose-nostrils-width-decr": 0.4, "nose-point-width-decr": 0.15, "nose-volume-decr": 0.3, "nose-flaring-decr": 0.3,
-             "l-eye-scale-incr": 0.8, "r-eye-scale-incr": 0.8, "l-eye-corner2-up": 0.5, "r-eye-corner2-up": 0.5, "l-eye-height2-incr": 0.15, "r-eye-height2-incr": 0.15, "l-eye-height1-incr": 0.3, "r-eye-height1-incr": 0.3, "l-eye-height3-incr": 0.2, "r-eye-height3-incr": 0.2,
-             "l-eye-corner1-down": 0.3, "r-eye-corner1-down": 0.3, "l-eye-trans-out": 0.1, "r-eye-trans-out": 0.1, "l-eye-bag-decr": 0.5, "r-eye-bag-decr": 0.5,
-             "eyebrows-trans-up": 0.5, "eyebrows-angle-up": 0.25, "head-age-decr": 0.35,
-             "mouth-angles-up": 0.5, "mouth-cupidsbow-incr": 0.5, "mouth-upperlip-volume-incr": 0.15, "mouth-lowerlip-volume-incr": 0.3, "mouth-scale-horiz-decr": 0.2,
-             "fu:mouthSmileLeft": 0.3, "fu:mouthSmileRight": 0.3, "fu:mouthDimpleLeft": 0.15, "fu:mouthDimpleRight": 0.15,
-             "fu:eyeBlinkLeft": 0.2, "fu:eyeBlinkRight": 0.2},
-    skin="young_asian_male", tone=(0.052, 0.100, 0.205), stubble=0.0, lip_tint=(2.6, 0.80, 0.85), chroma=0.30,
-    marks=dict(brow=1.0, kohl=1.0, kohl_width=0.0062, kohl_wing=0.010, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0105, brow_thick=0.0060, tilak_size=1.0))
+    macro=dict(gender=1.0, age=0.37, muscle=0.55, weight=0.42, height=0.58, proportions=0.95, race={"asian": 0.2, "caucasian": 0.8, "african": 0.0}),
+    targets={"head-oval": 0.8, "head-scale-horiz-decr": 0.25, "chin-width-decr": 0.25, "chin-bones-decr": 0.1,
+             "l-cheek-bones-incr": 0.2, "r-cheek-bones-incr": 0.2, "l-cheek-volume-incr": 0.2, "r-cheek-volume-incr": 0.2,
+             "nose-scale-vert-incr": 0.2, "nose-greek-incr": 0.25, "nose-scale-horiz-decr": 0.45, "nose-nostrils-width-decr": 0.4, "nose-point-width-decr": 0.2, "nose-volume-decr": 0.35, "nose-flaring-decr": 0.3,
+             "l-eye-scale-incr": 1.0, "r-eye-scale-incr": 1.0, "l-eye-corner2-up": 0.4, "r-eye-corner2-up": 0.4, "l-eye-height2-incr": 0.25, "r-eye-height2-incr": 0.25, "l-eye-height1-incr": 0.3, "r-eye-height1-incr": 0.3, "l-eye-height3-incr": 0.3, "r-eye-height3-incr": 0.3,
+             "l-eye-bag-decr": 0.8, "r-eye-bag-decr": 0.8,
+             "eyebrows-trans-up": 0.1, "eyebrows-angle-up": 0.1, "head-age-decr": 0.35,
+             "mouth-angles-up": 0.5, "mouth-cupidsbow-incr": 0.5, "mouth-upperlip-volume-incr": 0.12, "mouth-lowerlip-volume-incr": 0.22, "mouth-scale-horiz-decr": 0.12,
+             "fu:mouthSmileLeft": 0.42, "fu:mouthSmileRight": 0.42,
+             "fu:eyeBlinkLeft": 0.09, "fu:eyeBlinkRight": 0.09},
+    skin="young_asian_male", tone=(0.085, 0.165, 0.34), stubble=0.0, lip_tint=(2.9, 1.0, 1.05), chroma=0.22,
+    marks=dict(brow=0.9, kohl=0.55, kohl_width=0.0030, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0085, brow_thick=0.0048, tilak_size=1.0))
+KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(0.90, 0.85, 0.80)); KRISHNA["brow_hair"] = 0.0
+# the sculpt over the generated head, as (centre, radius, move) strokes placed from the nose tip (nz, ny), chin (cz) and mouth (mz)
+KRISHNA["sculpt"] = lambda nz, ny, cz, mz: [
+    ((0.058, ny + 0.062, mz - 0.012), 0.052, (-0.0040, 0.0, 0.0010)),    # jaw angles drawn in a little: a soft oval, not a square
+    ((0.044, ny + 0.034, mz + 0.012), 0.032, (0.0010, -0.0016, 0.0006)), # cheeks full and young
+    ((0.0, ny + 0.022, cz + 0.010), 0.030, (0.0, -0.0016, 0.0012)),      # chin small and rounded
+    ((0.0, ny + 0.004, nz), 0.022, ("pinch", 0.26)),                     # nose tip and wings finer
+    ((0.0, ny + 0.012, nz + 0.030), 0.024, (0.0, -0.0014, 0.0)),         # bridge straight
+    ((0.0, ny + 0.018, mz + 0.006), 0.014, (0.0, -0.0012, 0.0010)),      # upper lip's bow lifted
+]
 # Cast templates (cast.py). Several named people share a template; these give each template its own face.
 CAST = dict(
     Man=dict(targets={"head-oval": 0.3, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "nose-scale-vert-incr": 0.25, "nose-nostrils-width-incr": 0.25, "nose-greek-incr": 0.2,

@@ -14,18 +14,9 @@ parts["Hair"].name = "Krishna_LongHair"; H.trim_lower_lashes(base, parts["Eyelas
 hd = H.Head(base, rig)
 # the sculpt over the generated head: an oval face that tapers to a soft, defined chin; a slender straight nose with a fine tip; high cheekbones over lean lower cheeks; a full cupid's bow
 nz, ny, cz = float(hd.nose_z), float(hd.nose_y), float(hd.chin_z); mz = nz - 0.030
-H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, [
-    ((0.058, ny + 0.062, mz - 0.012), 0.052, (-0.0075, 0.0, 0.0015)),    # jaw angles drawn in
-    ((0.040, ny + 0.038, mz - 0.004), 0.034, (-0.0030, 0.0022, 0.0)),    # lower cheeks leaner
-    ((0.050, ny + 0.040, nz + 0.012), 0.030, (0.0012, -0.0022, 0.0012)), # cheekbones higher and forward
-    ((0.0, ny + 0.022, cz + 0.010), 0.032, (0.0, -0.0030, -0.0035)),     # chin a little longer and forward
-    ((0.0, ny + 0.004, nz), 0.022, ("pinch", 0.30)),                     # nose tip and wings finer
-    ((0.0, ny + 0.012, nz + 0.030), 0.024, (0.0, -0.0018, 0.0)),         # bridge straighter and higher
-    ((0.0, ny + 0.018, mz + 0.006), 0.014, (0.0, -0.0012, 0.0010)),      # upper lip's bow lifted
-    ((0.030, ny + 0.030, nz + 0.034), 0.016, (0.0010, 0.0, 0.0010)),     # outer eye corners up and out (lotus-petal eye)
-])
+H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, F["sculpt"](nz, ny, cz, mz))
 hd = H.Head(base, rig)
-src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", iris=(0.10, 0.045, 0.018), sclera=(0.86, 0.80, 0.74))
+src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", **F["eyes"])
 d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
@@ -56,7 +47,7 @@ for k, ss in locks.items():
             t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
             a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8   # the strands keep their places in the lock: twisted on itself it read as a rope
             pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
-H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.9, brow_arch=F["marks"]["brow_arch"], brow_fine=True)
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=F["brow_hair"], brow_arch=F["marks"]["brow_arch"], brow_fine=True)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]
