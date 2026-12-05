@@ -25,7 +25,7 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0075, cols=(0, 1, 2), taper=0.85)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
+hb.group(0.0075, cols=(0, 1, 2), taper=0.6)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
 # slender locks down each side (five a side: gathered into one, the side hair hung as a single black blade over the cheek); strands in a lock share one wave so it reads as a single curl
 locks = {}
 for root, nrm in hb.roots(6000, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.2) & (hd.polar(p)[0] < 1.72) & (hd.polar(p)[1] < 0.55)):
@@ -36,7 +36,7 @@ for ss in locks.values():
     mid = [np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)]
     for st in ss:
         for i, (pt, _) in enumerate(st):
-            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.84 * t ** 2.0)
+            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.62 * t ** 1.6)
 # then the gathered lock winds as it falls: a soft open curl that widens toward its end, each lock with its own hand and start
 for k, ss in locks.items():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
@@ -72,7 +72,7 @@ ez_ = float(hd.nose_z) + 0.030; ey_ = float(hd.c[1]) + 0.022; rx_ = float(hd.rx)
 # the side wings of the long hair, forward of the ear and below the eye, are cut away: pressed flat they ended in hard black shards over the cheek and hid the ear and its ring
 import bmesh as _bm
 _b = _bm.new(); _b.from_mesh(lh.data); _mw = lh.matrix_world
-_cut = [f_ for f_ in _b.faces if any((lambda c: c.y < ey_ + 0.012 and c.z < ez_ + 0.012 and c.z > zn_ - 0.06)(_mw @ v_.co) for v_ in f_.verts)]
+_cut = [f_ for f_ in _b.faces if any((lambda c: c.y < ey_ + 0.012 and c.z < ez_ + 0.012 + 0.03 * min(1.0, max(0.0, (ey_ - c.y) / 0.03)) and c.z > zn_ - 0.06)(_mw @ v_.co) for v_ in f_.verts)]
 print("KRISHNA side-hair faces cut", len(_cut), "of", len(_b.faces)); _bm.ops.delete(_b, geom=_cut, context="FACES"); _b.to_mesh(lh.data); _b.free()
 for v in lh.data.vertices:
     q = lh.matrix_world @ v.co; f_ = min(1.0, max(0.0, (ez_ - q.z) / 0.07)); f_ = f_ * f_ * (3 - 2 * f_)

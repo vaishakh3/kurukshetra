@@ -61,7 +61,7 @@ export class World {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 16), this.skyMat); this.dome.renderOrder = -10; scene.add(this.dome);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.sun.castShadow = true; const sh = this.sun.shadow; sh.mapSize.set(settings.quality === 'high' ? 4096 : 2048, settings.quality === 'high' ? 4096 : 2048);
     sh.camera.left = sh.camera.bottom = -34; sh.camera.right = sh.camera.top = 34; sh.camera.near = 1; sh.camera.far = 260; sh.bias = -0.0004; sh.normalBias = 0.04;
-    scene.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a6f50, 1); scene.add(this.hemi);
+    scene.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight(0xffffff, 0xa38866, 1); scene.add(this.hemi);
     scene.fog = new THREE.FogExp2(0xffffff, 0.005);
     this.buildGround(); this.buildCamp(); this.buildField(); this.buildLeft(); this.mergeStatic(); this.buildDust(); this.applySky(this.sky);
   }
@@ -334,7 +334,7 @@ export class World {
   setSky(name, sec = 4) { this.skyName = name; this.litter(); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
     this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0; this.skyMat.uniforms.band.value = s.band ?? 0.55;
-    this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
+    this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.52; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
   }
   updateEnv() {
     if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.renderer); this.envScene = new THREE.Scene(); this.envScene.add(new THREE.Mesh(this.dome.geometry, this.skyMat)); }
