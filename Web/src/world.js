@@ -256,8 +256,12 @@ export class World {
     for (let i = 0; i < 6; i++) { const sk = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), M(0x3a2a20, 0.6)); sk.scale.set(1.3, 0.35, 0.8); this.place(sk, P.cart[0] + rnd() * 3 - 1.5, P.cart[1] + rnd() * 3 - 2.4, rnd() * 3, 0.08); }
     const wet = new THREE.Mesh(new THREE.CircleGeometry(2.6, 20), new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 0.25, transparent: true, opacity: 0.75 })); wet.rotation.x = -Math.PI / 2; this.place(wet, P.cart[0] + 0.5, P.cart[1] - 1.2, 0, 0.03);
     // debris of the broken company: dropped shields, spears, a fallen standard
-    const sh = M(0x8a8f98, 0.5, 0.6), wd = M(0x3a2412);
-    for (let i = 0; i < 40; i++) { const x = -112 - rnd() * 70, z = 40 + rnd() * 70; if (rnd() < 0.5) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.05, 8), sh); this.place(s, x, z, 0, 0.04); s.rotation.x = rnd() * 0.3; } else { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.8, 4), wd); this.place(s, x, z, rnd() * 6, 0.04); s.rotation.z = Math.PI / 2 - rnd() * 0.2; } }
+    const wd = M(0x3a2412), hide = M(0x5a3a22, 0.8), brz = M(0x8a5f22, 0.45, 1), irn = M(0x6e6c68, 0.45, 1);
+    // a dropped shield is a shallow dome of hide with a bronze rim and boss, not a grey disc
+    const L = pts => new THREE.LatheGeometry(pts.map(v => new THREE.Vector2(v[0], v[1])), 20);
+    const domeG = L([[0.34, 0], [0.33, 0.02], [0.26, 0.055], [0.14, 0.085], [0.07, 0.095]]), rimG = new THREE.TorusGeometry(0.34, 0.014, 6, 24).rotateX(Math.PI / 2), bossG = L([[0.085, 0.09], [0.075, 0.105], [0.045, 0.135], [0, 0.145]]);
+    const headG = L([[0.012, 0], [0.03, 0.08], [0.02, 0.2], [0, 0.3]]).scale(1, 1, 0.3);
+    for (let i = 0; i < 40; i++) { const x = -112 - rnd() * 70, z = 40 + rnd() * 70; if (rnd() < 0.5) { const s = new THREE.Group(); s.add(new THREE.Mesh(domeG, hide), new THREE.Mesh(rimG, brz), new THREE.Mesh(bossG, brz)); s.children.forEach(c => { c.castShadow = true; }); this.place(s, x, z, rnd() * 6, 0.02); s.rotation.x = (rnd() - 0.5) * 0.3; } else { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.8, 4), wd); const hd = new THREE.Mesh(headG, irn); hd.position.y = 1.4; s.add(hd); this.place(s, x, z, rnd() * 6, 0.04); s.rotation.z = Math.PI / 2 - rnd() * 0.2; } }
     const fallen = standard('horse', '#b08a3a', '#3a2412', 5, 2); this.place(fallen, -142, 66, 1); fallen.rotation.z = 1.35; this.flags.push(fallen);
     const loose = [];
     for (let i = 0; i < 46; i++) { const x = -110 - rnd() * 44, z = 60 + rnd() * 52; loose.push([x, z, rnd() * 6]); } this.ranks(loose, 0xb08a3a, 0x8a7a4a);

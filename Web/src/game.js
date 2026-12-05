@@ -73,7 +73,7 @@ export class Game {
       const pm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), bronze); pm.position.y = -0.69; pm.scale.y = 0.8; mesh.add(pm);
     }
     if (kind === 'spear') {   // a leaf blade on a bronze socket, a bound grip, and a butt spike
-      const iron = new THREE.MeshStandardMaterial({ color: 0x8c8a86, roughness: 0.42, metalness: 1, envMapIntensity: 1.3 }), bronze = new THREE.MeshStandardMaterial({ color: 0xa87a34, roughness: 0.4, metalness: 1 });
+      const iron = new THREE.MeshStandardMaterial({ color: 0x5e5c5a, roughness: 0.5, metalness: 1, envMapIntensity: 0.6 }), bronze = new THREE.MeshStandardMaterial({ color: 0xa87a34, roughness: 0.4, metalness: 1 });
       const bl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.016, 0], [0.02, 0.05], [0.05, 0.14], [0.04, 0.26], [0.012, 0.4], [0, 0.44]].map(v => new THREE.Vector2(v[0], v[1])), 16), iron); bl.scale.z = 0.22; bl.position.y = 1.2; bl.castShadow = true; mesh.add(bl);
       const so = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 0.12, 12), bronze); so.position.y = 1.17; mesh.add(so);
       const bt = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.14, 10), bronze); bt.rotation.x = Math.PI; bt.position.y = -1.27; mesh.add(bt);

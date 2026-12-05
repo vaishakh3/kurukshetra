@@ -110,14 +110,19 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
     N, ring, C, A, at = kirita(rig, hb, hd, tex, "Krishna", gold, ruby, emerald)
     # the peacock eye, set in the crown above the left temple
     def plume(bm):
-        i = int(N * 0.10); b0 = Vector(at(i, 1.0, 0.060)); o2 = ring[i] - C; o2 /= np.linalg.norm(o2); up = Vector(A * 1.0 + o2 * 0.42 + np.array([0.12, 0, 0])).normalized() * 0.21; rt = Vector(np.cross(A, o2)).normalized() * 0.050
-        gv = []; uv = bm.loops.layers.uv.new("UVMap")
-        for si in range(7):   # a slight forward curl, so it is not a flat board
-            s = si / 6; bend = Vector(o2) * (0.022 * s * s); gv.append((bm.verts.new(b0 - rt + up * s + bend), bm.verts.new(b0 + up * s + bend * 1.25), bm.verts.new(b0 + rt + up * s + bend)))
-        for si in range(6):
-            for ui in range(2):
-                f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
-                for l, c2 in zip(f.loops, ((ui / 2, si / 6), ((ui + 1) / 2, si / 6), ((ui + 1) / 2, (si + 1) / 6), (ui / 2, (si + 1) / 6))): l[uv].uv = c2
+        # three eyes fanned from one socket, each turned a different way, so the plume reads from the front, the side and behind
+        i = int(N * 0.10); b0 = Vector(at(i, 1.0, 0.060)); o2 = ring[i] - C; o2 /= np.linalg.norm(o2); o2v = Vector(o2); Av = Vector(A); t0 = Vector(np.cross(A, o2)).normalized()
+        uv = bm.loops.layers.uv.new("UVMap")
+        for yaw, lean, ln in ((0.0, 0.0, 0.23), (1.05, 0.30, 0.19), (-1.05, -0.26, 0.185)):
+            rt = (t0 * math.cos(yaw) + o2v * math.sin(yaw)) * 0.050; fw = (o2v * math.cos(yaw) - t0 * math.sin(yaw))
+            up = (Av + o2v * 0.42 + Vector((0.12, 0, 0)) + t0 * lean).normalized() * ln
+            gv = []
+            for si in range(7):   # a slight forward curl, so it is not a flat board
+                q = si / 6; bend = fw * (0.024 * q * q); gv.append((bm.verts.new(b0 - rt + up * q + bend), bm.verts.new(b0 + up * q + bend * 1.25), bm.verts.new(b0 + rt + up * q + bend)))
+            for si in range(6):
+                for ui in range(2):
+                    f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
+                    for l, c2 in zip(f.loops, ((ui / 2, si / 6), ((ui + 1) / 2, si / 6), ((ui + 1) / 2, (si + 1) / 6), (ui / 2, (si + 1) / 6))): l[uv].uv = c2
     K.prop(rig, "head", "Krishna_PeacockFeather", plume, feather)
     # ---- makara kundala: a ring through each lobe carrying a curled drop with a stone and a pearl
     co = hd.co; hv = co[hd.w > 0.5]; pearl = H.pbr("Krishna_Pearl", color=(0.86, 0.80, 0.70), rough=0.22)
