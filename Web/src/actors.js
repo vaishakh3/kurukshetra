@@ -333,7 +333,8 @@ export function pennant(emblem, cloth = '#8a1f14', ink = '#e8c468', w = 2.6, h =
 export function standard(emblem, cloth = '#8a1f14', ink = '#e8c468', height = 6.5, size = 2.2) {
   const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.05, height, 8), new THREE.MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.75 })); pole.position.y = height / 2; pole.castShadow = true; g.add(pole);
   const flag = pennant(emblem, cloth, ink, size * 1.45, size * 0.8); flag.position.y = height - size * 0.45; g.add(flag);
-  const top = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0xb8892f, metalness: 0.9, roughness: 0.35 })); top.position.y = height + 0.2; g.add(top);
+  // a turned bronze finial: collar, bulb and a short leaf point
+  const top = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 0], [0.062, 0.02], [0.05, 0.05], [0.04, 0.07], [0.075, 0.13], [0.07, 0.17], [0.034, 0.22], [0.04, 0.25], [0.022, 0.33], [0, 0.42]].map(v => new THREE.Vector2(v[0], v[1])), 16), new THREE.MeshStandardMaterial({ color: 0x8a5f22, metalness: 1, roughness: 0.48, envMapIntensity: 0.55 })); top.position.y = height; top.castShadow = true; g.add(top);
   g.userData.wave = flag.userData.wave;
   return g;
 }
