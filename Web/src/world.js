@@ -30,7 +30,7 @@ const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roug
 export const SKIES = {
   dawn: { cl: 0.75, top: 0x4f6aa6, hor: 0xf4ae8c, sun: 0xffbe8c, sunI: 3.0, amb: 0xa9a0c4, ambI: 1.25, fog: 0xe0a892, dens: 0.0040, dir: [0.75, 0.22, 0.45], exp: 1.0 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
-  battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xd6d3c4, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xcfc4ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.92 },
+  battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.85, top: 0x403f7c, hor: 0xf0965c, sun: 0xff9a58, sunI: 3.1, amb: 0xa08aa8, ambI: 1.25, fog: 0xc8825e, dens: 0.0040, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xd8522c, sun: 0xff6a3a, sunI: 3.2, amb: 0x8a6aa0, ambI: 1.3, fog: 0x8a4a48, dens: 0.019, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { core, t, lines, Intent } from './core.js';
 import { Human, Chariot, Elephant, asset, POSES } from './actors.js';
 import { World, ground, P } from './world.js';
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler();
 const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphere();
 
 export const CANCEL = Symbol('cancel');
@@ -236,7 +237,8 @@ export class Game {
     const seen = (p, r, far = 170) => { _sp.center.copy(p); _sp.center.y += 1; _sp.radius = r; return p.distanceToSquared(cam.position) < far * far && _fr.intersectsSphere(_sp); };
     for (const h of Object.values(this.cast)) h.model.visible = seen(h.pos, 5); for (const h of this.ambient) h.model.visible = seen(h.pos, 5);
     c.ghostStaff(cam.position); for (const k of [c, ...Object.values(this.world.kuruCars || {})]) { const v = seen(k.pos, 12, 240); k.model.visible = v; for (const hs of k.horses) hs.model.visible = v; }
-    pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position); for (const h of this.ambient) h.update(dt, cam.position);
+    pl.update(dt); for (const h of Object.values(this.cast)) if (h !== pl) h.update(dt, cam.position);
+    { const sp = pl.spearProp; if (sp?.userData.upright && sp.visible) { pl.group.updateMatrixWorld(true); sp.parent.getWorldQuaternion(_q).invert(); sp.quaternion.copy(_q).multiply(_q2.setFromEuler(_e.set(0.05, 0, -0.04))); } }   // a carried spear stands upright in the hand, out of the conversation frame for (const h of this.ambient) h.update(dt, cam.position);
     for (const e of this.elephants || []) { e.model.visible = seen(e.pos, 9, 240); e.update(dt, cam.position); const r = e.rider; if (r && !r.thrown) { e.group.updateMatrixWorld(true); _a.set(0, 3.16, -0.15).applyMatrix4(e.model.matrixWorld); r.pos.copy(_a); r.yaw = e.group.rotation.y; if (e.fallK > 0.55) { r.thrown = true; r.setPose('lie'); r.pitch = -Math.PI / 2; r.dy = 0.2; r.pos.set(_a.x + e.side * Math.cos(e.group.rotation.y) * 1.2, ground(_a.x, _a.z), _a.z); r.ground = null; } } }
     // reins from Krishna's hands to the bits
     const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; kh[i < 2 ? 'middle_01_l' : 'middle_01_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); _b.y += 0.1;
