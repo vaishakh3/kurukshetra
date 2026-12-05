@@ -41,6 +41,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         if sleek and armour is True:   # under a helm only the fall behind the neck shows, below the neck guard
             hz_ = rig.data.bones["head"].head_local.z; mw_ = parts["Hair"].matrix_world; bm_ = bmesh.new(); bm_.from_mesh(parts["Hair"].data)
             bmesh.ops.delete(bm_, geom=[v for v in bm_.verts if (mw_ @ v.co).z > hz_ + 0.04 or (mw_ @ v.co).y < 0.0], context="VERTS")
+            for v in bm_.verts: v.co.x *= 0.76        # drawn in behind the neck guard, not spread wider than the helm
             bm_.to_mesh(parts["Hair"].data); bm_.free()
         elif not sleek: bpy.data.objects.remove(parts["Hair"])
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
@@ -49,7 +50,10 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         for root, nrm in hbd.roots(0 if name == "Ghatotkacha" or (sleek and armour is True) else (3000 if sleek else 1300), (lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.45)) if armour is True else hd.scalp): hbd.swept(root, nrm, goal)
         hbd.group(0.0035, cols=(0, 1, 2), taper=0.8)
         ln = 0.16 if hair.startswith("long") else 0.035
-        if (sleek and armour is not True) or name == "Ghatotkacha": pass
+        if sleek and armour is True:   # loose locks over the fall behind the neck, so it ends in hair and not in a cut sheet
+            hbd.group(0.0065, cols=(0, 1, 2), taper=0.7)
+            for root, nrm in hbd.roots(700, lambda p: (hd.scalp(p) > 0) * (p[:, 1] > hd.c[1] + hd.ry * 0.5) * (p[:, 2] < hd.c[2] - hd.rz * 0.05)): hbd.falling(root, nrm, 0.36 * (0.75 + rr() * 0.4), curl=0.004, out=0.004, back=0.010)
+        elif (sleek and armour is not True) or name == "Ghatotkacha": pass
         elif ln > 0.1 and not sleek:
             hbd.group(0.0075, cols=(0, 1, 2), taper=0.6)
             for root, nrm in hbd.roots(1100, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)

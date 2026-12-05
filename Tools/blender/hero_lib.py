@@ -89,6 +89,10 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
         mc = (hd.co[load_target_verts("mouthSmileLeft", 6)].mean(0) + hd.co[load_target_verts("mouthSmileRight", 6)].mean(0)) / 2
         lips = lips * np.clip(blur(raster_vertex_mask(me, np.clip(1.6 - np.linalg.norm(hd.co - mc, axis=1) / 0.03, 0, 1) * (hd.w > 0.3), n), 3), 0, 1)
     except OSError: pass
+    # off the face, the photograph's flushed nails, knuckles and palms are pulled back to the skin's own hue (they graded to painted red)
+    body = 1 - np.clip(blur(raster_vertex_mask(me, (hd.w > 0.3).astype(np.float32), n), 4), 0, 1)
+    fl = np.clip((blur(red, 1) - 1.06) * 6, 0, 1) * body * 0.85
+    lin = lin * (1 - fl[..., None]) + lin.mean(2, keepdims=True) * np.array(target, np.float32) / np.mean(target) * fl[..., None]
     if chroma < 1: lin = lin.mean(2, keepdims=True) * np.array(target, np.float32) / np.mean(target) * (1 - chroma) + lin * chroma   # keep the pores, drop the photograph's flush
     co = hd.co; z = co[:, 2]; x = np.abs(co[:, 0]); y = co[:, 1]
     # beard zone: below the nose, forward of the ear, excluding the neck far below the jaw
