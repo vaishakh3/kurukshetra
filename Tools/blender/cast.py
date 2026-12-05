@@ -157,9 +157,10 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         armhole = lambda co: min(max((0.16 - t(co)) * 0.25, r(co) - 0.078 * k) for t, r in _arm)
         if armour is True:
             # a quilted coat under real overlapping scales, a leather belt and bracers
-            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp - 0.03 * k), sx + 0.022 - abs(co.x), (zn - 0.035 * k) - co.z, armhole(co)), 0.009, m_upper, thickness=0.004)
-            sd, sn, sr = H.scale_texture(tex, "Cast_Scale", metal=(0.62, 0.62, 0.62)); m_sc = H.pbr("Cast_Metal_Scale", sd, sn, sr, metal=0.9)
-            H.scale_armour(base, rig, name + "_Cuirass", f, m_sc, zp - 0.02, zn - 0.03, axis_y=B["spine_02"].head_local.y, row=0.030, pitch=0.036, size=(0.050, 0.070))
+            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp + 0.03 * k), sx + 0.022 - abs(co.x), (zn - 0.035 * k) - co.z, armhole(co)), 0.009, m_upper, thickness=0.004)
+            sd, sn, sr = H.scale_texture(tex, "Cast_Steel", metal=(0.30, 0.31, 0.33)); m_sc = H.pbr("Cast_Steel_Scale", sd, sn, sr, metal=0.9)
+            # a corselet of rounded scales: it starts level under the arms beneath a leather binding and ends at the belt
+            H.scale_armour(base, rig, name + "_Cuirass", f, m_sc, zp + 0.11 * k, B["upperarm_l"].head_local.z - 0.085 * k, axis_y=B["spine_02"].head_local.y, row=0.022, pitch=0.028, size=(0.046, 0.054), shape="round", band=m_leather)
             for side in "lr":
                 t, r = K.along(B["lowerarm_" + side])
                 K.shell(base, rig, name + "_Bracer_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("lowerarm_" + side, 0) > 0.15 and r(co) < 0.08,
