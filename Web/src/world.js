@@ -101,6 +101,18 @@ export class World {
     for (let i = 0; i < 900;) { const x = rnd() * 640 - 340, z = rnd() * 560 - 200; if (Math.abs(x) < 14 || Math.hypot(x, z - 244) < 62 || (z > 100 && z < 140 && x > -170 && x < 170) || (z < -96 && z > -140) || (x < -100 && x > -215 && z > 0 && z < 125)) continue;
       const k = 0.7 + rnd() * 1.5; o.position.set(x, ground(x, z) - 0.03, z); o.rotation.set(0, rnd() * 6, 0); o.scale.set(k * (0.8 + rnd() * 0.6), k * (0.7 + rnd() * 0.5), k * (0.8 + rnd() * 0.6)); o.updateMatrix(); bush.setMatrixAt(i++, o.matrix); }
     bush.castShadow = true; bush.receiveShadow = true; bush.computeBoundingSphere(); this.scene.add(bush);
+    // small things underfoot: gravel everywhere, and spent arrows standing in the ground between the lines once the fighting has begun
+    let sd = 90210; const r2 = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const grit = new THREE.InstancedMesh(stoneGeo, M(0x7a6a56, 1), 16000);
+    for (let i = 0; i < 16000;) { const cx = r2() * 600 - 320, cz = r2() * 520 - 180, n = 6 + Math.floor(r2() * 30), sp = 0.6 + r2() * 3; for (let j = 0; j < n && i < 16000; j++, i++) { const a2 = r2() * 6.283, rr = Math.sqrt(r2()) * sp, x = cx + Math.cos(a2) * rr, z = cz + Math.sin(a2) * rr, k = 0.08 + r2() * r2() * 0.3; o.position.set(x, ground(x, z) - 0.01, z); o.scale.set(k * (0.7 + r2()), k * 0.5, k * (0.7 + r2())); o.rotation.set(0, r2() * 6, 0); o.updateMatrix(); grit.setMatrixAt(i, o.matrix); } }
+    grit.receiveShadow = true; grit.computeBoundingSphere(); this.scene.add(grit);
+    const shaft = new THREE.CylinderGeometry(0.009, 0.009, 0.7, 5); shaft.translate(0, 0.35, 0); const fl = [0, 1, 2].map(i => { const f = new THREE.PlaneGeometry(0.024, 0.11); f.translate(0.016, 0.63, 0); f.rotateY(i * 2.094); return f; });
+    const tintG = (g2, c) => { const n = g2.attributes.position.count, a3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) a3.set(c, i * 3); g2.setAttribute('color', new THREE.BufferAttribute(a3, 3)); return g2; };
+    const arrowG = mergeGeometries([tintG(shaft, [0.30, 0.21, 0.12]), ...fl.map(f => tintG(f, [0.20, 0.18, 0.16]))]);
+    const spent = this.spent = new THREE.InstancedMesh(arrowG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), 5200);
+    for (let i = 0; i < 5200;) { const cx = r2() * 520 - 280, cz = r2() * 170 - 80, n = 5 + Math.floor(r2() * 40), sp = 2 + r2() * 9, dir = r2() < 0.5 ? 0 : Math.PI;   // a volley falls together, all leaning back the way it came
+      for (let j = 0; j < n && i < 5200; j++, i++) { const a2 = r2() * 6.283, rr = Math.sqrt(r2()) * sp, x = cx + Math.cos(a2) * rr, z = cz + Math.sin(a2) * rr; o.position.set(x, ground(x, z) - 0.06, z); o.scale.setScalar(0.9 + r2() * 0.3); o.rotation.set(0.35 + r2() * 0.5, dir + (r2() - 0.5) * 0.5, 0, 'YXZ'); o.updateMatrix(); spent.setMatrixAt(i, o.matrix); } }
+    o.rotation.order = 'XYZ'; spent.castShadow = true; spent.computeBoundingSphere(); spent.visible = false; this.scene.add(spent);
   }
   // Fold every static prop (tents, carts, trees, stakes) into a few meshes per 90 m cell and material.
   // The scene had ~1,100 small static meshes; drawn three times a frame (colour, shadow, AO) they kept the CPU, not the GPU, busy.
@@ -276,7 +288,7 @@ export class World {
     this.plumes = []; const pm = new THREE.SpriteMaterial({ map: this.dustMat.map, color: 0xd8b888, transparent: true, opacity: 0.0, depthWrite: false, fog: true });
     for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(pm.clone()); { const w = 22 + rnd() * 26; s.scale.set(w, w * 0.34, 1); }; s.userData = { a: rnd() * 6.283, r: 34 + rnd() * 90, h: 0.8 + rnd() * 2.6, v: 0.02 + rnd() * 0.05 }; this.scene.add(s); this.plumes.push(s); }
   }
-  setSky(name, sec = 4) { this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
+  setSky(name, sec = 4) { if (this.spent) this.spent.visible = !['dawn', 'morning', 'memory', 'vast'].includes(name); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
     this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0;
     this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
