@@ -97,10 +97,12 @@ export class Game {
   populateCamp() {
     if (this.ambient.length) return; const spots = [[-6, 277.5, 'sit'], [-7.4, 275.4, 'sit'], [12, 271.6, 'work'], [20, 241.4, 'sit'], [-18, 248.5, 'work'], [15, 251.6, 'work'], [-8, 215.5, 'sit'], [24.5, 213.2, 'stand'], [5, 204, 'stand'], [14, 201.5, 'work'],
       // knots of men round the evening fires, so the lanes between the tents are not empty
-      [21.6, 242.6, 'sit'], [19, 243, 'sit'], [-9.5, 216.6, 'sit'], [-6.8, 217, 'stand'], [36, 250, 'sit'], [37.6, 251.4, 'sit'], [35.2, 252.2, 'stand'], [44, 228, 'work'], [46, 229.5, 'stand'], [-24, 262, 'sit'], [-25.6, 263.4, 'sit'], [30, 270, 'stand'], [31.3, 270.8, 'stand']];
+      [21.6, 242.6, 'sit'], [19, 243, 'sit'], [-9.5, 216.6, 'sit'], [-6.8, 217, 'stand'], [36, 250, 'sit'], [37.6, 251.4, 'sit'], [35.2, 252.2, 'stand'], [44, 228, 'work'], [46, 229.5, 'stand'], [-24, 262, 'sit'], [-25.6, 263.4, 'sit'], [30, 270, 'stand'], [31.3, 270.8, 'stand'],
+      // the lanes that run down to the field: men at the last fires, at the carts and by the water jars
+      [-12, 232, 'stand'], [-13.4, 232.8, 'stand'], [11, 224, 'work'], [26, 213.6, 'sit'], [23, 211.6, 'sit'], [-17, 251.6, 'sit'], [-19.6, 250.4, 'stand'], [-30, 236, 'work'], [33, 232, 'stand'], [34.2, 233.1, 'stand'], [-21, 206, 'stand'], [16, 262, 'work']];
     if (!this.campFires) { this.campFires = true; this.world.fire(36.9, 250.6); this.world.fire(-24.8, 262.6); }
     spots.forEach(([x, z, pose], i) => { const [kind, sc, tn] = i % 3 === 2 ? TINT.guard : TINT.camp, h = new Human(kind, { scale: sc * (0.95 + (i % 4) * 0.03), tints: { ...tn, Cast_Upper: [0xa87a4a, 0x7a6a8a, 0x8a5a3a, 0x6a7a5a][i % 4] } }); h.pos.set(x, ground(x, z), z); h.yaw = h.group.rotation.y = i * 1.7; h.setPose(pose); if (pose === 'sit') h.dy = -0.52; this.scene.add(h.group); this.ambient.push(h); });
-    const routes = [[[-3, 282], [-3, 222]], [[6, 230], [22, 262]], [[-20, 240], [10, 208]]];
+    const routes = [[[-3, 282], [-3, 222]], [[6, 230], [22, 262]], [[-20, 240], [10, 208]], [[28, 206], [-26, 212]], [[-34, 226], [-8, 262]]];
     routes.forEach((r, i) => { const [kind, sc, tn] = TINT[i === 1 ? 'guard' : 'camp'], h = new Human(kind, { scale: sc, tints: tn }); h.ground = ground; h.pos.set(r[0][0], 0, r[0][1]); let k = 1; const go = () => { h.walkTo = { x: r[k][0], z: r[k][1], speed: 1.25, done: () => { k = 1 - k; setTimeout(go, 1500 + i * 900); } }; }; go(); this.scene.add(h.group); this.ambient.push(h); });
   }
   // ---------- placement ----------

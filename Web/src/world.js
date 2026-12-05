@@ -161,7 +161,7 @@ export class World {
     bake(g);
     this.colliders.push([x, z, 1.5]); this.place(g, x, z, yaw); if (tipped) { g.rotation.z = 1.15; g.position.y += 0.55; } return g;
   }
-  fire(x, z) {
+  fire(x, z, lit = true) {   // far fires burn without a light of their own
     const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 5), M(0x2a1a10)); l.rotation.set(1.2, i * 1.3, 0); l.position.y = 0.12; g.add(l); }
     this.flameMat ||= new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
       vertexShader: 'varying vec2 vUv; varying float vO; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vO = fract(w.x * 0.37 + w.z * 0.61) * 20.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -174,7 +174,7 @@ export class World {
     const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.1), this.flameMat); q.rotation.y = i * Math.PI / 3; q.position.y = 0.5; fl.add(q); } fl.position.y = 0.08; g.add(fl);
     const stone = M(0x4a443e, 1); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * 0.3, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11 + rnd() * 0.06, 0), stone); st.position.set(Math.cos(a) * 0.52, 0.06, Math.sin(a) * 0.52); st.rotation.set(rnd() * 3, rnd() * 3, 0); st.scale.y = 0.7; g.add(st); }
     const ash = new THREE.Mesh(new THREE.CircleGeometry(0.5, 14), new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 1, emissive: 0xff5a1a, emissiveIntensity: 0.25 })); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.025; g.add(ash);
-    const li = new THREE.PointLight(0xff8a3c, 6, 14, 1.8); li.position.y = 0.8; g.add(li); this.fires.push({ fl, li, o: rnd() * 9 }); return this.place(g, x, z);
+    const li = lit ? new THREE.PointLight(0xff8a3c, 6, 14, 1.8) : null; if (li) { li.position.y = 0.8; g.add(li); } this.fires.push({ fl, li, o: rnd() * 9 }); return this.place(g, x, z);
   }
   pot(x, z, s = 1) {   // a thrown water jar: belly, shoulder, neck and rolled lip, with a slip band
     this._potG ||= new THREE.LatheGeometry([[0, 0], [0.1, 0], [0.2, 0.08], [0.27, 0.22], [0.28, 0.32], [0.24, 0.44], [0.15, 0.52], [0.11, 0.56], [0.115, 0.61], [0.15, 0.64], [0.14, 0.655], [0.1, 0.63]].map(v => new THREE.Vector2(v[0], v[1])), 28);
@@ -182,12 +182,16 @@ export class World {
     const m = new THREE.Mesh(this._potG, this._potM); m.scale.setScalar(s); m.rotation.z = (rnd() - 0.5) * 0.08; m.castShadow = m.receiveShadow = true; return this.place(m, x, z, rnd() * 6, 0); }
   buildCamp() {
     const [cx, cz] = [0, 244];
-    for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
+    for (let i = 0; i < 84; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
     this.tent(-14, 292, 1.7, 0xe3d2ac); this.tent(16, 296, 1.5, 0xdcc9a0);
     for (const [x, z, s] of [[-11, 280, 1.1], [13, 284, 1.0], [-13, 266, 0.9], [22, 276, 1.2], [-24, 280, 1.0], [-10, 250, 1.0], [30, 258, 1.1], [-26, 258, 1.2], [18, 228, 1.0], [-28, 222, 1.0], [12, 216, 0.9], [-14, 204, 1.0], [34, 240, 1.0], [-36, 244, 1.1], [-34, 270, 0.9], [36, 222, 1.0]]) this.tent(x, z, s, [0xd8c8a6, 0xcdb894, 0xc9b9a0][Math.round(x + z) % 3]);
     for (const [x, z] of [[-6, 276], [12, 270], [-18, 250], [20, 240], [-8, 214], [24, 212]]) this.fire(x, z);
     for (let i = 0; i < 14; i++) { const x = rnd() * 60 - 30, z = 205 + rnd() * 85; if (Math.abs(x) > 5) this.pot(x, z, 0.8 + rnd() * 0.6); }
     this.cart(15, 250, 0.6); this.cart(-22, 268, 2.2); this.cart(26, 226, 1.2);
+    // the wider camp: cook fires between the tent rows, water jars by them, and baggage carts drawn up along the lanes
+    for (const [x, z] of [[-44, 236], [46, 250], [-52, 262], [58, 232], [-66, 248], [72, 262], [40, 284], [-42, 288], [-78, 232], [86, 246], [-30, 302], [28, 306]]) { this.fire(x, z, false); for (let k = 0; k < 3; k++) this.pot(x + rnd() * 5 - 2.5, z + rnd() * 5 - 2.5, 0.7 + rnd() * 0.6); }
+    for (const [x, z, y] of [[-40, 252, 0.4], [44, 268, 2.6], [-58, 240, 1.4], [62, 250, 0.2], [38, 216, 1.9], [-36, 210, 2.9], [-70, 266, 0.9], [78, 238, 2.2]]) this.cart(x, z, y);
+    for (let i = 0; i < 30; i++) { const x = rnd() * 150 - 75, z = 205 + rnd() * 95; if (Math.abs(x) > 34) this.pot(x, z, 0.7 + rnd() * 0.7); }
     // the rope line where Ila keeps the roll: posts, a rope, red threads and small bells
     const [ix, iz] = P.ila, rope = new THREE.Group(), post = M(0x3a2412), red = M(0xa01818, 0.8), brass = M(0xc9a040, 0.35, 0.9); this.bells = [];
     for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 6), post); p.position.set(i * 2.4 - 6, 0.75, 0); p.castShadow = true; rope.add(p); }
@@ -338,7 +342,7 @@ export class World {
     for (const fl of this.flags) if (fl.position.distanceToSquared(f) < 320 * 320) fl.userData.wave(this.t);
     if (this.flameMat) this.flameMat.uniforms.t.value = this.t; this.skyMat.uniforms.t.value = this.t;
     if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n; b.far.visible = !n; }
-    for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
+    for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; if (fi.li) fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
     const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.06 + this.dustAmount * 0.18; this.dustMat.color.set(this.scene.fog.color);
     for (let i = 0; i < p.count; i++) { let x = p.getX(i) + dt * (0.6 + this.dustAmount * 2), y = p.getY(i) + dt * 0.08 * Math.sin(i + this.t); if (x > 35) x -= 70; p.setX(i, x); p.setY(i, y); } p.needsUpdate = true;
     for (const s of this.plumes) { const u = s.userData; u.a += dt * u.v; s.position.set(f.x + Math.cos(u.a) * u.r, ground(f.x, f.z) + u.h, f.z + Math.sin(u.a) * u.r); s.material.opacity += ((this.dustAmount > 0.5 ? 0.11 * this.dustAmount : 0) - s.material.opacity) * Math.min(1, dt); s.material.color.set(this.scene.fog.color); }
