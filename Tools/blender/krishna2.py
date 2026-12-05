@@ -10,7 +10,7 @@ out = sys.argv[sys.argv.index("--") + 1]; tex = os.path.join(out, "textures2"); 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) lives in faces.py
 base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.013, 0.011, 0.012))
-parts["Hair"].name = "Krishna_LongHair"
+parts["Hair"].name = "Krishna_LongHair"; H.trim_lower_lashes(base, parts["Eyelashes"])
 hd = H.Head(base, rig)
 # the sculpt over the generated head: an oval face that tapers to a soft, defined chin; a slender straight nose with a fine tip; high cheekbones over lean lower cheeks; a full cupid's bow
 nz, ny, cz = float(hd.nose_z), float(hd.nose_y), float(hd.chin_z); mz = nz - 0.030

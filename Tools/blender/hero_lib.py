@@ -98,6 +98,27 @@ def sculpt(objs, base, strokes):
             w = warp(co @ M[:3, :3].T + M[:3, 3]); co = (w - M[:3, 3]) @ Mi[:3, :3].T; blk.foreach_set("co", co.ravel())
         o.data.update()
 
+def trim_lower_lashes(base, lashes, keep=0.35):
+    """The lower lash strip is as long as the upper one and reads as a row of black stitches under the eye: draw it back toward the lid it grows from."""
+    bm = bmesh.new(); bm.from_mesh(lashes.data); bm.verts.ensure_lookup_table()
+    to_b = base.matrix_world.inverted() @ lashes.matrix_world; back = to_b.inverted(); seen = set(); isles = []
+    for v in bm.verts:
+        if v.index in seen: continue
+        st = [v]; isl = []
+        while st:
+            a = st.pop()
+            if a.index in seen: continue
+            seen.add(a.index); isl.append(a); st += [e.other_vert(a) for e in a.link_edges]
+        isles.append(isl)
+    mz = lambda isl: sum(a.co.z for a in isl) / len(isl)
+    for sgn in (1, -1):
+        side = [i for i in isles if sum(a.co.x for a in i) * sgn > 0]
+        if len(side) < 2: continue
+        for a in min(side, key=mz):
+            ok, hit, _, _ = base.closest_point_on_mesh(to_b @ a.co)
+            if ok: a.co = a.co.lerp(back @ hit, 1 - keep)
+    bm.to_mesh(lashes.data); bm.free()
+
 def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""
