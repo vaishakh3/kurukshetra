@@ -44,11 +44,11 @@ for i in range(n):
     t = i / (n - 1); z = zp + 0.10 - t * (zp + 0.10 - 0.14)
     rx = 0.178 + 0.045 * math.sin(min(1.0, t * 3) * math.pi / 2) + 0.012 * t
     ry = 0.135 + 0.030 * math.sin(min(1.0, t * 3) * math.pi / 2) + 0.012 * t
-    rings.append((Vector((0, B["pelvis"].head_local.y + 0.012 - 0.01 * t, z)), rx, ry, 0.022 * min(1, i / 2), 13))
+    rings.append((Vector((0, B["pelvis"].head_local.y + 0.012 - 0.01 * t, z)), rx + 0.004 * min(1, i / 2), ry + 0.004 * min(1, i / 2), 0.040 * min(1, i / 2) * (1.0 if i < n - 1 else 0.6), 11))   # deep hanging folds; a shallow ripple read as a plain tube from behind
 K.loft(rig, "Krishna_Dhoti", rings, m_yellow, segments=64, weights=skirt_w)
-fall = [(Vector((0.0, -0.185 - 0.022 * math.sin(min(1.0, i / 4) * math.pi / 2) - 0.002 * i, zp + 0.06 - i * 0.062)), 0.050 + 0.006 * i, 0.016, 0.16, 5) for i in range(14)]
-K.loft(rig, "Krishna_PleatFall", fall, m_yellow, segments=30, weights=lambda ri, a, co: {"pelvis": max(0.1, 1 - ri / 4), "thigh_l": 0.5 * min(0.9, ri / 4), "thigh_r": 0.5 * min(0.9, ri / 4)})
-waist = [(Vector((0, B["pelvis"].head_local.y + 0.012, zp + 0.125 - i * 0.02)), [0.170, 0.186, 0.192, 0.190, 0.180][i], [0.130, 0.146, 0.152, 0.150, 0.140][i], 0.012, 19) for i in range(5)]
+import hero_lib as H_
+H_.pleat_fall(rig, "Krishna_PleatFall", m_yellow, Vector((0.0, -0.150, zp + 0.075)), 0.075, 0.21, 0.80, folds=7, depth=0.020, weights=lambda t: {"pelvis": max(0.1, 1 - t * 3.2), "thigh_l": 0.5 * min(0.9, t * 3.2), "thigh_r": 0.5 * min(0.9, t * 3.2)})
+waist = [(Vector((0, B["pelvis"].head_local.y + 0.012, zp + 0.125 - i * 0.02)), [0.176, 0.184, 0.187, 0.186, 0.181][i], [0.136, 0.144, 0.147, 0.146, 0.141][i], 0.0, 19) for i in range(5)]   # a flat wound waistband; a fuller one read as an inflated tube
 K.loft(rig, "Krishna_WaistWrap", waist, m_yellow, segments=48, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
 
 # Upper cloth: a band over the left shoulder crossing to the right hip, front and back.

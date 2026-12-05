@@ -667,3 +667,30 @@ def piping(ob, rig, name, material, keep=lambda co: True, r=0.0045):
     for dst, sv in enumerate(src):
         for g in ob.data.vertices[sv].groups: nm_ = ob.vertex_groups[g.group].name; (tr.vertex_groups.get(nm_) or tr.vertex_groups.new(name=nm_)).add([dst], g.weight, "REPLACE")
     import kuru_human as K_; K_.finish_garment(tr, rig, material); return tr
+
+
+def pleat_fall(rig, name, material, top, w0, w1, length, folds=7, depth=0.016, rows=18, weights=lambda t: {"pelvis": 1.0}, sway=0.012):
+    """The gathered front pleats of a dhoti: an accordion of cloth, tight where it is tucked at the waist, opening into a fan toward the hem."""
+    import kuru_human as K_
+    cols = folds * 4; vs = []; fs = []; uv = []
+    for j in range(rows + 1):
+        t = j / rows; w = w0 + (w1 - w0) * t ** 0.8; dp = depth * (0.35 + 0.65 * min(1.0, t * 2.5))
+        for i in range(cols + 1):
+            u = i / cols; ph = u * folds * 2 * math.pi
+            # knife pleats: each fold rises slowly and drops back sharply, and the fan bellies forward a little in the middle
+            saw = (ph / (2 * math.pi)) % 1.0; zig = (saw / 0.8 if saw < 0.8 else (1 - saw) / 0.2)
+            x = (u - 0.5) * w + sway * t * t * math.sin(u * 3.1 + t * 2.0)
+            y = -dp * zig - 0.030 * min(1.0, t * 4) - 0.004 * math.sin(t * 7 + u * 5) * t   # it leaves the waist and then hangs plumb, just clear of the cloth behind
+            z = -t * length + 0.006 * t * math.cos(u * 2 * math.pi * folds)   # the hem steps with the folds
+            vs.append((top.x + x, top.y + y, top.z + z)); uv.append((u * 3.0, 1 - t))
+    for j in range(rows):
+        for i in range(cols):
+            a = j * (cols + 1) + i; fs.append((a, a + 1, a + cols + 2, a + cols + 1))
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); me.update(); ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    for i in range(len(vs)):
+        ws = weights((i // (cols + 1)) / rows); tot = sum(ws.values()) or 1.0
+        for g, wt in ws.items():
+            if wt > 0: (ob.vertex_groups.get(g) or ob.vertex_groups.new(name=g)).add([i], wt / tot, "REPLACE")
+    K_.finish_garment(ob, rig, material, uv=None); layer = me.uv_layers["UVMap"]
+    for l in me.loops: layer.data[l.index].uv = uv[l.vertex_index]
+    return ob
