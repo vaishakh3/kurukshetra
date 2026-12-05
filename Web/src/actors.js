@@ -290,7 +290,10 @@ export class Chariot {
   stop() { this.path = null; }
   // Thin the standard out as the camera closes on it, so it never stands as a bar across the riders.
   ghostStaff(cam) {
-    if (!this.staff) return; const p = _sv.set(-0.62, 0, -0.92).applyMatrix4(this.group.matrixWorld), d = Math.hypot(cam.x - p.x, cam.z - p.z), k = Math.max(0, Math.min(1, (d - 4.6) / 1.4));
+    if (!this.staff) return; const p = _sv.set(-0.62, 0, -0.92).applyMatrix4(this.group.matrixWorld), d = Math.hypot(cam.x - p.x, cam.z - p.z), c = this.group.position;
+    // and it thins when it stands between the camera and the riders: seen from behind at any range it cut the frame in two
+    const ax = p.x - cam.x, az = p.z - cam.z, bx = c.x - cam.x, bz = c.z - cam.z, db = Math.hypot(bx, bz), ang = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+    const k = Math.max(0, Math.min(1, (d - 4.6) / 1.4, d < db + 0.6 && db < 16 ? (ang - 0.05) / 0.16 : 1));
     if (k === this._sk) return; this._sk = k;
     for (const o of this.staff) { if (!o.userData.own) { o.material = o.material.clone(); o.material.alphaHash = true; o.userData.own = true; } o.material.opacity = k; o.visible = k > 0.02; o.castShadow = k > 0.5; }
   }
