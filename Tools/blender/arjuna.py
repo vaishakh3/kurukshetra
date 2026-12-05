@@ -110,14 +110,14 @@ def strap(bm):
         vs = [bm.verts.new(p) for p in (a - up, b - up, b + up, a + up)]; bm.faces.new(vs)
 K.prop(rig, "spine_03", "Arjuna_Baldric", strap, m_leather)
 q0, q1 = Vector((0.10, 0.185, zs - 0.34)), Vector((-0.13, 0.20, zs + 0.10))
-K.prop(rig, "spine_03", "Arjuna_Quiver", lambda bm: (cyl(bm, q0, q1, 0.045, 0.058, seg=20), cyl(bm, q0 - (q1 - q0) * 0.035, q0, 0.026, 0.045, seg=20)), m_leather)
+K.prop(rig, "spine_03", "Arjuna_Quiver", lambda bm: (cyl(bm, q0, q1, 0.033, 0.043, seg=20), cyl(bm, q0 - (q1 - q0) * 0.035, q0, 0.019, 0.033, seg=20)), m_leather)
 # bronze mounts: a flared mouth, two binding bands and a foot cap, so the quiver reads as made and not as a bare tube
 K.prop(rig, "spine_03", "Arjuna_QuiverMounts", lambda bm: [cyl(bm, q0 + (q1 - q0) * a_, q0 + (q1 - q0) * b_, r0_, r1_, seg=20, cap=False) for a_, b_, r0_, r1_ in
-    ((0.93, 1.0, 0.0605, 0.066), (0.90, 0.93, 0.063, 0.0605), (0.60, 0.635, 0.0562, 0.0566), (0.30, 0.335, 0.0522, 0.0526), (-0.04, 0.05, 0.030, 0.0492))], m_bronze)
+    ((0.93, 1.0, 0.0448, 0.049), (0.90, 0.93, 0.0466, 0.0448), (0.60, 0.635, 0.0416, 0.0419), (0.30, 0.335, 0.0386, 0.0389), (-0.04, 0.05, 0.022, 0.0364))], m_bronze)
 def arrows(bm, shafts=False):
     d = (q1 - q0).normalized()
     for i in range(9):
-        a = i * 2.4; off = Vector((math.cos(a), 0.3 * math.sin(a), math.sin(a))) * 0.028 * (0.4 + 0.07 * i)
+        a = i * 2.4; off = Vector((math.cos(a), 0.3 * math.sin(a), math.sin(a))) * 0.021 * (0.4 + 0.07 * i)
         s = q1 + off; e = s + d * (0.13 + 0.01 * (i % 3))
         if shafts: cyl(bm, s - d * 0.1, e, 0.0035, 0.0035, seg=6); continue
         for k in range(3):

@@ -508,11 +508,17 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         # and the tips of the bottom row are bound the same way, so the hem is one level edge with no plate missing from it
         prof = [(-0.010, 0.002), (-0.008, 0.0075), (-0.003, 0.0095), (0.003, 0.0095), (0.008, 0.0075), (0.010, 0.002)]
         for zb in (z1 + row * 0.25, z1 - nrows * row - h * 0.82):
-            rings = []
+            rings = []; hits = []
             for k in range(96):
                 a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); o_ = Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)); loc, nrm, fi, _ = cast.ray_cast(o_, -d, 0.62)
                 if loc is None and abs(d.x) < 0.4: loc = bvh.ray_cast(o_, -d, 0.62)[0]   # where the coat's own surface has a seam (down the spine) the band still runs on over the body
-                if loc is None: rings.append(None); continue
+                hits.append(None if loc is None else (o_ - loc).length)
+            # the band keeps to the outermost surface near it: where one ray met the coat and the next the body beneath, it stepped in and showed as a break
+            near_ = [None if hits[k] is None else min(hits[j % 96] for j in range(k - 2, k + 3) if hits[j % 96] is not None) for k in range(96)]
+            for k in range(96):
+                a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); o_ = Vector((d.x * 0.6, axis_y + d.y * 0.6, zb))
+                if near_[k] is None: rings.append(None); continue
+                loc = o_ - d * (0.25 * near_[(k - 1) % 96] + 0.5 * near_[k] + 0.25 * near_[(k + 1) % 96] if near_[(k - 1) % 96] is not None and near_[(k + 1) % 96] is not None else near_[k])
                 b0 = len(vs); nv = min(faces[bvh.find_nearest(loc)[2]].verts, key=lambda v: (v.co - loc).length)
                 for dz, out in prof: vs.append(tuple(loc + d * (lift + out) + Vector((0, 0, dz)))); uvs.append((k / 96 * 6, 0.5 + dz * 20))
                 ws = {g: wt for g, wt in vw[nv.index].items() if g in rig.data.bones and not g.startswith(("upperarm", "lowerarm", "hand"))}

@@ -17,7 +17,7 @@ d, nm, r = H.grade_skin(base, hd, src, tex, "Arjuna", target=F["tone"], stubble=
 H.skin_material(base, d, nm, r)
 # hair: combed back to a knot high at the back; loose waves at the temples and the nape
 hm = H.hair_material("Arjuna_Hair", H.hair_texture(os.path.join(tex, "Arjuna_Hair.png"), "Arjuna_Hair"))
-hairb = H.HairBuilder(base, hd); hb = hairb; knot = hd.c + np.array([0, hd.ry * 1.02, hd.rz * 0.42], np.float32)
+hairb = H.HairBuilder(base, hd); hb = hairb; knot = hd.c + np.array([0, hd.ry * 0.96, hd.rz * 0.20], np.float32)   # the knot sits low and close at the back of the head: high and far out, it stuck out under the crown like a handle
 # the hairline lifts in an arc over the ear: roots on the ear's own rim stood out as a ragged tuft
 sc_ = lambda p: hd.scalp(p) - 0.16 * np.exp(-((hd.polar(p)[0] - 1.62) / 0.24) ** 2)
 hb.group(0.011, cols=(0, 1), taper=0.25)
@@ -25,7 +25,7 @@ for root, nrm in hb.roots(1500, sc_): hb.swept(root, nrm, knot, wave=0.002)
 hb.group(0.006, cols=(1, 2), taper=0.4)
 for root, nrm in hb.roots(700, sc_): hb.swept(root, nrm, knot, lift=(0.004, 0.011))
 hb.group(0.009, cols=(0, 1, 2), taper=0.2)
-hb.coil(knot + np.array([0, 0.024, 0.004], np.float32), 0.038, 420, squash=(1.1, 0.85, 0.95))
+hb.coil(knot + np.array([0, 0.014, 0.0], np.float32), 0.036, 420, squash=(1.25, 0.7, 1.0))
 hb.group(0.0026, cols=(0, 1), taper=0.8)
 nape = lambda p: (sc_(p) > 0) & (sc_(p) < 0.16) & (hd.polar(p)[0] > 2.1)
 hb.group(0.0045, cols=(0, 1, 2), taper=0.75)
