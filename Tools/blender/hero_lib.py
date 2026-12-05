@@ -450,6 +450,8 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
             def at(da, dz):
                 dd = Vector((math.sin(a + da), -math.cos(a + da), 0)); return cast.ray_cast(Vector((dd.x * 0.6, axis_y + dd.y * 0.6, z + dz)), -dd, 0.62)[0]
             pl, pr, pu, pd = at(-0.10, 0), at(0.10, 0), at(0, 0.022), at(0, -0.022); raw = nrm.copy()
+            # no lone scales out on the cloth: one stays only if the coat carries on to at least one side of it, and not up on the slope of the shoulder
+            if sum(1 for q in (pl, pr) if q is not None and field(q) >= margin * 2.5) < 2 and (nrm.z > 0.35 or sum(1 for q in (pl, pr) if q is not None and field(q) >= margin) < 1): continue
             if None in (pl, pr, pu, pd) or max((q - loc).length for q in (pl, pr, pu, pd)) > 0.09:
                 nrm = (nrm + d * 0.9).normalized(); down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down)
             else:

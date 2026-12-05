@@ -210,15 +210,41 @@ export class Horse {
 const _v = new THREE.Vector3();
 
 // War elephant. Walks in the lateral sequence (hind, then fore on the same side); `rear` lifts the forehand and throws the trunk up, `fall` brings it down on its side.
+// elephant hide: a net of cracks, projected from three sides in the rest pose so it needs no UVs and stays put as the skin moves
+let _crack = null;
+function crackTex() {
+  if (_crack) return _crack; const n = 256, k = 14, d = new Uint8Array(n * n * 4), pts = []; let sd = 4411; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < k * k; i++) pts.push([(i % k + r()) / k, (Math.floor(i / k) + r()) / k]);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, cx = Math.floor(u * k), cy = Math.floor(v * k); let f1 = 9, f2 = 9;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = pts[((cy + j + k) % k) * k + (cx + i + k) % k]; let dx = Math.abs(p[0] - u), dy = Math.abs(p[1] - v); dx = Math.min(dx, 1 - dx); dy = Math.min(dy, 1 - dy); const dd = Math.hypot(dx, dy); if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd; }
+    const h = Math.min(1, (f2 - f1) * k * 2.2), o = (y * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = Math.round(255 * Math.pow(h, 0.35)); d[o + 3] = 255; }
+  _crack = new THREE.DataTexture(d, n, n); _crack.wrapS = _crack.wrapT = THREE.RepeatWrapping; _crack.magFilter = THREE.LinearFilter; _crack.minFilter = THREE.LinearMipmapLinearFilter; _crack.generateMipmaps = true; _crack.anisotropy = 4; _crack.needsUpdate = true; return _crack;
+}
+function hidePatch(m) {
+  if (m.userData.hide) return; m.userData.hide = true; m.roughness = 0.92; m.metalness = 0; m.envMapIntensity = 0.25; m.color.multiplyScalar(0.62);
+  m.onBeforeCompile = sh => { sh.uniforms.tCrack = { value: crackTex() };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRest; varying vec3 vRestN; uniform sampler2D tCrack;
+      float hideH(vec3 p) { vec3 w = pow(abs(normalize(vRestN)), vec3(4.0)); w /= (w.x + w.y + w.z);
+        float a = texture2D(tCrack, p.yz * 3.4).r * w.x + texture2D(tCrack, p.xz * 3.4).r * w.y + texture2D(tCrack, p.xy * 3.4).r * w.z;
+        float b = texture2D(tCrack, p.yz * 0.55 + 0.3).r * w.x + texture2D(tCrack, p.xz * 0.55 + 0.3).r * w.y + texture2D(tCrack, p.xy * 0.55 + 0.3).r * w.z;
+        return a * 0.6 + b * 0.4; }`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hH = hideH(vRest); diffuseColor.rgb *= mix(0.70, 1.04, hH);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(hH), hy = dFdy(hH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
+        vec3 g = sign(det) * (hx * r1 + hy * r2) * 0.02; normal = normalize(abs(det) * normal - g); }`); };
+  m.customProgramCacheKey = () => 'hide'; m.needsUpdate = true;
+}
 export class Elephant {
   constructor({ scale = 1 } = {}) {
-    this.group = new THREE.Group(); this.model = SkeletonUtils.clone(asset('elephant')); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale; this.model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    this.group = new THREE.Group(); this.model = SkeletonUtils.clone(asset('elephant')); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale; this.model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (/^Elephant(_Ears)?$/.test(o.name)) hidePatch(o.material); } });
     this.rig = new Rig(this.model); this.rig.rate = 3; this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.phase = Math.random() * 6; this.t = Math.random() * 9; this.off = Math.random(); this.walkTo = null; this.rear = 0; this.fall = 0; this.rearK = 0; this.fallK = 0; this.swing = 0; this.swingK = 0; this.side = 1;
   }
   face(x, z) { this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
   update(dt, cam) {
     this.t += dt; const g = this.group, a = this.rig.add, ez = t => t * t * (3 - 2 * t);
-    this.rearK += (this.rear - this.rearK) * Math.min(1, dt * 2.6); this.fallK = Math.min(1, Math.max(0, this.fallK + (this.fall ? dt / 1.5 : -dt))); this.swingK += (this.swing - this.swingK) * Math.min(1, dt * 5);
+    this.rearK += (this.rear - this.rearK) * Math.min(1, dt * 3.4); this.fallK = Math.min(1, Math.max(0, this.fallK + (this.fall ? dt / 1.5 : -dt))); this.swingK += (this.swing - this.swingK) * Math.min(1, dt * 5);
     if (this.walkTo && !this.fall) { const dx = this.walkTo.x - this.pos.x, dz = this.walkTo.z - this.pos.z, d = Math.hypot(dx, dz), sp = this.walkTo.speed || 1.6;
       if (d < 0.4) { const done = this.walkTo.done; this.walkTo = null; this.speed = 0; done?.(); } else { this.yaw = Math.atan2(dx, dz); const st = Math.min(d, sp * dt); this.pos.x += dx / d * st; this.pos.z += dz / d * st; this.speed = sp; if (this.ground) this.pos.y = this.ground(this.pos.x, this.pos.z); } } else if (!this.walkTo) this.speed = 0;
     let dy = this.yaw - g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); g.rotation.y += dy * Math.min(1, dt * 1.6);
