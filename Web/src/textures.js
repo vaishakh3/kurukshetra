@@ -45,6 +45,13 @@ export function wood() {
   const map = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.62 + h[i] * 0.22) * 255; d[i * 4] = v; d[i * 4 + 1] = v * 0.95; d[i * 4 + 2] = v * 0.9; d[i * 4 + 3] = 255; } }, true, 1);
   return { map, normalMap: normalFrom(h, n, 3, 1) };
 }
+// furrowed bark: long ridges running up the trunk, dark in the cracks
+export function bark() {
+  const n = 256, a = fbm(n, 5, 6, 0.55), b = fbm(n, 4, 3, 0.5), h = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, j = (y >> 3) * n + ((x + ((b[i] * 22) | 0)) & (n - 1)); const r = 1 - Math.abs(2 * a[j] - 1); h[i] = Math.pow(r, 2.2) * 0.8 + a[i] * 0.2; }
+  const map = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.3 + h[i] * 0.7) * 255; d[i * 4] = v; d[i * 4 + 1] = v * 0.93; d[i * 4 + 2] = v * 0.86; d[i * 4 + 3] = 255; } }, true, 1);
+  return { map, normalMap: normalFrom(h, n, 5, 1) };
+}
 // a clump of dry grass blades on an alpha card
 export function grassCard() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');

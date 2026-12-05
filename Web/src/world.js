@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { earth, canvasCloth, wood, grassCard, leafCard } from './textures.js';
+import { earth, canvasCloth, wood, bark, grassCard, leafCard } from './textures.js';
 function tuftGeo() { const a = new THREE.PlaneGeometry(0.62, 0.5); a.translate(0, 0.25, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const p = [...a.attributes.position.array, ...b.attributes.position.array], u = [...a.attributes.uv.array, ...b.attributes.uv.array], n = new Array(24).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); return g; }
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standard, asset, Chariot } from './actors.js';
@@ -274,9 +274,10 @@ export class World {
   }
   tree(x, z, s = 1) {
     // trunk and forked limbs, then a canopy of leaf-spray cards gathered round the limb ends
-    this.leafMat ||= new THREE.MeshStandardMaterial({ map: leafCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }); this.barkMat ||= (() => { const w = wood(); return new THREE.MeshStandardMaterial({ map: w.map, normalMap: w.normalMap, color: 0x8a7a66, roughness: 0.95 }); })();
+    this.leafMat ||= new THREE.MeshStandardMaterial({ map: leafCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }); this.barkMat ||= (() => { const w = bark(); w.map.repeat.set(2, 1); w.normalMap.repeat.set(2, 1); return new THREE.MeshStandardMaterial({ map: w.map, normalMap: w.normalMap, color: 0xb09c86, roughness: 0.95 }); })();
     const g = new THREE.Group(), limbs = [], ends = [], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
-    const limb = (p, d, len, r, depth) => { const e = p.clone().addScaledVector(d, len), c = new THREE.CylinderGeometry(r * 0.62, r, len, depth ? 5 : 8, 1, true); c.translate(0, len / 2, 0); c.applyQuaternion(q.setFromUnitVectors(up, d)); c.translate(p.x, p.y, p.z); limbs.push(c);
+    // the trunk flares into roots, is fluted and leans a little, not a straight pipe
+    const limb = (p, d, len, r, depth) => { const e = p.clone().addScaledVector(d, len), c = new THREE.CylinderGeometry(r * 0.62, r, len, depth ? 6 : 12, depth ? 1 : 6, true); c.translate(0, len / 2, 0); if (!depth) { const P = c.attributes.position, ph = rnd() * 6; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / len, an = Math.atan2(P.getZ(i), P.getX(i)), f = 1 + 0.6 * Math.pow(1 - y, 8) * (0.75 + 0.25 * Math.sin(an * 5 + ph)) + 0.06 * Math.sin(an * 3 + y * 7 + ph), w = 0.35 * r * Math.sin(y * 3.1 + ph) * y * (1 - y) * 4; P.setXYZ(i, P.getX(i) * f + w, P.getY(i), P.getZ(i) * f); } c.computeVertexNormals(); } c.applyQuaternion(q.setFromUnitVectors(up, d)); c.translate(p.x, p.y, p.z); limbs.push(c);
       if (depth >= 3) { ends.push(e); return; } const n = depth ? 2 + (rnd() < 0.4) : 3 + (rnd() < 0.5); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, sp = 0.45 + rnd() * 0.45; limb(e, new THREE.Vector3(d.x + Math.cos(a) * sp, d.y * 0.75 + 0.25, d.z + Math.sin(a) * sp).normalize(), len * (0.58 + rnd() * 0.2), r * 0.6, depth + 1); } };
     limb(new THREE.Vector3(), new THREE.Vector3((rnd() - 0.5) * 0.16, 1, (rnd() - 0.5) * 0.16).normalize(), 2.3 * s, 0.26 * s, 0);
     const tr = new THREE.Mesh(mergeGeometries(limbs), this.barkMat); tr.castShadow = true; g.add(tr);
