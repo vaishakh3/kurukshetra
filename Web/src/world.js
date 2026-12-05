@@ -28,7 +28,7 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xb89c6e, ambI: 2.3, env: 0.3, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 1.0 },
+  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xc4a67a, ambI: 3.4, env: 0.12, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 1.0 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x9c9680, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
@@ -194,13 +194,13 @@ export class World {
     for (const [x, z, y] of [[-40, 252, 0.4], [44, 268, 2.6], [-58, 240, 1.4], [62, 250, 0.2], [38, 216, 1.9], [-36, 210, 2.9], [-70, 266, 0.9], [78, 238, 2.2]]) this.cart(x, z, y);
     for (let i = 0; i < 30; i++) { const x = rnd() * 150 - 75, z = 205 + rnd() * 95; if (Math.abs(x) > 34) this.pot(x, z, 0.7 + rnd() * 0.7); }
     // the rope line where Ila keeps the roll: posts, a rope, red threads and small bells
-    const [ix, iz] = P.ila, rope = new THREE.Group(), post = M(0x3a2412), red = M(0xa01818, 0.8), brass = M(0xc9a040, 0.35, 0.9); this.bells = [];
-    for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 6), post); p.position.set(i * 2.4 - 6, 0.75, 0); p.castShadow = true; rope.add(p); }
+    const [ix, iz] = P.ila, rope = new THREE.Group(), post = new THREE.MeshStandardMaterial({ color: 0x8a6a48, map: this.woodTex.map, normalMap: this.woodTex.normalMap, roughness: 0.9 }), red = M(0xa01818, 0.8), brass = M(0xc9a040, 0.35, 0.9); this.bells = [];
+    for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 1.5, 12), post); p.position.set(i * 2.4 - 6, 0.75, 0); p.castShadow = true; rope.add(p); }
     const line = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 12, 4), M(0xcbb890)); line.rotation.z = Math.PI / 2; line.position.set(0, 1.42, 0); rope.add(line);
     for (let i = 0; i < 22; i++) { const x = -5.6 + i * 0.52, th = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 3), red); th.position.set(x, 1.29, 0); const b = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.07, 8), brass); b.position.set(x, 1.13, 0); rope.add(th, b); this.bells.push(b); }
     this.place(rope, ix + 1.2, iz - 1.1, 0.25); this.rope = rope; this.gapMark = new THREE.Vector3(ix + 5.5, 0, iz - 0.2);
     // practice yard: a ring of posts, two straw targets
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.1, 6), post); p.castShadow = true; this.place(p, P.yard[0] + Math.cos(a) * 7, P.yard[1] + Math.sin(a) * 7, 0, 0.55); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, p = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 1.1, 12), post); p.castShadow = true; this.place(p, P.yard[0] + Math.cos(a) * 7, P.yard[1] + Math.sin(a) * 7, 0, 0.55); }
     { // coiled straw-rope butts on three-legged stands, with painted rings and a few arrows left in them
       const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#8f7038'; c.fillRect(0, 0, 256, 256);
       for (let r = 126; r > 2; r -= 7) { c.beginPath(); c.arc(128, 128, r, 0, 6.283); c.fillStyle = r < 22 ? '#7a1f14' : r > 62 && r < 78 ? '#3d2a18' : (r / 7) % 2 ? '#b7964f' : '#a8853f'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(40,26,10,0.55)'; c.stroke();
@@ -213,7 +213,9 @@ export class World {
           const f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.004, 0.13), fl), f2 = f.clone(); f2.rotation.z = Math.PI / 2; f.position.set(ax, 1.2 + ay + 0.02, 0.62); f2.position.copy(f.position); g.add(f, f2); }
         this.place(g, P.yard[0] + dx, P.yard[1] - 6.2, 0, 0); } }
     // horse lines near the chariot
-    for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.3, 6), post); this.place(p, 12 + i * 2.2, 200, 0, 0.65); }
+    // the picket line by the chariot: posts with a rope run through
+    for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 1.3, 12), post); this.place(p, 12 + i * 2.2, 200, 0, 0.65); }
+    { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 9.2, 6), M(0xb8a47c)); r.rotation.z = Math.PI / 2; this.place(r, 16.4, 200, 0, 1.12); }
   }
   // Ranks are instanced low figures; only people Arjuna speaks to or recognises are full characters.
   ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) for (const v of ['', '_b']) { const part = s.slice(i, i + 120).filter((_, j) => ((j * 7 + 3) % 5 < 2) === (v === '_b')); if (!part.length) continue; const far = this.rankBlock(part, cloth, metal, 'rank' + v), near = this.rankBlock(part, cloth, metal, 'rank_near' + v, far); near.visible = false; (this.rankLod ||= []).push({ far, near }); out.push(far); } return out; }

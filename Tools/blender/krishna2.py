@@ -59,9 +59,9 @@ krishna_adorn.adorn(base, rig, hb, hd, tex, m_gold, m_ruby, m_em, m_feather)
 # the long hair belongs to the head down to the nape and to the back below it, so it lies on the shoulders when the head turns or bows
 lh = bpy.data.objects["Krishna_LongHair"]; zn_ = rig.data.bones["neck_01"].head_local.z; gh = lh.vertex_groups.new(name="head"); gs = lh.vertex_groups.new(name="spine_03")
 # and it is drawn in below the nape to fall between the shoulder blades, not spread over both shoulders like a cape
-iw_ = lh.matrix_world.inverted(); cx_ = float(hd.c[0])
+iw_ = lh.matrix_world.inverted(); cx_ = float(hd.c[0]); zl_ = min((lh.matrix_world @ v.co).z for v in lh.data.vertices)
 for v in lh.data.vertices:
-    q = lh.matrix_world @ v.co; t = min(1.0, max(0.0, (zn_ + 0.02 - q.z) / 0.20)); t = t * t * (3 - 2 * t); q.x = cx_ + (q.x - cx_) * (1 - 0.36 * t); v.co = iw_ @ q
+    q = lh.matrix_world @ v.co; t = min(1.0, max(0.0, (zn_ + 0.02 - q.z) / 0.20)); t = t * t * (3 - 2 * t); u = min(1.0, max(0.0, (zl_ + 0.16 - q.z) / 0.16)); q.x = cx_ + (q.x - cx_) * (1 - 0.36 * t) * (1 - 0.55 * u * u); q.z += 0.05 * u * u * min(1.0, abs(q.x - cx_) / 0.05); v.co = iw_ @ q   # the ends gather to a soft point rather than a straight cut
 for v in lh.data.vertices:
     w = min(1.0, max(0.0, ((lh.matrix_world @ v.co).z - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); gh.add([v.index], w, "REPLACE"); gs.add([v.index], 1 - w, "REPLACE")
 lh.parent = rig; lh.modifiers.new("Armature", "ARMATURE").object = rig
