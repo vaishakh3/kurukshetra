@@ -5,7 +5,7 @@ ARJUNA = dict(
     targets={"head-rectangular": 0.35, "head-fat-decr": 0.35, "chin-bones-incr": 0.6, "chin-prominent-incr": 0.3, "chin-width-incr": 0.3, "chin-jaw-drop-incr": 0.25,
              "l-cheek-bones-incr": 0.6, "r-cheek-bones-incr": 0.6, "l-cheek-volume-decr": 0.4, "r-cheek-volume-decr": 0.4,
              "nose-hump-incr": 0.3, "nose-scale-vert-incr": 0.35, "nose-point-down": 0.3, "nose-greek-incr": 0.3, "nose-scale-depth-incr": 0.25,
-             "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45, "l-eye-corner2-up": 0.4, "r-eye-corner2-up": 0.4, "l-eye-height2-incr": 0.4, "r-eye-height2-incr": 0.4,
+             "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45, "l-eye-corner2-up": 0.4, "r-eye-corner2-up": 0.4, "l-eye-height2-incr": 0.2, "r-eye-height2-incr": 0.2, "fu:eyeBlinkLeft": 0.16, "fu:eyeBlinkRight": 0.16,   # lids at rest over the iris: wide open with white all round, he looked startled
              "eyebrows-trans-down": 0.5, "eyebrows-angle-down": 0.15, "eyebrows-trans-forward": 0.4,
              "mouth-upperlip-volume-incr": 0.1, "mouth-lowerlip-volume-incr": 0.2, "mouth-scale-horiz-incr": 0.15, "mouth-cupidsbow-incr": 0.4, "mouth-scale-depth-incr": 0.2,
              "neck-scale-horiz-incr": 0.4},
