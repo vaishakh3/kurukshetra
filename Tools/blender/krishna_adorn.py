@@ -108,21 +108,42 @@ def kirita(rig, hb, hd, tex, name, gold, ruby, emerald, prof=None, S=0.82, walls
 def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
     B = {b.name: b for b in rig.data.bones}; zn = B["neck_01"].head_local.z; zp = B["pelvis"].head_local.z; zs = B["upperarm_l"].head_local.z
     N, ring, C, A, at = kirita(rig, hb, hd, tex, "Krishna", gold, ruby, emerald)
+    # the crown presses the long hair flat: under and above its rim the hair lies on the skull, and swells out again only below the band
+    R = np.array(ring); Cn = np.array(C, np.float64); An = np.array(A, np.float64); rd = R - Cn; rh = rd @ An; rp = rd - np.outer(rh, An); rp /= np.linalg.norm(rp, axis=1)[:, None]
+    for ob in [o for o in bpy.data.objects if o.type == "MESH" and "LongHair" in o.name]:
+        iw = np.array(ob.matrix_world.inverted()); mw = np.array(ob.matrix_world)
+        for v in ob.data.vertices:
+            w3 = mw[:3, :3] @ np.array(v.co) + mw[:3, 3]; d = w3 - Cn; h = d @ An; pp = d - h * An; n = np.linalg.norm(pp)
+            if n < 1e-6: continue
+            k = int(np.argmax(rp @ (pp / n))); wgt = min(1.0, max(0.0, (h - rh[k] + 0.045) / 0.040)); wgt = wgt * wgt * (3 - 2 * wgt)
+            if wgt <= 0: continue
+            tgt, _ = hb.on_skull(w3, 0.0035); w3 = w3 + (np.array(tgt, np.float64) - w3) * wgt; v.co = Vector(iw[:3, :3] @ w3 + iw[:3, 3])
     # the peacock eye, set in the crown above the left temple
     def plume(bm):
         # three eyes fanned from one socket, each turned a different way, so the plume reads from the front, the side and behind
         i = int(N * 0.10); b0 = Vector(at(i, 1.0, 0.060)); o2 = ring[i] - C; o2 /= np.linalg.norm(o2); o2v = Vector(o2); Av = Vector(A); t0 = Vector(np.cross(A, o2)).normalized()
         uv = bm.loops.layers.uv.new("UVMap")
-        for yaw, lean, ln in ((0.0, 0.0, 0.23), (1.05, 0.30, 0.19), (-1.05, -0.26, 0.185)):
-            rt = (t0 * math.cos(yaw) + o2v * math.sin(yaw)) * 0.050; fw = (o2v * math.cos(yaw) - t0 * math.sin(yaw))
-            up = (Av + o2v * 0.42 + Vector((0.12, 0, 0)) + t0 * lean).normalized() * ln
-            gv = []
-            for si in range(7):   # a slight forward curl, so it is not a flat board
-                q = si / 6; bend = fw * (0.024 * q * q); gv.append((bm.verts.new(b0 - rt + up * q + bend), bm.verts.new(b0 + up * q + bend * 1.25), bm.verts.new(b0 + rt + up * q + bend)))
-            for si in range(6):
-                for ui in range(2):
+        for yaw, lean, ln in ((0.0, 0.0, 0.27), (0.60, 0.40, 0.215), (-0.60, -0.38, 0.21)):
+            rt = (t0 * math.cos(yaw) + o2v * math.sin(yaw)) * 0.070; fw = (o2v * math.cos(yaw) - t0 * math.sin(yaw))
+            up = (Av + o2v * 0.26 + Vector((0.06, 0, 0)) + t0 * lean).normalized() * ln
+            NS, NU = 12, 6; gv = []
+            for si in range(NS + 1):   # the shaft bows forward and the tip nods; the vane is cupped either side of the shaft, never a flat board
+                q = si / NS; bend = fw * (0.020 * q * q + 0.030 * max(0.0, q - 0.55) ** 2 / 0.2); wd = 0.55 + 0.45 * math.sin(min(1.0, q * 1.25) * math.pi / 2)
+                gv.append([bm.verts.new(b0 + rt * ((ui / NU * 2 - 1) * wd) + up * q + bend - fw * (0.011 * (ui / NU * 2 - 1) ** 2 * (0.3 + 0.7 * q))) for ui in range(NU + 1)])
+            for si in range(NS):
+                for ui in range(NU):
                     f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
-                    for l, c2 in zip(f.loops, ((ui / 2, si / 6), ((ui + 1) / 2, si / 6), ((ui + 1) / 2, (si + 1) / 6), (ui / 2, (si + 1) / 6))): l[uv].uv = c2
+                    for l, c2 in zip(f.loops, ((ui / NU, si / NS), ((ui + 1) / NU, si / NS), ((ui + 1) / NU, (si + 1) / NS), (ui / NU, (si + 1) / NS))): l[uv].uv = (0.5 + (c2[0] - 0.5) * (0.55 + 0.45 * math.sin(min(1.0, c2[1] * 1.25) * math.pi / 2)), c2[1])
+            # the shaft itself as a thin round quill, so it holds from edge-on
+            rn = rt.normalized(); pr = None
+            for si in range(NS * 5 // 8 + 1):
+                q = si / NS; c0 = b0 + up * q + fw * (0.020 * q * q + 0.030 * max(0.0, q - 0.55) ** 2 / 0.2); r = 0.0016 * (1 - 0.7 * q / 0.63)
+                cr = [bm.verts.new(c0 + (rn * math.cos(k * math.pi / 2) + fw * math.sin(k * math.pi / 2)) * r) for k in range(4)]
+                if pr:
+                    for k in range(4):
+                        f = bm.faces.new((pr[k], pr[(k + 1) % 4], cr[(k + 1) % 4], cr[k]))
+                        for l, vq in zip(f.loops, (q - 1 / NS, q - 1 / NS, q, q)): l[uv].uv = (0.5, vq)
+                pr = cr
     K.prop(rig, "head", "Krishna_PeacockFeather", plume, feather)
     # ---- makara kundala: a ring through each lobe carrying a curled drop with a stone and a pearl
     co = hd.co; hv = co[hd.w > 0.5]; pearl = H.pbr("Krishna_Pearl", color=(0.86, 0.80, 0.70), rough=0.22)

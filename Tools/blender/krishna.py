@@ -89,23 +89,53 @@ def gem(bm):
     bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.137, hz + 0.137)), verts=res["verts"])
 K.prop(rig, "head", "Krishna_CrownGem", gem, m_gem)
 
-def feather_tex(n=512):
-    """A peacock eye feather: loose barbs that separate towards the edge, a bronze halo, a turquoise ring and a notched indigo heart."""
-    y, x = np.mgrid[0:n, 0:n] / n
-    cx, cy = x - 0.5, y - 0.60
-    ang = np.arctan2(cx, y - 0.02); dist = np.hypot(cx, y - 0.02)          # barbs fan from the quill base
-    barb = 0.5 + 0.5 * np.sin(ang * 330 + np.sin(dist * 40) * 0.6)
-    r = np.sqrt((cx / 0.30) ** 2 + (cy / (0.30 + 0.06 * (cy < 0))) ** 2)
-    col = np.zeros((n, n, 3)) + np.array([0.10, 0.30, 0.10]) * (0.55 + 0.45 * barb[..., None])
-    mix = lambda col, c, rad, soft=0.05: col + (np.array(c)[None, None] * (0.6 + 0.4 * barb[..., None]) - col) * np.clip((rad - r) / soft, 0, 1)[..., None]
-    col = mix(col, (0.30, 0.20, 0.035), 0.95, 0.25); col = mix(col, (0.42, 0.27, 0.04), 0.74); col = mix(col, (0.015, 0.25, 0.24), 0.52); col = mix(col, (0.02, 0.03, 0.22), 0.33)
-    heart = np.sqrt((cx / 0.30) ** 2 + ((cy + 0.03) / 0.30) ** 2) < 0.17; notch = np.sqrt((cx / 0.30) ** 2 + ((cy + 0.10) / 0.30) ** 2) < 0.10
-    col = np.where((heart & ~notch)[..., None], np.array([0.006, 0.006, 0.03])[None, None], col)
-    edge = 0.40 * np.sqrt(np.clip(1 - ((y - 0.56) / 0.44) ** 2, 0, 1)) * (0.55 + 0.45 * np.clip(y / 0.5, 0, 1))
-    k = np.abs(cx) / np.maximum(edge, 1e-4)
-    a = (k < 1) & ((k < 0.72) | (barb > 0.25 + 0.75 * (k - 0.72) / 0.28))     # the fringe breaks into single barbs
-    quill = (np.abs(cx) < 0.006) & (y < 0.62); col = np.where(quill[..., None], np.array([0.45, 0.40, 0.28])[None, None], col)
-    return np.dstack([np.clip(col, 0, 1) ** (1 / 2.2), (a | quill).astype(np.float32)])
+def feather_tex(n=1024):
+    """A peacock train feather drawn barb by barb, after photographs of real ones: a pale tapering shaft, sparse bronze-green barbs low on the
+    stem that lengthen, steepen and sweep up into a loose fringe past the tip, and the eye where the barbs lie locked together: an indigo
+    kidney notched at the shaft, a turquoise field, a broad bronze oval, then thin gold-green and violet rims."""
+    W = 0.48; rs = np.random.RandomState(7); col = np.zeros((n, n, 3)); alpha = np.zeros((n, n))
+    EY, RX, RY = 0.655, 0.086, 0.116
+    def paint(X, Y, s, q, j):
+        """Colour of a barb at a point: by its place in the eye, or along the loose barb outside it."""
+        Ye = (Y - EY) / RY; re = np.hypot(X / RX, Ye * np.where(Ye < 0, 1.15, 1.0))
+        g = np.clip(0.25 + 0.9 * s + 0.4 * (j - 0.5) - 0.5 * q, 0, 1)[..., None]
+        c = np.array([0.24, 0.13, 0.03]) * (1 - g) + np.array([0.05, 0.19, 0.04]) * g
+        def band(c, k, lo, hi, soft):
+            w = (np.clip((re - lo) / soft, 0, 1) * np.clip((hi - re) / soft, 0, 1))[..., None]; return c * (1 - w) + np.array(k) * w
+        c = band(c, (0.17, 0.06, 0.19), 0.98, 1.20, 0.07); c = band(c, (0.40, 0.42, 0.05), 0.82, 1.04, 0.06); c = band(c, (0.38, 0.17, 0.025), -1, 0.87, 0.06)
+        rt = np.hypot(X / 0.050, (Y - EY + 0.018) / 0.056); w = np.clip((1 - rt) / 0.14, 0, 1)[..., None]
+        d = np.clip(1.25 - rt * 1.25, 0, 1)[..., None]; c = c * (1 - w) + (np.array([0.01, 0.38, 0.40]) * (1 - d) + np.array([0.01, 0.13, 0.55]) * d) * w
+        rk = np.hypot(X / 0.032, (Y - EY + 0.006) / 0.034); nt = np.hypot(X / 0.014, (Y - EY + 0.040) / 0.020)
+        w = (np.clip((1 - rk) / 0.16, 0, 1) * np.clip((nt - 1) / 0.3, 0, 1))[..., None]; c = c * (1 - w) + np.array([0.010, 0.006, 0.06]) * w
+        return c, re
+    y, x = np.mgrid[0:n, 0:n] / n; X0 = (x - 0.5) * W; c0, re0 = paint(X0, y, np.full_like(y, 0.8), np.zeros_like(y), np.full_like(y, 0.5))
+    inside = re0 < 1.0; col[inside] = c0[inside] * 0.55; alpha[inside] = 1.0            # the locked vane of the eye, darker between the barbs
+    def splat(X, Y, c, a):
+        px = (X / W + 0.5) * n; py = Y * n
+        for ox in (0, 1):
+            for oy in (0, 1):
+                ix = np.floor(px).astype(int) + ox; iy = np.floor(py).astype(int) + oy; ok = (ix >= 0) & (ix < n) & (iy >= 0) & (iy < n)
+                wgt = (1 - np.abs(px - ix)) * (1 - np.abs(py - iy)) * a; wgt = wgt[ok]; ix = ix[ok]; iy = iy[ok]; hit = wgt > alpha[iy, ix] * 0.999
+                col[iy[hit], ix[hit]] = c[ok][hit]; np.maximum.at(alpha, (iy, ix), wgt)
+    q = np.linspace(0, 1, 700)
+    for side in (-1, 1):
+        for s in np.concatenate([np.linspace(0.03, 0.40, 62) ** 1.0, np.linspace(0.40, 0.632, 150)]):
+            if s < 0.30 and rs.rand() < 0.35 * (1 - s / 0.30): continue              # low on the stem barbs are sparse and some are lost
+            t = s / 0.632; s = s + rs.randn() * 0.002; j = rs.rand()
+            th0 = math.radians(62 - 40 * t ** 1.8 + rs.randn() * (2.5 - 1.5 * t)); L = (0.045 + 0.30 * t ** 1.25) * (0.82 + 0.3 * rs.rand())
+            if t > 0.93: th0 = math.radians(rs.uniform(0, 30)); L = rs.uniform(0.24, 0.34)
+            th = th0 * (1 - 0.45 * q + 0.10 * np.sin(q * 5 + j * 6) * q); ds = L / len(q)        # each barb curls back up, with its own waver
+            X = side * np.cumsum(np.sin(th)) * ds; Y = s + np.cumsum(np.cos(th)) * ds
+            c, re = paint(X, Y, np.full_like(q, t), q, np.full_like(q, j)); c = c * (0.75 + 0.5 * j)
+            a = np.clip((1 - q) / 0.10, 0, 1) * np.where(re < 1.05, 1.0, 0.92)
+            splat(X, Y, c, a)
+            fz = (re > 1.0) & (rs.rand(len(q)) < 0.55)                                   # barbules: a soft fuzz either side of each loose barb
+            for k in (-1, 1): splat(X[fz] + k * np.cos(th[fz]) * side * 0.0011, Y[fz] - k * np.sin(th[fz]) * 0.0011, c[fz] * 0.8, a[fz] * 0.6)
+    ys = np.linspace(0, 0.632, 1500); sw = 0.0042 * (1 - 0.8 * ys / 0.632) + 0.0006          # the shaft, ivory at the root, thinning into the eye
+    for o in np.linspace(-1, 1, 9):
+        splat(o * sw, ys, np.outer(1 - 0.45 * abs(o) - 0.35 * np.clip((ys - 0.5) / 0.13, 0, 1), np.array([0.62, 0.53, 0.34])), np.ones_like(ys))
+    col[inside] *= (0.80 + 0.28 * np.sin(np.arctan2(X0, y - EY + 0.30) * 420))[inside][:, None]      # the barbs still show as fine ribs across the eye
+    return np.dstack([np.clip(col * 1.25, 0, 1) ** (1 / 2.2), np.clip(alpha * 1.6, 0, 1).astype(np.float32)])
 fimg = K.image_from_array("Krishna_Feather_D", feather_tex(), f"{tex}/Krishna_Feather_D.png")
 m_feather = K.principled("Krishna_Feather", rough=0.5, image=fimg)
 nt = m_feather.node_tree; nt.links.new(nt.nodes["Image Texture"].outputs["Alpha"], nt.nodes["Principled BSDF"].inputs["Alpha"])
