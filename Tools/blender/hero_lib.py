@@ -122,7 +122,7 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     jaw = np.clip((hd.nose_z - 0.012 - z) / 0.02, 0, 1) * np.clip((z - (hd.chin_z - 0.035)) / 0.03, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.25 - y) / 0.03, 0, 1) * (hd.w > 0.3)
     side = np.clip((hd.nose_z + 0.03 - z) / 0.03, 0, 1) * np.clip((x - hd.rx * 0.72) / 0.012, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.2 - y) / 0.03, 0, 1) * np.clip((z - hd.chin_z) / 0.02, 0, 1) * (hd.w > 0.3)
     mb = blur(raster_vertex_mask(me, np.maximum(jaw, side * 0.8), n), 5)
-    sc = np.clip(hd.scalp(co, **scalp_args) / 0.045, 0, 1) * (hd.w > 0.5); ms = blur(raster_vertex_mask(me, sc, n), 4)
+    sc = np.clip(hd.scalp(co, **scalp_args) / 0.13, 0, 1) * (hd.w > 0.5); ms = blur(raster_vertex_mask(me, sc, n), max(4, n // 110))    # a wide soft ramp: a narrow one steps from vertex to vertex along the hairline
     noise = rng.random((n, n)).astype(np.float32); dots = np.clip((blur(noise, 1) - 0.5) * 9 + 0.55, 0, 1)
     st = mb * (1 - lips) * stubble * (0.78 + 0.22 * dots)
     hc = np.array(hair_col, np.float32)
@@ -425,20 +425,24 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
     me = base.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.ensure_lookup_table()
     names = [g.name for g in base.vertex_groups]; vw = [{names[g.group]: g.weight for g in v.groups} for v in me.vertices]
     faces = [f for f in bm.faces if all(K.is_skin(vw[v.index]) for v in f.verts)]; bvh = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in faces])
-    w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.42), (-0.32, 0.74), (0, 1.0), (0.32, 0.74), (0.5, 0.42), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
+    # rays are cast at the trunk only: a hanging arm in the way left bare patches at the sides of the chest
+    arm = lambda i: sum(vw[i].get(b + "_" + sd, 0) for b in ("upperarm", "lowerarm", "hand") for sd in "lr")
+    trunk = [f for f in faces if all(arm(v.index) < 0.5 for v in f.verts)]; cast = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in trunk])
+    w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.55), (-0.34, 0.82), (0, 1.0), (0.34, 0.82), (0.5, 0.55), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
     nrows = int((z1 - z0) / row); count = 0
     for ri in range(nrows + 1):
         z = z1 - ri * row; ring = []
         for k in range(72):                                                   # measure the torso outline at this height
-            a = k / 72 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); hit = bvh.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
+            a = k / 72 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); hit = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
             if hit[0] is not None: ring.append((a, hit[0], hit[1], hit[2]))
         if len(ring) < 8: continue
         per = sum((ring[i][1] - ring[i - 1][1]).length for i in range(len(ring))); n = max(8, int(per / pitch)); off = 0.5 if ri % 2 else 0.0
         for k in range(n):
-            a = (k + off) / n * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = bvh.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
+            a = (k + off) / n * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
             if loc is None or field(loc) < margin or nrm.z > 0.8: continue
-            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); top = loc + nrm * lift
-            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * 0.6).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
+            raw = nrm.copy(); nrm = (nrm + d * 2.0).normalized()                                # mostly the ring's outward direction: the raw facet normal turned each scale its own way and opened gaps
+            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); slope = max(0.0, raw.z); top = loc + raw * (lift + 0.004) + nrm * slope * 0.012   # on the sloping upper chest the scale stands off further, or it sinks into the coat
+            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * (0.6 + slope * 1.6)).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
             for (ox, oz) in outline: vs.append(tuple(top + across * ox * w * jit + dn * oz * h * jit)); uvs.append((ox + 0.5, 1 - oz))
             vs.append(tuple(top + dn * 0.12 * h + nn * -0.0035)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * -0.0045)); uvs.append((0.5, 0.30))   # ridge
             fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]

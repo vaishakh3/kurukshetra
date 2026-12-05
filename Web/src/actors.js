@@ -119,7 +119,7 @@ export class Human {
     this.group = new THREE.Group(); this.group.name = name; this.model = SkeletonUtils.clone(asset(kind)); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale;
     { this.model.updateMatrixWorld(true); let hb = null; const loose = []; this.model.traverse(o => { if (o.isBone && o.name === 'head') hb = o; if (o.isMesh && !o.isSkinnedMesh && /eyebrow|eyelash|poly|teeth|tongue|braid|ponytail|long0|short0/i.test(o.name)) loose.push(o); }); if (hb) for (const o of loose) hb.attach(o); }   // MPFB face parts export unskinned: pin them to the head bone
     this.model.traverse(o => {
-      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name.replace(/_Scale|_Chased/, "")];
+      if (!o.isMesh) return; o.frustumCulled = false; if (hide && hide.test(o.name)) o.visible = false; const c = tints[o.material.name.replace(/_Scale|_Chased/, "")] ?? (o.material.name === "Cast_Upper" ? 0xb9a680 : undefined);   // undyed cloth by default, not stark white
       if (c !== undefined) { o.material = o.material.clone(); o.material.color.set(c); }
     });
     this.faceMesh = null; this.model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'jawOpen' in o.morphTargetDictionary) this.faceMesh = o; }); this.blinkAt = 1 + Math.random() * 4; this.talking = false; this.jaw = 0;
