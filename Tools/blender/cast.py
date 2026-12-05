@@ -37,8 +37,8 @@ def seat_key(base, B, ob):
     gn2 = {g.index: g.name for g in ob.vertex_groups}
     ob.shape_key_add(name="Basis", from_mix=False); sk = ob.shape_key_add(name="Seated", from_mix=False)
     for v in ob.data.vertices:
+        sk.data[v.index].co = v.co
         ws = {gn2[e.group]: e.weight for e in v.groups}; legs = {sd: ws.get("thigh_" + sd, 0) + ws.get("calf_" + sd, 0) for sd in "lr"}; lw = sum(legs.values())
-        if lw < 1e-3: continue
         out = Vector()
         for sd in "lr":
             tt, r = radial(sd, v.co); L = r.length
@@ -46,8 +46,12 @@ def seat_key(base, B, ob):
             front = -r.y / L; dirf = 0.62 + 0.38 * front                     # over the thigh (front when standing) it lies on the leg; behind, it is left to hang
             tgt = body(sd, tt, math.atan2(r.x, -r.y)) + 0.016
             Ln = L - max(0.0, L - tgt) * dirf
-            out += (r * (Ln / L) - r) * (legs[sd] / lw)
-        sk.data[v.index].co = v.co + out * min(1.0, lw * 1.4)
+            out += (r * (Ln / L) - r) * (legs[sd] / max(lw, 1e-3))
+        co = v.co + out * min(1.0, lw * 1.4)
+        # behind the seat the cloth is sat upon: gathered up under the hips, not left hanging as a bag behind the bench
+        hy, hz = axes["l"][1].y, axes["l"][1].z - 0.07; bkf = max(0.0, min(1.0, (v.co.y - hy) / 0.08))
+        if co.z < hz: co.z += (hz - co.z) * 0.85 * bkf; co.y -= max(0.0, co.y - hy - 0.10) * 0.6 * bkf
+        sk.data[v.index].co = co
 
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
     if "--only" in sys.argv and name not in sys.argv[sys.argv.index("--only") + 1].split(","): return
