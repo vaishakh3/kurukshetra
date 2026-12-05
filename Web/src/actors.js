@@ -131,7 +131,8 @@ export class Human {
     this.curl = {}; this.fq = {}; const inv = new THREE.Matrix4().copy(this.model.matrixWorld).invert(), P = n => this.rig.byName[n] ? this.rig.byName[n].o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
     for (const sd of ['l', 'r']) { const i1 = P('index_01_' + sd), p1 = P('pinky_01_' + sd), m1 = P('middle_01_' + sd), m2 = P('middle_02_' + sd); if (!i1 || !p1 || !m2) continue; const k = p1.clone().sub(i1).normalize(), d = m2.clone().sub(m1).normalize(); if (sd === 'r') k.negate(); this.curl[sd] = { k, d, n: new THREE.Vector3().crossVectors(k, d).normalize() }; this.fq[sd] = Array.from({ length: 16 }, () => new THREE.Quaternion()); }
   }
-  setPose(p) { if (this.pose === p) return; this.pose = p; this.rig.set(mix(POSES[p] || {})); }
+  setPose(p) { if (this.pose === p) return; this.pose = p; this.rig.set(mix(POSES[p] || {}));
+    this.model.traverse(o => { const i = o.morphTargetDictionary?.Seated; if (i !== undefined) o.morphTargetInfluences[i] = p === 'sit' ? 1 : 0; }); }   // seated, the lower cloth lies on the thighs instead of ballooning
   hold(obj, bone, pos = [0, 0, 0], rot = [0, 0, 0]) { const b = this.rig.byName[bone].o; b.add(obj); obj.position.set(...pos); obj.rotation.set(...rot); obj.scale.multiplyScalar(1 / 1); return obj; }
   face(x, z) { this.yaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
   update(dt, cam) {

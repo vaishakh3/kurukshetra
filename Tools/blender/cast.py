@@ -13,6 +13,42 @@ out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 web = os.path.join(out, "..", "..", "Web", "public", "assets")
 
+def seat_key(base, B, ob):
+    """A 'Seated' shape key: the cloth drawn in onto the thighs, mostly over the front, which the browser turns on in the sit pose.
+    Lofted as a ring round both legs, it otherwise stands a hand's breadth off the thighs and, seated, balloons up into a cushion."""
+    me = base.data; gn = {g.index: g.name for g in base.vertex_groups}; axes, prof = {}, {}
+    for sd in "lr":
+        t, _ = K.along(B["thigh_" + sd]); h = B["thigh_" + sd].head_local.copy(); d = (B["thigh_" + sd].tail_local - h); axes[sd] = (t, h, d)
+    def radial(sd, co):
+        t, h, d = axes[sd]; tt = t(co); v = (co - h) - d * tt; return tt, v
+    for v in me.vertices:
+        ws = {gn[e.group]: e.weight for e in v.groups}
+        if not K.is_skin(ws): continue
+        for sd in "lr":
+            if ws.get("thigh_" + sd, 0) + ws.get("calf_" + sd, 0) < 0.4: continue
+            tt, r = radial(sd, v.co); key = (sd, int(tt * 20), int((math.atan2(r.x, -r.y) + math.pi) / (2 * math.pi) * 16) % 16)
+            prof[key] = max(prof.get(key, 0.0), r.length)
+    def body(sd, tt, ang):
+        a = int((ang + math.pi) / (2 * math.pi) * 16) % 16
+        for dt in (0, -1, 1, -2, 2):
+            b = int(tt * 20) + dt
+            if (sd, b, a) in prof: return prof[(sd, b, a)]
+        return 0.07
+    gn2 = {g.index: g.name for g in ob.vertex_groups}
+    ob.shape_key_add(name="Basis", from_mix=False); sk = ob.shape_key_add(name="Seated", from_mix=False)
+    for v in ob.data.vertices:
+        ws = {gn2[e.group]: e.weight for e in v.groups}; legs = {sd: ws.get("thigh_" + sd, 0) + ws.get("calf_" + sd, 0) for sd in "lr"}; lw = sum(legs.values())
+        if lw < 1e-3: continue
+        out = Vector()
+        for sd in "lr":
+            tt, r = radial(sd, v.co); L = r.length
+            if L < 1e-6: continue
+            front = -r.y / L; dirf = 0.62 + 0.38 * front                     # over the thigh (front when standing) it lies on the leg; behind, it is left to hang
+            tgt = body(sd, tt, math.atan2(r.x, -r.y)) + 0.016
+            Ln = L - max(0.0, L - tgt) * dirf
+            out += (r * (Ln / L) - r) * (legs[sd] / lw)
+        sk.data[v.index].co = v.co + out * min(1.0, lw * 1.4)
+
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
     if "--only" in sys.argv and name not in sys.argv[sys.argv.index("--only") + 1].split(","): return
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -89,6 +125,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         t = i / (n - 1); z = zp + 0.10 * k - t * (zp + 0.10 * k - bottom); e = math.sin(min(1.0, t * 3) * math.pi / 2)
         rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.020 * min(1, i / 2), 26))   # many narrow hanging pleats: a few broad lobes read as trouser legs under a low sun
     K.loft(rig, name + "_Lower", rings, m_lower, segments=78, weights=w)
+    seat_key(base, B, bpy.data.objects[name + "_Lower"])
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
     K.loft(rig, name + "_Wrap", wrap, m_wrap, segments=32, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
     torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.07 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
