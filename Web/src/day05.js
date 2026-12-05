@@ -8,12 +8,12 @@ const FIRE = [20, 240], BENCH = [26, 236], HOME = [40, 46], SONS = [84, 22], LIN
 const wood = () => new THREE.MeshStandardMaterial({ color: 0x6a4526, roughness: 0.85 });
 function satyaki(g, x, z, face) { const s = g.playAs('satyaki', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose(s.spearProp?.visible ? 'spear' : 'stand'); s.grip = s.spearProp?.visible ? { r: 1 } : null; g.camDist = 4.8; return s; }
 function bench(g, bowls) {
-  const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top);
-  for (const x of [-2.9, -1, 1, 2.9]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.44, 0.36), top.material); l.position.set(x, 0.22, 0); b.add(l); }
-  if (bowls) { const m = new THREE.MeshStandardMaterial({ color: 0x9a5a34, roughness: 0.7, side: THREE.DoubleSide }); for (let i = 0; i < 10; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); o.position.set(-2.8 + i * 0.62, 0.585, 0); o.castShadow = true; b.add(o); } }
+  const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top);
+  for (const x of [-3.45, -1.15, 1.15, 3.45]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.44, 0.36), top.material); l.position.set(x, 0.22, 0); b.add(l); }
+  if (bowls) { const m = new THREE.MeshStandardMaterial({ color: 0x9a5a34, roughness: 0.7, side: THREE.DoubleSide }); for (let i = 0; i < 10; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); o.position.set(-3.33 + i * 0.74, 0.585, 0); o.castShadow = true; b.add(o); } }
   b.position.set(BENCH[0], y, BENCH[1]); g.scene.add(b); (g.dayProps ||= []).push(() => g.scene.remove(b)); return b;
 }
-const seat = i => [BENCH[0] - 2.8 + i * 0.62, BENCH[1]];
+const seat = i => [BENCH[0] - 3.33 + i * 0.74, BENCH[1]];
 function beacon(g, p, color) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 26, 10, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.position.set(p[0], ground(...p) + 13, p[1]); g.scene.add(m); (g.dayProps ||= []).push(() => g.scene.remove(m)); return m; }
 function field(g) {
   if (g.d5) return g.d5; const d = g.d5 = {};
