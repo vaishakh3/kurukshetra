@@ -21,15 +21,15 @@ def kirita(rig, hb, hd, tex, name, gold, ruby, emerald, prof=None, S=0.82, walls
     # ---- kirita-mukuta: a base ring fitted to the skull, then stepped tiers rising to a finial
     N = 72; ring = []
     for i in range(N):
-        a = i / N * 2 * math.pi; e = 0.40 - 0.05 * (1 - math.cos(a)) / 2
+        a = i / N * 2 * math.pi; e = 0.44 - 0.08 * (1 - math.cos(a)) / 2
         d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)], np.float32); p, _ = hb.on_skull(hd.c + d * np.array([hd.rx, hd.ry, hd.rz]) * 1.3, 0.010); ring.append(p.astype(np.float64))
     ring = np.array(ring); C = ring.mean(0); fwd = ring[0] - ring[N // 2]; right = ring[N // 4] - ring[3 * N // 4]; A = np.cross(right, fwd); A /= np.linalg.norm(A); A = A if A[2] > 0 else -A
     if prof is None:
-        S = 0.82; prof = [(1.00, -0.006), (1.05, 0.000), (1.07, 0.006), (1.07, 0.014), (1.03, 0.018), (1.03, 0.032), (1.08, 0.036), (1.08, 0.043), (0.99, 0.048), (0.92, 0.064), (0.96, 0.068), (0.96, 0.074), (0.86, 0.079),
+        S = 0.82; prof = [(0.985, -0.006), (1.015, 0.000), (1.03, 0.006), (1.03, 0.014), (1.00, 0.018), (1.00, 0.032), (1.04, 0.036), (1.04, 0.043), (0.97, 0.048), (0.92, 0.064), (0.96, 0.068), (0.96, 0.074), (0.86, 0.079),
                           (0.76, 0.095), (0.80, 0.099), (0.80, 0.105), (0.69, 0.110), (0.57, 0.124), (0.61, 0.128), (0.61, 0.133), (0.49, 0.138), (0.36, 0.150), (0.25, 0.156), (0.17, 0.160), (0.22, 0.167), (0.22, 0.174), (0.11, 0.180), (0.07, 0.196), (0.0, 0.204)]
     def at(i, r, h): v = ring[i % N] - C; v = v - A * np.dot(v, A); return C + v * r + A * h * S + A * np.dot(ring[i % N] - C, A) * max(0.0, 1 - h * 25)
-    if walls is None: walls = [(0.025, 1.03), (0.071, 0.96), (0.102, 0.80), (0.1305, 0.61)]
-    if rims is None: rims = [(0.010, 1.075), (0.0395, 1.085), (0.071, 0.965), (0.102, 0.805), (0.1305, 0.615), (0.1705, 0.225)]
+    if walls is None: walls = [(0.025, 1.00), (0.071, 0.96), (0.102, 0.80), (0.1305, 0.61)]
+    if rims is None: rims = [(0.010, 1.035), (0.0395, 1.045), (0.071, 0.965), (0.102, 0.805), (0.1305, 0.615), (0.1705, 0.225)]
     # the shell carries UVs (U around, V up the profile) for the chased relief: stone seats on the walls, lotus petals and feather scales on the roofs
     Rm = float(np.mean([np.linalg.norm((ring[i] - C) - A * np.dot(ring[i] - C, A)) for i in range(N)])); seg = [math.hypot((prof[j + 1][0] - prof[j][0]) * Rm, (prof[j + 1][1] - prof[j][1]) * S) for j in range(len(prof) - 1)]
     vs = np.concatenate([[0], np.cumsum(seg)]); vs /= vs[-1]; bands = []; roof = 0; wall = 0
