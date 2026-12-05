@@ -47,7 +47,7 @@ for i in range(n):
     rings.append((Vector((0, B["pelvis"].head_local.y + 0.012 - 0.01 * t, z)), rx + 0.004 * min(1, i / 2), ry + 0.004 * min(1, i / 2), 0.040 * min(1, i / 2) * (1.0 if i < n - 1 else 0.6), 11))   # deep hanging folds; a shallow ripple read as a plain tube from behind
 K.loft(rig, "Krishna_Dhoti", rings, m_yellow, segments=64, weights=skirt_w)
 import hero_lib as H_
-H_.pleat_fall(rig, "Krishna_PleatFall", m_yellow, Vector((0.0, -0.150, zp + 0.075)), 0.075, 0.21, 0.80, folds=7, depth=0.020, weights=lambda t: {"pelvis": max(0.1, 1 - t * 3.2), "thigh_l": 0.5 * min(0.9, t * 3.2), "thigh_r": 0.5 * min(0.9, t * 3.2)})
+H_.pleat_fall(rig, "Krishna_PleatFall", m_yellow, Vector((0.0, -0.150, zp + 0.075)), 0.075, 0.21, 0.80, folds=7, depth=0.020, weights=lambda t: {"pelvis": max(0.0, 1 - t * 4), **{b_ + sd_: 0.5 * min(1, t * 4) * v_ for sd_ in "lr" for b_, v_ in (("thigh_", 1 - max(0, (t - 0.5) * 2)), ("calf_", max(0, (t - 0.5) * 2)))}})   # the same bones as the wrap behind it, so the fan swings with the cloth and not through it
 waist = [(Vector((0, B["pelvis"].head_local.y + 0.012, zp + 0.125 - i * 0.02)), [0.176, 0.184, 0.187, 0.186, 0.181][i], [0.136, 0.144, 0.147, 0.146, 0.141][i], 0.0, 19) for i in range(5)]   # a flat wound waistband; a fuller one read as an inflated tube
 K.loft(rig, "Krishna_WaistWrap", waist, m_yellow, segments=48, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
 

@@ -680,7 +680,7 @@ def pleat_fall(rig, name, material, top, w0, w1, length, folds=7, depth=0.016, r
             # knife pleats: each fold rises slowly and drops back sharply, and the fan bellies forward a little in the middle
             saw = (ph / (2 * math.pi)) % 1.0; zig = (saw / 0.8 if saw < 0.8 else (1 - saw) / 0.2)
             x = (u - 0.5) * w + sway * t * t * math.sin(u * 3.1 + t * 2.0)
-            y = -dp * zig - 0.030 * min(1.0, t * 4) - 0.004 * math.sin(t * 7 + u * 5) * t   # it leaves the waist and then hangs plumb, just clear of the cloth behind
+            y = -dp * zig - 0.030 * min(1.0, t * 4) - 0.040 * t - 0.004 * math.sin(t * 7 + u * 5) * t   # it leaves the waist and then hangs plumb, just clear of the cloth behind
             z = -t * length + 0.006 * t * math.cos(u * 2 * math.pi * folds)   # the hem steps with the folds
             vs.append((top.x + x, top.y + y, top.z + z)); uv.append((u * 3.0, 1 - t))
     for j in range(rows):

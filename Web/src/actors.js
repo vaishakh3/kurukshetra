@@ -116,7 +116,7 @@ const FINGERS = ['index', 'middle', 'ring', 'pinky']; const TH = (new URLSearchP
 const mix = (a, b) => ({ ...POSES.stand, ...a, ...b });
 
 export class Human {
-  constructor(kind, { scale = 1, tints = {}, name = kind, hide = null } = {}) {
+  constructor(kind, { scale = 1, tints = {}, name = kind, hide = null } = {}) { this.wide = kind === 'krishna';
     this.group = new THREE.Group(); this.group.name = name; this.model = SkeletonUtils.clone(asset(kind)); this.group.add(this.model); this.model.scale.setScalar(scale); this.scale = scale;
     { this.model.updateMatrixWorld(true); let hb = null; const loose = []; this.model.traverse(o => { if (o.isBone && o.name === 'head') hb = o; if (o.isMesh && !o.isSkinnedMesh && /eyebrow|eyelash|poly|teeth|tongue|braid|ponytail|long0|longhair|short0/i.test(o.name)) loose.push(o); }); if (hb) for (const o of loose) hb.attach(o); }   // MPFB face parts export unskinned: pin them to the head bone
     this.model.traverse(o => {
@@ -147,10 +147,10 @@ export class Human {
     if (cam) { const d2 = g.position.distanceToSquared(cam); this.far = d2 > 90 * 90; if (d2 > 30 * 30 && (this._skip = (this._skip + 1) % (d2 > 70 * 70 ? 6 : 3)) !== 0) return; }
     const a = this.rig.add, s = this.speed;
     if (s > 0.05) {
-      const run = Math.min(1, s / 4.2), amp = 20 + 22 * run; this.phase += dt * (3.2 + s * 1.9) / Math.max(0.6, this.scale); const sn = Math.sin(this.phase), cs = Math.cos(this.phase);
-      a.thigh_l = [-sn * amp - 4, 0, 0]; a.thigh_r = [sn * amp - 4, 0, 0]; a.calf_l = [Math.max(0, cs) * (34 + 30 * run) + 6, 0, 0]; a.calf_r = [Math.max(0, -cs) * (34 + 30 * run) + 6, 0, 0];
+      const run = Math.min(1, s / 4.2), lw = this.wide ? 0.68 : 1, amp = (20 + 22 * run) * lw;   /* a long wrap shortens the stride */ this.phase += dt * (3.2 + s * 1.9) / Math.max(0.6, this.scale); const sn = Math.sin(this.phase), cs = Math.cos(this.phase);
+      a.thigh_l = [-sn * amp - 4, 0, 0]; a.thigh_r = [sn * amp - 4, 0, 0]; a.calf_l = [Math.max(0, cs) * (34 + 30 * run) * lw + 6, 0, 0]; a.calf_r = [Math.max(0, -cs) * (34 + 30 * run) * lw + 6, 0, 0];
       // the arm swings from the shoulder and the elbow closes as it comes forward; the foot lands on the heel and leaves from the toe
-      if (this.pose === 'stand' || this.pose === 'bow') { a.upperarm_r = [-sn * amp * 0.62, 0, 0]; if (this.pose === 'stand') a.upperarm_l = [sn * amp * 0.62, 0, 0]; a.lowerarm_l = [-10 - 16 * run - Math.max(0, -sn) * (20 + 30 * run), 0, 0]; a.lowerarm_r = [-10 - 16 * run - Math.max(0, sn) * (20 + 30 * run), 0, 0]; a.clavicle_l = [0, sn * 3, 0]; a.clavicle_r = [0, sn * 3, 0]; }
+      if (this.pose === 'stand' || this.pose === 'bow') { const ab = this.wide ? 9 : 0;   /* a long wrap swings wide of the hips, so the arms are carried clear of it */ a.upperarm_r = [-sn * amp * 0.62, 0, -ab]; if (this.pose === 'stand') a.upperarm_l = [sn * amp * 0.62, 0, ab]; a.lowerarm_l = [-10 - 16 * run - Math.max(0, -sn) * (20 + 30 * run), 0, 0]; a.lowerarm_r = [-10 - 16 * run - Math.max(0, sn) * (20 + 30 * run), 0, 0]; a.clavicle_l = [0, sn * 3, 0]; a.clavicle_r = [0, sn * 3, 0]; }
       a.foot_l = [-sn * 15 - Math.max(0, cs) * 10, 0, 0]; a.foot_r = [sn * 15 - Math.max(0, -cs) * 10, 0, 0];
       a.pelvis = [0, -sn * 5, cs * 2.5]; a.spine_01 = [3 + 8 * run, sn * 4, -cs * 1.5]; a.spine_03 = [0, sn * 6, -cs * 1.5]; a.head = [-2 - 3 * run, -sn * 5, 0]; this._bob = Math.abs(cs) * 0.025 * this.scale; this.model.position.y += this._bob;
       const st = Math.floor(this.phase / Math.PI); if (st !== this._st) { this._st = st; this.onStep?.(); }
