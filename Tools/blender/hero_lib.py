@@ -450,7 +450,7 @@ def worn(tex_dir, name, colour, n=512, contrast=0.5, grain=0.4, seed=1, rough=0.
     return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h, bump), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
                save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=metal, uv_scale=uv_scale)
 
-def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pitch=0.030, size=(0.037, 0.052), lift=0.013, tilt=0.20, margin=0.006, shape="leaf", band=None):
+def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pitch=0.030, size=(0.037, 0.052), lift=0.013, tilt=0.20, margin=0.006, shape="leaf", band=None, hem=True):
     """Real leaf scales laid in overlapping rows on the torso where field(co) > margin. Each scale follows its nearest body vertex rigidly."""
     me = base.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.ensure_lookup_table()
     names = [g.name for g in base.vertex_groups]; vw = [{names[g.group]: g.weight for g in v.groups} for v in me.vertices]
@@ -507,7 +507,7 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         # the top row is finished under a rolled band that runs level round the chest, so the coat ends in an edge and not in a stair of loose scales
         # and the tips of the bottom row are bound the same way, so the hem is one level edge with no plate missing from it
         prof = [(-0.010, 0.002), (-0.008, 0.0075), (-0.003, 0.0095), (0.003, 0.0095), (0.008, 0.0075), (0.010, 0.002)]
-        for zb in (z1 + row * 0.25, z1 - nrows * row - h * 0.82):
+        for zb in (z1 + row * 0.25, z1 - nrows * row - h * 0.82)[:2 if hem else 1]:   # hem=False where a sash covers the bottom row: the hem band poked through it in flecks
             rings = []; hits = []
             for k in range(96):
                 a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); o_ = Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)); loc, nrm, fi, _ = cast.ray_cast(o_, -d, 0.62)
