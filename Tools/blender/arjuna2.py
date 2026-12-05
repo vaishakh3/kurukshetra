@@ -48,8 +48,11 @@ old = open(os.path.join(os.path.dirname(__file__), "arjuna.py")).read(); code = 
 drop = ('arm = K.shell(base, rig, "Arjuna_Cuirass"', "uv=lambda c: ((math.atan2", "K.trim(parts[", "m_hair = parts[", "def bun(bm):", 'K.prop(rig, "head", "Arjuna_Browband"', "    res = bmesh.ops.create_uvsphere", "    bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.118", "bun_o = K.prop(")
 code = "\n".join(l for l in code.split("\n") if not l.strip().startswith(tuple(d.strip() for d in drop)) and not l.startswith(drop))
 exec(code)
-vf = vest_field(zp - 0.075, 0.012)
-H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp - 0.09, zn - 0.03, axis_y=B["spine_02"].head_local.y)
+# the gathered front pleats of the dhoti, falling from under the sash between the legs
+K.loft(rig, "Arjuna_DhotiPleats", [(Vector((0, -0.150 - 0.003 * min(i, 3), zp + 0.005 - i * 0.055)), 0.050 + 0.007 * i, 0.014, 0.06, 3) for i in range(7)], m_dhoti, segments=24,
+       weights=lambda ri, a, co: {"pelvis": 1.0})
+vf = vest_field(zp + 0.085, 0.012)   # the coat of scales ends under the sash, not in a ragged fringe below it
+H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp + 0.07, zn - 0.03, axis_y=B["spine_02"].head_local.y)
 import krishna_adorn
 m_gold = H.pbr("Arjuna_Gold", color=(0.72, 0.47, 0.14), rough=0.3, metal=1.0)
 # a warrior prince's mukut: lower than Krishna's, one jewelled wall under a petalled dome and a short finial

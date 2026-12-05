@@ -440,9 +440,9 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         for k in range(n):
             a = (k + off) / n * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, z)), -d, 0.62)
             if loc is None or field(loc) < margin or nrm.z > 0.8: continue
-            raw = nrm.copy(); nrm = (nrm + d * 2.0).normalized()                                # mostly the ring's outward direction: the raw facet normal turned each scale its own way and opened gaps
-            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); slope = max(0.0, raw.z); top = loc + raw * (lift + 0.004) + nrm * slope * 0.012   # on the sloping upper chest the scale stands off further, or it sinks into the coat
-            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * (0.6 + slope * 1.6)).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
+            raw = nrm.copy(); nrm = (nrm + d * 0.9).normalized()                                # mostly the ring's outward direction: the raw facet normal turned each scale its own way and opened gaps
+            down = Vector((0, 0, -1)) - nrm * nrm.dot(Vector((0, 0, -1))); down.normalize(); across = nrm.cross(down); slope = max(0.0, raw.z); top = loc + raw * (lift + 0.002) + nrm * slope * 0.010   # on the sloping upper chest the scale stands off further, or it sinks into the coat
+            dn = (down * math.cos(tilt) + nrm * math.sin(tilt) * (0.45 + slope * 1.2)).normalized(); nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
             for (ox, oz) in outline: vs.append(tuple(top + across * ox * w * jit + dn * oz * h * jit)); uvs.append((ox + 0.5, 1 - oz))
             vs.append(tuple(top + dn * 0.12 * h + nn * -0.0035)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * -0.0045)); uvs.append((0.5, 0.30))   # ridge
             fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]

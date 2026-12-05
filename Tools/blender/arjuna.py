@@ -39,15 +39,16 @@ torso_w = lambda w: sum(w.get(k, 0) for k in ("pelvis", "spine_01", "spine_02", 
 _unused = lambda w: "body" in w and "HelperGeometry" not in w and "JointCubes" not in w
 
 # Scale cuirass over a quilted under-vest: sleeveless, V neck, clean hems.
-torso = lambda co, w: K.is_skin(w) and zp - 0.22 < co.z < zn + 0.02 and abs(co.x) < sx + 0.03 and w.get("lowerarm_l", 0) + w.get("lowerarm_r", 0) + w.get("hand_l", 0) + w.get("hand_r", 0) < 0.01
+torso = lambda co, w: K.is_skin(w) and zp - 0.22 < co.z < zn + 0.02 and abs(co.x) < sx + 0.07 and w.get("lowerarm_l", 0) + w.get("lowerarm_r", 0) + w.get("hand_l", 0) + w.get("hand_r", 0) < 0.01
 def vest_field(hem, inset=0.0):
     def f(co):
         arm = (sx - 0.012 - inset) - abs(co.x) - max(0.0, zs - 0.10 - co.z) * 0.0
         vneck = max(abs(co.x) - 0.012 - (co.z - (zn - 0.17)) * 0.62, co.y * 4.0)
         collar = (zn - 0.050) - co.z
-        return min(co.z - hem, arm, vneck, collar)
+        hole = min(max((0.16 - t(co)) * 0.25, r(co) - 0.082) for t, r in (K.along(B["upperarm_l"]), K.along(B["upperarm_r"])))   # a clean cut round each arm
+        return min(co.z - hem, arm + 0.03, hole, vneck, collar)
     return f
-quilt = K.shell(base, rig, "Arjuna_Quilt", torso, vest_field(zp - 0.115), 0.009, m_quilt, thickness=0.004)
+quilt = K.shell(base, rig, "Arjuna_Quilt", torso, vest_field(zp + 0.02), 0.009, m_quilt, thickness=0.004)
 arm = K.shell(base, rig, "Arjuna_Cuirass", torso, vest_field(zp - 0.075, 0.012), 0.016, m_scale, thickness=0.006,
               uv=lambda c: ((math.atan2(c.x, -c.y) / (2 * math.pi) + 0.5) * 7.0, c.z * 7.0))
 
@@ -102,7 +103,10 @@ def strap(bm):
         vs = [bm.verts.new(p) for p in (a - up, b - up, b + up, a + up)]; bm.faces.new(vs)
 K.prop(rig, "spine_03", "Arjuna_Baldric", strap, m_leather)
 q0, q1 = Vector((0.10, 0.185, zs - 0.34)), Vector((-0.13, 0.20, zs + 0.10))
-K.prop(rig, "spine_03", "Arjuna_Quiver", lambda bm: (cyl(bm, q0, q1, 0.045, 0.058), cyl(bm, q1 - (q1 - q0) * 0.08, q1, 0.062, 0.062, cap=False)), m_leather)
+K.prop(rig, "spine_03", "Arjuna_Quiver", lambda bm: (cyl(bm, q0, q1, 0.045, 0.058, seg=20), cyl(bm, q0 - (q1 - q0) * 0.035, q0, 0.026, 0.045, seg=20)), m_leather)
+# bronze mounts: a flared mouth, two binding bands and a foot cap, so the quiver reads as made and not as a bare tube
+K.prop(rig, "spine_03", "Arjuna_QuiverMounts", lambda bm: [cyl(bm, q0 + (q1 - q0) * a_, q0 + (q1 - q0) * b_, r0_, r1_, seg=20, cap=False) for a_, b_, r0_, r1_ in
+    ((0.93, 1.0, 0.0605, 0.066), (0.90, 0.93, 0.063, 0.0605), (0.60, 0.635, 0.0562, 0.0566), (0.30, 0.335, 0.0522, 0.0526), (-0.04, 0.05, 0.030, 0.0492))], m_bronze)
 def arrows(bm):
     d = (q1 - q0).normalized()
     for i in range(9):
