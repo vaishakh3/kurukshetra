@@ -42,7 +42,7 @@ m_scale = H.pbr("Arjuna_ScaleArmour", sd, sn, sr, metal=0.9, normal_strength=1.0
 def cloth(name, colour, border=None, rough=0.9, **kw):
     c, h = K.cloth_tex(colour=colour, border=border, **kw) if border else K.cloth_tex(colour=colour, **kw)
     return H.pbr(name, H.save_img(name + "_D", c, f"{tex}/{name}_D.png"), H.save_img(name + "_N", K.height_to_normal(h, 2.5), f"{tex}/{name}_N.png", "Non-Color"), rough=rough)
-m_dhoti = cloth("Arjuna_Dhoti", (0.56, 0.47, 0.32), border=(0.36, 0.10, 0.05)); m_sash = cloth("Arjuna_Sash", (0.10, 0.012, 0.016))
+m_dhoti = cloth("Arjuna_Dhoti", (0.40, 0.32, 0.20), border=(0.36, 0.10, 0.05)); m_sash = cloth("Arjuna_Sash", (0.10, 0.012, 0.016))
 m_quilt = H.worn(tex, "Arjuna_Quilt", (0.030, 0.042, 0.125), rough=0.85, seed=4, uv_scale=9, contrast=0.8, grain=0.7); m_leather = H.worn(tex, "Arjuna_Leather", (0.17, 0.085, 0.04), rough=0.55, seed=6, uv_scale=4)
 m_bronze = H.worn(tex, "Arjuna_Bronze", (0.50, 0.33, 0.13), rough=0.40, metal=1.0, seed=8, uv_scale=3, contrast=0.7); m_wood = H.worn(tex, "Arjuna_BowWood", (0.22, 0.055, 0.03), rough=0.35, seed=9, uv_scale=2)
 m_fletch = K.principled("Arjuna_Fletch", color=(0.10, 0.085, 0.07), rough=0.95)

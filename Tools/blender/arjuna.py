@@ -64,7 +64,8 @@ def leg_w(side, n):
         t = ri / (n - 1)
         return {"pelvis": max(0, 1 - t * 3.5), "thigh_" + side: min(1, t * 3.5) * (1 - max(0, (t - 0.72) * 3.6)), "calf_" + side: max(0, (t - 0.72) * 3.6)}
     return f
-prof = [0.098, 0.112, 0.124, 0.132, 0.136, 0.137, 0.136, 0.134, 0.131, 0.127, 0.121, 0.112, 0.098, 0.080, 0.070]
+# the cloth hangs closer to the thigh and is drawn in below the knee; a fuller profile read as a balloon from behind
+prof = [0.098, 0.108, 0.116, 0.121, 0.123, 0.123, 0.121, 0.118, 0.114, 0.109, 0.103, 0.096, 0.088, 0.081, 0.078]
 for side, sg in (("l", 1), ("r", -1)):
     th, cf = B["thigh_" + side], B["calf_" + side]
     n = len(prof); rings = []
@@ -72,8 +73,14 @@ for side, sg in (("l", 1), ("r", -1)):
         t = i / (n - 1)
         z = zp + 0.05 - t * (zp + 0.05 - (cf.head_local.z - 0.17))
         cx = sg * (0.088 + 0.062 * t)
-        cy = th.head_local.y + (cf.head_local.y - th.head_local.y) * t - 0.002
-        rings.append((Vector((cx, cy, z)), prof[i], prof[i] * 0.98, 0.075 * min(1.0, i / 2) * (1.0 if i < n - 1 else 0.4), 7))
+        cy = th.head_local.y + (cf.head_local.y - th.head_local.y) * t - 0.002 + 0.022 * max(0.0, t - 0.6) / 0.4   # the hem sits round the calf, whose belly lies behind the knee
+        rx_, ry_ = prof[i], prof[i] * 0.98
+        if t > 0.7:   # the lower rings are measured off the leg itself, so the hem always clears the calf
+            lv = [v.co for v in base.data.vertices if v.index < 13380 and abs(v.co.z - z) < 0.025 and v.co.x * sg > 0.02]
+            if lv:
+                x0, x1 = min(v.x for v in lv), max(v.x for v in lv); y0, y1 = min(v.y for v in lv), max(v.y for v in lv); k_ = (t - 0.7) / 0.3
+                cx += ((x0 + x1) / 2 - cx) * k_; cy += ((y0 + y1) / 2 - cy) * k_; rx_ = max(rx_ * (1 - k_), (x1 - x0) / 2 + 0.016); ry_ = max(ry_ * (1 - k_), (y1 - y0) / 2 + 0.024)
+        rings.append((Vector((cx, cy, z)), rx_, ry_, 0.135 * min(1.0, i / 2) * (1.0 if i < n - 5 else 0.6 if i < n - 4 else 0.3 if i < n - 3 else 0.12 if i < n - 2 else 0.0), 9))   # the folds die out into a level hem
     K.loft(rig, "Arjuna_Dhoti_" + side.upper(), rings, m_dhoti, segments=54, weights=leg_w(side, n))
 
 # Waist sash, wrapped twice, with a hanging tail on the left hip.
