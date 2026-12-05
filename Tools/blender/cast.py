@@ -82,7 +82,8 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     def w(ri, a, co):
         t = ri / (n - 1); u = max(0.0, min(1.0, co.x / (0.16 * k) + 0.5)); u = u * u * (3 - 2 * u)   # blend across the middle so the cloth hangs as one sheet between the legs
         th, ca = min(1, t * 4) * (1 - max(0, (t - 0.55) * 2.2)), min(1, t * 4) * max(0, (t - 0.55) * 2.2)
-        return {"pelvis": max(0.0, 1 - t * 4), "thigh_l": th * u, "thigh_r": th * (1 - u), "calf_l": ca * u, "calf_r": ca * (1 - u)}
+        bk = 0.75 * max(0.0, min(1.0, (co.y - py) / (0.09 * k)))   # the back of the cloth stays with the hips: seated, it hangs behind the seat and does not swing up under the thighs like a bell
+        return {"pelvis": max(0.0, 1 - t * 4) * (1 - bk) + bk, "thigh_l": th * u * (1 - bk), "thigh_r": th * (1 - u) * (1 - bk), "calf_l": ca * u * (1 - bk), "calf_r": ca * (1 - u) * (1 - bk)}
     rings = []
     for i in range(n):
         t = i / (n - 1); z = zp + 0.10 * k - t * (zp + 0.10 * k - bottom); e = math.sin(min(1.0, t * 3) * math.pi / 2)
