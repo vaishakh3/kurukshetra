@@ -35,9 +35,9 @@ def fallen_b():  # face down: an arm under the head, the other trailing, legs sc
     rot("thigh_l", "Y", 24); rot("calf_l", "Y", -42); rot("thigh_r", "Y", -6)
     rot("spine_01", "Y", -10); rot("spine_02", "Y", -8); rot("neck_01", "Z", -40)
 
-mats = {n: bpy.data.materials.new(n) for n in ("Rank_Skin", "Rank_Cloth", "Rank_Coat", "Rank_Metal", "Rank_Hair")}
-TARGET = {"Soldier": 320, "Soldier_Cuirass": 160, "Soldier_Helm": 110, "Soldier_Lower": 150, "Soldier_Wrap": 60, "Soldier_Quilt": 110, "Soldier_Girdle": 50}
-parts = [(n, m, 0) for n, m in (("Soldier", "Rank_Skin"), ("Soldier_Cuirass", "Rank_Metal"), ("Soldier_Helm", "Rank_Metal"), ("Soldier_Lower", "Rank_Cloth"), ("Soldier_Wrap", "Rank_Cloth"), ("Soldier_Quilt", "Rank_Coat"), ("Soldier_Girdle", "Rank_Cloth")) if n in bpy.data.objects]  # the coat under the corselet too: without it the ranks stood bare-shouldered in a metal band
+mats = {n: bpy.data.materials.new(n) for n in ("Rank_Skin", "Rank_Cloth", "Rank_Coat", "Rank_Metal", "Rank_Hair", "Rank_Leather")}
+TARGET = {"Soldier": 320, "Soldier_Cuirass": 160, "Soldier_Helm": 110, "Soldier_Lower": 150, "Soldier_Wrap": 60, "Soldier_Quilt": 110, "Soldier_Girdle": 50, "Soldier_Sole_L": 14, "Soldier_Sole_R": 14, "Soldier_Straps_L": 16, "Soldier_Straps_R": 16, "Soldier_Bracer_L": 14, "Soldier_Bracer_R": 14, "Soldier_Belt": 24}
+parts = [(n, m, 0) for n, m in (("Soldier", "Rank_Skin"), ("Soldier_Cuirass", "Rank_Metal"), ("Soldier_Helm", "Rank_Metal"), ("Soldier_Lower", "Rank_Cloth"), ("Soldier_Wrap", "Rank_Cloth"), ("Soldier_Quilt", "Rank_Coat"), ("Soldier_Girdle", "Rank_Cloth"), ("Soldier_Sole_L", "Rank_Leather"), ("Soldier_Sole_R", "Rank_Leather"), ("Soldier_Straps_L", "Rank_Leather"), ("Soldier_Straps_R", "Rank_Leather"), ("Soldier_Bracer_L", "Rank_Leather"), ("Soldier_Bracer_R", "Rank_Leather")) if n in bpy.data.objects]  # the coat under the corselet too: without it the ranks stood bare-shouldered in a metal band
 def fallen_c():  # on his back, spread: both arms thrown wide, legs apart, the head back
     rot("upperarm_l", "Y", -14); rot("lowerarm_l", "Y", 18); rot("upperarm_r", "Y", 22); rot("lowerarm_r", "Y", -30)
     rot("thigh_l", "Y", 19); rot("thigh_r", "Y", -15); rot("calf_r", "Y", 24); rot("neck_01", "Z", -22); rot("spine_02", "Y", -7)
