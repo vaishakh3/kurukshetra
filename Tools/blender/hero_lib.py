@@ -394,7 +394,7 @@ def facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0, beard=0.0, brow_a
                 return np.where((sx > 0) & (sx < 1) & (p[:, 0] * sgn > 0) & (p[:, 1] < ymax), (0.0027 if brow_fine else 0.0040) * min(1.0, 0.55 + 0.45 * brows) * (1 - 0.7 * np.clip(sx, 0, 1) ** 1.7) - np.abs(zz), -1)
             hb.group(0.0003, cols=(0,), taper=0.9)
             hb.fur(f, int(1100 * brows), lambda r, sgn=sgn, xi=xi, xo=xo: (sgn * 1.0, -0.1, (0.3 - 0.75 * min(1.0, (abs(r[0]) - xi) / (xo - xi + 1e-4))) if brow_fine else (0.9 - 1.5 * min(1.0, (abs(r[0]) - xi) / (xo - xi + 1e-4)))), length=(0.0024, 0.0042) if brow_fine else (0.0032, 0.0058), lift=(0.0003, 0.0008) if brow_fine else (0.0004, 0.0013), steps=3)
-    if brows > 0 and "Eyebrows" in parts: bpy.data.objects.remove(parts.pop("Eyebrows"))   # the flat brow card is replaced by the hairs
+    if (brows > 0 or brow_fine) and "Eyebrows" in parts: bpy.data.objects.remove(parts.pop("Eyebrows"))   # the flat brow card is replaced by the hairs
     if beard > 0:
         def f(p):
             az, el = hd.polar(p); jaw = (p[:, 2] < mouth[2] - 0.004) & (p[:, 2] > hd.chin_z - 0.028) & (p[:, 1] < hd.c[1] + 0.02)
