@@ -31,7 +31,7 @@ export const SKIES = {
   dawn: { cl: 0.25, band: 0.3, top: 0x5a88b4, hor: 0xf6c66e, sun: 0xffc088, sunI: 2.6, amb: 0xc8b07a, ambI: 3.4, env: 0.12, fog: 0xdcc08c, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 1.0 },
   morning: { cl: 0.6, band: 0.4, top: 0x4c92cc, hor: 0xf2e2b6, sun: 0xffe0b0, sunI: 3.7, amb: 0xc2bca8, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
-  dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x9c9680, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
+  dusk: { cl: 0.5, band: 0.38, top: 0x4e6e98, hor: 0xf4b25c, sun: 0xffa868, sunI: 3.5, amb: 0xb09a78, ambI: 1.4, fog: 0xd0a06a, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xb4583e, sun: 0xff8458, sunI: 2.5, amb: 0x8a6aa0, ambI: 1.3, fog: 0x6c4852, dens: 0.015, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
   vast: { cl: 0.0, top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
@@ -189,7 +189,7 @@ export class World {
     const m = new THREE.Mesh(this._potG, this._potM); m.scale.setScalar(s); m.rotation.z = (rnd() - 0.5) * 0.08; m.castShadow = m.receiveShadow = true; return this.place(m, x, z, rnd() * 6, 0); }
   buildCamp() {
     const [cx, cz] = [0, 244];
-    for (let i = 0; i < 84; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
+    for (let i = 0; i < 84; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - 32, z - 244) < 22) continue;   /* the Day 5 bench and the ground Satyaki walks to it */ if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
     this.tent(-14, 292, 1.7, 0xe3d2ac); this.tent(16, 296, 1.5, 0xdcc9a0);
     for (const [x, z, s] of [[-11, 280, 1.1], [13, 284, 1.0], [-13, 266, 0.9], [22, 276, 1.2], [-24, 280, 1.0], [-10, 250, 1.0], [30, 258, 1.1], [-26, 258, 1.2], [18, 228, 1.0], [-28, 222, 1.0], [12, 216, 0.9], [-14, 204, 1.0], [34, 240, 1.0], [-36, 244, 1.1], [-34, 270, 0.9], [36, 222, 1.0]]) this.tent(x, z, s, [0xd8c8a6, 0xcdb894, 0xc9b9a0][Math.round(x + z) % 3]);
     for (const [x, z] of [[-6, 276], [12, 270], [-18, 250], [20, 240], [-8, 214], [24, 212]]) this.fire(x, z);
