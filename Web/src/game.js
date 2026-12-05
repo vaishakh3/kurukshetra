@@ -95,7 +95,7 @@ export class Game {
     this.player.setPose('bow'); this.player.pitch = 0; this.player.dy = 0; this.bow.visible = true; this.ui.hideHud(); this.ui.setAsk(''); this.fresh = true; this.world.dustAmount = 0.3;
   }
   populateCamp() {
-    if (this.ambient.length) return; const spots = [[-6, 277.5, 'sit'], [-7.4, 275.4, 'sit'], [12, 271.6, 'work'], [20, 241.4, 'sit'], [-18, 248.5, 'work'], [15, 251.6, 'work'], [-8, 215.5, 'sit'], [24.5, 213.2, 'stand'], [5, 204, 'stand'], [14, 201.5, 'work'],
+    if (this.ambient.length) return; const spots = [[-13, 214, 'stand'], [-14.2, 214.9, 'stand'], [-12.6, 215.8, 'stand'], [6, 211, 'stand'], [7.2, 211.8, 'stand'], [9, 205.5, 'work'], [-9, 206, 'stand'], [-10.2, 206.6, 'stand'], [-11, 198, 'stand'], [-12.3, 198.9, 'stand'], [-10.6, 199.6, 'stand'], [12, 194, 'work'], [17, 197.5, 'stand'], [18.2, 198.3, 'stand'], [-16, 190, 'work'], [9, 188, 'stand'], [10.1, 189, 'stand'], [-6, 277.5, 'sit'], [-7.4, 275.4, 'sit'], [12, 271.6, 'work'], [20, 241.4, 'sit'], [-18, 248.5, 'work'], [15, 251.6, 'work'], [-8, 215.5, 'sit'], [24.5, 213.2, 'stand'], [5, 204, 'stand'], [14, 201.5, 'work'],
       // knots of men round the evening fires, so the lanes between the tents are not empty
       [21.6, 242.6, 'sit'], [19, 243, 'sit'], [-9.5, 216.6, 'sit'], [-6.8, 217, 'stand'], [36, 250, 'sit'], [37.6, 251.4, 'sit'], [35.2, 252.2, 'stand'], [44, 228, 'work'], [46, 229.5, 'stand'], [-24, 262, 'sit'], [-25.6, 263.4, 'sit'], [30, 270, 'stand'], [31.3, 270.8, 'stand'],
       // the lanes that run down to the field: men at the last fires, at the carts and by the water jars
