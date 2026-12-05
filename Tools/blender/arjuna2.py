@@ -49,7 +49,13 @@ code = "\n".join(l for l in code.split("\n") if not l.strip().startswith(tuple(d
 exec(code)
 vf = vest_field(zp - 0.075, 0.012)
 H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp - 0.09, zn - 0.03, axis_y=B["spine_02"].head_local.y)
-H.skull_band(hairb, rig, "Arjuna_Browband", H.engraved(tex, "Arjuna_BrowChased", [(0.0, 1.0, "vine", 1, 0.8)], colour=(0.62, 0.40, 0.14), n=256, depth=3.0, uv_scale=11), gem=H.pbr("Arjuna_Stone", color=(0.02, 0.10, 0.22), rough=0.15))
+import krishna_adorn
+m_gold = H.pbr("Arjuna_Gold", color=(0.72, 0.47, 0.14), rough=0.3, metal=1.0)
+# a warrior prince's mukut: lower than Krishna's, one jewelled wall under a petalled dome and a short finial
+krishna_adorn.kirita(rig, hairb, hd, tex, "Arjuna", m_gold, H.pbr("Arjuna_Stone", color=(0.02, 0.10, 0.22), rough=0.12), H.pbr("Arjuna_Ruby", color=(0.42, 0.012, 0.03), rough=0.12), S=0.74, colour=(0.76, 0.49, 0.15),
+    prof=[(1.00, -0.006), (1.05, 0.000), (1.07, 0.006), (1.07, 0.014), (1.03, 0.018), (1.03, 0.034), (1.08, 0.038), (1.08, 0.045), (0.98, 0.050), (0.86, 0.071), (0.70, 0.087), (0.74, 0.091), (0.74, 0.097), (0.60, 0.102),
+          (0.40, 0.116), (0.20, 0.124), (0.12, 0.128), (0.16, 0.134), (0.16, 0.140), (0.08, 0.145), (0.05, 0.158), (0.0, 0.164)],
+    walls=[(0.026, 1.03)], rims=[(0.010, 1.075), (0.0415, 1.085), (0.094, 0.745), (0.137, 0.165)])
 H.ensure_uvs()
 K.strip_helpers(base, hidden=lambda co: vf(co) > 0.035 and abs(co.x) < sx - 0.05)
 

@@ -30,7 +30,7 @@ const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roug
 export const SKIES = {
   dawn: { cl: 0.75, top: 0x4f6aa6, hor: 0xf4ae8c, sun: 0xffbe8c, sunI: 3.0, amb: 0xa9a0c4, ambI: 1.25, fog: 0xe0a892, dens: 0.0040, dir: [0.75, 0.22, 0.45], exp: 1.0 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
-  battle: { cl: 0.46, top: 0x5f88bc, hor: 0xe2c79c, sun: 0xffdcae, sunI: 3.6, amb: 0xa9acb8, ambI: 1.1, fog: 0xd9bf98, dens: 0.0058, dir: [0.42, 0.62, 0.36], exp: 0.95 },
+  battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xd6d3c4, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xcfc4ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.92 },
   dusk: { cl: 0.85, top: 0x403f7c, hor: 0xf0965c, sun: 0xff9a58, sunI: 3.1, amb: 0xa08aa8, ambI: 1.25, fog: 0xc8825e, dens: 0.0040, dir: [-0.8, 0.16, 0.3], exp: 0.95 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xd8522c, sun: 0xff6a3a, sunI: 3.2, amb: 0x8a6aa0, ambI: 1.3, fog: 0x8a4a48, dens: 0.019, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
@@ -71,7 +71,7 @@ export class World {
       const x = p.getX(i), z = p.getZ(i) + 60; p.setZ(i, z); p.setY(i, ground(x, z));
       const n = Math.sin(x * 0.13) * Math.sin(z * 0.11) * 0.5 + Math.sin(x * 0.031 + z * 0.047) * 0.5, camp = sm(85, 40, Math.hypot(x, z - 240));
       const grass = sm(0.25, 0.8, n) * (1 - camp) * sm(60, 140, Math.abs(z - 10)); const ch = sm(120, 100, z) * sm(-6, 8, z) * sm(5, 1.5, Math.abs(x - channelX(z)));
-      const n2 = Math.sin(x * 0.37 + z * 0.21) * Math.sin(z * 0.29 - x * 0.17), rut = sm(0.6, 0.95, Math.sin(z * 0.9 + Math.sin(x * 0.05) * 3)) * sm(100, 60, Math.abs(z - 10)) * 0.5; c.setRGB(0.60 + n * 0.07 + n2 * 0.035 - rut * 0.06, 0.47 + n * 0.055 + n2 * 0.03 - rut * 0.05, 0.32 + n * 0.04 + n2 * 0.02 - rut * 0.04); c.lerp(new THREE.Color(0.46, 0.42, 0.24), grass * 0.7); c.lerp(new THREE.Color(0.45, 0.34, 0.24), camp * 0.6); c.lerp(new THREE.Color(0.74, 0.66, 0.52), ch);
+      const n2 = Math.sin(x * 0.37 + z * 0.21) * Math.sin(z * 0.29 - x * 0.17), rut = sm(0.6, 0.95, Math.sin(z * 0.9 + Math.sin(x * 0.05) * 3)) * sm(100, 60, Math.abs(z - 10)) * 0.5; const tr = sm(0.1, 0.7, Math.sin(x * 0.071 + 1.3) * Math.sin(z * 0.083 + x * 0.019) + n2 * 0.4) * sm(120, 50, Math.abs(z - 10)) * 0.16; c.setRGB(0.53 + n * 0.10 + n2 * 0.05 - rut * 0.08 - tr, 0.385 + n * 0.075 + n2 * 0.04 - rut * 0.065 - tr * 0.85, 0.245 + n * 0.05 + n2 * 0.025 - rut * 0.05 - tr * 0.65); c.lerp(new THREE.Color(0.46, 0.42, 0.24), grass * 0.7); c.lerp(new THREE.Color(0.45, 0.34, 0.24), camp * 0.6); c.lerp(new THREE.Color(0.74, 0.66, 0.52), ch);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
@@ -258,7 +258,7 @@ export class World {
     this.dust = new THREE.Points(g, this.dustMat); this.dust.frustumCulled = false; this.scene.add(this.dust); this.dustAmount = 0.3;
     // large soft dust sheets for battle haze
     this.plumes = []; const pm = new THREE.SpriteMaterial({ map: this.dustMat.map, color: 0xd8b888, transparent: true, opacity: 0.0, depthWrite: false, fog: true });
-    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(pm.clone()); s.scale.setScalar(26 + rnd() * 30); s.userData = { a: rnd() * 6.283, r: 24 + rnd() * 80, h: 3 + rnd() * 8, v: 0.02 + rnd() * 0.05 }; this.scene.add(s); this.plumes.push(s); }
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(pm.clone()); { const w = 22 + rnd() * 26; s.scale.set(w, w * 0.34, 1); }; s.userData = { a: rnd() * 6.283, r: 34 + rnd() * 90, h: 0.8 + rnd() * 2.6, v: 0.02 + rnd() * 0.05 }; this.scene.add(s); this.plumes.push(s); }
   }
   setSky(name, sec = 4) { this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
@@ -281,8 +281,8 @@ export class World {
     if (this.flameMat) this.flameMat.uniforms.t.value = this.t; this.skyMat.uniforms.t.value = this.t;
     if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n; b.far.visible = !n; }
     for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
-    const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.12 + this.dustAmount * 0.4; this.dustMat.color.set(this.scene.fog.color);
+    const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.06 + this.dustAmount * 0.18; this.dustMat.color.set(this.scene.fog.color);
     for (let i = 0; i < p.count; i++) { let x = p.getX(i) + dt * (0.6 + this.dustAmount * 2), y = p.getY(i) + dt * 0.08 * Math.sin(i + this.t); if (x > 35) x -= 70; p.setX(i, x); p.setY(i, y); } p.needsUpdate = true;
-    for (const s of this.plumes) { const u = s.userData; u.a += dt * u.v; s.position.set(f.x + Math.cos(u.a) * u.r, ground(f.x, f.z) + u.h, f.z + Math.sin(u.a) * u.r); s.material.opacity += ((this.dustAmount > 0.5 ? 0.16 * this.dustAmount : 0) - s.material.opacity) * Math.min(1, dt); s.material.color.set(this.scene.fog.color); }
+    for (const s of this.plumes) { const u = s.userData; u.a += dt * u.v; s.position.set(f.x + Math.cos(u.a) * u.r, ground(f.x, f.z) + u.h, f.z + Math.sin(u.a) * u.r); s.material.opacity += ((this.dustAmount > 0.5 ? 0.11 * this.dustAmount : 0) - s.material.opacity) * Math.min(1, dt); s.material.color.set(this.scene.fog.color); }
   }
 }

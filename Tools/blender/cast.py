@@ -36,22 +36,30 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         H.facial_hair(hbd, base, hd, parts, moustache=F["marks"].get("moustache", 0.0), brows={"Boy": 0.4, "Youth": 0.5}.get(name, 1.0))
         hbd.cards(name + "_HairCards", hm, rig=rig)
     else:
-        sleek = hair.startswith("long") and armour is not True and hair_tint[0] < 0.1; rr = H.rng.random
+        sleek = hair.startswith("long"); rr = H.rng.random
         if sleek: parts["Hair"].name = name + "_LongHair"
-        else: bpy.data.objects.remove(parts["Hair"])
+        if sleek and armour is True:   # under a helm the hair is drawn inside the bowl and the neck guard, and comes out below
+            hz_ = rig.data.bones["head"].head_local.z; c_ = np.array([0, -0.012, hz_ + 0.105]); sc_ = np.array([0.86, 1.05, 0.92]) * 0.118
+            for v in parts["Hair"].data.vertices:
+                w_ = np.array(parts["Hair"].matrix_world @ v.co); 
+                if w_[2] < hz_ + 0.01: continue
+                lim = 0.93 if w_[2] > hz_ + 0.08 else 0.93 + 0.12 * (hz_ + 0.08 - w_[2]) / 0.07
+                d_ = (w_ - c_) / sc_; d_[2] = max(d_[2], 0.0) if w_[2] > hz_ + 0.08 else 0.0; r_ = float(np.linalg.norm(d_))
+                if r_ > lim: q_ = w_.copy(); q_[:2] = c_[:2] + (w_[:2] - c_[:2]) * (lim / r_); q_[2] = c_[2] + (w_[2] - c_[2]) * (lim / r_ if w_[2] > hz_ + 0.08 else 1.0); v.co = parts["Hair"].matrix_world.inverted() @ Vector(q_)
+        elif not sleek: bpy.data.objects.remove(parts["Hair"])
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
-        hbd.group(0.010, cols=(0, 1), taper=0.25)
-        for root, nrm in hbd.roots(0 if sleek else 1300, hd.scalp): hbd.swept(root, nrm, goal)
+        hbd.group(0.0045 if sleek else 0.010, cols=(0, 1, 2) if sleek else (0, 1), taper=0.8 if sleek else 0.25)
+        for root, nrm in hbd.roots(0 if name == "Ghatotkacha" or (sleek and armour is True) else (3000 if sleek else 1300), (lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.45)) if armour is True else hd.scalp): hbd.swept(root, nrm, goal)
         hbd.group(0.0035, cols=(0, 1, 2), taper=0.8)
         ln = 0.16 if hair.startswith("long") else 0.035
-        if sleek: pass
+        if sleek or name == "Ghatotkacha": pass
         elif ln > 0.1:
             hbd.group(0.0075, cols=(0, 1, 2), taper=0.6)
             for root, nrm in hbd.roots(1100, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
         else:   # cropped hair lies along the skull, combed back and down to the nape
             hbd.group(0.0045, cols=(0, 1, 2), taper=0.75)
-            hbd.fur(lambda p: np.where(hd.scalp(p) > 0, 0.01, -1.0), 1500, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.006), steps=5)
+            hbd.fur(lambda p: np.where((hd.scalp(p) > 0) & ((armour is not True) | (hd.polar(p)[0] > 1.45)), 0.01, -1.0), 1500, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.006), steps=5)
         if name == "Drona":   # a brahmin's topknot, wound high on the crown
             hbd.coil(hd.c + np.array([0, hd.ry * 0.18, hd.rz * 1.02], np.float32), 0.036, 300, squash=(1.0, 1.0, 1.15))
         H.facial_hair(hbd, base, hd, parts, moustache=F["marks"].get("moustache", 0.0), brows={"Boy": 0.4, "Youth": 0.5}.get(name, 1.0))
@@ -112,7 +120,45 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
                 a_ = i / 14 * 6.2832; r = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=0.0045)
                 bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * 0.105, -0.012 - math.cos(a_) * 0.128, hz + 0.088)), verts=r["verts"])
         K.prop(rig, "head", name + "_Helm", helm, m_chased)
-    if not armour:
+    if name == "Ghatotkacha":   # bare-chested: a rakshasa prince's heavy gold, tiger-claw necklace, ear discs and arm rings
+        g_gold = H.engraved(tex, "Ghat_Gold", [(0.0, 1.0, "scale", 2, 0.8)], colour=(0.74, 0.47, 0.13), n=256, depth=3.0, uv_scale=4)
+        g_bone = H.pbr("Ghat_Bone", color=(0.78, 0.70, 0.55), rough=0.55); hb_ = B["head"]; nk = B["neck_01"].head_local
+        def torus(bm, c, R, r, mat, seg=36, sq=(1, 1, 1)):
+            rr_ = bmesh.ops.create_cone(bm, segments=seg, radius1=R, radius2=R, depth=r * 2, cap_ends=False); vs = rr_["verts"]
+            bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ mat @ Matrix.Diagonal((*sq, 1)), verts=vs)
+        def ring_tube(bm, c, R, r, mat=Matrix.Identity(4), seg=40, tube=10, sq=(1.0, 1.0)):
+            vs = [[bm.verts.new(Vector(c) + mat.to_3x3() @ Vector(((R + r * math.cos(b_)) * math.cos(a_) * sq[0], (R + r * math.cos(b_)) * math.sin(a_) * sq[1], r * math.sin(b_)))) for b_ in [j / tube * 6.2832 for j in range(tube)]] for a_ in [i / seg * 6.2832 for i in range(seg)]]
+            for i in range(seg):
+                for j in range(tube): bm.faces.new((vs[i][j], vs[(i + 1) % seg][j], vs[(i + 1) % seg][(j + 1) % tube], vs[i][(j + 1) % tube]))
+        zc = zn + 0.012 * k; nr = 0.085 * k
+        K.prop(rig, "neck_01", name + "_Torque", lambda bm: (ring_tube(bm, (0, nk.y + 0.004, zc), nr, 0.011 * k, sq=(1.0, 0.92)), ring_tube(bm, (0, nk.y + 0.002, zc - 0.02 * k), nr * 1.16, 0.006 * k, sq=(1.0, 0.92))), g_gold)
+        def claws(bm):
+            for i in range(11):
+                a_ = math.radians(-62 + i * 12.4); x_ = math.sin(a_) * nr * 1.5; y_ = nk.y - math.cos(a_) * nr * 1.25 - 0.012 * k; z_ = zc - 0.045 * k - math.cos(a_) * 0.06 * k
+                r_ = bmesh.ops.create_cone(bm, segments=8, radius1=0.0085 * k, radius2=0.0006, depth=0.05 * k, cap_ends=True)
+                bmesh.ops.transform(bm, matrix=Matrix.Translation((x_, y_, z_ - 0.02 * k)) @ Matrix.Rotation(math.pi + a_ * 0.5, 4, "Y") @ Matrix.Rotation(0.35, 4, "X"), verts=r_["verts"])
+        def cord(bm):   # dark beads strung between the claws
+            for i in range(101):
+                a_ = math.radians(-62 + i * 1.24); r_ = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=0.0042 * k)
+                bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * nr * 1.5, nk.y - math.cos(a_) * nr * 1.25 - 0.012 * k, zc - 0.045 * k - math.cos(a_) * 0.06 * k + 0.004 * k)), verts=r_["verts"])
+        K.prop(rig, "spine_03", name + "_Claws", claws, g_bone); K.prop(rig, "spine_03", name + "_Cord", cord, H.pbr("Ghat_Bead", color=(0.10, 0.02, 0.015), rough=0.4))
+        def ears(bm):
+            for sgn in (-1, 1):
+                c_ = (sgn * (hd.rx * 1.06 - 0.013), hd.c[1] + hd.ry * 0.12, hd.c[2] - hd.rz * 0.62 + 0.056)
+                ring_tube(bm, c_, 0.022, 0.0045, Matrix.Rotation(math.pi / 2, 4, "Y"), seg=28, tube=8)
+                r_ = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.007); bmesh.ops.transform(bm, matrix=Matrix.Translation((c_[0], c_[1], c_[2] - 0.022)), verts=r_["verts"])
+        K.prop(rig, "head", name + "_Earrings", ears, g_gold)
+        for side in "lr":
+            t, r = K.along(B["upperarm_" + side])
+            K.shell(base, rig, name + "_Armlet_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("upperarm_" + side, 0) > 0.15 and r(co) < 0.12, lambda co, t=t: min(t(co) - 0.52, 0.70 - t(co)), 0.006, g_gold, thickness=0.006)
+            t, r = K.along(B["lowerarm_" + side])
+            K.shell(base, rig, name + "_Bracer_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("lowerarm_" + side, 0) > 0.15 and r(co) < 0.09, lambda co, t=t: min(t(co) - 0.55, 0.95 - t(co)), 0.006, g_gold, thickness=0.005)
+        def tusks(bm):   # short lower tusks at the corners of the mouth
+            for sgn in (-1, 1):
+                r_ = bmesh.ops.create_cone(bm, segments=8, radius1=0.0058, radius2=0.0006, depth=0.030, cap_ends=True)
+                bmesh.ops.transform(bm, matrix=Matrix.Translation((sgn * 0.021, hd.c[1] - hd.ry * 0.86, hd.chin_z + 0.060)) @ Matrix.Rotation(sgn * -0.2, 4, "Y") @ Matrix.Rotation(-0.25, 4, "X"), verts=r_["verts"])
+        K.prop(rig, "head", name + "_Tusks", tusks, g_bone)
+    elif not armour:
         def band(co):
             t = (zs + 0.06 - co.z) / (zs - zp); centre = 0.125 - 0.30 * t
             return min(0.06 + 0.035 * t - abs(co.x - centre), co.z - (zp + 0.07))
@@ -136,12 +182,13 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
 race = {"asian": 0.2, "caucasian": 0.8, "african": 0.0}
 make("Man", dict(gender=1.0, age=0.5, muscle=0.62, weight=0.45, height=0.5, proportions=0.7, race=race), {}, "middleage_asian_male", (0.27, 0.14, 0.08), "short04", (0.015, 0.012, 0.010), False, False)
 make("Soldier", dict(gender=1.0, age=0.5, muscle=0.7, weight=0.45, height=0.52, proportions=0.7, race=race), {"head-square": 0.3}, "middleage_asian_male", (0.25, 0.13, 0.075), "short01", (0.015, 0.012, 0.010), True, False)
-make("Elder", dict(gender=1.0, age=0.92, muscle=0.6, weight=0.4, height=0.62, proportions=0.8, race=race), {"head-rectangular": 0.4, "nose-hump-incr": 0.3}, "old_asian_male", (0.30, 0.17, 0.10), "long01", (0.55, 0.55, 0.52), True, True)
+make("Elder", dict(gender=1.0, age=0.92, muscle=0.6, weight=0.4, height=0.62, proportions=0.8, race=race), {"head-rectangular": 0.4, "nose-hump-incr": 0.3}, "old_asian_male", (0.30, 0.17, 0.10), "long01", (0.25, 0.25, 0.24), True, True)
 make("Youth", dict(gender=0.0, age=0.33, muscle=0.4, weight=0.4, height=0.4, proportions=0.6, race=race), {}, "young_asian_female", (0.28, 0.15, 0.085), "braid01", (0.015, 0.012, 0.010), "vest", True)
 make("Bhima", dict(gender=1.0, age=0.5, muscle=1.0, weight=0.7, height=0.72, proportions=0.8, race=race), {}, "middleage_asian_male", (0.26, 0.135, 0.078), "short04", (0.015, 0.012, 0.010), False, False)
 make("Yudhishthira", dict(gender=1.0, age=0.62, muscle=0.5, weight=0.4, height=0.56, proportions=0.8, race=race), {}, "middleage_asian_male", (0.31, 0.17, 0.10), "long01", (0.018, 0.014, 0.012), False, True)
-make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.34, 0.33, 0.31), "vest", True)
+make("Drona", dict(gender=1.0, age=0.86, muscle=0.5, weight=0.3, height=0.5, proportions=0.8, race=race), {}, "old_asian_male", (0.24, 0.13, 0.075), "long01", (0.17, 0.165, 0.155), "vest", True)
 make("Nakula", dict(gender=1.0, age=0.38, muscle=0.6, weight=0.38, height=0.55, proportions=0.9, race=race), {}, "young_asian_male", (0.33, 0.185, 0.11), "long01", (0.014, 0.011, 0.010), False, False)
 make("Kripa", dict(gender=1.0, age=0.78, muscle=0.5, weight=0.34, height=0.52, proportions=0.8, race=race), {}, "old_asian_male", (0.29, 0.16, 0.095), "short01", (0.20, 0.20, 0.19), True, True)
 make("Shalya", dict(gender=1.0, age=0.66, muscle=0.7, weight=0.62, height=0.6, proportions=0.8, race=race), {}, "middleage_asian_male", (0.27, 0.145, 0.085), "short04", (0.06, 0.055, 0.05), True, False)
 make("Boy", dict(gender=1.0, age=0.19, muscle=0.35, weight=0.4, height=0.5, proportions=0.6, race=race), {}, "young_asian_male", (0.29, 0.155, 0.09), "short04", (0.015, 0.012, 0.010), False, False)
+make("Ghatotkacha", dict(gender=1.0, age=0.42, muscle=1.0, weight=0.82, height=0.95, proportions=0.75, race=race), {}, "middleage_asian_male", (0.075, 0.060, 0.072), "short04", (0.012, 0.010, 0.010), False, False)

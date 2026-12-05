@@ -16,18 +16,20 @@ def _torus(bm, c, R, r, X, Y, seg=20, tube=8, squash=1.0):
     for i in range(seg):
         for j in range(tube): bm.faces.new((vs[i * tube + j], vs[((i + 1) % seg) * tube + j], vs[((i + 1) % seg) * tube + (j + 1) % tube], vs[i * tube + (j + 1) % tube]))
 
-def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
-    B = {b.name: b for b in rig.data.bones}; zn = B["neck_01"].head_local.z; zp = B["pelvis"].head_local.z; zs = B["upperarm_l"].head_local.z
+def kirita(rig, hb, hd, tex, name, gold, ruby, emerald, prof=None, S=0.82, walls=None, rims=None, colour=(0.80, 0.53, 0.15), bead=1.0):
+    """A tiered crown fitted to the skull: chased shell, beaded rims, set stones, brow and temple plaques. Returns its frame for whatever is fixed to it."""
     # ---- kirita-mukuta: a base ring fitted to the skull, then stepped tiers rising to a finial
     N = 72; ring = []
     for i in range(N):
         a = i / N * 2 * math.pi; e = 0.40 - 0.05 * (1 - math.cos(a)) / 2
         d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)], np.float32); p, _ = hb.on_skull(hd.c + d * np.array([hd.rx, hd.ry, hd.rz]) * 1.3, 0.010); ring.append(p.astype(np.float64))
     ring = np.array(ring); C = ring.mean(0); fwd = ring[0] - ring[N // 2]; right = ring[N // 4] - ring[3 * N // 4]; A = np.cross(right, fwd); A /= np.linalg.norm(A); A = A if A[2] > 0 else -A
-    S = 0.82; prof = [(1.00, -0.006), (1.05, 0.000), (1.07, 0.006), (1.07, 0.014), (1.03, 0.018), (1.03, 0.032), (1.08, 0.036), (1.08, 0.043), (0.99, 0.048), (0.92, 0.064), (0.96, 0.068), (0.96, 0.074), (0.86, 0.079),
-                      (0.76, 0.095), (0.80, 0.099), (0.80, 0.105), (0.69, 0.110), (0.57, 0.124), (0.61, 0.128), (0.61, 0.133), (0.49, 0.138), (0.36, 0.150), (0.25, 0.156), (0.17, 0.160), (0.22, 0.167), (0.22, 0.174), (0.11, 0.180), (0.07, 0.196), (0.0, 0.204)]
+    if prof is None:
+        S = 0.82; prof = [(1.00, -0.006), (1.05, 0.000), (1.07, 0.006), (1.07, 0.014), (1.03, 0.018), (1.03, 0.032), (1.08, 0.036), (1.08, 0.043), (0.99, 0.048), (0.92, 0.064), (0.96, 0.068), (0.96, 0.074), (0.86, 0.079),
+                          (0.76, 0.095), (0.80, 0.099), (0.80, 0.105), (0.69, 0.110), (0.57, 0.124), (0.61, 0.128), (0.61, 0.133), (0.49, 0.138), (0.36, 0.150), (0.25, 0.156), (0.17, 0.160), (0.22, 0.167), (0.22, 0.174), (0.11, 0.180), (0.07, 0.196), (0.0, 0.204)]
     def at(i, r, h): v = ring[i % N] - C; v = v - A * np.dot(v, A); return C + v * r + A * h * S + A * np.dot(ring[i % N] - C, A) * max(0.0, 1 - h * 25)
-    walls = [(0.025, 1.03), (0.071, 0.96), (0.102, 0.80), (0.1305, 0.61)]; rims = [(0.010, 1.075), (0.0395, 1.085), (0.071, 0.965), (0.102, 0.805), (0.1305, 0.615), (0.1705, 0.225)]
+    if walls is None: walls = [(0.025, 1.03), (0.071, 0.96), (0.102, 0.80), (0.1305, 0.61)]
+    if rims is None: rims = [(0.010, 1.075), (0.0395, 1.085), (0.071, 0.965), (0.102, 0.805), (0.1305, 0.615), (0.1705, 0.225)]
     # the shell carries UVs (U around, V up the profile) for the chased relief: stone seats on the walls, lotus petals and feather scales on the roofs
     Rm = float(np.mean([np.linalg.norm((ring[i] - C) - A * np.dot(ring[i] - C, A)) for i in range(N)])); seg = [math.hypot((prof[j + 1][0] - prof[j][0]) * Rm, (prof[j + 1][1] - prof[j][1]) * S) for j in range(len(prof) - 1)]
     vs = np.concatenate([[0], np.cumsum(seg)]); vs /= vs[-1]; bands = []; roof = 0; wall = 0
@@ -37,7 +39,7 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
         if abs(r1 - r0) < 0.011: n = (12, 10, 8, 6)[min(wall, 3)]; wall += 1; bands.append((vs[j], vs[j + 1], "medallion", n, circ / n / L))
         elif j >= len(seg) - 2: bands.append((vs[j], vs[j + 1], "flute", 12, 1))
         else: n = max(8, int(round(circ / (L * (0.62 if roof % 2 == 0 else 0.5))))); bands.append((vs[j], vs[j + 1], "petal" if roof % 2 == 0 else "scale", n, circ / n / L)); roof += 1
-    chased = H.engraved(tex, "Krishna_CrownChased", bands); plaque = H.engraved(tex, "Krishna_CrownPlaque", [(0.0, 1.0, "plate", 1, 1)], n=512, depth=4.0)
+    chased = H.engraved(tex, name + "_CrownChased", bands, colour=colour); plaque = H.engraved(tex, name + "_CrownPlaque", [(0.0, 1.0, "plate", 1, 1)], n=512, depth=4.0, colour=colour)
     def shell(bm):
         uv = bm.loops.layers.uv.new("UVMap")
         g = [[bm.verts.new(tuple(at(i, r, h))) for i in range(N)] for r, h in prof[:-1]]; tip = bm.verts.new(tuple(at(0, 0, prof[-1][1])))
@@ -56,16 +58,16 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
             if hgt < -0.004 or rl < 1e-5: continue
             lim = float(np.interp(hgt, hs, rs)) * Rm * 0.86
             if rl > lim: w = C + rad * (lim / rl) + A * min(hgt, 0.02 + 0.0 * rl); v.co = Mi[:3, :3] @ w + Mi[:3, 3]
-    K.prop(rig, "head", "Krishna_CrownShell", shell, chased)
+    K.prop(rig, "head", name + "_CrownShell", shell, chased)
     def crown(bm):
         for k, (h, r) in enumerate(rims):                       # beaded rims
-            n = max(10, int(46 * r));
-            for q in range(n): f = q / n * N; i = int(f); t = f - i; _ball(bm, at(i, r, h) * (1 - t) + at(i + 1, r, h) * t, 0.0030 if k < 5 else 0.0022, u=6, v=4)
+            n = max(10, int(46 * r * bead));
+            for q in range(n): f = q / n * N; i = int(f); t = f - i; _ball(bm, at(i, r, h) * (1 - t) + at(i + 1, r, h) * t, 0.0030 if r > 0.4 else 0.0022, u=6, v=4)
         for k, (h, r) in enumerate(walls):                      # bezels for the stones
             n = (12, 10, 8, 6)[k]
             for q in range(n): i = int(round(q / n * N)); p = at(i, r, h); out = p - C; out -= A * np.dot(out, A); out /= np.linalg.norm(out); _ball(bm, p + out * 0.0005, 0.0062 - k * 0.0007, sq=(1, 1, 1), u=10, v=5, rot=Vector(out).to_track_quat("Y", "Z").to_matrix().to_4x4() @ Matrix.Diagonal((1, 0.32, 1.25, 1)))
         for s, r in ((0.12, 0.0026), (0.62, 0.0022), (0.82, 0.0018)): _ball(bm, at(0, 1.09, 0.004) + A * (s * 0.070 - 0.004) + (lambda o: o / np.linalg.norm(o))((ring[0] - C) - A * np.dot(ring[0] - C, A)) * 0.012, r, u=6, v=4)
-    K.prop(rig, "head", "Krishna_Crown", crown, gold)
+    K.prop(rig, "head", name + "_Crown", crown, gold)
     def plates(bm):
         uv = bm.loops.layers.uv.new("UVMap")
         # the brow medallion: a pointed plate rising from the front rim
@@ -87,7 +89,7 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
                 for ui in range(2):
                     f = bm.faces.new((gv[si][ui], gv[si][ui + 1], gv[si + 1][ui + 1], gv[si + 1][ui]))
                     for l, (du, ds) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = ((ui + du) / 2, (si + ds) / 8)
-    K.prop(rig, "head", "Krishna_CrownPlates", plates, plaque)
+    K.prop(rig, "head", name + "_CrownPlates", plates, plaque)
     def stones(which):
         def f(bm):
             for k, (h, r) in enumerate(walls):
@@ -100,7 +102,12 @@ def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
                 p0 = at(0, 1.09, 0.004); out = ring[0] - C; out -= A * np.dot(out, A); out /= np.linalg.norm(out)
                 _ball(bm, p0 + A * 0.022 + out * 0.010, 0.0085, u=12, v=7, rot=Vector(out).to_track_quat("Y", "Z").to_matrix().to_4x4() @ Matrix.Diagonal((0.85, 0.5, 1.3, 1)))
         return f
-    K.prop(rig, "head", "Krishna_CrownRubies", stones(0), ruby); K.prop(rig, "head", "Krishna_CrownEmeralds", stones(1), emerald)
+    K.prop(rig, "head", name + "_CrownRubies", stones(0), ruby); K.prop(rig, "head", name + "_CrownEmeralds", stones(1), emerald)
+    return N, ring, C, A, at
+
+def adorn(base, rig, hb, hd, tex, gold, ruby, emerald, feather):
+    B = {b.name: b for b in rig.data.bones}; zn = B["neck_01"].head_local.z; zp = B["pelvis"].head_local.z; zs = B["upperarm_l"].head_local.z
+    N, ring, C, A, at = kirita(rig, hb, hd, tex, "Krishna", gold, ruby, emerald)
     # the peacock eye, set in the crown above the left temple
     def plume(bm):
         i = int(N * 0.10); b0 = Vector(at(i, 1.0, 0.060)); o2 = ring[i] - C; o2 /= np.linalg.norm(o2); up = Vector(A * 1.0 + o2 * 0.42 + np.array([0.12, 0, 0])).normalized() * 0.21; rt = Vector(np.cross(A, o2)).normalized() * 0.050

@@ -128,7 +128,8 @@ def build_human(name, macro, targets, skin, tint, tex_dir, hair, hair_tint=(0.08
                 ref = float(np.median(lum[lum > 0.02]))
                 lin = (lin * 0.35 + lum * 0.65) / ref * np.array(tnt, np.float32)
             else:
-                lin = lin.mean(axis=2, keepdims=True) * np.array(tnt, np.float32) / 0.18
+                lum = lin.mean(axis=2, keepdims=True); vis = lum[px[..., 3:4] > 0.2]; ref = float(np.median(vis)) if vis.size else 0.18   # normalise so the tint is the hair's colour, whatever the source texture
+                lin = lum / max(ref, 1e-3) * np.array(tnt, np.float32) * 0.7
             lin = np.clip(lin, 0, 1)
             px[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
             key = (src.name, tuple(tnt))

@@ -44,6 +44,14 @@ CAST = dict(
                         "nose-scale-vert-incr": 0.15, "nose-width2-decr": 0.2, "nose-greek-incr": 0.2, "mouth-lowerlip-volume-incr": 0.5, "mouth-upperlip-volume-incr": 0.35, "mouth-cupidsbow-incr": 0.4,
                         "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3, "chin-width-decr": 0.2},
                marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62), scalp=dict(side=0.04, front=0.58)),
+    # Ghatotkacha, "pot-headed and hairless": a great round bare skull, heavy brow shelf, broad flat nose bridge kept narrow at the tip, wide mouth, long pointed ears
+    Ghatotkacha=dict(targets={"head-round": 0.7, "head-scale-horiz-incr": 0.45, "head-back-scale-depth-incr": 0.5, "forehead-scale-vert-incr": 0.6, "forehead-temple-incr": 0.4, "chin-width-incr": 0.8, "chin-bones-incr": 0.9,
+                              "chin-prognathism-incr": 0.35, "chin-jaw-drop-incr": 0.4, "eyebrows-trans-down": 0.9, "eyebrows-angle-down": 0.6, "eyebrows-trans-forward": 0.8, "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45,
+                              "nose-hump-incr": 0.5, "nose-scale-vert-incr": 0.3, "nose-volume-incr": 0.35, "mouth-scale-horiz-incr": 0.8, "mouth-lowerlip-volume-incr": 0.3, "l-cheek-bones-incr": 0.8, "r-cheek-bones-incr": 0.8,
+                              "l-ear-shape-pointed": 0.9, "r-ear-shape-pointed": 0.9, "l-ear-scale-incr": 0.8, "r-ear-scale-incr": 0.8, "l-ear-wing-incr": 0.5, "r-ear-wing-incr": 0.5, "l-ear-lobe-incr": 0.8, "r-ear-lobe-incr": 0.8,
+                              "neck-scale-horiz-incr": 1.0, "neck-scale-depth-incr": 0.8},
+                     scalp=dict(front=9, side=9, back=9), stubble=0.25, lip_tint=(1.05, 0.72, 0.70),
+                     marks=dict(brow=1.0, kohl=0.9, moustache=1.5, tilak="flame", tilak_size=1.3, brow_thick=0.0095)),
     Boy=dict(targets={"head-round": 0.5, "l-eye-scale-incr": 0.6, "r-eye-scale-incr": 0.6, "l-cheek-volume-incr": 0.4, "r-cheek-volume-incr": 0.4, "nose-scale-vert-decr": 0.2, "chin-width-decr": 0.2, "mouth-lowerlip-volume-incr": 0.3},
              marks=dict(brow=0.9, kohl=0.35, moustache=0.0, tilak=None, brow_thick=0.0046), stubble=0.0),
     # named people who used to share a template
