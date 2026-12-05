@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(__file__))
 import kuru_human as K, hero_lib as H, faces, krishna_adorn
 
-out = sys.argv[sys.argv.index("--") + 1]; tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
+out = os.path.abspath(sys.argv[sys.argv.index("--") + 1]); tex = os.path.join(out, "textures2"); os.makedirs(tex, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) lives in faces.py
 base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.013, 0.011, 0.012))

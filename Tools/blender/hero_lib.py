@@ -452,8 +452,10 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
     names = [g.name for g in base.vertex_groups]; vw = [{names[g.group]: g.weight for g in v.groups} for v in me.vertices]
     faces = [f for f in bm.faces if all(K.is_skin(vw[v.index]) for v in f.verts)]; bvh = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in faces])
     # rays are cast at the trunk only: a hanging arm in the way left bare patches at the sides of the chest
-    arm = lambda i: sum(vw[i].get(b + "_" + sd, 0) for b in ("upperarm", "lowerarm", "hand") for sd in "lr")
-    trunk = [f for f in faces if all(arm(v.index) < 0.5 for v in f.verts)]; cast = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in trunk])
+    # the trunk is what the spine, pelvis, neck and collar bones carry (fingers are not trunk: a scale once landed on a hand). The fold of the armpit is
+    # shared with the upper arm, so the limit is generous: at one half the coat stopped short of the armpit and left bare cloth down the flank
+    core = lambda i: sum(wt for g, wt in vw[i].items() if g.startswith(("spine", "pelvis", "neck", "clavicle", "breast", "root", "thigh")))
+    trunk = [f for f in faces if all(core(v.index) > 0.3 for v in f.verts)]; cast = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in trunk])
     w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.62), (-0.36, 0.90), (0, 1.0), (0.36, 0.90), (0.5, 0.62), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
     if shape == "round": outline = [(-0.5, 0.0), (-0.5, 0.52), (-0.43, 0.78), (-0.24, 0.95), (0, 1.0), (0.24, 0.95), (0.43, 0.78), (0.5, 0.52), (0.5, 0.0)]
     no = len(outline); bandf = []
@@ -491,8 +493,11 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
                 fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]
             near = min(faces[0].verts if fi is None else [v for f in [bm.faces[0]] for v in f.verts], key=lambda v: 0) if False else None
             fv = bvh.find_nearest(loc); face = faces[fv[2]]; nv = min(face.verts, key=lambda v: (v.co - loc).length)
-            for g, wt in vw[nv.index].items():
-                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, len(vs)), wt))
+            # a corselet is carried by the trunk: a scale that took a share of the upper arm from the fold of the armpit was drawn in under the cloth
+            # when the arm came down, and left the flank bare
+            ws = {g: wt for g, wt in vw[nv.index].items() if g in rig.data.bones and not g.startswith(("upperarm", "lowerarm", "hand"))}
+            tot = sum(ws.values()); ws = {g: wt / tot for g, wt in ws.items()} if tot > 0.05 else {"spine_03": 1.0}
+            for g, wt in ws.items(): grp.setdefault(g, []).append((range(b0, len(vs)), wt))
             count += 1
     if band is not None:
         # the top row is finished under a rolled band that runs level round the chest, so the coat ends in an edge and not in a stair of loose scales
