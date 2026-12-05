@@ -26,7 +26,7 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0115, cols=(0, 1, 2), taper=0.12)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
+hb.group(0.0115, cols=(0, 1, 2), taper=0.78)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 locks = {}
 for root, nrm in hb.roots(2600, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
@@ -37,7 +37,7 @@ for ss in locks.values():
     mid = [np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)]
     for st in ss:
         for i, (pt, _) in enumerate(st):
-            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.58 * t ** 2.2)
+            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.84 * t ** 2.0)
 # then the gathered lock winds as it falls: a soft open curl that widens toward its end, each lock with its own hand and start
 for k, ss in locks.items():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
@@ -45,7 +45,7 @@ for k, ss in locks.items():
     for st in ss:
         for i, (pt, _) in enumerate(st):
             t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
-            a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8   # the strands keep their places in the lock: twisted on itself it read as a rope
+            a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8 * (1 - 0.6 * te ** 3)   # the strands keep their places in the lock: twisted on itself it read as a rope
             pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=F["brow_hair"], brow_arch=F["marks"]["brow_arch"], brow_fine=True)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
@@ -56,6 +56,11 @@ code = code[:a] + code[b:]; code = code.replace("b0 = Vector((0.012, -0.128, hz 
 exec(code)
 m_ruby = H.pbr("Krishna_Stone", color=(0.45, 0.012, 0.03), rough=0.12); m_em = H.pbr("Krishna_Emerald", color=(0.012, 0.22, 0.07), rough=0.12)
 krishna_adorn.adorn(base, rig, hb, hd, tex, m_gold, m_ruby, m_em, m_feather)
+# the long hair belongs to the head down to the nape and to the back below it, so it lies on the shoulders when the head turns or bows
+lh = bpy.data.objects["Krishna_LongHair"]; zn_ = rig.data.bones["neck_01"].head_local.z; gh = lh.vertex_groups.new(name="head"); gs = lh.vertex_groups.new(name="spine_03")
+for v in lh.data.vertices:
+    w = min(1.0, max(0.0, ((lh.matrix_world @ v.co).z - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); gh.add([v.index], w, "REPLACE"); gs.add([v.index], 1 - w, "REPLACE")
+lh.parent = rig; lh.modifiers.new("Armature", "ARMATURE").object = rig
 # replace the flat first-pass materials with worn ones
 swap = {"Krishna_Gold": H.worn(tex, "Krishna_Gold2", (0.62, 0.40, 0.12), rough=0.34, metal=1.0, seed=11, uv_scale=3, contrast=0.6),
         "Krishna_Leather": H.worn(tex, "Krishna_Leather2", (0.16, 0.08, 0.04), rough=0.6, seed=12, uv_scale=4)}
