@@ -35,18 +35,18 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0075, cols=(0, 1, 2), taper=0.12)
+hb.group(0.0115, cols=(0, 1, 2), taper=0.12)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 locks = {}
-for root, nrm in hb.roots(1500, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
-    k = int(hd.polar(root)[0] * 2.6) + (7 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, 0.185 + (k % 3) * 0.02 + rr() ** 2 * 0.05, curl=0.0075, freq=34, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25))
+for root, nrm in hb.roots(2600, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
+    k = int(hd.polar(root)[0] * 1.7) + (7 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, 0.185 + (k % 3) * 0.02 + rr() ** 2 * 0.05, curl=0.0075, freq=34, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25))
 # each lock gathers toward its own middle as it falls and ends in a point, as a damp curl does, instead of hanging as a flat curtain
 for ss in locks.values():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
     mid = [np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)]
     for st in ss:
         for i, (pt, _) in enumerate(st):
-            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.12 + 0.80 * t ** 2.6)
+            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.58 * t ** 2.2)
 # then the gathered lock winds as it falls: a soft open curl that widens toward its end, each lock with its own hand and start
 for k, ss in locks.items():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
