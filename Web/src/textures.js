@@ -54,15 +54,18 @@ export function bark() {
 }
 // a clump of dry grass blades on an alpha card
 export function grassCard() {
-  // fine tapering blades, a few bent over and a few carrying seed: broad even strokes read as stiff oversized leaves near the camera
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
+  // fine tapering blades, a few bent over and a few carrying seed: broad even strokes read as stiff oversized leaves near the camera.
+  // Colour and coverage are separate maps: with both in one, the empty texels blend in as black at distance and far clumps turn into dark lumps.
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 512; return c; }, cv = mk(), av = mk(), x = cv.getContext('2d'), y = av.getContext('2d');
+  x.fillStyle = 'hsl(48,36%,50%)'; x.fillRect(0, 0, 512, 512); y.fillStyle = '#000'; y.fillRect(0, 0, 512, 512); y.fillStyle = '#fff';
   for (let i = 0; i < 190; i++) {
     const bx = 256 + (rnd() + rnd() - 1) * 215, hgt = (110 + rnd() * 340) * (1 - 0.45 * ((bx - 256) / 215) ** 2), lean = (rnd() - 0.5) * 170 + (bx - 256) * 0.25, w = 1.6 + rnd() * 2.6, bend = rnd() < 0.18 ? 0.5 + rnd() * 0.5 : 0, l = 34 + rnd() * 34;
     const tx = bx + lean, ty = 512 - hgt + bend * hgt * 0.35, mx = bx + lean * (0.2 + bend * 0.5), my = 512 - hgt * (0.6 + bend * 0.5);
-    x.fillStyle = `hsl(${38 + rnd() * 24},${28 + rnd() * 26}%,${l}%)`; x.beginPath(); x.moveTo(bx - w, 512); x.quadraticCurveTo(mx - w * 0.6, my, tx, ty); x.quadraticCurveTo(mx + w * 0.6, my, bx + w, 512); x.fill();
-    if (rnd() < 0.12 && !bend) { x.fillStyle = `hsl(${34 + rnd() * 10},45%,${l + 10}%)`; for (let s = 0; s < 7; s++) { x.beginPath(); x.ellipse(tx + (rnd() - 0.5) * 7 - lean * 0.012 * s, ty + s * 6, 2.6, 4.2, lean * 0.004, 0, 6.283); x.fill(); } }
+    x.fillStyle = x.strokeStyle = `hsl(${38 + rnd() * 24},${28 + rnd() * 26}%,${l}%)`; x.lineWidth = 3;
+    for (const c of [x, y]) { c.beginPath(); c.moveTo(bx - w, 512); c.quadraticCurveTo(mx - w * 0.6, my, tx, ty); c.quadraticCurveTo(mx + w * 0.6, my, bx + w, 512); c.fill(); if (c === x) c.stroke(); }
+    if (rnd() < 0.12 && !bend) { x.fillStyle = `hsl(${34 + rnd() * 10},45%,${l + 10}%)`; for (let s = 0; s < 7; s++) { const ex = tx + (rnd() - 0.5) * 7 - lean * 0.012 * s; for (const c of [x, y]) { c.beginPath(); c.ellipse(ex, ty + s * 6, c === x ? 4 : 2.6, c === x ? 5.6 : 4.2, lean * 0.004, 0, 6.283); c.fill(); } } }
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const a = new THREE.CanvasTexture(av); a.anisotropy = 8; return { map: t, alphaMap: a };
 }
 // short directional coat hair (normal only)
 export function hairCoat() { const n = 256, a = fbm(n, 6, 8, 0.6), h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = Math.sin(x * 1.3 + a[y * n + x] * 9) * 0.3 + a[y * n + x]; const t = normalFrom(h, n, 2.5, 6); return t; }

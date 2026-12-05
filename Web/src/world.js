@@ -88,7 +88,7 @@ export class World {
     // scattered stones and dry tufts
     let stoneGeo = new THREE.IcosahedronGeometry(0.22, 1); stoneGeo.deleteAttribute('uv'); stoneGeo.deleteAttribute('normal'); stoneGeo = mergeVertices(stoneGeo, 1e-4); { // a weathered field stone: a lumpy rounded form, not a faceted solid
       const p = stoneGeo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(), k = 1 + 0.22 * Math.sin(n.x * 3.1 + 1.3) * Math.sin(n.y * 2.7 + 0.4) + 0.14 * Math.sin(n.z * 5.3 + n.x * 4.1) + 0.06 * Math.sin(n.y * 11 + n.z * 9); v.copy(n).multiplyScalar(0.22 * k); p.setXYZ(i, v.x, v.y, v.z); } stoneGeo.computeVertexNormals(); }
-    const stone = new THREE.InstancedMesh(stoneGeo, M(0x6f5f4c, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 44000), o = new THREE.Object3D();
+    const stone = new THREE.InstancedMesh(stoneGeo, M(0x6f5f4c, 1), 2600), tuft = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ ...grassCard(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 1, color: 0x9a8c6c }), 44000), o = new THREE.Object3D();
     for (let i = 0; i < 2600; i++) { const x = rnd() * 600 - 320, z = rnd() * 520 - 180, big = rnd() < 0.04 ? 1.5 : 1; o.position.set(x, ground(x, z) - 0.02 * big, z); o.scale.set((0.4 + rnd() * 1.6) * big, (0.35 + rnd() * 0.4) * big, (0.4 + rnd() * 1.6) * big); o.rotation.set(rnd() * 3, rnd() * 3, 0); if (Math.abs(x - 26) < 5 && Math.abs(z - 236) < 3) o.scale.setScalar(0.001);   // nothing lies under the Day 5 bench
       o.updateMatrix(); stone.setMatrixAt(i, o.matrix); }
     // dry grass grows in clumps, thinner where the camp and the armies have trodden it
@@ -96,7 +96,7 @@ export class World {
       for (let j = 0; j < n && i < 44000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
     // short straw stubble lies in broad drifts over the plain, so the earth between the clumps is not bare
-    { const N = 150000, stub = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 1, color: 0xb0a484 }), N); let i = 0;
+    { const N = 150000, stub = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ ...grassCard(), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 1, color: 0xb0a484 }), N); let i = 0;
       for (let q = 0; q < N * 6 && i < N; q++) { const x = rnd() * 520 - 280, z = rnd() * 440 - 160; { const cd = Math.hypot(x, z - 244); if (cd < 30 || (cd < 80 && rnd() > (cd - 30) / 50 * 0.8)) continue; }   // trodden bare in the heart of the camp, thinning in from its edge
         const dn = Math.sin(x * 0.043 + 1.7) * Math.sin(z * 0.051 + x * 0.013) + 0.5 * Math.sin(x * 0.19 + z * 0.11) * Math.sin(z * 0.23 - x * 0.07); if (dn < 0.05 + rnd() * 0.35) continue;
         o.position.set(x, ground(x, z) - 0.02, z); o.scale.set(1.1 + rnd() * 1.0, 0.3 + rnd() * 0.4, 1.1 + rnd() * 1.0); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); stub.setMatrixAt(i++, o.matrix); }
