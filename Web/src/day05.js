@@ -70,7 +70,7 @@ export const beats = {
   },
   async 'D05.Bench'(g) {
     g.resetStage(); g.world.setSky('dusk', 0); g.world.dustAmount = 0.3; g.sound.mood({ wind: 0.08, crowd: 0.02, drone: 0.16 }); g.populateCamp(); g.placeChariot(P.chariot[0], P.chariot[1], 0); bench(g, true);
-    const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); if (s.spearProp) s.spearProp.visible = false; s.grip = null; s.setPose('stand'); g.camYaw = Math.atan2(s.pos.x - BENCH[0], s.pos.z - BENCH[1]); g.snapCam = true;
+    const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); if (s.spearProp) s.spearProp.visible = false; s.grip = null; s.setPose('stand'); g.camYaw = Math.atan2(BENCH[0] - s.pos.x, BENCH[1] - s.pos.z); g.snapCam = true;
     const SU = [BENCH[0] - 7, BENCH[1] - 3], CH = [BENCH[0] + 4.2, BENCH[1] + 0.9], sudha = g.spawn('sudha', ...SU, { face: BENCH, pose: 'work' }), chitra = g.spawn('chitra', ...CH, { face: [s.pos.x, s.pos.z] });
     await g.ui.fade(0, 1.6); g.objective('D05.Bench.Obj'); g.say('D05.Bench.Satyaki.01').catch(() => { }); await g.reach(BENCH[0] - 1, BENCH[1] + 6, { radius: 2.4, auto: true }); await g.until(() => !g.speaker);
     const pick = await g.choose('Two people have not been told', [{ id: 'mother_first', text: t('D05.Bench.Choice.Mother'), note: t('D05.Bench.Choice.Mother.Note') }, { id: 'youngest_first', text: t('D05.Bench.Choice.Youngest'), note: t('D05.Bench.Choice.Youngest.Note') }]);

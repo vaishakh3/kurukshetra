@@ -191,7 +191,7 @@ export class World {
     const [cx, cz] = [0, 244];
     for (let i = 0; i < 84; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - 32, z - 244) < 22) continue;   /* the Day 5 bench and the ground Satyaki walks to it */ if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
     this.tent(-14, 292, 1.7, 0xe3d2ac); this.tent(16, 296, 1.5, 0xdcc9a0);
-    for (const [x, z, s] of [[-11, 280, 1.1], [13, 284, 1.0], [-13, 266, 0.9], [22, 276, 1.2], [-24, 280, 1.0], [-10, 250, 1.0], [30, 258, 1.1], [-26, 258, 1.2], [18, 228, 1.0], [-28, 222, 1.0], [12, 216, 0.9], [-14, 204, 1.0], [34, 240, 1.0], [-36, 244, 1.1], [-34, 270, 0.9], [36, 222, 1.0]]) this.tent(x, z, s, [0xd8c8a6, 0xcdb894, 0xc9b9a0][Math.round(x + z) % 3]);
+    for (const [x, z, s] of [[-11, 280, 1.1], [13, 284, 1.0], [-13, 266, 0.9], [22, 276, 1.2], [-24, 280, 1.0], [-10, 250, 1.0], [30, 258, 1.1], [-26, 258, 1.2], [18, 228, 1.0], [-28, 222, 1.0], [12, 216, 0.9], [-14, 204, 1.0], [46, 230, 1.0], [-36, 244, 1.1], [-34, 270, 0.9], [36, 222, 1.0]]) this.tent(x, z, s, [0xd8c8a6, 0xcdb894, 0xc9b9a0][Math.round(x + z) % 3]);
     for (const [x, z] of [[-6, 276], [12, 270], [-18, 250], [20, 240], [-8, 214], [24, 212]]) this.fire(x, z);
     for (let i = 0; i < 14; i++) { const x = rnd() * 60 - 30, z = 205 + rnd() * 85; if (Math.abs(x) > 5) this.pot(x, z, 0.8 + rnd() * 0.6); }
     this.cart(15, 250, 0.6); this.cart(-22, 268, 2.2); this.cart(26, 226, 1.2);
