@@ -7,22 +7,23 @@ const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum(), _sp = new THREE.Sphe
 
 export const CANCEL = Symbol('cancel');
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V();
+// the quilted coat under a man's armour is dyed in his company's colour; undyed it read as a fleece vest on every soldier
 export const TINT = {
   ila: ['youth', 1.17, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
   boy1: ['man', 0.74, { Cast_Upper: 0xb08a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }], boy2: ['man', 0.7, { Cast_Upper: 0x7a8a5a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   bhima: ['bhima', 1.0, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xd0b890, Cast_Wrap: 0xb8892f }], yudhishthira: ['yudhishthira', 1.0, { Cast_Upper: 0xe8dcc0, Cast_Lower: 0xf0e8d4, Cast_Wrap: 0xb8892f }],
   bhishma: ['elder', 1.0, { Cast_Metal: 0xd8dae0, Cast_Upper: 0xcfc4a8, Cast_Lower: 0xf0ece0, Cast_Wrap: 0xb8892f }], ghatotkacha: ['ghatotkacha', 1.24, { Cast_Lower: 0x3a2a30, Cast_Wrap: 0x7a1414, Cast_Leather: 0x2a1a14 }],
   drona: ['drona', 1.0, { Cast_Metal: 0xb89048, Cast_Upper: 0xc9b48a, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xd8a23a }],
-  kripa: ['kripa', 1.0, { Cast_Metal: 0x8a8f98, Cast_Lower: 0x7a2f4a, Cast_Wrap: 0xe8dcc0 }], shalya: ['shalya', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Lower: 0x2f5a4a, Cast_Wrap: 0xe8c468 }],
+  kripa: ['kripa', 1.0, { Cast_Metal: 0x8a8f98, Cast_Upper: 0x5a3040, Cast_Lower: 0x7a2f4a, Cast_Wrap: 0xe8dcc0 }], shalya: ['shalya', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2a4a3e, Cast_Lower: 0x2f5a4a, Cast_Wrap: 0xe8c468 }],
   child: ['boy', 0.78, { Cast_Upper: 0xe8c468, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xa01818 }], dhruva: ['man', 0.95, { Cast_Upper: 0x8a6a2a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
-  mitra: ['man', 0.97, { Cast_Upper: 0x5a6a7a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x4a3a2a }], vasu: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc8a860, Cast_Wrap: 0xa01818 }],
-  rival: ['soldier', 1.07, { Cast_Metal: 0x3a3a42, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x2a2a2a }], guard: ['soldier', 1.0, { Cast_Metal: 0xb08a4a, Cast_Lower: 0xb0623a, Cast_Wrap: 0x8a2a1a }],
-  hari: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Lower: 0xc9a23a, Cast_Wrap: 0x6a1210 }], kanu: ['boy', 0.9, { Cast_Upper: 0xc9a23a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x6a1210 }],
-  kalinga: ['soldier', 1.0, { Cast_Metal: 0x4a4a52, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x1a1a1a }], kalingaking: ['shalya', 1.04, { Cast_Metal: 0xc9a23a, Cast_Lower: 0x6a1a1a, Cast_Wrap: 0xe8c468 }],
-  satyaki: ['nakula', 1.03, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0x9a8a5a }], bhurishravas: ['shalya', 1.06, { Cast_Metal: 0x5a5a66, Cast_Lower: 0x4a2a5a, Cast_Wrap: 0xd8d0c0 }],
-  son0: ['soldier', 0.98, { Cast_Metal: 0x9a8a5a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], son1: ['man', 0.96, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0xc9a23a }], son2: ['nakula', 0.97, { Cast_Upper: 0x3a6a52, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x8a6a2a }],
+  mitra: ['man', 0.97, { Cast_Upper: 0x5a6a7a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x4a3a2a }], vasu: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Upper: 0x8a2a1a, Cast_Lower: 0xc8a860, Cast_Wrap: 0xa01818 }],
+  rival: ['soldier', 1.07, { Cast_Metal: 0x3a3a42, Cast_Upper: 0x3a2a2a, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x2a2a2a }], guard: ['soldier', 1.0, { Cast_Metal: 0xb08a4a, Cast_Upper: 0x7a3a22, Cast_Lower: 0xb0623a, Cast_Wrap: 0x8a2a1a }],
+  hari: ['soldier', 1.0, { Cast_Metal: 0xb08a3a, Cast_Upper: 0x8a5a22, Cast_Lower: 0xc9a23a, Cast_Wrap: 0x6a1210 }], kanu: ['boy', 0.9, { Cast_Upper: 0xc9a23a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x6a1210 }],
+  kalinga: ['soldier', 1.0, { Cast_Metal: 0x4a4a52, Cast_Upper: 0x3a2420, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x1a1a1a }], kalingaking: ['shalya', 1.04, { Cast_Metal: 0xc9a23a, Cast_Upper: 0x5a1a1a, Cast_Lower: 0x6a1a1a, Cast_Wrap: 0xe8c468 }],
+  satyaki: ['nakula', 1.03, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0x9a8a5a }], bhurishravas: ['shalya', 1.06, { Cast_Metal: 0x5a5a66, Cast_Upper: 0x3a2a4a, Cast_Lower: 0x4a2a5a, Cast_Wrap: 0xd8d0c0 }],
+  son0: ['soldier', 0.98, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], son1: ['man', 0.96, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0xc9a23a }], son2: ['nakula', 0.97, { Cast_Upper: 0x3a6a52, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x8a6a2a }],
   sudha: ['youth', 1.14, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xc9a23a }], chitra: ['boy', 0.84, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0xc9a23a }],
-  vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
+  vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
 };
 const INTENT_TEXT = ['Come alongside', 'Hold here', 'Take us around', 'Bring me back', 'Let me down'];
