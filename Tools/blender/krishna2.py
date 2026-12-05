@@ -47,6 +47,15 @@ for ss in locks.values():
     for st in ss:
         for i, (pt, _) in enumerate(st):
             t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.12 + 0.80 * t ** 2.6)
+# then the gathered lock winds as it falls: a soft open curl that widens toward its end, each lock with its own hand and start
+for k, ss in locks.items():
+    at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
+    mid = [np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)]; hand = 1 if k % 2 else -1
+    for st in ss:
+        for i, (pt, _) in enumerate(st):
+            t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
+            a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8   # the strands keep their places in the lock: twisted on itself it read as a rope
+            pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.6, brow_arch=F["marks"]["brow_arch"])
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
