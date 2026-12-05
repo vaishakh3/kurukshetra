@@ -37,7 +37,8 @@ export class UI {
   }
   toast(text, ms = 2600) { this.toastEl.textContent = text; this.toastEl.style.opacity = 1; clearTimeout(this._tt); this._tt = setTimeout(() => this.toastEl.style.opacity = 0, ms); }
   fade(to, sec = 1.2, colour = '#0c0806') { this.fadeEl.style.background = colour; this.fadeEl.style.transitionDuration = (this.s.reduceMotion ? Math.min(sec, 0.3) : sec) + 's'; this.fadeEl.style.opacity = to; return new Promise(r => setTimeout(r, sec * 1000 + 30)); }
-  async title(a, b, c, hold = 3.2) {
+  title(a, b, c, hold = 3.2) { return this.titling = this._title(a, b, c, hold); }
+  async _title(a, b, c, hold) {
     this.card.innerHTML = `<div class="a">${a}</div><div class="b">${b}</div>` + (c ? `<div class="c">${c}</div>` : ''); this.card.style.display = 'flex';
     await new Promise(r => setTimeout(r, 30)); this.card.style.opacity = 1; await new Promise(r => setTimeout(r, hold * 1000)); this.card.style.opacity = 0;
     await new Promise(r => setTimeout(r, 1200)); this.card.style.display = 'none';

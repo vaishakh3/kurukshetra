@@ -57,8 +57,9 @@ export const beats = {
   },
   async 'D03.Palm'(g) {
     field(g); const d = stage(g); if (g.fresh) { g.placeChariot(P.chariot[0], P.chariot[1], Math.PI); g.mount(); }
+    g.camYaw = g.chariot.yaw; g.camPitch = 0.1;   // the ride begins from behind the riders: left where the walk to the wheel had it, the camera faced them from in front and cut them off at the frame's edge
     g.objective('D03.Palm.Obj'); g.say('D03.Palm.Krishna.01').catch(() => { });
-    await g.driveTo([[2, 182], P.gate, [-30, 140], [-58, 122]], { speed: 9 }); await g.until(() => !g.speaker); await g.say('D03.Palm.Krishna.02');
+    g.camFollow = true; await g.driveTo([[2, 182], P.gate, [-30, 140], [-58, 122]], { speed: 9 }); g.camFollow = false; await g.until(() => !g.speaker); await g.say('D03.Palm.Krishna.02');
     // the habit the day is going to break: you call, he answers
     g.camYaw = Math.atan2(LEFT[0] - g.chariot.pos.x, LEFT[1] - g.chariot.pos.z); await call(g, 'Ask Krishna to come alongside the left');
     { const label = 'Alongside the left', req = await g.request(Intent.ComeAlongside, 'kanu', label); g.say('D03.Palm.Krishna.Along').catch(() => { }); await g.driveTo([[LEFT[0] + 9, LEFT[1] + 30], [LEFT[0] + 7, LEFT[1] + 8]], { speed: 9, req, label }); }

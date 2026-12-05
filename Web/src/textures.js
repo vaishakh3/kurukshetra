@@ -54,8 +54,14 @@ export function bark() {
 }
 // a clump of dry grass blades on an alpha card
 export function grassCard() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
-  for (let i = 0; i < 70; i++) { const bx = 20 + rnd() * 216, hgt = 90 + rnd() * 150, lean = (rnd() - 0.5) * 90, l = 38 + rnd() * 30; x.strokeStyle = `hsl(${40 + rnd() * 22},${30 + rnd() * 25}%,${l}%)`; x.lineWidth = 1.5 + rnd() * 2.5; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * 0.2, 256 - hgt * 0.6, bx + lean, 256 - hgt); x.stroke(); }
+  // fine tapering blades, a few bent over and a few carrying seed: broad even strokes read as stiff oversized leaves near the camera
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
+  for (let i = 0; i < 190; i++) {
+    const bx = 256 + (rnd() + rnd() - 1) * 215, hgt = (110 + rnd() * 340) * (1 - 0.45 * ((bx - 256) / 215) ** 2), lean = (rnd() - 0.5) * 170 + (bx - 256) * 0.25, w = 1.6 + rnd() * 2.6, bend = rnd() < 0.18 ? 0.5 + rnd() * 0.5 : 0, l = 34 + rnd() * 34;
+    const tx = bx + lean, ty = 512 - hgt + bend * hgt * 0.35, mx = bx + lean * (0.2 + bend * 0.5), my = 512 - hgt * (0.6 + bend * 0.5);
+    x.fillStyle = `hsl(${38 + rnd() * 24},${28 + rnd() * 26}%,${l}%)`; x.beginPath(); x.moveTo(bx - w, 512); x.quadraticCurveTo(mx - w * 0.6, my, tx, ty); x.quadraticCurveTo(mx + w * 0.6, my, bx + w, 512); x.fill();
+    if (rnd() < 0.12 && !bend) { x.fillStyle = `hsl(${34 + rnd() * 10},45%,${l + 10}%)`; for (let s = 0; s < 7; s++) { x.beginPath(); x.ellipse(tx + (rnd() - 0.5) * 7 - lean * 0.012 * s, ty + s * 6, 2.6, 4.2, lean * 0.004, 0, 6.283); x.fill(); } }
+  }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // short directional coat hair (normal only)

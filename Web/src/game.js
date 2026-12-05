@@ -120,6 +120,7 @@ export class Game {
   dismount(side = -1) { const c = this.chariot; this.riding = false; const x = c.pos.x + Math.cos(c.yaw) * 1.9 * -side - Math.sin(c.yaw) * 1.2, z = c.pos.z - Math.sin(c.yaw) * 1.9 * -side - Math.cos(c.yaw) * 1.2; this.player.pos.set(x, ground(x, z), z); this.player.yaw = c.yaw; }
   // ---------- dialogue ----------
   async say(key, { hold = 0, who = null } = {}) {
+    if (this.ui.titling) await this.ui.titling;   // the chapter title clears before anyone speaks: it lay across the speakers' faces
     const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null; if (actor) actor.talking = true; if (actor && actor !== this.player) this.convo = actor; this.sayT = 0;
     const src = ln.source ? `${ln.kind === 'paraphrase' ? 'Paraphrase' : 'After'} · ${ln.source.replace(/^BG /, 'Bhagavad Gita ')}` : '';
     const dur = (1.3 + text.length * 0.058) * this.s.textSpeed + hold; let e = 0; this.input.consume('interact');
@@ -260,6 +261,7 @@ export class Game {
     const kh = this.krishna.rig.byName; this.reins.forEach((ln, i) => { const p = ln.geometry.attributes.position; if (!this.krishnaDrives) { ln.visible = false; return; } ln.visible = true; if (this.krishnaPose) _a.set(0.27 + (i - 1.5) * 0.025, 1.675, 0.71).applyMatrix4(c.group.matrixWorld); /* turned to speak, he has hitched the reins over the front rail */ else kh[i < 2 ? 'middle_01_l' : 'middle_01_r'].o.getWorldPosition(_a); c.horses[i].rig.byName.b_nose.o.getWorldPosition(_b); _b.y += 0.1;
       const dx = _b.x - _a.x, dz = _b.z - _a.z, L = Math.hypot(dx, dz) || 1, wx = -dz / L * 0.014, wz = dx / L * 0.014, sag = 0.2 / (1 + Math.abs(c.speed) * 0.25), n = p.count / 2 - 1;
       for (let j = 0; j <= n; j++) { const t = j / n, x = _a.x + dx * t, z = _a.z + dz * t, y = _a.y + (_b.y - _a.y) * t - Math.sin(t * Math.PI) * sag; p.setXYZ(j * 2, x - wx, y, z - wz); p.setXYZ(j * 2 + 1, x + wx, y, z + wz); } p.needsUpdate = true; ln.geometry.computeVertexNormals(); });
+    if (this.camFollow && this.riding) { const y = this.chariot.yaw; if (this._fy != null) this.camYaw += Math.atan2(Math.sin(y - this._fy), Math.cos(y - this._fy)); this._fy = y; } else this._fy = null;   // on a long drive the view turns with the car
     this.updateCamera(dt); this.world.focus = this.riding ? c.pos : pl.pos; this.world.update(dt, cam);
     // HUD: reticle, objective hint, nav assist
     if (this.look && this.cine) this.ui.setReticle(false); else if (this.look) { const s = this.look.sel, known = s && this.look.known.has(s); this.ui.setReticle(true, s ? (known ? core.label(s) : (this.look.dwell > 0.05 ? '…' : '')) : '', s ? this.look.dwell : 0, !!known); }
