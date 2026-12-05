@@ -36,22 +36,45 @@ def seat_key(base, B, ob):
         return 0.07
     gn2 = {g.index: g.name for g in ob.vertex_groups}
     ob.shape_key_add(name="Basis", from_mix=False); sk = ob.shape_key_add(name="Seated", from_mix=False)
+    # The key is worked out where the cloth ends up, not where it starts: each vertex is carried through the sit pose (thighs 84 degrees forward,
+    # shins hanging), laid onto the lap there, and brought back through the inverse of its own skinning, so the browser's pose lands it in place.
+    I3 = Matrix.Identity(3); knee = {sd: B["calf_" + sd].head_local.copy() for sd in "lr"}; hip = {sd: axes[sd][1] for sd in "lr"}
+    hy, hz = hip["l"].y, hip["l"].z; hx = abs(hip["l"].x); SQ = 0.15; MG = 0.018
     for v in ob.data.vertices:
-        sk.data[v.index].co = v.co
-        ws = {gn2[e.group]: e.weight for e in v.groups}; legs = {sd: ws.get("thigh_" + sd, 0) + ws.get("calf_" + sd, 0) for sd in "lr"}; lw = sum(legs.values())
-        out = Vector()
-        for sd in "lr":
-            tt, r = radial(sd, v.co); L = r.length
-            if L < 1e-6: continue
-            front = -r.y / L; dirf = 0.62 + 0.38 * front                     # over the thigh (front when standing) it lies on the leg; behind, it is left to hang
-            tgt = body(sd, tt, math.atan2(r.x, -r.y)) + 0.016
-            Ln = L - max(0.0, L - tgt) * dirf
-            out += (r * (Ln / L) - r) * (legs[sd] / max(lw, 1e-3))
-        co = v.co + out * min(1.0, lw * 1.4)
-        # behind the seat the cloth is sat upon: gathered up under the hips, not left hanging as a bag behind the bench
-        hy, hz = axes["l"][1].y, axes["l"][1].z - 0.07; bkf = max(0.0, min(1.0, (v.co.y - hy) / 0.08))
-        if co.z < hz: co.z += (hz - co.z) * 0.85 * bkf; co.y -= max(0.0, co.y - hy - 0.10) * 0.6 * bkf
-        sk.data[v.index].co = co
+        p = v.co.copy(); ws = {gn2[e.group]: e.weight for e in v.groups}
+        M = I3 * 0.0; tr = Vector(); tot = 0.0
+        for g, w_ in ws.items():
+            if g.startswith("thigh_"): h_ = hip[g[-1]]; M = M + _RS * w_; tr += (h_ - _RS @ h_) * w_
+            elif g.startswith(("calf_", "foot_", "ball_")): h_ = hip[g[-1]]; k_ = knee[g[-1]]; M = M + I3 * w_; tr += (h_ + _RS @ (k_ - h_) - k_) * w_
+            else: M = M + I3 * w_
+            tot += w_
+        if tot < 1e-4: sk.data[v.index].co = p; continue
+        M = M * (1 / tot); tr = tr / tot; q = M @ p + tr
+        tw = (ws.get("thigh_l", 0) + ws.get("thigh_r", 0)) / tot
+        if tw > 0.02:
+            # on the lap: in the thigh's own frame the cloth is drawn in to the leg, and between the legs it spans flat from thigh to thigh
+            sd = "l" if (p.x > 0) == (hip["l"].x > 0) else "r"; h_ = hip[sd]; pl = _RS.inverted() @ (q - h_) + h_
+            tt, r = radial(sd, pl); L = r.length
+            if 0 <= tt and L > 1e-6:
+                if abs(pl.x) < hx:
+                    yf = axes[sd][1].y + axes[sd][2].y * tt; lo = yf - body(sd, tt, 0.0) - MG; hi = yf + body(sd, tt, math.pi) + MG
+                    if pl.y < lo: pl.y = lo + (pl.y - lo) * SQ
+                    if pl.y > hi: pl.y = hi + (pl.y - hi) * SQ
+                else:
+                    tgt = body(sd, tt, math.atan2(r.x, -r.y)) + MG
+                    if L > tgt: pl = pl + r * ((tgt + (L - tgt) * SQ) / L - 1)
+                ql = h_ + _RS @ (pl - h_); q = q.lerp(ql, min(1.0, tw * 2.5) * max(0.0, min(1.0, (1.05 - tt) / 0.15)))
+        # behind, from the waist down over the seat, the cloth stays where it hung: carried by the thighs it slid down as they folded and bared the body under the waistband
+        s = (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, (p.y - hy + 0.04) / 0.10))) * max(0.0, min(1.0, (p.z - (hz - 0.10)) / 0.06))
+        q = q.lerp(p + Vector((0, 0.010, 0)), s)
+        # what would hang behind below the seat is sat upon: folded forward under the hips, not left as a curtain through the bench
+        seat = hz - 0.085; bk = (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, (q.y - hy + 0.03) / 0.07)))
+        if q.z < seat:
+            # and under the thighs it lies flat on the seat; only past the knee does it hang
+            ky = hy + (_RS @ (knee["l"] - hip["l"])).y; un = (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, (q.y - ky - 0.03) / 0.08)))
+            d_ = seat - q.z; q = q.lerp(Vector((q.x, q.y - d_ * 0.55 * bk, seat + 0.003 + d_ * 0.03)), max(bk, un))
+        sk.data[v.index].co = M.inverted() @ (q - tr) if abs(M.determinant()) > 0.05 else p
+_RS = Matrix.Rotation(math.radians(-84), 3, "X")
 
 def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, sheet_yaw=0):
     if "--only" in sys.argv and name not in sys.argv[sys.argv.index("--only") + 1].split(","): return
