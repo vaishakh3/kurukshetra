@@ -169,7 +169,7 @@ def hairs(x, z, slope, freq=2600.0, seed=0.0):
     """Fine combed strokes for painted brows and moustache."""
     u = x * slope + z; return 0.95 + 0.05 * np.sin(u * freq + seed)    # faint: stronger strokes ring like moire where the comb direction turns along an arched brow
 
-def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None, hair_col=(0.012, 0.010, 0.009), brow_arch=0.0035, brow_thick=0.0052, tilak_size=1.0):
+def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None, hair_col=(0.012, 0.010, 0.009), brow_arch=0.0035, brow_thick=0.0052, tilak_size=1.0, kohl_width=0.0042, kohl_wing=0.0):
     """Returns paint(lin, lips) for grade_skin: brows drawn hair by hair, kohl along the lash line, a moustache and a tilak."""
     co = hd.co; hc = np.array(hair_col, np.float32)
     bro = np.array([base.matrix_world.inverted() @ parts["Eyebrows"].matrix_world @ v.co for v in parts["Eyebrows"].data.vertices], np.float32)
@@ -189,7 +189,12 @@ def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None
         if kohl > 0:
             from mathutils import kdtree
             kd = kdtree.KDTree(len(lash)); [kd.insert(p, i) for i, p in enumerate(lash)]; kd.balance()
-            near = np.array([max(0.0, 1 - kd.find(p)[2] / 0.0042) if hd.w[i] > 0.3 else 0.0 for i, p in enumerate(co)], np.float32)
+            near = np.array([max(0.0, 1 - kd.find(p)[2] / kohl_width) if hd.w[i] > 0.3 else 0.0 for i, p in enumerate(co)], np.float32)
+            if kohl_wing > 0:     # the line is drawn out past the outer corner and lifted, the long lotus-petal eye of the paintings
+                for sgn in (1, -1):
+                    e = lash[lash[:, 0] * sgn > 0]; oc = e[np.argmax(np.abs(e[:, 0]))]; a0 = oc + np.array([sgn * 0.001, 0, 0], np.float32); a1 = oc + np.array([sgn * kohl_wing, kohl_wing * 0.75, kohl_wing * 0.42], np.float32)
+                    ab = a1 - a0; t = np.clip(((co - a0) @ ab) / (ab @ ab), 0, 1); dd = co - (a0 + t[:, None] * ab); dd[:, 1] *= 0.25; dist = np.linalg.norm(dd, axis=1)
+                    near = np.maximum(near, np.clip(1 - dist / (kohl_width * (0.85 - 0.55 * t)), 0, 1) * (hd.w > 0.3))
             k = blur(raster_vertex_mask(base.data, near, n), 2) * kohl; lin[:] = lin * (1 - k[..., None]) + np.array([0.006, 0.005, 0.006], np.float32) * k[..., None]
         if moustache > 0:
             lo, hi = mouth[2] + 0.0068, hd.nose_z - 0.0075; c0 = (0.0, mouth[1], (lo + hi) / 2)

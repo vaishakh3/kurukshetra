@@ -26,7 +26,7 @@ KRISHNA = dict(
              "fu:mouthSmileLeft": 0.3, "fu:mouthSmileRight": 0.3, "fu:mouthDimpleLeft": 0.15, "fu:mouthDimpleRight": 0.15,
              "fu:eyeBlinkLeft": 0.10, "fu:eyeBlinkRight": 0.10},
     skin="young_asian_male", tone=(0.052, 0.100, 0.205), stubble=0.0, lip_tint=(2.6, 0.80, 0.85), chroma=0.30,
-    marks=dict(brow=1.0, kohl=1.0, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0105, brow_thick=0.0050, tilak_size=1.0))
+    marks=dict(brow=1.0, kohl=1.0, kohl_width=0.0062, kohl_wing=0.010, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0105, brow_thick=0.0050, tilak_size=1.0))
 # Cast templates (cast.py). Several named people share a template; these give each template its own face.
 CAST = dict(
     Man=dict(targets={"head-oval": 0.3, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "nose-scale-vert-incr": 0.25, "nose-nostrils-width-incr": 0.25, "nose-greek-incr": 0.2,
