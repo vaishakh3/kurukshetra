@@ -446,7 +446,7 @@ def worn(tex_dir, name, colour, n=512, contrast=0.5, grain=0.4, seed=1, rough=0.
     return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h, bump), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
                save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=metal, uv_scale=uv_scale)
 
-def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pitch=0.030, size=(0.037, 0.052), lift=0.013, tilt=0.20, margin=0.006):
+def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pitch=0.030, size=(0.037, 0.052), lift=0.013, tilt=0.20, margin=0.006, shape="leaf", band=None):
     """Real leaf scales laid in overlapping rows on the torso where field(co) > margin. Each scale follows its nearest body vertex rigidly."""
     me = base.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.ensure_lookup_table()
     names = [g.name for g in base.vertex_groups]; vw = [{names[g.group]: g.weight for g in v.groups} for v in me.vertices]
@@ -455,6 +455,8 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
     arm = lambda i: sum(vw[i].get(b + "_" + sd, 0) for b in ("upperarm", "lowerarm", "hand") for sd in "lr")
     trunk = [f for f in faces if all(arm(v.index) < 0.5 for v in f.verts)]; cast = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in trunk])
     w, h = size; outline = [(-0.5, 0.0), (-0.5, 0.62), (-0.36, 0.90), (0, 1.0), (0.36, 0.90), (0.5, 0.62), (0.5, 0.0)]; vs, fs, uvs, grp = [], [], [], {}
+    if shape == "round": outline = [(-0.5, 0.0), (-0.5, 0.52), (-0.43, 0.78), (-0.24, 0.95), (0, 1.0), (0.24, 0.95), (0.43, 0.78), (0.5, 0.52), (0.5, 0.0)]
+    no = len(outline); bandf = []
     nrows = int((z1 - z0) / row); count = 0
     for ri in range(nrows + 1):
         z = z1 - ri * row; ring = []
@@ -481,13 +483,32 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
             top = loc + nrm * lift; dn = (down * h + nrm * 0.006).normalized()
             nn = across.cross(dn); b0 = len(vs); jit = 1 + (rng.random() - 0.5) * 0.08
             for (ox, oz) in outline: vs.append(tuple(top + across * ox * w * jit + dn * oz * h * jit)); uvs.append((ox + 0.5, 1 - oz))
-            sg = 1 if nn.dot(nrm) > 0 else -1; vs.append(tuple(top + dn * 0.12 * h + nn * sg * 0.0015)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * sg * 0.0028)); uvs.append((0.5, 0.30))   # ridge
-            fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]
+            sg = 1 if nn.dot(nrm) > 0 else -1
+            if shape == "round":                                              # a shallow dome: one raised middle, shaded smooth
+                vs.append(tuple(top + dn * 0.50 * h + nn * sg * 0.0030)); uvs.append((0.5, 0.5)); fs += [(b0 + i, b0 + (i + 1) % no, b0 + no) for i in range(no)]
+            else:
+                vs.append(tuple(top + dn * 0.12 * h + nn * sg * 0.0015)); uvs.append((0.5, 0.88)); vs.append(tuple(top + dn * 0.70 * h + nn * sg * 0.0028)); uvs.append((0.5, 0.30))   # ridge
+                fs += [(b0, b0 + 1, b0 + 7), (b0 + 1, b0 + 2, b0 + 8), (b0 + 1, b0 + 8, b0 + 7), (b0 + 2, b0 + 3, b0 + 8), (b0 + 3, b0 + 4, b0 + 8), (b0 + 4, b0 + 5, b0 + 8), (b0 + 5, b0 + 7, b0 + 8), (b0 + 5, b0 + 6, b0 + 7), (b0 + 6, b0, b0 + 7)]
             near = min(faces[0].verts if fi is None else [v for f in [bm.faces[0]] for v in f.verts], key=lambda v: 0) if False else None
             fv = bvh.find_nearest(loc); face = faces[fv[2]]; nv = min(face.verts, key=lambda v: (v.co - loc).length)
             for g, wt in vw[nv.index].items():
-                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, b0 + 9), wt))
+                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, len(vs)), wt))
             count += 1
+    if band is not None:
+        # the top row is finished under a rolled band that runs level round the chest, so the coat ends in an edge and not in a stair of loose scales
+        zb = z1 + row * 0.25; prof = [(-0.010, 0.002), (-0.008, 0.0075), (-0.003, 0.0095), (0.003, 0.0095), (0.008, 0.0075), (0.010, 0.002)]; rings = []
+        for k in range(96):
+            a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)), -d, 0.62)
+            if loc is None: rings.append(None); continue
+            b0 = len(vs); nv = min(faces[bvh.find_nearest(loc)[2]].verts, key=lambda v: (v.co - loc).length)
+            for dz, out in prof: vs.append(tuple(loc + d * (lift + out) + Vector((0, 0, dz)))); uvs.append((k / 96 * 6, 0.5 + dz * 20))
+            for g, wt in vw[nv.index].items():
+                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, b0 + len(prof)), wt))
+            rings.append(b0)
+        for k in range(96):
+            r0, r1 = rings[k], rings[(k + 1) % 96]
+            if r0 is None or r1 is None: continue
+            for i in range(len(prof) - 1): bandf.append(len(fs)); fs.append((r0 + i, r1 + i, r1 + i + 1, r0 + i + 1))
     bm.free(); m2 = bpy.data.meshes.new(name); m2.from_pydata(vs, [], fs); uvl = m2.uv_layers.new(name="UVMap")
     for l in m2.loops: uvl.data[l.index].uv = uvs[l.vertex_index]
     m2.materials.append(material); ob = bpy.data.objects.new(name, m2); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
@@ -495,7 +516,10 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         vg = ob.vertex_groups.new(name=g)
         for rg, wt in items: vg.add(list(rg), wt, "REPLACE")
     ob.modifiers.new("Armature", "ARMATURE").object = rig
-    for p in m2.polygons: p.use_smooth = False
+    for p in m2.polygons: p.use_smooth = shape == "round"
+    if band is not None:
+        m2.materials.append(band)
+        for i in bandf: m2.polygons[i].material_index = 1; m2.polygons[i].use_smooth = True
     print("SCALES", name, count); return ob
 
 def skull_band(hb, rig, name, material, elev=0.52, width=0.0055, lift=0.011, dip=0.10, plate=True, crest="leaf", gem=None):

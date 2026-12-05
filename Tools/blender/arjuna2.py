@@ -52,7 +52,8 @@ exec(code)
 K.loft(rig, "Arjuna_DhotiPleats", [(Vector((0, -0.150 - 0.003 * min(i, 3), zp + 0.005 - i * 0.055)), 0.050 + 0.007 * i, 0.014, 0.06, 3) for i in range(7)], m_dhoti, segments=24,
        weights=lambda ri, a, co: {"pelvis": 1.0})
 vf = vest_field(zp + 0.128, 0.012)   # the coat of scales ends under the sash, not in a ragged fringe below it
-H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp + 0.118, zn - 0.03, axis_y=B["spine_02"].head_local.y)
+zt = B["upperarm_l"].head_local.z - 0.085   # a corselet: it stops level under the arms, where a band finishes it
+H.scale_armour(base, rig, "Arjuna_Cuirass", vf, m_scale, zp + 0.118, zt, axis_y=B["spine_02"].head_local.y, shape="round", size=(0.043, 0.050), row=0.020, pitch=0.026, lift=0.011, band=m_bronze)
 import krishna_adorn
 m_gold = H.pbr("Arjuna_Gold", color=(0.72, 0.47, 0.14), rough=0.3, metal=1.0)
 # a warrior prince's mukut: lower than Krishna's, one jewelled wall under a petalled dome and a short finial
