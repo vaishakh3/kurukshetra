@@ -6,7 +6,7 @@ import { V, P, ground, core, t } from './game.js';
 const HINTS = { cut: 'His blade comes high: brace', thrust: 'He lunges: step aside', open: 'He is open: strike' };
 const FIRE = [20, 240], BENCH = [26, 236], HOME = [40, 46], SONS = [84, 22], LINE = [2, 40], RUN = [44, 80], BHURI = [112, -18];
 const wood = () => new THREE.MeshStandardMaterial({ color: 0x6a4526, roughness: 0.85 });
-function satyaki(g, x, z, face) { const s = g.playAs('satyaki', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose('stand'); g.camDist = 4.8; return s; }
+function satyaki(g, x, z, face) { const s = g.playAs('satyaki', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose(s.spearProp?.visible ? 'spear' : 'stand'); s.grip = s.spearProp?.visible ? { r: 1 } : null; g.camDist = 4.8; return s; }
 function bench(g, bowls) {
   const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top);
   for (const x of [-2.9, -1, 1, 2.9]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.44, 0.36), top.material); l.position.set(x, 0.22, 0); b.add(l); }
@@ -43,7 +43,7 @@ export const beats = {
   },
   async 'D05.Calls'(g) {
     g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 0.9; g.sound.mood({ wind: 0.1, crowd: 0.16, drone: 0 }); const d = field(g), s = satyaki(g, HOME[0], HOME[1], [HOME[0], -40]); g.camYaw = Math.PI; g.snapCam = true;
-    if (!s.spearProp) s.spearProp = g.give(s, 'spear'); s.spearProp.userData.upright = true; s.grip = { r: 1 }; s.setPose('stand'); await g.ui.fade(0, 1.2);
+    if (!s.spearProp) s.spearProp = g.give(s, 'spear'); s.spearProp.userData.upright = true; s.grip = { r: 1 }; s.setPose('spear'); await g.ui.fade(0, 1.2);
     const calls = { sons: { p: SONS, c: 0xffc860, who: d.sons[1] }, line: { p: LINE, c: 0xff7a4a, who: d.cap }, runner: { p: RUN, c: 0x9ad0ff, who: d.run } }, order = []; for (const k in calls) calls[k].b = beacon(g, calls[k].p, calls[k].c);
     // all three sound at once and keep sounding until answered
     let on = true; (async () => { let T = 0, n = 0; try { while (on) { T += await g.frame(); if (T > n * 1.5) { n++; if (!order.includes('sons')) g.sound.conch(0, 330, 0.5); if (!order.includes('line')) g.sound.drum(0); if (!order.includes('runner')) g.sound.bell(0, 880); } } } catch { } })();
@@ -70,7 +70,7 @@ export const beats = {
   },
   async 'D05.Bench'(g) {
     g.resetStage(); g.world.setSky('dusk', 0); g.world.dustAmount = 0.3; g.sound.mood({ wind: 0.08, crowd: 0.02, drone: 0.16 }); g.populateCamp(); g.placeChariot(P.chariot[0], P.chariot[1], 0); bench(g, true);
-    const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); if (s.spearProp) s.spearProp.visible = false; s.grip = null; g.camYaw = Math.atan2(s.pos.x - BENCH[0], s.pos.z - BENCH[1]); g.snapCam = true;
+    const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); if (s.spearProp) s.spearProp.visible = false; s.grip = null; s.setPose('stand'); g.camYaw = Math.atan2(s.pos.x - BENCH[0], s.pos.z - BENCH[1]); g.snapCam = true;
     const SU = [BENCH[0] - 7, BENCH[1] - 3], CH = [BENCH[0] + 4.2, BENCH[1] + 0.9], sudha = g.spawn('sudha', ...SU, { face: BENCH, pose: 'work' }), chitra = g.spawn('chitra', ...CH, { face: [s.pos.x, s.pos.z] });
     await g.ui.fade(0, 1.6); g.objective('D05.Bench.Obj'); g.say('D05.Bench.Satyaki.01').catch(() => { }); await g.reach(BENCH[0] - 1, BENCH[1] + 6, { radius: 2.4, auto: true }); await g.until(() => !g.speaker);
     const pick = await g.choose('Two people have not been told', [{ id: 'mother_first', text: t('D05.Bench.Choice.Mother'), note: t('D05.Bench.Choice.Mother.Note') }, { id: 'youngest_first', text: t('D05.Bench.Choice.Youngest'), note: t('D05.Bench.Choice.Youngest.Note') }]);
