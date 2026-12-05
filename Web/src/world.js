@@ -28,10 +28,10 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xa8a094, ambI: 1.15, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 0.92 },
+  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xa49e80, ambI: 1.15, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 0.92 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
-  dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x7e8aa2, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
+  dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x9c9680, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xb4583e, sun: 0xff8458, sunI: 2.5, amb: 0x8a6aa0, ambI: 1.3, fog: 0x6c4852, dens: 0.015, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
   vast: { cl: 0.0, top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
