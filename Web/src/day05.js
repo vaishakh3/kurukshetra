@@ -18,7 +18,7 @@ function grain() {
 const wood = () => new THREE.MeshStandardMaterial({ map: grain(), color: 0xb89a7c, roughness: 0.82 });
 function satyaki(g, x, z, face) { const s = g.playAs('satyaki', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose(s.spearProp?.visible ? 'spear' : 'stand'); s.grip = s.spearProp?.visible ? { r: 1 } : null; g.camDist = 4.8; return s; }
 function bench(g, bowls) {
-  const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top);
+  const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top); for (const sz of [-0.19, 0.19]) { const ap = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.15, 0.035), wood()); ap.position.set(0, 0.335, sz); ap.castShadow = true; b.add(ap); }   // apron boards under both edges of the plank
   // trestles: two splayed round legs pegged through the top at each station, and a rail lashed between the trestles
   const lm = new THREE.MeshStandardMaterial({ map: grain(), color: 0x9a7a5c, roughness: 0.9 });
   for (const x of [-3.3, -1.1, 1.1, 3.3]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.47, 10), lm); l.position.set(x, 0.215, sz * 0.19); l.rotation.x = sz * 0.3; l.castShadow = true; b.add(l); const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 8), lm); peg.position.set(x, 0.478, sz * 0.12); b.add(peg); }
@@ -43,7 +43,7 @@ export const beats = {
   async 'D05.Open'(g) {
     g.world.setSky('dawn', g.fresh ? 0 : 3); g.world.dustAmount = 0.35; g.sound.mood({ wind: 0.07, crowd: 0.05, drone: 0.05 }); g.populateCamp(); g.placeChariot(P.chariot[0], P.chariot[1], Math.PI);
     bench(g, false); const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); g.camYaw = Math.atan2(BENCH[0] - s.pos.x, BENCH[1] - s.pos.z); g.snapCam = true;
-    const sons = []; for (let i = 0; i < 10; i++) { const p = seat(i), h = g.spawn('son' + i, p[0], p[1] - 0.06, { face: [p[0], p[1] + 5], role: 'son' + (i % 3) }); h.setPose('sit'); h.dy = -0.47; sons.push(h); }
+    const sons = []; for (let i = 0; i < 10; i++) { const p = seat(i), h = g.spawn('son' + i, p[0], p[1] - 0.06, { face: [p[0], p[1] + 5], role: 'son' + (i % 3) }); h.setPose('sit'); h.dy = -0.40; sons.push(h); }
     const sudha = g.spawn('sudha', BENCH[0] - 1, BENCH[1] - 3, { face: BENCH, pose: 'work' }), chitra = g.spawn('chitra', BENCH[0] + 4.6, BENCH[1] + 1.2, { face: BENCH });
     let jostle = true; (async () => { let T = 0; try { while (jostle) { T += await g.frame(); sons.forEach((h, i) => { h.group.rotation.y = h.yaw + Math.sin(T * (1.3 + i * 0.17) + i) * 0.35; h.pos.x = seat(i)[0] + Math.sin(T * 0.9 + i * 2) * 0.05; }); } } catch { } })();
     try { g.objective('D05.Open.Obj', 'D05.Open.Fallback'); g.say('D05.Open.Son.01').catch(() => { }); await g.reach(BENCH[0] + 0.6, BENCH[1] + 3.2, { radius: 2, prompt: 'Speak to your sons' }); await g.until(() => !g.speaker);
