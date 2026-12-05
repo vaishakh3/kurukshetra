@@ -5,11 +5,24 @@ import { V, P, ground, core, t } from './game.js';
 
 const HINTS = { cut: 'His blade comes high: brace', thrust: 'He lunges: step aside', open: 'He is open: strike' };
 const FIRE = [20, 240], BENCH = [26, 236], HOME = [40, 46], SONS = [84, 22], LINE = [2, 40], RUN = [44, 80], BHURI = [112, -18];
-const wood = () => new THREE.MeshStandardMaterial({ color: 0x6a4526, roughness: 0.85 });
+let woodTex;
+// sawn plank: long grain lines, a few knots, worn pale along the sitting edge
+function grain() {
+  if (woodTex) return woodTex; const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#7a5332'; x.fillRect(0, 0, 1024, 128);
+  for (let i = 0; i < 520; i++) { const y = r() * 128, w = 80 + r() * 500, x0 = r() * 1024 - 100; x.strokeStyle = `rgba(${r() < 0.5 ? '40,24,12' : '150,108,66'},${0.10 + r() * 0.22})`; x.lineWidth = 0.6 + r() * 1.6; x.beginPath(); x.moveTo(x0, y); x.bezierCurveTo(x0 + w * 0.3, y + (r() - 0.5) * 5, x0 + w * 0.7, y + (r() - 0.5) * 5, x0 + w, y + (r() - 0.5) * 3); x.stroke(); }
+  for (let i = 0; i < 7; i++) { const kx = r() * 1024, ky = 20 + r() * 88; for (let j = 5; j > 0; j--) { x.strokeStyle = `rgba(36,20,10,${0.5 - j * 0.07})`; x.lineWidth = 1.2; x.beginPath(); x.ellipse(kx, ky, j * 3.4, j * 1.7, 0, 0, 6.283); x.stroke(); } x.fillStyle = 'rgba(30,16,8,0.7)'; x.beginPath(); x.ellipse(kx, ky, 2.6, 1.4, 0, 0, 6.283); x.fill(); }
+  x.fillStyle = 'rgba(28,16,8,0.75)'; x.fillRect(0, 62, 1024, 3);   // the joint between the two planks
+  woodTex = new THREE.CanvasTexture(c); woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.anisotropy = 8; return woodTex;
+}
+const wood = () => new THREE.MeshStandardMaterial({ map: grain(), color: 0xb89a7c, roughness: 0.82 });
 function satyaki(g, x, z, face) { const s = g.playAs('satyaki', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose(s.spearProp?.visible ? 'spear' : 'stand'); s.grip = s.spearProp?.visible ? { r: 1 } : null; g.camDist = 4.8; return s; }
 function bench(g, bowls) {
   const y = ground(...BENCH), b = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.07, 0.42), wood()); top.position.y = 0.44; top.castShadow = top.receiveShadow = true; b.add(top);
-  for (const x of [-3.45, -1.15, 1.15, 3.45]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.44, 0.36), top.material); l.position.set(x, 0.22, 0); b.add(l); }
+  // trestles: two splayed round legs pegged through the top at each station, and a rail lashed between the trestles
+  const lm = new THREE.MeshStandardMaterial({ map: grain(), color: 0x9a7a5c, roughness: 0.9 });
+  for (const x of [-3.3, -1.1, 1.1, 3.3]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.47, 10), lm); l.position.set(x, 0.215, sz * 0.19); l.rotation.x = sz * 0.3; l.castShadow = true; b.add(l); const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 8), lm); peg.position.set(x, 0.478, sz * 0.12); b.add(peg); }
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 6.6, 8), lm); rail.rotation.z = Math.PI / 2; rail.position.y = 0.16; rail.castShadow = true; b.add(rail);
   if (bowls) { const m = new THREE.MeshStandardMaterial({ color: 0x9a5a34, roughness: 0.7, side: THREE.DoubleSide }); for (let i = 0; i < 10; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); o.position.set(-3.33 + i * 0.74, 0.585, 0); o.castShadow = true; b.add(o); } }
   b.position.set(BENCH[0], y, BENCH[1]); g.scene.add(b); (g.dayProps ||= []).push(() => g.scene.remove(b)); return b;
 }

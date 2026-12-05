@@ -160,7 +160,7 @@ def weight_of(base, v, group):
         if e.group == g.index: return e.weight
     return 0.0
 
-def shell(base, rig, name, pre, field, offset, material, uv=None, thickness=0.0):
+def shell(base, rig, name, pre, field, offset, material, uv=None, thickness=0.0, subdiv=0):
     """Garment cut from the body surface. pre(co, weights) is a generous vertex prefilter; field(co) is a
     signed scalar whose zero level is the garment edge (positive = keep), so hems are clean lines, not
     jagged face boundaries. The result is pushed out along normals and skinned from the nearest body vertex."""
@@ -176,6 +176,9 @@ def shell(base, rig, name, pre, field, offset, material, uv=None, thickness=0.0)
                 if i not in remap: remap[i] = bm.verts.new(me.vertices[i].co)
             try: bm.faces.new([remap[i] for i in p.vertices])
             except ValueError: pass
+    if subdiv:   # a narrow trim cut from body-sized faces comes out lumpy; cut it from a finer surface, near its own edge only
+        near_e = [e for e in bm.edges if min(abs(field(e.verts[0].co)), abs(field(e.verts[1].co))) < 0.05 or (field(e.verts[0].co) > 0) != (field(e.verts[1].co) > 0)]
+        bmesh.ops.subdivide_edges(bm, edges=near_e, cuts=subdiv, use_grid_fill=True, smooth=1.0)
     new_verts = []
     for e in list(bm.edges):
         fa, fb = field(e.verts[0].co), field(e.verts[1].co)

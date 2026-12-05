@@ -25,11 +25,11 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0115, cols=(0, 1, 2), taper=0.78)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
+hb.group(0.0075, cols=(0, 1, 2), taper=0.85)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 locks = {}
-for root, nrm in hb.roots(2600, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
-    k = int(hd.polar(root)[0] * 1.7) + (7 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, 0.115 + (k % 3) * 0.016 + rr() ** 2 * 0.03, curl=0.0095, freq=46, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25))
+for root, nrm in hb.roots(6000, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.2) & (hd.polar(p)[0] < 1.72) & (hd.polar(p)[1] < 0.55)):
+    k = int(hd.polar(root)[0] * 1.7) + (7 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, 0.118 + (k % 3) * 0.016 + rr() ** 2 * 0.012, curl=0.0095, freq=46, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25))
 # each lock gathers toward its own middle as it falls and ends in a point, as a damp curl does, instead of hanging as a flat curtain
 for ss in locks.values():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
