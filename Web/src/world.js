@@ -96,8 +96,8 @@ export class World {
       for (let j = 0; j < n && i < 44000; j++, i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * sp, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, f = 1 - r / sp * 0.5; o.scale.set(k * f * (0.7 + rnd() * 0.9), k * f * (0.6 + rnd() * 1.5), k * f * (0.7 + rnd() * 0.9)); o.position.set(x, ground(x, z), z); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); tuft.setMatrixAt(i, o.matrix); } }
     stone.receiveShadow = true; this.scene.add(stone);
     // short straw stubble lies in broad drifts over the plain, so the earth between the clumps is not bare
-    { const N = 150000, stub = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xc6b68a }), N); let i = 0;
-      for (let q = 0; q < N * 6 && i < N; q++) { const x = rnd() * 520 - 280, z = rnd() * 440 - 160; if (Math.hypot(x, z - 244) < 75) continue;
+    { const N = 150000, stub = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ map: grassCard(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0xb0a484 }), N); let i = 0;
+      for (let q = 0; q < N * 6 && i < N; q++) { const x = rnd() * 520 - 280, z = rnd() * 440 - 160; { const cd = Math.hypot(x, z - 244); if (cd < 30 || (cd < 80 && rnd() > (cd - 30) / 50 * 0.8)) continue; }   // trodden bare in the heart of the camp, thinning in from its edge
         const dn = Math.sin(x * 0.043 + 1.7) * Math.sin(z * 0.051 + x * 0.013) + 0.5 * Math.sin(x * 0.19 + z * 0.11) * Math.sin(z * 0.23 - x * 0.07); if (dn < 0.05 + rnd() * 0.35) continue;
         o.position.set(x, ground(x, z) - 0.02, z); o.scale.set(1.1 + rnd() * 1.0, 0.3 + rnd() * 0.4, 1.1 + rnd() * 1.0); o.rotation.set(0, rnd() * 6, 0); o.updateMatrix(); stub.setMatrixAt(i++, o.matrix); }
       stub.count = i; stub.receiveShadow = true; stub.instanceMatrix.needsUpdate = true; stub.computeBoundingSphere(); this.scene.add(stub); }
