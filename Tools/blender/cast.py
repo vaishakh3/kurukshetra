@@ -101,6 +101,9 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
             r = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.118)
             bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.012, hz + 0.105)) @ Matrix.Diagonal((0.86, 1.05, 0.92, 1)), verts=r["verts"])
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hz + 0.085], context="VERTS")
+            zl = min(v.co.z for v in bm.verts)      # the bowl's open edge comes down inside the brow band, so no skin shows between them
+            for v in bm.verts:
+                if v.co.z < zl + 1e-4: v.co.z = hz + 0.083
             r = bmesh.ops.create_cone(bm, segments=8, radius1=0.02, radius2=0.004, depth=0.07, cap_ends=True)
             bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.012, hz + 0.24)), verts=r["verts"])
             # brow band, crest ridge and riveted neck guard so the helm reads as made, not turned
