@@ -28,7 +28,7 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xa49e80, ambI: 1.42, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 0.92 },
+  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0xa49e80, ambI: 2.3, env: 0.4, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 1.0 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.5, band: 0.38, top: 0x2c4a80, hor: 0xf0a25c, sun: 0xffa868, sunI: 3.5, amb: 0x9c9680, ambI: 1.4, fog: 0xc89468, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
@@ -329,7 +329,7 @@ export class World {
   }
   updateEnv() {
     if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.renderer); this.envScene = new THREE.Scene(); this.envScene.add(new THREE.Mesh(this.dome.geometry, this.skyMat)); }
-    const rt = this.pmrem.fromScene(this.envScene, 0, 1, 3000); this.envRT?.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.85; this.envDirty = false; this.envAt = this.t;
+    const rt = this.pmrem.fromScene(this.envScene, 0, 1, 3000); this.envRT?.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = (this.skyTo || SKIES[this.skyName])?.env ?? 0.85; this.envDirty = false; this.envAt = this.t;
   }
   update(dt, cam) {
     this.t += dt; if (this.envDirty && (this.envAt === undefined || this.t - this.envAt > 1.5 || !this.skyTo)) this.updateEnv();

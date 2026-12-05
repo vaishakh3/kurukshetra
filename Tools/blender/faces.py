@@ -26,7 +26,7 @@ KRISHNA = dict(
              "fu:mouthSmileLeft": 0.42, "fu:mouthSmileRight": 0.42,
              "fu:eyeBlinkLeft": 0.09, "fu:eyeBlinkRight": 0.09},
     skin="young_asian_male", tone=(0.085, 0.165, 0.34), stubble=0.0, lip_tint=(2.9, 1.0, 1.05), chroma=0.22,
-    marks=dict(brow=1.0, kohl=0.55, kohl_width=0.0030, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0037, tilak_size=1.0))
+    marks=dict(brow=1.0, kohl=0.42, kohl_width=0.0025, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0037, tilak_size=1.0))
 KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(0.90, 0.85, 0.80)); KRISHNA["brow_hair"] = 0.0
 # the sculpt over the generated head, as (centre, radius, move) strokes placed from the nose tip (nz, ny), chin (cz) and mouth (mz)
 KRISHNA["sculpt"] = lambda nz, ny, cz, mz: [
