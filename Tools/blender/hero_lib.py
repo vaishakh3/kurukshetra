@@ -506,7 +506,8 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
         for zb in (z1 + row * 0.25, z1 - nrows * row - h * 0.82):
             rings = []
             for k in range(96):
-                a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)), -d, 0.62)
+                a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); o_ = Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)); loc, nrm, fi, _ = cast.ray_cast(o_, -d, 0.62)
+                if loc is None and abs(d.x) < 0.4: loc = bvh.ray_cast(o_, -d, 0.62)[0]   # where the coat's own surface has a seam (down the spine) the band still runs on over the body
                 if loc is None: rings.append(None); continue
                 b0 = len(vs); nv = min(faces[bvh.find_nearest(loc)[2]].verts, key=lambda v: (v.co - loc).length)
                 for dz, out in prof: vs.append(tuple(loc + d * (lift + out) + Vector((0, 0, dz)))); uvs.append((k / 96 * 6, 0.5 + dz * 20))
@@ -634,3 +635,35 @@ def engraved(tex_dir, name, bands, colour=(0.80, 0.53, 0.15), n=1024, depth=5.0,
     rr = np.clip(rough - 0.35 * cav, 0.16, 0.8)
     return pbr(name, save_img(name + "_D", l2s(col), os.path.join(tex_dir, name + "_D.png")), save_img(name + "_N", K.height_to_normal(h2, depth), os.path.join(tex_dir, name + "_N.png"), "Non-Color"),
                save_img(name + "_R", np.dstack([rr] * 3), os.path.join(tex_dir, name + "_R.png"), "Non-Color"), metal=metal, uv_scale=uv_scale)
+
+
+def piping(ob, rig, name, material, keep=lambda co: True, r=0.0045):
+    """A rolled binding along the open edges of a garment (those whose two ends pass keep), so a neck or armhole ends in a finished hem and not a raw cut."""
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); bm.verts.ensure_lookup_table(); tb = bmesh.new(); rings = {}; src = []
+    edge = [e for e in bm.edges if e.is_boundary and all(keep(v.co) for v in e.verts)]
+    # the cut line zigzags from face to face: ease each edge vertex toward its neighbours first so the roll runs in a smooth line
+    pos = {v.index: v.co.copy() for e in edge for v in e.verts}
+    for _ in range(3):
+        acc = {i: [Vector(), 0] for i in pos}
+        for e in edge:
+            a, b = e.verts[0].index, e.verts[1].index; acc[a][0] += pos[b]; acc[a][1] += 1; acc[b][0] += pos[a]; acc[b][1] += 1
+        pos = {i: (pos[i] * 0.5 + acc[i][0] / acc[i][1] * 0.5 if acc[i][1] == 2 else pos[i]) for i in pos}
+    for e in edge:
+        for v in e.verts:
+            if v.index in rings: continue
+            be = [e2 for e2 in v.link_edges if e2 in edge] or [e]; tg = sum(((pos[e2.other_vert(v).index] - pos[v.index]).normalized() * (1 if n_ == 0 else -1) for n_, e2 in enumerate(be[:2])), Vector())
+            if tg.length < 0.5: tg = pos[be[0].other_vert(v).index] - pos[v.index]
+            tg.normalize(); nv = v.normal - tg * v.normal.dot(tg); nv.normalize(); bn = tg.cross(nv); c = pos[v.index] + nv * 0.002
+            rings[v.index] = (tg, [tb.verts.new(c + (nv * math.cos(a_) * r * 0.9 + bn * math.sin(a_) * r * 1.2)) for a_ in (q * math.pi / 3 for q in range(6))]); src += [v.index] * 6
+    for e in edge:
+        (ta, ra), (tb_, rb) = rings[e.verts[0].index], rings[e.verts[1].index]; d = pos[e.verts[1].index] - pos[e.verts[0].index]
+        if ta.dot(d) < 0: ra = [ra[0]] + ra[:0:-1]
+        if tb_.dot(d) < 0: rb = [rb[0]] + rb[:0:-1]
+        for q in range(6):
+            try: tb.faces.new((ra[q], ra[(q + 1) % 6], rb[(q + 1) % 6], rb[q]))
+            except ValueError: pass
+    bmesh.ops.recalc_face_normals(tb, faces=tb.faces); tm = bpy.data.meshes.new(name); tb.to_mesh(tm); tb.free(); bm.free()
+    tr = bpy.data.objects.new(name, tm); bpy.context.scene.collection.objects.link(tr)
+    for dst, sv in enumerate(src):
+        for g in ob.data.vertices[sv].groups: nm_ = ob.vertex_groups[g.group].name; (tr.vertex_groups.get(nm_) or tr.vertex_groups.new(name=nm_)).add([dst], g.weight, "REPLACE")
+    import kuru_human as K_; K_.finish_garment(tr, rig, material); return tr

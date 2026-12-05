@@ -29,7 +29,7 @@ m_quilt = K.principled("Arjuna_Quilt", color=(0.022, 0.026, 0.07), rough=0.9)
 m_leather = K.principled("Arjuna_Leather", color=(0.16, 0.08, 0.04), rough=0.6)
 m_bronze = K.principled("Arjuna_Bronze", color=(0.55, 0.36, 0.14), rough=0.38, metal=1.0)
 m_wood = K.principled("Arjuna_BowWood", color=(0.20, 0.05, 0.03), rough=0.35)
-m_fletch = K.principled("Arjuna_Fletch", color=(0.50, 0.40, 0.26), rough=0.9)
+m_fletch = K.principled("Arjuna_Fletch", color=(0.30, 0.27, 0.22), rough=0.95)
 
 B = {b.name: b for b in rig.data.bones}
 zp, zn = B["pelvis"].head_local.z, B["neck_01"].head_local.z
@@ -107,16 +107,17 @@ K.prop(rig, "spine_03", "Arjuna_Quiver", lambda bm: (cyl(bm, q0, q1, 0.045, 0.05
 # bronze mounts: a flared mouth, two binding bands and a foot cap, so the quiver reads as made and not as a bare tube
 K.prop(rig, "spine_03", "Arjuna_QuiverMounts", lambda bm: [cyl(bm, q0 + (q1 - q0) * a_, q0 + (q1 - q0) * b_, r0_, r1_, seg=20, cap=False) for a_, b_, r0_, r1_ in
     ((0.93, 1.0, 0.0605, 0.066), (0.90, 0.93, 0.063, 0.0605), (0.60, 0.635, 0.0562, 0.0566), (0.30, 0.335, 0.0522, 0.0526), (-0.04, 0.05, 0.030, 0.0492))], m_bronze)
-def arrows(bm):
+def arrows(bm, shafts=False):
     d = (q1 - q0).normalized()
     for i in range(9):
         a = i * 2.4; off = Vector((math.cos(a), 0.3 * math.sin(a), math.sin(a))) * 0.028 * (0.4 + 0.07 * i)
         s = q1 + off; e = s + d * (0.13 + 0.01 * (i % 3))
-        cyl(bm, s - d * 0.1, e, 0.004, 0.004, seg=6)
+        if shafts: cyl(bm, s - d * 0.1, e, 0.0035, 0.0035, seg=6); continue
         for k in range(3):
             n = d.cross(Vector((math.cos(k * 2.1), math.sin(k * 2.1), 0.3))).normalized() * 0.016
             vs = [bm.verts.new(p) for p in (e - d * 0.085, e - d * 0.01, e - d * 0.02 + n, e - d * 0.075 + n)]; bm.faces.new(vs)
 K.prop(rig, "spine_03", "Arjuna_Arrows", arrows, m_fletch)
+K.prop(rig, "spine_03", "Arjuna_ArrowShafts", lambda bm: arrows(bm, True), K.principled("Arjuna_Reed", color=(0.33, 0.21, 0.10), rough=0.7))   # reed shafts, darker than the fletching
 
 # Brow band with a small centre plate; hair bun at the back of the head.
 hb = B["head"]; hz = hb.head_local.z
