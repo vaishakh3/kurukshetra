@@ -26,7 +26,7 @@ hb.group(0.0075, cols=(0, 1, 2), taper=0.7)
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 for root, nrm in hb.roots(1500, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
     k = int(hd.polar(root)[0] * 5.0) + (7 if root[0] > hd.c[0] else 0); hb.falling(root, nrm, 0.20 + (k % 3) * 0.02 + rr() * 0.008, curl=0.0075, freq=34, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25)
-H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.3)
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.6, brow_arch=F["marks"]["brow_arch"])
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]

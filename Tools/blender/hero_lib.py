@@ -144,7 +144,7 @@ class Patch:
 
 def hairs(x, z, slope, freq=2600.0, seed=0.0):
     """Fine combed strokes for painted brows and moustache."""
-    u = x * slope + z; return 0.84 + 0.16 * np.sin(u * freq + seed)
+    u = x * slope + z; return 0.95 + 0.05 * np.sin(u * freq + seed)    # faint: stronger strokes ring like moire where the comb direction turns along an arched brow
 
 def face_marks(base, hd, parts, n, brow=1.0, kohl=0.6, moustache=0.0, tilak=None, hair_col=(0.012, 0.010, 0.009), brow_arch=0.0035, brow_thick=0.0052, tilak_size=1.0):
     """Returns paint(lin, lips) for grade_skin: brows drawn hair by hair, kohl along the lash line, a moustache and a tilak."""
@@ -326,7 +326,7 @@ class HairBuilder:
             ob.parent = rig; ob.vertex_groups.new(name=bone).add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig
         print("HAIR", name, len(self.strands), "strands", len(fs), "quads"); return ob
 
-def facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0, beard=0.0):
+def facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0, beard=0.0, brow_arch=0.0035):
     """Real hairs over the painted marks: a moustache combed out and down from the philtrum, brows combed outward, an optional beard."""
     co = hd.co; cl, cr = co[load_target_verts("mouthSmileLeft", 6)].mean(0), co[load_target_verts("mouthSmileRight", 6)].mean(0); mouth = (cl + cr) / 2; mw = abs(cl[0] - cr[0]) / 2
     if moustache > 0:
@@ -341,7 +341,7 @@ def facial_hair(hb, base, hd, parts, moustache=0.0, brows=1.0, beard=0.0):
         for sgn in (1, -1):
             b = bro[bro[:, 0] * sgn > 0]; xi, xo = np.abs(b[:, 0]).min(), np.abs(b[:, 0]).max(); zc = np.median(b[:, 2]); ymax = b[:, 1].max() + 0.012
             def f(p, sgn=sgn, xi=xi, xo=xo, zc=zc, ymax=ymax):
-                sx = (np.abs(p[:, 0]) - xi + 0.004) / (xo - xi + 0.006); zz = p[:, 2] - zc - (0.0035 * np.sin(np.pi * np.clip(sx, 0, 1) ** 0.85) - 0.0022 * np.clip(sx, 0, 1) ** 3 - 0.001)
+                sx = (np.abs(p[:, 0]) - xi + 0.004) / (xo - xi + 0.006); zz = p[:, 2] - zc - (brow_arch * np.sin(np.pi * np.clip(sx, 0, 1) ** 0.85) - 0.0022 * np.clip(sx, 0, 1) ** 3 - 0.001)
                 return np.where((sx > 0) & (sx < 1) & (p[:, 0] * sgn > 0) & (p[:, 1] < ymax), 0.0040 * min(1.0, 0.55 + 0.45 * brows) * (1 - 0.7 * np.clip(sx, 0, 1) ** 1.7) - np.abs(zz), -1)
             hb.group(0.0003, cols=(0,), taper=0.9)
             hb.fur(f, int(1100 * brows), lambda r, sgn=sgn, xi=xi, xo=xo: (sgn * 1.0, -0.1, 0.9 - 1.5 * min(1.0, (abs(r[0]) - xi) / (xo - xi + 1e-4))), length=(0.0032, 0.0058), lift=(0.0004, 0.0013), steps=3)
