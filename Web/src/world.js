@@ -171,7 +171,17 @@ export class World {
     this.place(rope, ix + 1.2, iz - 1.1, 0.25); this.rope = rope; this.gapMark = new THREE.Vector3(ix + 5.5, 0, iz - 0.2);
     // practice yard: a ring of posts, two straw targets
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.1, 6), post); p.castShadow = true; this.place(p, P.yard[0] + Math.cos(a) * 7, P.yard[1] + Math.sin(a) * 7, 0, 0.55); }
-    for (const dx of [-3, 3]) { const tgt = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.25, 16), M(0xc9a860, 1)); tgt.rotation.x = Math.PI / 2; tgt.castShadow = true; this.place(tgt, P.yard[0] + dx, P.yard[1] - 6.2, 0, 1.2); }
+    { // coiled straw-rope butts on three-legged stands, with painted rings and a few arrows left in them
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#8f7038'; c.fillRect(0, 0, 256, 256);
+      for (let r = 126; r > 2; r -= 7) { c.beginPath(); c.arc(128, 128, r, 0, 6.283); c.fillStyle = r < 22 ? '#7a1f14' : r > 62 && r < 78 ? '#3d2a18' : (r / 7) % 2 ? '#b7964f' : '#a8853f'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(40,26,10,0.55)'; c.stroke();
+        for (let a = 0; a < 6.283; a += 5 / r) { c.strokeStyle = 'rgba(60,40,14,0.35)'; c.beginPath(); c.moveTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); c.lineTo(128 + Math.cos(a + 2 / r) * (r - 6), 128 + Math.sin(a + 2 / r) * (r - 6)); c.stroke(); } }
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 1 }), rim = M(0x8a6c36, 1), shaft = M(0x6a4a26, 0.8), fl = M(0xd8cfb8, 0.9);
+      for (const dx of [-3, 3]) { const g = new THREE.Group(), butt = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.22, 28), [rim, face, face]); butt.rotation.x = Math.PI / 2; butt.position.y = 1.2; butt.castShadow = true; g.add(butt);
+        for (const [lx, lz] of [[-0.5, 0.05], [0.5, 0.05], [0, -0.85]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.9, 6), post); leg.position.set(lx * 0.5, 0.9, -0.14 + lz * 0.5); leg.rotation.set(-lz * 0.5 - (lz > 0 ? 0.06 : 0), 0, lx * 0.5); leg.castShadow = true; g.add(leg); }
+        for (const [ax, ay] of dx < 0 ? [[0.08, 0.05], [-0.21, 0.17], [0.3, -0.26]] : [[-0.05, -0.1], [0.24, 0.2]]) { const ar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.62, 5), shaft); ar.rotation.x = Math.PI / 2 + ay * 0.3; ar.rotation.z = ax * 0.4; ar.position.set(ax, 1.2 + ay, 0.38); g.add(ar);
+          const f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.004, 0.13), fl), f2 = f.clone(); f2.rotation.z = Math.PI / 2; f.position.set(ax, 1.2 + ay + 0.02, 0.62); f2.position.copy(f.position); g.add(f, f2); }
+        this.place(g, P.yard[0] + dx, P.yard[1] - 6.2, 0, 0); } }
     // horse lines near the chariot
     for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.3, 6), post); this.place(p, 12 + i * 2.2, 200, 0, 0.65); }
   }
