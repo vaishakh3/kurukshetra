@@ -1,4 +1,3 @@
-import math
 """Krishna, second generation. Run: blender -b --python Tools/blender/krishna2.py -- <out_dir> [--norender]"""
 import bpy, bmesh, sys, os, math, glob
 import numpy as np
@@ -14,10 +13,10 @@ parts["Hair"].name = "Krishna_LongHair"; H.trim_lower_lashes(base, parts["Eyelas
 hd = H.Head(base, rig)
 # the sculpt over the generated head: an oval face that tapers to a soft, defined chin; a slender straight nose with a fine tip; high cheekbones over lean lower cheeks; a full cupid's bow
 nz, ny, cz = float(hd.nose_z), float(hd.nose_y), float(hd.chin_z); mz = nz - 0.030
-H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, F["sculpt"](nz, ny, cz, mz))
+H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, F["sculpt"](nz, ny, cz, mz, (lambda ev: (float(np.abs(ev[:, 0]).mean()), float(ev[:, 1].min()), float(ev[:, 2].mean())))(np.array([(parts["Eyes"].matrix_world @ v.co)[:] for v in parts["Eyes"].data.vertices], np.float32))))
 hd = H.Head(base, rig)
 src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", **F["eyes"])
-d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
+d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"], micro=F.get("micro", 0.6), even=F.get("even", 0.0),
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
 # hair: parted and swept back over the crown, then falling in loose curls to the shoulders
@@ -47,6 +46,12 @@ for k, ss in locks.items():
             t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
             a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8 * (1 - 0.6 * te ** 3)   # the strands keep their places in the lock: twisted on itself it read as a rope
             pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
+# the locks lie along the cheek and jaw: flaring away from the head they read as black shards beside the face
+for ss in locks.values():
+    for st in ss:
+        for i, (pt, _) in enumerate(st):
+            t = i / max(1, len(st) - 1); dx = pt[0] - hd.c[0]; lim = hd.rx * (1.0 - 0.10 * t) + 0.006
+            if abs(dx) > lim: pt[0] = hd.c[0] + math.copysign(lim + (abs(dx) - lim) * 0.25, dx)
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=F["brow_hair"], brow_arch=F["marks"]["brow_arch"], brow_fine=True)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
@@ -62,6 +67,15 @@ lh = bpy.data.objects["Krishna_LongHair"]; zn_ = rig.data.bones["neck_01"].head_
 iw_ = lh.matrix_world.inverted(); cx_ = float(hd.c[0]); zl_ = min((lh.matrix_world @ v.co).z for v in lh.data.vertices)
 for v in lh.data.vertices:
     q = lh.matrix_world @ v.co; t = min(1.0, max(0.0, (zn_ + 0.02 - q.z) / 0.20)); t = t * t * (3 - 2 * t); u = min(1.0, max(0.0, (zl_ + 0.16 - q.z) / 0.16)); q.x = cx_ + (q.x - cx_) * (1 - 0.36 * t) * (1 - 0.55 * u * u); q.z += 0.05 * u * u * min(1.0, abs(q.x - cx_) / 0.05); v.co = iw_ @ q   # the ends gather to a soft point rather than a straight cut
+# below the eye line the side hair is tucked behind the ear and lies close to the neck, so the face is framed by its curls and not by two flat black wings
+ez_ = float(hd.nose_z) + 0.030; ey_ = float(hd.c[1]) + 0.022; rx_ = float(hd.rx)
+for v in lh.data.vertices:
+    q = lh.matrix_world @ v.co; f_ = min(1.0, max(0.0, (ez_ - q.z) / 0.07)); f_ = f_ * f_ * (3 - 2 * f_)
+    if q.y < ey_: q.y = ey_ - (ey_ - q.y) * (1 - 0.85 * f_)
+    g_ = min(1.0, max(0.0, (ez_ + 0.05 - q.z) / 0.06)); g_ = g_ * g_ * (3 - 2 * g_)    # the width is drawn in from the temple down
+    dx_ = q.x - cx_; lim_ = rx_ + 0.004
+    if abs(dx_) > lim_: q.x = cx_ + math.copysign(lim_ + (abs(dx_) - lim_) * (1 - 0.75 * g_), dx_)
+    v.co = iw_ @ q
 for v in lh.data.vertices:
     w = min(1.0, max(0.0, ((lh.matrix_world @ v.co).z - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); gh.add([v.index], w, "REPLACE"); gs.add([v.index], 1 - w, "REPLACE")
 lh.parent = rig; lh.modifiers.new("Armature", "ARMATURE").object = rig

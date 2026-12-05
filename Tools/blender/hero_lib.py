@@ -78,6 +78,7 @@ class Head:
 def sculpt(objs, base, strokes):
     """Sculpt strokes as one space warp applied to every mesh (skin, eyes, lashes, brows, teeth, hair), so fitted parts stay fitted.
     Each stroke is (centre, radius, move) in the base mesh's axes, mirrored across X; move is a vector, or ("pinch", k) to draw points toward the stroke's centre line in X,
+    ("scale", (kx, ky, kz)) to grow a feature about the centre,
     or ("inflate", d) to push along the direction from the head axis. Falloff is a smooth bump."""
     def warp(p):
         d = np.zeros_like(p)
@@ -86,6 +87,7 @@ def sculpt(objs, base, strokes):
                 cc = np.array([c[0] * sgn, c[1], c[2]], np.float32); t = np.clip(1 - np.linalg.norm(p - cc, axis=1) / r, 0, 1); f = (t * t * (3 - 2 * t))[:, None]
                 if isinstance(mv[0], str):
                     if mv[0] == "pinch": d[:, 0:1] += f * (cc[0] - p[:, 0:1]) * mv[1]
+                    elif mv[0] == "scale": d += f * (p - cc) * np.array(mv[1], np.float32)    # grow or shrink a feature about its own centre
                     else: v = p - cc; v[:, 2] = 0; v[:, 0] = 0; d += f * np.array([sgn * mv[1] * 0.0, 0, 0], np.float32)
                 else: d += f * np.array([mv[0] * sgn, mv[1], mv[2]], np.float32)
         return p + d
@@ -119,7 +121,7 @@ def trim_lower_lashes(base, lashes, keep=0.35):
             if ok: a.co = a.co.lerp(back @ hit, 1 - keep)
     bm.to_mesh(lashes.data); bm.free()
 
-def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0):
+def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0, micro=0.6, even=0.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""
     src = s2l(load_rgb(src_path)); me = base.data
@@ -127,7 +129,9 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     n = src.shape[0]
     lum = src.mean(2); skin_px = lum > 0.03; mean = np.array([np.median(src[..., i][skin_px]) for i in range(3)])
     lin = src / mean * np.array(target, np.float32)
-    lin = np.clip(lin + (lin - blur(lin, 6)) * 0.6, 0, 1)                       # micro-contrast
+    if even > 0:                                                               # moles and dark flecks of the photograph eased out (they read as a rash on a tinted skin); lips and lids keep theirs
+        sm = blur(lin, 5); dark = np.clip((sm.mean(2) - lin.mean(2)) / np.maximum(sm.mean(2), 1e-3) * 6, 0, 1)[..., None] * even; lin = lin * (1 - dark) + sm * dark
+    lin = np.clip(lin + (lin - blur(lin, 6)) * micro, 0, 1)                     # micro-contrast
     red = src[..., 0] / np.maximum(src[..., 1], 1e-3) / (mean[0] / mean[1]); lips = np.clip((blur(red, 2) - 1.22) * 4, 0, 1)
     try:
         mc = (hd.co[load_target_verts("mouthSmileLeft", 6)].mean(0) + hd.co[load_target_verts("mouthSmileRight", 6)].mean(0)) / 2

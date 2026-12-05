@@ -25,17 +25,21 @@ KRISHNA = dict(
              "mouth-angles-up": 0.5, "mouth-cupidsbow-incr": 0.5, "mouth-upperlip-volume-incr": 0.12, "mouth-lowerlip-volume-incr": 0.22, "mouth-scale-horiz-decr": 0.12,
              "fu:mouthSmileLeft": 0.42, "fu:mouthSmileRight": 0.42,
              "fu:eyeBlinkLeft": 0.09, "fu:eyeBlinkRight": 0.09},
-    skin="young_asian_male", tone=(0.085, 0.165, 0.34), stubble=0.0, lip_tint=(2.9, 1.0, 1.05), chroma=0.22,
+    skin="young_asian_male", tone=(0.105, 0.185, 0.335), stubble=0.0, lip_tint=(2.3, 1.0, 1.08), chroma=0.12,
     marks=dict(brow=1.0, kohl=0.42, kohl_width=0.0025, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0037, tilak_size=1.0))
-KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(0.90, 0.85, 0.80)); KRISHNA["brow_hair"] = 0.0
+KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(1.0, 0.97, 0.93)); KRISHNA["micro"] = 0.2; KRISHNA["even"] = 0.9; KRISHNA["brow_hair"] = 0.0
 # the sculpt over the generated head, as (centre, radius, move) strokes placed from the nose tip (nz, ny), chin (cz) and mouth (mz)
-KRISHNA["sculpt"] = lambda nz, ny, cz, mz: [
+KRISHNA["sculpt"] = lambda nz, ny, cz, mz, e: [
     ((0.058, ny + 0.062, mz - 0.012), 0.052, (-0.0040, 0.0, 0.0010)),    # jaw angles drawn in a little: a soft oval, not a square
     ((0.044, ny + 0.034, mz + 0.012), 0.032, (0.0010, -0.0016, 0.0006)), # cheeks full and young
     ((0.0, ny + 0.022, cz + 0.010), 0.030, (0.0, -0.0016, 0.0012)),      # chin small and rounded
     ((0.0, ny + 0.004, nz), 0.022, ("pinch", 0.26)),                     # nose tip and wings finer
     ((0.0, ny + 0.012, nz + 0.030), 0.024, (0.0, -0.0014, 0.0)),         # bridge straight
     ((0.0, ny + 0.018, mz + 0.006), 0.014, (0.0, -0.0012, 0.0010)),      # upper lip's bow lifted
+    ((e[0], e[1] + 0.006, e[2]), 0.030, ("scale", (0.27, 0.0, 0.15))),   # large, long lotus eyes: lids, lashes and eyeball grown together about the eye's centre
+    ((e[0] + 0.016, e[1] + 0.008, e[2] + 0.001), 0.014, (0.0012, 0.0, 0.0012)),  # outer corner drawn out and a touch up
+    ((0.056, ny + 0.062, cz + 0.030), 0.055, (-0.0075, 0.0, 0.0)),       # lower jaw slimmer toward the chin
+    ((0.0, ny + 0.008, nz - 0.001), 0.024, ("pinch", 0.30)),             # nostril wings closer
 ]
 # Cast templates (cast.py). Several named people share a template; these give each template its own face.
 CAST = dict(
