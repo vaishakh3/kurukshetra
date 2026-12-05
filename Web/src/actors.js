@@ -112,7 +112,7 @@ export const POSES = {
   lie: { upperarm_l: [0, 0, -ARM + 20], upperarm_r: [0, 0, ARM - 10], thigh_r: [-20, 0, 0], calf_r: [40, 0, 0] },
   spear: { upperarm_r: [-30, 0, ARM - 6], lowerarm_r: [-80, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
 };
-const FINGERS = ['index', 'middle', 'ring', 'pinky'];
+const FINGERS = ['index', 'middle', 'ring', 'pinky']; let SPLAY = +(new URLSearchParams(globalThis.location?.search || '').get('splay') ?? 1);
 const mix = (a, b) => ({ ...POSES.stand, ...a, ...b });
 
 export class Human {
@@ -129,7 +129,7 @@ export class Human {
     this.walkTo = null; this.props = [];
     // each hand's knuckle line in the rest pose, in model axes: fingers curl about it, the thumb folds across the palm about the finger direction
     this.curl = {}; this.fq = {}; const inv = new THREE.Matrix4().copy(this.model.matrixWorld).invert(), P = n => this.rig.byName[n] ? this.rig.byName[n].o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
-    for (const sd of ['l', 'r']) { const i1 = P('index_01_' + sd), p1 = P('pinky_01_' + sd), m1 = P('middle_01_' + sd), m2 = P('middle_02_' + sd); if (!i1 || !p1 || !m2) continue; const k = p1.clone().sub(i1).normalize(), d = m2.clone().sub(m1).normalize(); if (sd === 'r') k.negate(); this.curl[sd] = { k, d, n: new THREE.Vector3().crossVectors(k, d).normalize() }; this.fq[sd] = [0, 1, 2, 3].map(() => new THREE.Quaternion()); }
+    for (const sd of ['l', 'r']) { const i1 = P('index_01_' + sd), p1 = P('pinky_01_' + sd), m1 = P('middle_01_' + sd), m2 = P('middle_02_' + sd); if (!i1 || !p1 || !m2) continue; const k = p1.clone().sub(i1).normalize(), d = m2.clone().sub(m1).normalize(); if (sd === 'r') k.negate(); this.curl[sd] = { k, d, n: new THREE.Vector3().crossVectors(k, d).normalize() }; this.fq[sd] = Array.from({ length: 16 }, () => new THREE.Quaternion()); }
   }
   setPose(p) { if (this.pose === p) return; this.pose = p; this.rig.set(mix(POSES[p] || {})); }
   hold(obj, bone, pos = [0, 0, 0], rot = [0, 0, 0]) { const b = this.rig.byName[bone].o; b.add(obj); obj.position.set(...pos); obj.rotation.set(...rot); obj.scale.multiplyScalar(1 / 1); return obj; }
@@ -158,7 +158,8 @@ export class Human {
       const tj = this.talking ? Math.max(0, Math.sin(this.t * 11) * 0.5 + Math.sin(this.t * 17.3) * 0.35) * 0.32 : 0; this.jaw += (tj - this.jaw) * Math.min(1, dt * 18); f[d.jawOpen] = this.jaw; if (d.mouthFunnel !== undefined) f[d.mouthFunnel] = this.jaw * 0.5 * (0.5 + 0.5 * Math.sin(this.t * 5)); if (d.browInnerUp !== undefined) f[d.browInnerUp] = this.talking ? 0.15 + 0.1 * Math.sin(this.t * 2.1) : 0; }
     if (!this.far) for (const sd of ['l', 'r']) { const c = this.curl[sd]; if (!c) continue; const g = this.grip?.[sd] || 0, Q = this.fq[sd], aq = this.rig.addQ;
       // a resting hand is half closed, more so toward the little finger; a gripping one is a fist
-      FINGERS.forEach((fn, i) => { const amt = (0.26 + i * 0.07) * (1 - g) + 1.05 * g + Math.sin(this.t * 0.7 + i) * 0.015; const tip = 0.45 + 0.4 * g; Q[0].setFromAxisAngle(c.k, amt * 1.1); Q[1].setFromAxisAngle(c.k, amt * (0.85 + 0.4 * g)); Q[2].setFromAxisAngle(c.k, amt * tip); aq[fn + '_01_' + sd] = Q[0]; aq[fn + '_02_' + sd] = Q[1]; aq[fn + '_03_' + sd] = Q[2]; });
+      // the fingers also close toward the middle finger: the rest pose has them splayed like a rake
+      FINGERS.forEach((fn, i) => { const amt = (0.30 + i * 0.09) * (1 - g) + 1.05 * g + Math.sin(this.t * 0.7 + i) * 0.015; const tip = 0.5 + 0.35 * g, q = Q.slice(4 + i * 3, 7 + i * 3); q[0].setFromAxisAngle(c.n, [0.13, 0.03, -0.07, -0.17][i] * SPLAY * (sd === 'l' ? 1 : -1)).multiply(Q[0].setFromAxisAngle(c.k, amt * 1.1)); q[1].setFromAxisAngle(c.k, amt * (0.85 + 0.4 * g)); q[2].setFromAxisAngle(c.k, amt * tip); aq[fn + '_01_' + sd] = q[0]; aq[fn + '_02_' + sd] = q[1]; aq[fn + '_03_' + sd] = q[2]; });
       Q[3].setFromAxisAngle(c.d, (sd === 'l' ? 1 : -1) * (0.25 + 0.5 * g)); aq['thumb_01_' + sd] = Q[3]; aq['thumb_02_' + sd] = Q[3]; }
     // speaking moves more than the jaw: the head nods on the stresses and a free hand comes up and turns as the thought does
     this.talkK = (this.talkK || 0) + ((this.talking ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3);
