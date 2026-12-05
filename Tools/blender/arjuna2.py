@@ -19,7 +19,7 @@ H.skin_material(base, d, nm, r)
 hm = H.hair_material("Arjuna_Hair", H.hair_texture(os.path.join(tex, "Arjuna_Hair.png"), "Arjuna_Hair"))
 hairb = H.HairBuilder(base, hd); hb = hairb; knot = hd.c + np.array([0, hd.ry * 0.96, hd.rz * 0.20], np.float32)   # the knot sits low and close at the back of the head: high and far out, it stuck out under the crown like a handle
 # the hairline lifts in an arc over the ear: roots on the ear's own rim stood out as a ragged tuft
-sc_ = lambda p: hd.scalp(p) - 0.16 * np.exp(-((hd.polar(p)[0] - 1.62) / 0.24) ** 2)
+sc_ = lambda p: hd.scalp(p) - 0.21 * np.exp(-((hd.polar(p)[0] - 1.62) / 0.30) ** 2)
 hb.group(0.011, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, sc_): hb.swept(root, nrm, knot, wave=0.002)
 hb.group(0.006, cols=(1, 2), taper=0.4)
@@ -33,9 +33,9 @@ hb.coil(knot + np.array([0, 0.014, 0.0], np.float32), 0.036, 420, squash=(1.25, 
 hb.group(0.0026, cols=(0, 1), taper=0.8)
 nape = lambda p: (sc_(p) > 0) & (sc_(p) < 0.16) & (hd.polar(p)[0] > 2.1)
 hb.group(0.0045, cols=(0, 1, 2), taper=0.75)
-hb.fur(lambda p: np.where((sc_(p) > 0) & (sc_(p) < 0.2) & (hd.polar(p)[0] > 1.75), 0.01, -1.0), 900, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.005), steps=5)   # short hair at the nape and behind the ears lies down along the skull
+hb.fur(lambda p: np.where((sc_(p) > 0) & (sc_(p) < 0.2) & (hd.polar(p)[0] > 1.75), 0.01, -1.0), 900, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.016, 0.028), lift=(0.001, 0.0035), steps=5)   # short hair at the nape and behind the ears lies down along the skull
 temple = lambda p: (sc_(p) > 0) & (sc_(p) < 0.10) & (hd.polar(p)[0] > 0.95) & (hd.polar(p)[0] < 1.3)
-for root, nrm in hb.roots(0, temple): hb.falling(root, nrm, 0.035 + H.rng.random() * 0.02, curl=0.002, out=0.002, back=0.010)   # short, combed back over the ear: longer loose strands stood out as a ragged tuft
+for root, nrm in hb.roots(0, temple): hb.falling(root, nrm, 0.020 + H.rng.random() * 0.012, curl=0.002, out=0.001, back=0.014)   # short, combed back over the ear: longer loose strands stood out as a ragged tuft
 H.facial_hair(hb, base, hd, parts, moustache=1.0, brows=1.0)
 hair = hb.cards("Arjuna_HairCards", hm, rig=rig)
 # ---- costume: materials, then the first-pass garment code (shells and lofts) with real scales on top
