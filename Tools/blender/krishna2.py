@@ -81,6 +81,17 @@ for v in lh.data.vertices:
     dx_ = q.x - cx_; lim_ = rx_ + 0.004
     if abs(dx_) > lim_: q.x = cx_ + math.copysign(lim_ + (abs(dx_) - lim_) * (1 - 0.75 * g_), dx_)
     v.co = iw_ @ q
+# the long hair is modelled into locks: a finer surface, gathered into soft ridges that wave gently and more toward the ends (it lay as one flat faceted sheet)
+_b = _bm.new(); _b.from_mesh(lh.data); _bm.ops.subdivide_edges(_b, edges=_b.edges[:], cuts=1, smooth=0.6, use_grid_fill=True); _b.normal_update()
+for v_ in _b.verts:
+    q = lh.matrix_world @ v_.co; d_ = min(1.0, max(0.0, (ez_ - q.z) / 0.30)); nrm_ = (lh.matrix_world.to_3x3() @ v_.normal).normalized()
+    wv_ = math.sin(q.z * 21 + math.sin((q.x - cx_) * 37) * 1.3)                      # each lock sways on its own phase
+    q.x += 0.007 * d_ * wv_
+    rg_ = math.sin((q.x - cx_) * 150 + 1.1 * wv_ * d_)                              # ridges about four centimetres apart
+    q += nrm_ * (0.0045 * (0.35 + 0.65 * d_) * rg_)
+    v_.co = iw_ @ q
+_b.to_mesh(lh.data); _b.free()
+for p_ in lh.data.polygons: p_.use_smooth = True
 for v in lh.data.vertices:
     w = min(1.0, max(0.0, ((lh.matrix_world @ v.co).z - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); gh.add([v.index], w, "REPLACE"); gs.add([v.index], 1 - w, "REPLACE")
 lh.parent = rig; lh.modifiers.new("Armature", "ARMATURE").object = rig
