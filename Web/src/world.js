@@ -116,10 +116,12 @@ export class World {
     const wk = this.wreck = new THREE.Group(), wdM = M(0x35241a, 0.9), tyM = M(0x55504a, 0.6, 0.8), hdM = M(0x6a4a2c, 0.85);
     const wheelG = mergeGeometries([new THREE.TorusGeometry(0.55, 0.045, 6, 24), new THREE.CylinderGeometry(0.09, 0.09, 0.2, 10).rotateX(Math.PI / 2), ...[0, 1, 2, 3].map(i => new THREE.BoxGeometry(1.06, 0.045, 0.04).rotateZ(i * Math.PI / 4))].map(g2 => g2.index ? g2.toNonIndexed() : g2));
     const poleG = new THREE.CylinderGeometry(0.04, 0.05, 2.6, 7).rotateZ(Math.PI / 2), shG = new THREE.SphereGeometry(0.36, 14, 6, 0, Math.PI * 1.55, 0, 0.6).scale(1, 0.35, 1);
-    for (let i = 0; i < 46; i++) { const x = -110 + r2() * 270, z = -78 + r2() * 170, y = ground(x, z), lean = r2() < 0.35;
-      const w = new THREE.Mesh(wheelG, wdM); w.position.set(x, y + (lean ? 0.42 : 0.05), z); w.rotation.set(lean ? -0.5 - r2() * 0.4 : -Math.PI / 2 + (r2() - 0.5) * 0.12, r2() * 6.28, 0, 'YXZ'); wk.add(w);
-      if (r2() < 0.6) { const pl = new THREE.Mesh(poleG, wdM); const px = x + 0.8 + r2() * 1.2, pz = z + (r2() - 0.5) * 2; pl.position.set(px, ground(px, pz) + 0.05, pz); pl.rotation.y = r2() * 6.28; wk.add(pl); }
-      for (let j = 0, n = Math.floor(r2() * 3); j < n; j++) { const sh = new THREE.Mesh(shG, hdM), sx = x + (r2() - 0.5) * 5, sz = z + (r2() - 0.5) * 5; sh.position.set(sx, ground(sx, sz) - 0.14, sz); sh.rotation.y = r2() * 6.28; wk.add(sh); } }
+    const wdG = [], hdG = [], bake = (g2, list) => { o.updateMatrix(); list.push(g2.clone().applyMatrix4(o.matrix)); }; shG.deleteAttribute('uv'); const wG = wheelG.clone(), pG = poleG.toNonIndexed(), sG = shG.toNonIndexed(); for (const g2 of [wG, pG]) g2.deleteAttribute('uv');
+    for (let i = 0; i < 130; i++) { const x = -110 + r2() * 270, z = -78 + r2() * 170, y = ground(x, z), lean = r2() < 0.35; o.scale.setScalar(1);
+      o.position.set(x, y + (lean ? 0.42 : 0.05), z); o.rotation.set(lean ? -0.5 - r2() * 0.4 : -Math.PI / 2 + (r2() - 0.5) * 0.12, r2() * 6.28, 0, 'YXZ'); bake(wG, wdG);
+      if (r2() < 0.6) { const px = x + 0.8 + r2() * 1.2, pz = z + (r2() - 0.5) * 2; o.position.set(px, ground(px, pz) + 0.05, pz); o.rotation.set(0, r2() * 6.28, 0); bake(pG, wdG); }
+      for (let j = 0, n = Math.floor(r2() * 4); j < n; j++) { const sx = x + (r2() - 0.5) * 6, sz = z + (r2() - 0.5) * 6; o.position.set(sx, ground(sx, sz) - 0.14, sz); o.rotation.set(0, r2() * 6.28, 0); bake(sG, hdG); } }
+    wk.add(new THREE.Mesh(mergeGeometries(wdG), wdM), new THREE.Mesh(mergeGeometries(hdG), hdM));
     wk.traverse(m2 => { if (m2.isMesh) { m2.castShadow = true; m2.receiveShadow = true; } }); wk.name = 'wreck'; wk.visible = false; this.scene.add(wk);
     o.rotation.order = 'XYZ'; spent.castShadow = true; spent.computeBoundingSphere(); spent.visible = false; this.scene.add(spent);
   }
