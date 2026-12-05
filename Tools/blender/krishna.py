@@ -104,9 +104,9 @@ def feather_tex(n=1024):
             w = (np.clip((re - lo) / soft, 0, 1) * np.clip((hi - re) / soft, 0, 1))[..., None]; return c * (1 - w) + np.array(k) * w
         c = band(c, (0.17, 0.06, 0.19), 0.98, 1.20, 0.07); c = band(c, (0.40, 0.42, 0.05), 0.82, 1.04, 0.06); c = band(c, (0.38, 0.17, 0.025), -1, 0.87, 0.06)
         rt = np.hypot(X / 0.050, (Y - EY + 0.018) / 0.056); w = np.clip((1 - rt) / 0.14, 0, 1)[..., None]
-        d = np.clip(1.25 - rt * 1.25, 0, 1)[..., None]; c = c * (1 - w) + (np.array([0.01, 0.38, 0.40]) * (1 - d) + np.array([0.01, 0.13, 0.55]) * d) * w
+        d = np.clip(1.25 - rt * 1.25, 0, 1)[..., None]; c = c * (1 - w) + (np.array([0.015, 0.50, 0.52]) * (1 - d) + np.array([0.02, 0.20, 0.75]) * d) * w
         rk = np.hypot(X / 0.032, (Y - EY + 0.006) / 0.034); nt = np.hypot(X / 0.014, (Y - EY + 0.040) / 0.020)
-        w = (np.clip((1 - rk) / 0.16, 0, 1) * np.clip((nt - 1) / 0.3, 0, 1))[..., None]; c = c * (1 - w) + np.array([0.010, 0.006, 0.06]) * w
+        w = (np.clip((1 - rk) / 0.16, 0, 1) * np.clip((nt - 1) / 0.3, 0, 1))[..., None]; c = c * (1 - w) + np.array([0.022, 0.018, 0.20]) * w
         return c, re
     y, x = np.mgrid[0:n, 0:n] / n; X0 = (x - 0.5) * W; c0, re0 = paint(X0, y, np.full_like(y, 0.8), np.zeros_like(y), np.full_like(y, 0.5))
     inside = re0 < 1.0; col[inside] = c0[inside] * 0.55; alpha[inside] = 1.0            # the locked vane of the eye, darker between the barbs
