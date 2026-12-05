@@ -165,8 +165,21 @@ export class Human {
       if (this.pose === 'stand') { a.upperarm_r = [-k * (10 + 12 * e), 0, -k * 4]; a.lowerarm_r = [-k * (34 + 26 * e + 8 * b), k * 14 * b, 0]; a.spine_03 = [(a.spine_03?.[0] || 0) + k * 2 * b, k * 3 * Math.sin(w * 0.6), a.spine_03?.[2] || 0]; } }
     a.head = [(a.head?.[0] || 0) + this.lean, (a.head?.[1] || 0) + this.lookYaw / D * 0.6, a.head?.[2] || 0]; a.neck_01 = [0, this.lookYaw / D * 0.4, 0];
     this.rig.apply(dt);
+    if (this.reach) for (const sd of ['l', 'r']) { const T = this.reach[sd]; if (T) this.armTo(sd, typeof T === 'function' ? T() : T); }
+  }
+  // two-bone reach: close or open the elbow until the hand is the right distance from the shoulder, then swing the whole arm onto the target
+  // a point on this body's surface in world space: sx across (to its left), h up (at scale 1), f forward
+  at(sx, h, f, out = new THREE.Vector3()) { const yw = this.group.rotation.y, c = Math.cos(yw), sn = Math.sin(yw), k = this.scale; return out.set(this.pos.x + (c * sx + sn * f) * k, this.pos.y + h * k, this.pos.z + (-sn * sx + c * f) * k); }
+  armTo(sd, T) {
+    const B = n => this.rig.byName[n + '_' + sd]?.o, up = B('upperarm'), lo = B('lowerarm'), ha = B('hand'); if (!up || !lo || !ha) return; this.group.updateMatrixWorld(true);
+    const S = up.getWorldPosition(_ik[0]), E = lo.getWorldPosition(_ik[1]), H = ha.getWorldPosition(_ik[2]), la = S.distanceTo(E), lb = E.distanceTo(H), d = Math.min(S.distanceTo(T), (la + lb) * 0.985);
+    const turn = (bone, q) => { bone.parent.getWorldQuaternion(_iq[1]); bone.quaternion.premultiply(_iq[2].copy(_iq[1]).invert().multiply(q).multiply(_iq[1])); bone.updateMatrixWorld(true); };
+    const e1 = _ik[3].copy(S).sub(E).normalize(), e2 = _ik[4].copy(H).sub(E).normalize(), cur = Math.acos(THREE.MathUtils.clamp(e1.dot(e2), -1, 1)), want = Math.acos(THREE.MathUtils.clamp((la * la + lb * lb - d * d) / (2 * la * lb), -1, 1));
+    const ax = _ik[5].crossVectors(e1, e2); if (ax.lengthSq() < 1e-6) ax.set(1, 0, 0).applyQuaternion(this.group.quaternion); ax.normalize(); turn(lo, _iq[0].setFromAxisAngle(ax, want - cur));
+    ha.getWorldPosition(H); turn(up, _iq[0].setFromUnitVectors(e1.copy(H).sub(S).normalize(), e2.copy(T).sub(S).normalize()));
   }
 }
+const _ik = [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()), _iq = [0, 1, 2].map(() => new THREE.Quaternion());
 
 export class Horse {
   constructor() {

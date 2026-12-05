@@ -2,6 +2,7 @@
 // The chapter's rule: the call to Krishna, answered every time for three days, goes unanswered, because he has left the driving seat.
 import * as THREE from 'three';
 import { V, P, ground, Intent, core, t } from './game.js';
+const _h = new THREE.Vector3(), _h2 = new THREE.Vector3();
 import { standard } from './actors.js';
 
 const HINTS = { shaft: 'The palm dips before he looses', low: 'A low shaft: he drops his left shoulder', draw: 'Loose as the string comes to your ear' };
@@ -95,14 +96,15 @@ export const beats = {
       for (const e of d.els) if (Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 9) g.shake = Math.max(g.shake, 0.16);
       if (Math.hypot(k.pos.x - p.x, k.pos.z - p.z) < 2.4) break; } } finally { g.marker.visible = false; g.navTarget = null; }
     await g.until(() => !g.speaker); g.control = false; g.camDist = 4.4; k.walkTo = { x: k.pos.x, z: k.pos.z - 14, speed: 0.75 };
-    const behind = (gap = 0.4) => { const p = g.player; p.pos.set(k.pos.x + 0.12, k.pos.y, k.pos.z + gap); p.face(k.pos.x, k.pos.z - 4); p.group.position.copy(p.pos); };
+    const behind = (gap = 0.47) => { const p = g.player; p.pos.set(k.pos.x + 0.12, k.pos.y, k.pos.z + gap); p.face(k.pos.x, k.pos.z - 4); p.group.position.copy(p.pos); };
     { const y = k.pos.y; g.shot([k.pos.x - 3.4, y + 1.2, k.pos.z - 4.6], [k.pos.x, y + 1.5, k.pos.z], { fov: 36 }); g.cine.track = () => V(k.pos.x, k.pos.y + 1.5, k.pos.z + 0.3); }
     const pick = await g.choose('He does not turn round', [{ id: 'spoke_first', text: t('D03.Down.Choice.Spoke'), note: t('D03.Down.Choice.Spoke.Note') }, { id: 'held_him_first', text: t('D03.Down.Choice.Held'), note: t('D03.Down.Choice.Held.Note') }]); g.control = false;
-    const hold = async secs => { g.player.setPose('restrain'); for (let tt = 0; tt < secs; tt += await g.frame()) behind(); };
+    const grip = (sx, h) => () => k.at(sx * 0.13, h, 0.15, sx > 0 ? _h : _h2);
+    const hold = async secs => { g.player.setPose('restrain'); g.player.grip = { l: 0.7, r: 0.7 }; g.player.reach = { l: grip(1, 1.22), r: grip(-1, 1.10) }; g.player.lookYaw = 0.5; for (let tt = 0; tt < secs; tt += await g.frame()) behind(); };
     if (pick === 'spoke_first') { let talking = true; const line = g.say('D03.Down.Arjuna.Spoke').finally(() => { talking = false; }); g.player.setPose('point'); while (talking) { await g.frame(); behind(1.5); g.player.speed = 0.75; } await line; g.player.speed = 0; await hold(1.8); k.walkTo = null; k.speed = 0; behind(); await g.say('D03.Down.Krishna.Spoke'); }
     else { g.sound.thud(); g.shake = 0.25; await hold(3.4); k.walkTo = null; k.speed = 0; behind(); await g.say('D03.Down.Arjuna.Held'); }
     // the tenth step: the wheel is gone from his hand
-    spinning = false; d.discus.visible = false; k.setPose('stand'); k.grip = null; g.sound.bell(0, 880); g.player.setPose('stand'); { const p = g.player; p.pos.set(k.pos.x + 0.5, k.pos.y, k.pos.z + 1.5); p.group.position.copy(p.pos); } k.face(g.player.pos.x, g.player.pos.z); g.player.face(k.pos.x, k.pos.z); await g.wait(0.5);
+    spinning = false; d.discus.visible = false; k.setPose('stand'); k.grip = null; g.sound.bell(0, 880); g.player.setPose('stand'); g.player.reach = null; g.player.grip = null; g.player.lookYaw = 0; { const p = g.player; p.pos.set(k.pos.x + 0.5, k.pos.y, k.pos.z + 1.5); p.group.position.copy(p.pos); } k.face(g.player.pos.x, g.player.pos.z); g.player.face(k.pos.x, k.pos.z); await g.wait(0.5);
     g.twoShot(g.player, k, { dist: 3.2, toward: V(-1, 0, 0) }); await g.sayAll(['D03.Down.Krishna.Stop', 'D03.Down.Krishna.Promise', 'D03.Down.Arjuna.Promise', 'D03.Down.Krishna.Back']); g.endShot(); g.control = true; core.complete(pick);
   },
   async 'D03.Return'(g) {

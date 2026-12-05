@@ -90,7 +90,7 @@ export class Game {
   resetStage() {
     for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null; for (const e of this.elephants || []) this.scene.remove(e.group); this.elephants = [];
     for (const id of Object.keys(this.cast)) this.despawn(id); for (const a of this.ambient) this.scene.remove(a.group); this.ambient = [];
-    this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
+    if (this.player) { this.player.reach = null; this.player.lean = 0; } this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
     this.player.setPose('bow'); this.player.pitch = 0; this.player.dy = 0; this.bow.visible = true; this.ui.hideHud(); this.ui.setAsk(''); this.fresh = true; this.world.dustAmount = 0.3;
   }
   populateCamp() {
@@ -130,9 +130,9 @@ export class Game {
   shot(pos, look, { fov = 38 } = {}) { this.cine = { pos: V(...pos), look: V(...look), fov }; this.snapCam = true; }
   head(h, out = V()) { h.group.updateMatrixWorld(true); return h.rig.byName.head.o.getWorldPosition(out).setY(out.y + 0.08); }
   // Two people in profile. `toward` picks which side the camera stands on (defaults to the sun side so faces are lit).
-  twoShot(a, b, { dist = 3.4, fov = 32, toward = null, up = 0.05, drift = 0.04, stand = null, low = 0.2 } = {}) {
+  twoShot(a, b, { dist = 3.4, fov = 32, toward = null, up = 0.05, drift = 0.04, stand = null, low = 0.2, close = false } = {}) {
     if (stand && a === this.player) { a.pos.set(stand[0], ground(stand[0], stand[1]), stand[1]); a.group.position.copy(a.pos); a.face(b.pos.x, b.pos.z); a.group.rotation.y = a.yaw; b.face(a.pos.x, a.pos.z); }
-    { const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, L = Math.hypot(dx, dz); if (L > 0.05 && L < 1.3 && a === this.player && !this.riding) { a.pos.x = b.pos.x + dx / L * 1.3; a.pos.z = b.pos.z + dz / L * 1.3; a.pos.y = ground(a.pos.x, a.pos.z); a.group.position.copy(a.pos); } }
+    { const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, L = Math.hypot(dx, dz); if (!close && L > 0.05 && L < 1.3 && a === this.player && !this.riding) { a.pos.x = b.pos.x + dx / L * 1.3; a.pos.z = b.pos.z + dz / L * 1.3; a.pos.y = ground(a.pos.x, a.pos.z); a.group.position.copy(a.pos); } }
     const ha = this.head(a), hb = this.head(b), mid = ha.clone().add(hb).multiplyScalar(0.5), d = hb.clone().sub(ha).setY(0).normalize(), perp = V(-d.z, 0, d.x), pref = toward || this.world.sunDir;
     if (perp.dot(pref) < 0) perp.negate(); mid.lerpVectors(ha, hb, 0.58); const pos = mid.clone().addScaledVector(perp, dist * 0.93).addScaledVector(d, -dist * 0.36); pos.y += up; pos.y = Math.max(pos.y, ground(pos.x, pos.z) + 0.4);
     mid.y -= low; this.cine = { pos, look: mid, fov, drift: d.clone().multiplyScalar(drift) }; this.snapCam = true; this.clearPole();
