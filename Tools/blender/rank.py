@@ -12,13 +12,26 @@ def rot(name, axis, deg):
     pb.matrix = rig.matrix_world.inverted() @ R @ rig.matrix_world @ pb.matrix; bpy.context.view_layer.update()
 
 # Blender axes: X = figure's left is +X?  MPFB faces -Y; arms lowered by rotating about Y.
-rot("upperarm_l", "Y", 38); rot("upperarm_r", "Y", -38); rot("lowerarm_l", "X", -40); rot("lowerarm_r", "X", -20)
-rot("thigh_l", "Y", 4); rot("thigh_r", "Y", -4)
+def attention():
+    rot("upperarm_l", "Y", 38); rot("upperarm_r", "Y", -38); rot("lowerarm_l", "X", -40); rot("lowerarm_r", "X", -20)
+    rot("thigh_l", "Y", 4); rot("thigh_r", "Y", -4)
+# The fallen are exported upright and laid down by the game, so every limb is thrown within the plane of the body
+# (about Y), and only a knee or the head leaves it.
+def fallen_a():  # on his back: one arm flung out above the head, the other across, a knee drawn up, head rolled aside
+    rot("upperarm_l", "Y", -62); rot("lowerarm_l", "Y", -48); rot("upperarm_r", "Y", -52); rot("lowerarm_r", "Y", 70)
+    rot("thigh_l", "Y", 16); rot("thigh_r", "X", -13); rot("calf_r", "X", 26); rot("thigh_r", "Y", -9)
+    rot("spine_02", "Y", 9); rot("neck_01", "Z", 34); rot("neck_01", "Y", -12)
+def fallen_b():  # face down: an arm under the head, the other trailing, legs scissored, the back twisted
+    rot("upperarm_l", "Y", 30); rot("lowerarm_l", "Y", 22); rot("upperarm_r", "Y", 74); rot("lowerarm_r", "Y", -96)
+    rot("thigh_l", "Y", 24); rot("calf_l", "Y", -42); rot("thigh_r", "Y", -6)
+    rot("spine_01", "Y", -10); rot("spine_02", "Y", -8); rot("neck_01", "Z", -40)
 
 mats = {n: bpy.data.materials.new(n) for n in ("Rank_Skin", "Rank_Cloth", "Rank_Metal", "Rank_Hair")}
 TARGET = {"Soldier": 320, "Soldier_Cuirass": 160, "Soldier_Helm": 110, "Soldier_Lower": 150, "Soldier_Wrap": 60}
 parts = [(n, m, 0) for n, m in (("Soldier", "Rank_Skin"), ("Soldier_Cuirass", "Rank_Metal"), ("Soldier_Helm", "Rank_Metal"), ("Soldier_Lower", "Rank_Cloth"), ("Soldier_Wrap", "Rank_Cloth"))]
-for MUL, FILE in ((1, "rank.glb"), (6, "rank_near.glb")):
+for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (3, "fallen_a.glb", fallen_a), (3, "fallen_b.glb", fallen_b)):
+    for pb in rig.pose.bones: pb.matrix_basis.identity()
+    bpy.context.view_layer.update(); POSE()
     dg = bpy.context.evaluated_depsgraph_get(); made = []
     for name, mat, ratio in parts:
         src = bpy.data.objects[name]

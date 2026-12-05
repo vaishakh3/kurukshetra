@@ -87,7 +87,7 @@ export class Game {
     const h = this.spawn(id, x, z); h.ground = null; h.onStep = this.arjuna.onStep; this.arjuna.group.visible = false; this.player = h; this.riding = false; this.control = true;
     (this.dayProps ||= []).push(() => { this.player = this.arjuna; this.arjuna.group.visible = true; this.fovWarp = 0; }); return h;
   }
-  resetStage() {
+  resetStage() { this.world.noLitter = false;
     for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null; for (const e of this.elephants || []) this.scene.remove(e.group); this.elephants = [];
     for (const id of Object.keys(this.cast)) this.despawn(id); for (const a of this.ambient) this.scene.remove(a.group); this.ambient = [];
     if (this.player) { this.player.reach = null; this.player.lean = 0; } this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;

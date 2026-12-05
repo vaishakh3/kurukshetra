@@ -148,7 +148,7 @@ export const beats = {
     core.complete('held');
   },
   async 'D01.Conches'(g) {
-    stageTalk(g, true); g.krishnaPose = null; g.krishnaYawOff = 0; g.objective('D01.Conches.Obj'); g.world.setSky('battle', 14);
+    stageTalk(g, true); g.krishnaPose = null; g.krishnaYawOff = 0; g.objective('D01.Conches.Obj'); g.world.noLitter = true; g.world.setSky('battle', 14);
     g.sound.conch(0, 233); g.sound.conch(1.3, 196, 3.6); g.sound.conch(2.4, 262, 3); g.sound.conch(3.6, 175, 4); for (let i = 0; i < 14; i++) g.sound.drum(2 + i * 0.45);
     await g.wait(4.5); g.sound.mood({ wind: 0.1, crowd: 0.2, drone: 0 }, 4); g.world.dustAmount = 1; await g.say('D01.Conches.Krishna.01');
     g.chariot.drive([[-12, 14], [-52, 30], [-100, 56]], { speed: 11 }); const jolt = (b, k) => { if (k === 'window') { g.chariot.jolt = 1; g.shake = 0.35; g.sound.thud(); } };
@@ -160,7 +160,7 @@ export const beats = {
     core.complete('joined');
   },
   async 'D01.BrokenLine'(g) {
-    battle(g); if (g.fresh) { g.placeChariot(-100, 56, -1.1); g.mount(); }
+    g.world.litter(true); battle(g); if (g.fresh) { g.placeChariot(-100, 56, -1.1); g.mount(); }
     g.objective('D01.BrokenLine.Obj', 'D01.BrokenLine.Fallback'); await g.say('D01.BrokenLine.Krishna.01');
     const low = V(P.left[0] - 14, ground(...P.left) + 1, P.left[1] + 20); let called = false; g.marker.position.set(low.x, low.y - 1, low.z); g.marker.visible = true;
     await g.recognise([{ id: 'low', at: low }], { known: new Set(), done: () => called, prompt: ['call', () => { const on = g.candidates([{ id: 'low', at: low }])[0].angle < 22; if ((on || g.s.assist === 0) && g.input.consume('call')) called = true; return on || g.s.assist === 0 ? 'Ask Krishna to take you around' : ''; }] });

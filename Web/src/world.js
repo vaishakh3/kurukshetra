@@ -212,14 +212,14 @@ export class World {
   }
   // Ranks are instanced low figures; only people Arjuna speaks to or recognises are full characters.
   ranks(all, cloth, metal) { const s = [...all].sort((a, b) => a[0] - b[0]), out = []; for (let i = 0; i < s.length; i += 120) { const far = this.rankBlock(s.slice(i, i + 120), cloth, metal), near = this.rankBlock(s.slice(i, i + 120), cloth, metal, 'rank_near', far); near.visible = false; (this.rankLod ||= []).push({ far, near }); out.push(far); } return out; }
-  rankBlock(list, cloth, metal, key = 'rank', like = null) {
+  rankBlock(list, cloth, metal, key = 'rank', like = null, bare = false) {
     const shield = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 14); shield.rotateX(Math.PI / 2); shield.translate(-0.3, 1.12, 0.2); const spear = new THREE.CylinderGeometry(0.016, 0.016, 2.7, 4); spear.translate(0.3, 1.4, 0.32); const tip = new THREE.ConeGeometry(0.04, 0.22, 4); tip.translate(0.3, 2.86, 0.32);
     const mc = new THREE.Color(metal); const paint = (g, r, gg, b, tm = 0) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), t = new Float32Array(n).fill(tm); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gg; a[i * 3 + 2] = b; } if (tm < 0) { const P = g.attributes.position; for (let i = 0; i < n; i++) { const y = P.getY(i), z = P.getZ(i); if (y > 1.72 || (y > 1.58 && z < -0.035)) { a[i * 3] = 0.02; a[i * 3 + 1] = 0.017; a[i * 3 + 2] = 0.015; } } t.fill(0); } { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < n; i++) { const k = (0.62 + 0.38 * Math.min(1, P.getY(i) / 1.5)) * (0.8 + 0.2 * (N ? N.getY(i) * 0.5 + 0.5 : 1)); a[i * 3] *= k; a[i * 3 + 1] *= k; a[i * 3 + 2] *= k; } } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('tintMask', new THREE.BufferAttribute(t, 1)); return g.index ? g.toNonIndexed() : g; };
     const sk = [0.19, 0.105, 0.065], parts = []; const src = asset(key); src.updateMatrixWorld(true);
     src.traverse(m => { if (!m.isMesh) return; const g = m.geometry.clone().applyMatrix4(m.matrixWorld); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const nm = m.material.name;
       parts.push(/Skin/.test(nm) ? paint(g, ...sk, -1) : /Metal/.test(nm) ? paint(g, mc.r * 0.32, mc.g * 0.32, mc.b * 0.32, 0) : paint(g, 0.6, 0.6, 0.6, 1)); });
     for (const g of [shield, spear, tip]) g.deleteAttribute('uv');
-    const geo = mergeGeometries([...parts, paint(shield, mc.r * 0.22, mc.g * 0.2, mc.b * 0.18, 0), paint(spear, 0.25, 0.17, 0.1, 0), paint(tip, 0.7, 0.7, 0.72, 0)]);
+    const geo = bare ? mergeGeometries(parts) : mergeGeometries([...parts, paint(shield, mc.r * 0.22, mc.g * 0.2, mc.b * 0.18, 0), paint(spear, 0.25, 0.17, 0.1, 0), paint(tip, 0.7, 0.7, 0.72, 0)]);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
     mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float tintMask;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, tintMask);\n#endif'); };
     const im = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(), c = new THREE.Color(), base = new THREE.Color(cloth);
@@ -233,6 +233,12 @@ export class World {
     for (let r = 0; r < 7; r++) for (let i = 0; i < 110; i++) { const x = -165 + i * 3.0 + rnd() * 0.9, z = 108 + r * 3.4 + Math.sin(i * 0.11) * 5 + rnd() * 0.8; if (Math.abs(x) < 7 || avoid(x, z, pk, 6) || (x < -96 && rnd() < 0.5)) continue; pandava.push([x, z, Math.PI]); }
     for (let r = 0; r < 9; r++) for (let i = 0; i < 150; i++) { const x = -225 + i * 3.0 + rnd() * 0.9, z = -104 - r * 3.4 + Math.sin(i * 0.09) * 6 + rnd() * 0.8; if (avoid(x, z, [P.bhishma, P.drona, P.kripa, P.shalya], 7)) continue; kuru.push([x, z, 0]); }
     this.ranks(pandava, 0xb0623a, 0xb08a4a); this.ranks(kuru, 0x5a6478, 0x8a8f98);
+    // the fallen: men of both sides lie in knots where the lines met, once the fighting has begun
+    { let sd = 5521; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, lists = [[], []], o = new THREE.Object3D();
+      for (let c = 0; c < 48; c++) { const cx = -100 + r() * 250, cz = -70 + r() * 150, n = 3 + Math.floor(r() * 6); for (let j = 0; j < n; j++) { const a2 = r() * 6.283, d = Math.sqrt(r()) * 5; lists[r() < 0.55 ? 0 : 1].push([cx + Math.cos(a2) * d, cz + Math.sin(a2) * d, 0]); } }
+      this.fallen = lists.map((list, k) => { const im = this.rankBlock(list, k ? 0x5a6478 : 0xb0623a, k ? 0x8a8f98 : 0xb08a4a, k ? 'fallen_b' : 'fallen_a', null, true);
+        list.forEach(([x, z], i) => { const up = !k; o.position.set(x, ground(x, z) + (up ? 0.13 : 0.17), z); o.rotation.set(up ? -Math.PI / 2 : Math.PI / 2, r() * 6.283, (r() - 0.5) * 0.5, 'YXZ'); o.scale.setScalar(0.96 + r() * 0.1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const c = new THREE.Color(); im.getColorAt(i, c); c.lerp(new THREE.Color(0.36, 0.25, 0.17), 0.4 + r() * 0.25); im.setColorAt(i, c); });
+        im.instanceColor.needsUpdate = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.receiveShadow = true; im.visible = false; return im; }); }
     // small pennants through the ranks, and chariots standing in the lines
     for (let i = 0; i < 26; i++) { this.flag('plain', -160 + i * 12.5 + rnd() * 5, 112 + rnd() * 18, ['#a8431f', '#c07a2a', '#8a2a1a'][i % 3], '#e8c468', 4.2, 1.0); this.flag('plain', -200 + i * 16 + rnd() * 5, -112 - rnd() * 22, ['#3a4a6a', '#5a3a5a', '#2f4f4a'][i % 3], '#c8c8d0', 4.4, 1.0); }
     this.parked = []; const park = (x, z, yaw) => { const c = new Chariot({ horses: 2, far: true }); c.pos.set(x, ground(x, z), z); c.yaw = yaw; c.group.rotation.y = yaw; this.scene.add(c.group); this.parked.push(c); return c; };
@@ -299,7 +305,9 @@ export class World {
     this.plumes = []; const pm = new THREE.SpriteMaterial({ map: this.dustMat.map, color: 0xd8b888, transparent: true, opacity: 0.0, depthWrite: false, fog: true });
     for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(pm.clone()); { const w = 22 + rnd() * 26; s.scale.set(w, w * 0.34, 1); }; s.userData = { a: rnd() * 6.283, r: 34 + rnd() * 90, h: 0.8 + rnd() * 2.6, v: 0.02 + rnd() * 0.05 }; this.scene.add(s); this.plumes.push(s); }
   }
-  setSky(name, sec = 4) { if (this.spent) this.wreck.visible = this.spent.visible = !['dawn', 'morning', 'memory', 'vast'].includes(name); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
+  // what a battle leaves on the ground shows only once there has been one: not at dawn, and not on the first morning before the conches
+  litter(on = !this.noLitter) { this.noLitter = !on; const v = on && !['dawn', 'morning', 'memory', 'vast'].includes(this.skyName); for (const m of [this.spent, this.wreck, ...(this.fallen || [])]) if (m) m.visible = v; }
+  setSky(name, sec = 4) { this.skyName = name; this.litter(); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
     this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0;
     this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
