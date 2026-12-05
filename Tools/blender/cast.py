@@ -158,10 +158,10 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         _arm = [K.along(B["upperarm_" + sd]) for sd in "lr"]
         armhole = lambda co: min(max((0.16 - t(co)) * 0.25, r(co) - 0.078 * k) for t, r in _arm)
         # a round bound neck: the coat was cut straight across at the collarbone and left raw
-        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(_rn(co) - 0.096 * k, (zn + 0.012 * k) - co.z)
+        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(_rn(co) - 0.096 * k, (zn + 0.012 * k) - co.z - (0.05 * k if co.y < B["neck_01"].head_local.y else 0))
         def bound(part, off):
             rad = lambda co: _rn(co) - 0.096 * k
-            K.shell(base, rig, name + "_NeckBind", torso, lambda co: min(rad(co) + 0.004, 0.011 - rad(co), (zn + 0.012 * k) - co.z - (0.03 * k if co.y < B["neck_01"].head_local.y else 0),   # nothing of it on the throat under the chin
+            K.shell(base, rig, name + "_NeckBind", torso, lambda co: min(rad(co) + 0.004, 0.011 - rad(co), (zn + 0.012 * k) - co.z - (0.042 * k if co.y < B["neck_01"].head_local.y else 0),   # nothing of it on the throat under the chin
                      armhole(co), sx + 0.022 - abs(co.x)), off + 0.004, m_wrap, thickness=0.005)
         # the waist cloth is wound on the body itself: the round sash sat inside the belly at the front, and bare skin showed under the hem of the coat
         K.shell(base, rig, name + "_Girdle", torso, lambda co: min(co.z - (zp + 0.015 * k), (zp + 0.135 * k) - co.z), 0.019, m_wrap, thickness=0.006)

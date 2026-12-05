@@ -235,7 +235,7 @@ function hidePatch(m) {
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hH = hideH(vRest); diffuseColor.rgb *= mix(0.80, 1.03, hH);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(hH), hy = dFdy(hH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
-        vec3 g = sign(det) * (hx * r1 + hy * r2) * 0.013; normal = normalize(abs(det) * normal - g); }`); };
+        vec3 g = sign(det) * (hx * r1 + hy * r2) * 0.008; normal = normalize(abs(det) * normal - g); }`); };
   m.customProgramCacheKey = () => 'hide2'; m.needsUpdate = true;
 }
 export class Elephant {
