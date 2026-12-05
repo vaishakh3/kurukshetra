@@ -114,7 +114,7 @@ def arrows(bm, shafts=False):
         s = q1 + off; e = s + d * (0.13 + 0.01 * (i % 3))
         if shafts: cyl(bm, s - d * 0.1, e, 0.0035, 0.0035, seg=6); continue
         for k in range(3):
-            n = d.cross(Vector((math.cos(k * 2.1), math.sin(k * 2.1), 0.3))).normalized() * 0.016
+            n = d.cross(Vector((math.cos(k * 2.1), math.sin(k * 2.1), 0.3))).normalized() * 0.009
             vs = [bm.verts.new(p) for p in (e - d * 0.085, e - d * 0.01, e - d * 0.02 + n, e - d * 0.075 + n)]; bm.faces.new(vs)
 K.prop(rig, "spine_03", "Arjuna_Arrows", arrows, m_fletch)
 K.prop(rig, "spine_03", "Arjuna_ArrowShafts", lambda bm: arrows(bm, True), K.principled("Arjuna_Reed", color=(0.33, 0.21, 0.10), rough=0.7))   # reed shafts, darker than the fletching

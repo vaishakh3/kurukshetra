@@ -18,18 +18,20 @@ H.skin_material(base, d, nm, r)
 # hair: combed back to a knot high at the back; loose waves at the temples and the nape
 hm = H.hair_material("Arjuna_Hair", H.hair_texture(os.path.join(tex, "Arjuna_Hair.png"), "Arjuna_Hair"))
 hairb = H.HairBuilder(base, hd); hb = hairb; knot = hd.c + np.array([0, hd.ry * 1.02, hd.rz * 0.42], np.float32)
+# the hairline lifts in an arc over the ear: roots on the ear's own rim stood out as a ragged tuft
+sc_ = lambda p: hd.scalp(p) - 0.16 * np.exp(-((hd.polar(p)[0] - 1.62) / 0.24) ** 2)
 hb.group(0.011, cols=(0, 1), taper=0.25)
-for root, nrm in hb.roots(1500, hd.scalp): hb.swept(root, nrm, knot, wave=0.002)
+for root, nrm in hb.roots(1500, sc_): hb.swept(root, nrm, knot, wave=0.002)
 hb.group(0.006, cols=(1, 2), taper=0.4)
-for root, nrm in hb.roots(700, hd.scalp): hb.swept(root, nrm, knot, lift=(0.004, 0.011))
+for root, nrm in hb.roots(700, sc_): hb.swept(root, nrm, knot, lift=(0.004, 0.011))
 hb.group(0.009, cols=(0, 1, 2), taper=0.2)
 hb.coil(knot + np.array([0, 0.024, 0.004], np.float32), 0.038, 420, squash=(1.1, 0.85, 0.95))
 hb.group(0.0026, cols=(0, 1), taper=0.8)
-nape = lambda p: (hd.scalp(p) > 0) & (hd.scalp(p) < 0.16) & (hd.polar(p)[0] > 2.1)
+nape = lambda p: (sc_(p) > 0) & (sc_(p) < 0.16) & (hd.polar(p)[0] > 2.1)
 hb.group(0.0045, cols=(0, 1, 2), taper=0.75)
-hb.fur(lambda p: np.where((hd.scalp(p) > 0) & (hd.scalp(p) < 0.2) & (hd.polar(p)[0] > 1.5), 0.01, -1.0), 900, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.005), steps=5)   # short hair at the nape and behind the ears lies down along the skull
-temple = lambda p: (hd.scalp(p) > 0) & (hd.scalp(p) < 0.10) & (hd.polar(p)[0] > 0.95) & (hd.polar(p)[0] < 1.5)
-for root, nrm in hb.roots(0, temple): hb.falling(root, nrm, 0.07 + H.rng.random() * 0.06, curl=0.007, out=0.007, back=0.004)
+hb.fur(lambda p: np.where((sc_(p) > 0) & (sc_(p) < 0.2) & (hd.polar(p)[0] > 1.75), 0.01, -1.0), 900, lambda r: (r[0] * 1.5, 0.5, -1.0), length=(0.022, 0.04), lift=(0.0015, 0.005), steps=5)   # short hair at the nape and behind the ears lies down along the skull
+temple = lambda p: (sc_(p) > 0) & (sc_(p) < 0.10) & (hd.polar(p)[0] > 0.95) & (hd.polar(p)[0] < 1.3)
+for root, nrm in hb.roots(0, temple): hb.falling(root, nrm, 0.035 + H.rng.random() * 0.02, curl=0.002, out=0.002, back=0.010)   # short, combed back over the ear: longer loose strands stood out as a ragged tuft
 H.facial_hair(hb, base, hd, parts, moustache=1.0, brows=1.0)
 hair = hb.cards("Arjuna_HairCards", hm, rig=rig)
 # ---- costume: materials, then the first-pass garment code (shells and lofts) with real scales on top
@@ -43,7 +45,7 @@ def cloth(name, colour, border=None, rough=0.9, **kw):
 m_dhoti = cloth("Arjuna_Dhoti", (0.56, 0.47, 0.32), border=(0.36, 0.10, 0.05)); m_sash = cloth("Arjuna_Sash", (0.10, 0.012, 0.016))
 m_quilt = H.worn(tex, "Arjuna_Quilt", (0.030, 0.042, 0.125), rough=0.85, seed=4, uv_scale=9, contrast=0.8, grain=0.7); m_leather = H.worn(tex, "Arjuna_Leather", (0.17, 0.085, 0.04), rough=0.55, seed=6, uv_scale=4)
 m_bronze = H.worn(tex, "Arjuna_Bronze", (0.50, 0.33, 0.13), rough=0.40, metal=1.0, seed=8, uv_scale=3, contrast=0.7); m_wood = H.worn(tex, "Arjuna_BowWood", (0.22, 0.055, 0.03), rough=0.35, seed=9, uv_scale=2)
-m_fletch = K.principled("Arjuna_Fletch", color=(0.50, 0.40, 0.26), rough=0.9)
+m_fletch = K.principled("Arjuna_Fletch", color=(0.10, 0.085, 0.07), rough=0.95)
 old = open(os.path.join(os.path.dirname(__file__), "arjuna.py")).read(); code = old[old.index("B = {b.name"):old.index("vf = vest_field")]
 drop = ('arm = K.shell(base, rig, "Arjuna_Cuirass"', "uv=lambda c: ((math.atan2", "K.trim(parts[", "m_hair = parts[", "def bun(bm):", 'K.prop(rig, "head", "Arjuna_Browband"', "    res = bmesh.ops.create_uvsphere", "    bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.118", "bun_o = K.prop(")
 code = "\n".join(l for l in code.split("\n") if not l.strip().startswith(tuple(d.strip() for d in drop)) and not l.startswith(drop))
