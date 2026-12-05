@@ -62,6 +62,26 @@ exec(code)
 m_ruby = H.pbr("Krishna_Stone", color=(0.45, 0.012, 0.03), rough=0.12); m_em = H.pbr("Krishna_Emerald", color=(0.012, 0.22, 0.07), rough=0.12)
 krishna_adorn.adorn(base, rig, hb, hd, tex, m_gold, m_ruby, m_em, m_feather)
 # the long hair belongs to the head down to the nape and to the back below it, so it lies on the shoulders when the head turns or bows
+# ringlets: round coils of hair wound down each lock. The flat cards alone could only wave; a curl needs a strand with thickness that turns on itself
+def _ringlets():
+    vs, fs, uv = [], [], []
+    for k, ss in locks.items():
+        at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
+        mid = np.array([np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)], np.float32); hand = 1 if k % 2 else -1; L = float(np.linalg.norm(mid[-1] - mid[0]))
+        for s_ in range(2):
+            N = 96; b0 = len(vs)
+            for i in range(N):
+                t = i / (N - 1); u = 0.12 + 0.88 * t; x = u * 15; j = min(14, int(x)); c = mid[j] * (1 - (x - j)) + mid[j + 1] * (x - j)
+                turns = 1.6 + L * 6; a = hand * (t ** 1.15) * turns * 6.283 + k * 1.7 + s_ * 3.1416; R = (0.0040 + 0.0065 * t) * (1 - 0.35 * t ** 4); r = 0.0042 * (1 - 0.75 * t ** 3) * min(1.0, 0.25 + t * 6)
+                p = c + np.array([math.cos(a) * R, math.sin(a) * R, 0], np.float32)
+                for q in range(7): b_ = q / 7 * 6.283; vs.append((float(p[0] + math.cos(a) * math.cos(b_) * r), float(p[1] + math.sin(a) * math.cos(b_) * r), float(p[2] + math.sin(b_) * r))); uv.append((0.3 + 0.4 * q / 7, t))
+            fs += [(b0 + i * 7 + q, b0 + i * 7 + (q + 1) % 7, b0 + (i + 1) * 7 + (q + 1) % 7, b0 + (i + 1) * 7 + q) for i in range(N - 1) for q in range(7)]
+    me = bpy.data.meshes.new("Krishna_Ringlets"); me.from_pydata(vs, [], fs); ul = me.uv_layers.new(name="UVMap")
+    for l in me.loops: ul.data[l.index].uv = uv[l.vertex_index]
+    for p in me.polygons: p.use_smooth = True
+    me.materials.append(bpy.data.objects["Krishna_LongHair"].data.materials[0]); ob = bpy.data.objects.new("Krishna_Ringlets", me); bpy.context.scene.collection.objects.link(ob)
+    ob.parent = rig; ob.vertex_groups.new(name="head").add(list(range(len(vs))), 1.0, "REPLACE"); ob.modifiers.new("Armature", "ARMATURE").object = rig; print("KRISHNA ringlets", len(locks), "locks", len(fs), "quads")
+_ringlets()
 lh = bpy.data.objects["Krishna_LongHair"]; zn_ = rig.data.bones["neck_01"].head_local.z; gh = lh.vertex_groups.new(name="head"); gs = lh.vertex_groups.new(name="spine_03")
 # and it is drawn in below the nape to fall between the shoulder blades, not spread over both shoulders like a cape
 iw_ = lh.matrix_world.inverted(); cx_ = float(hd.c[0]); zl_ = min((lh.matrix_world @ v.co).z for v in lh.data.vertices)
