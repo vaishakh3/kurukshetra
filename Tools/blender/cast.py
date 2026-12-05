@@ -38,14 +38,10 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     else:
         sleek = hair.startswith("long"); rr = H.rng.random
         if sleek: parts["Hair"].name = name + "_LongHair"
-        if sleek and armour is True:   # under a helm the hair is drawn inside the bowl and the neck guard, and comes out below
-            hz_ = rig.data.bones["head"].head_local.z; c_ = np.array([0, -0.012, hz_ + 0.105]); sc_ = np.array([0.86, 1.05, 0.92]) * 0.118
-            for v in parts["Hair"].data.vertices:
-                w_ = np.array(parts["Hair"].matrix_world @ v.co); 
-                if w_[2] < hz_ + 0.01: continue
-                lim = 0.93 if w_[2] > hz_ + 0.08 else 0.93 + 0.12 * (hz_ + 0.08 - w_[2]) / 0.07
-                d_ = (w_ - c_) / sc_; d_[2] = max(d_[2], 0.0) if w_[2] > hz_ + 0.08 else 0.0; r_ = float(np.linalg.norm(d_))
-                if r_ > lim: q_ = w_.copy(); q_[:2] = c_[:2] + (w_[:2] - c_[:2]) * (lim / r_); q_[2] = c_[2] + (w_[2] - c_[2]) * (lim / r_ if w_[2] > hz_ + 0.08 else 1.0); v.co = parts["Hair"].matrix_world.inverted() @ Vector(q_)
+        if sleek and armour is True:   # under a helm only the fall behind the neck shows, below the neck guard
+            hz_ = rig.data.bones["head"].head_local.z; mw_ = parts["Hair"].matrix_world; bm_ = bmesh.new(); bm_.from_mesh(parts["Hair"].data)
+            bmesh.ops.delete(bm_, geom=[v for v in bm_.verts if (mw_ @ v.co).z > hz_ + 0.04 or (mw_ @ v.co).y < 0.0], context="VERTS")
+            bm_.to_mesh(parts["Hair"].data); bm_.free()
         elif not sleek: bpy.data.objects.remove(parts["Hair"])
         hm = H.hair_material(name + "_Hair", H.hair_texture(os.path.join(tex, name + "_Hair.png"), name + "_Hair", n=256, col=hair_tint))
         hbd = H.HairBuilder(base, hd); goal = hd.c + np.array([0, hd.ry * 1.0, hd.rz * 0.25], np.float32)
@@ -53,8 +49,8 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         for root, nrm in hbd.roots(0 if name == "Ghatotkacha" or (sleek and armour is True) else (3000 if sleek else 1300), (lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.45)) if armour is True else hd.scalp): hbd.swept(root, nrm, goal)
         hbd.group(0.0035, cols=(0, 1, 2), taper=0.8)
         ln = 0.16 if hair.startswith("long") else 0.035
-        if sleek or name == "Ghatotkacha": pass
-        elif ln > 0.1:
+        if (sleek and armour is not True) or name == "Ghatotkacha": pass
+        elif ln > 0.1 and not sleek:
             hbd.group(0.0075, cols=(0, 1, 2), taper=0.6)
             for root, nrm in hbd.roots(1100, lambda p: (hd.scalp(p) > 0) & (hd.polar(p)[0] > 1.2)): hbd.falling(root, nrm, ln * (0.7 + rr() * 0.6), curl=0.006, out=0.008, back=0.004)
         else:   # cropped hair lies along the skull, combed back and down to the nape
