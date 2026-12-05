@@ -44,7 +44,7 @@ def fallen_d():  # face down, drawn in: both arms up by the head, one leg bent o
     rot("upperarm_l", "Y", -70); rot("lowerarm_l", "Y", -64); rot("upperarm_r", "Y", 66); rot("lowerarm_r", "Y", 80)
     rot("thigh_l", "Y", 34); rot("calf_l", "Y", -70); rot("thigh_r", "Y", -3); rot("spine_01", "Y", 9); rot("neck_01", "Z", 30)
 
-for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (3, "fallen_a.glb", fallen_a), (3, "fallen_b.glb", fallen_b), (3, "fallen_c.glb", fallen_c), (3, "fallen_d.glb", fallen_d)):
+for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (6, "fallen_a.glb", fallen_a), (6, "fallen_b.glb", fallen_b), (6, "fallen_c.glb", fallen_c), (6, "fallen_d.glb", fallen_d)):
     for pb in rig.pose.bones: pb.matrix_basis.identity()
     bpy.context.view_layer.update(); POSE()
     if POSE is not attention:
