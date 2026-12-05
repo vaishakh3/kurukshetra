@@ -11,6 +11,13 @@ def rot(name, axis, deg):
     h = rig.matrix_world @ pb.head; R = Matrix.Translation(h) @ Matrix.Rotation(math.radians(deg), 4, axis) @ Matrix.Translation(-h)
     pb.matrix = rig.matrix_world.inverted() @ R @ rig.matrix_world @ pb.matrix; bpy.context.view_layer.update()
 
+def flat(name):
+    """Lay a limb bone into the plane of the body: a man on the ground has his arms on the ground, not held out in front of him."""
+    pb = rig.pose.bones[name]; bpy.context.view_layer.update(); h = rig.matrix_world @ pb.head; v = (rig.matrix_world @ pb.tail) - h
+    t = Vector((v.x, 0, v.z)); t = t.normalized() * v.length if t.length > 1e-4 else Vector((0, 0, -v.length))
+    R = Matrix.Translation(h) @ v.rotation_difference(t).to_matrix().to_4x4() @ Matrix.Translation(-h)
+    pb.matrix = rig.matrix_world.inverted() @ R @ rig.matrix_world @ pb.matrix; bpy.context.view_layer.update()
+
 # Blender axes: X = figure's left is +X?  MPFB faces -Y; arms lowered by rotating about Y.
 def attention():
     rot("upperarm_l", "Y", 38); rot("upperarm_r", "Y", -38); rot("lowerarm_l", "X", -40); rot("lowerarm_r", "X", -20)
@@ -40,6 +47,9 @@ def fallen_d():  # face down, drawn in: both arms up by the head, one leg bent o
 for MUL, FILE, POSE in ((1, "rank.glb", attention), (6, "rank_near.glb", attention), (3, "fallen_a.glb", fallen_a), (3, "fallen_b.glb", fallen_b), (3, "fallen_c.glb", fallen_c), (3, "fallen_d.glb", fallen_d)):
     for pb in rig.pose.bones: pb.matrix_basis.identity()
     bpy.context.view_layer.update(); POSE()
+    if POSE is not attention:
+        for sd in "lr":
+            for bn in ("upperarm_", "lowerarm_", "hand_"): flat(bn + sd)
     dg = bpy.context.evaluated_depsgraph_get(); made = []
     for name, mat, ratio in parts:
         src = bpy.data.objects[name]
