@@ -25,18 +25,18 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0075, cols=(0, 1, 2), taper=0.6)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
+hb.group(0.0075, cols=(0, 1, 2), taper=0.4)   # broad cards: at the width of a strand the locks read as strings from the driver's seat
 # slender locks down each side (five a side: gathered into one, the side hair hung as a single black blade over the cheek); strands in a lock share one wave so it reads as a single curl
 locks = {}
-for root, nrm in hb.roots(6000, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.2) & (hd.polar(p)[0] < 1.72) & (hd.polar(p)[1] < 0.55)):
-    k = int(hd.polar(root)[0] * 9.5) + (40 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, 0.100 + (k % 3) * 0.014 + rr() ** 2 * 0.012, curl=0.0095, freq=46, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25))
+for root, nrm in hb.roots(9000, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.2) & (hd.polar(p)[0] < 1.72) & (hd.polar(p)[1] < 0.55)):
+    k = int(hd.polar(root)[0] * 17) + (40 if root[0] > hd.c[0] else 0); locks.setdefault(k, []).append(hb.falling(root, nrm, (0.130 + (k % 4) * 0.012 + rr() ** 2 * 0.012) * (0.52 + 0.48 * (lambda u: u * u * (3 - 2 * u))(min(1.0, max(0.0, (root[1] - (hd.c[1] - 0.015)) / 0.04)))), curl=0.0075, freq=34, out=0.007, back=0.006, ph=k * 2.4 + (rr() - 0.5) * 0.25))
 # each lock gathers toward its own middle as it falls and ends in a point, as a damp curl does, instead of hanging as a flat curtain
 for ss in locks.values():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
     mid = [np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)]
     for st in ss:
         for i, (pt, _) in enumerate(st):
-            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.10 + 0.62 * t ** 1.6)
+            t = i / max(1, len(st) - 1); pt += (mid[int(t * 15 + 0.5)] - pt) * (0.08 + 0.34 * t ** 1.6)
 # then the gathered lock winds as it falls: a soft open curl that widens toward its end, each lock with its own hand and start
 for k, ss in locks.items():
     at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
@@ -44,7 +44,7 @@ for k, ss in locks.items():
     for st in ss:
         for i, (pt, _) in enumerate(st):
             t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
-            a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.009 * te ** 0.8 * (1 - 0.6 * te ** 3)   # the strands keep their places in the lock: twisted on itself it read as a rope
+            a = hand * te * 1.0 * 6.283 + k * 1.7; R = 0.0065 * te ** 0.8 * (1 - 0.6 * te ** 3)   # the strands keep their places in the lock: twisted on itself it read as a rope
             pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
 # the locks lie along the cheek and jaw: flaring away from the head they read as black shards beside the face
 for ss in locks.values():
