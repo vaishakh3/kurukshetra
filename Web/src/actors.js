@@ -94,7 +94,7 @@ export const POSES = {
   // fists low in front of the ribs, elbows hanging, knuckles up: a driver holding four horses, not offering his palms
   reins: { upperarm_l: [8, 0, -ARM + 2], upperarm_r: [8, 0, ARM - 2], lowerarm_l: [-66, -10, 0], lowerarm_r: [-66, 10, 0], spine_02: [5, 0, 0], thigh_l: [-8, 0, -6], thigh_r: [-8, 0, 6], calf_l: [14, 0, 0], calf_r: [14, 0, 0] },
   rail: { upperarm_l: [-12, 0, -ARM + 8], upperarm_r: [-36, 0, ARM - 8], lowerarm_l: [-34, 0, 0], lowerarm_r: [-10, 0, 0], spine_01: [7, 0, 0], thigh_l: [-14, 0, -4], thigh_r: [-14, 0, 4], calf_l: [26, 0, 0], calf_r: [26, 0, 0] },
-  sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-24, 0, -ARM + 10], upperarm_r: [-24, 0, ARM - 10], lowerarm_l: [-25, -26, 0], lowerarm_r: [-25, 26, 0], spine_02: [11, 0, 0], head: [7, 0, 0] },   // hands come to rest on the knees
+  sit: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-22, 0, -ARM + 10], upperarm_r: [-22, 0, ARM - 10], lowerarm_l: [-10, -26, 0], lowerarm_r: [-10, 26, 0], spine_02: [11, 0, 0], head: [7, 0, 0] },   // hands come to rest on the knees
   slumpGround: { thigh_l: [-82, 0, 12], thigh_r: [-66, 0, -14], calf_l: [14, 0, 0], calf_r: [58, 0, 0], foot_l: [-20, 0, 0], upperarm_l: [-14, 0, -ARM + 4], upperarm_r: [-20, 0, ARM - 4], lowerarm_l: [-24, 0, 0], lowerarm_r: [-36, 0, 0], spine_01: [18, 0, 4], spine_03: [20, 0, 0], head: [30, 0, 8] },
   slump: { thigh_l: [-84, 0, 6], thigh_r: [-84, 0, -6], calf_l: [84, 0, 0], calf_r: [84, 0, 0], upperarm_l: [-8, 0, -ARM], upperarm_r: [-8, 0, ARM], lowerarm_l: [-30, 0, 0], lowerarm_r: [-30, 0, 0], spine_01: [16, 0, 0], spine_03: [16, 0, 0], head: [28, 0, 0] },
   brace: { thigh_l: [-46, 0, 0], thigh_r: [8, 0, 0], calf_l: [58, 0, 0], calf_r: [34, 0, 0], upperarm_l: [-78, 0, -ARM + 30], lowerarm_l: [-70, 30, 0], upperarm_r: [-30, 0, ARM - 10], lowerarm_r: [-60, 0, 0], spine_01: [12, 0, 0] },
@@ -110,7 +110,7 @@ export const POSES = {
   // Bhishma's gesture: left hand held up, right thumb working the crease of the glove
   glove: { upperarm_l: [-14, 0, -ARM + 6], lowerarm_l: [-74, 0, -42], upperarm_r: [-14, 0, ARM - 6], lowerarm_r: [-68, 0, 42], head: [16, 0, 0] },
   lie: { upperarm_l: [0, 0, -ARM + 20], upperarm_r: [0, 0, ARM - 10], thigh_r: [-20, 0, 0], calf_r: [40, 0, 0] },
-  spear: { upperarm_r: [-30, 0, ARM - 6], lowerarm_r: [-80, 0, 0], upperarm_l: [0, 0, -ARM], lowerarm_l: [-14, 0, 0] },
+  spear: { upperarm_r: [-30, 0, ARM - 6], lowerarm_r: [-80, 0, 0], upperarm_l: [8, 0, -ARM + 2], lowerarm_l: [0, 20, 0], thigh_l: [-5, 0, -6], thigh_r: [0, 0, 5], calf_l: [10, 0, 0], foot_l: [0, 12, 0], foot_r: [0, -8, 0] },
 };
 const FINGERS = ['index', 'middle', 'ring', 'pinky']; const TH = (new URLSearchParams(globalThis.location?.search || '').get('th') || '1.0,0.7').split(',').map(Number); let SPLAY = +(new URLSearchParams(globalThis.location?.search || '').get('splay') ?? 1);
 const mix = (a, b) => ({ ...POSES.stand, ...a, ...b });
