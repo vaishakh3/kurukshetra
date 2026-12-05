@@ -112,6 +112,15 @@ export class World {
     const spent = this.spent = new THREE.InstancedMesh(arrowG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), 5200);
     for (let i = 0; i < 5200;) { const cx = r2() * 520 - 280, cz = r2() * 170 - 80, n = 5 + Math.floor(r2() * 40), sp = 2 + r2() * 9, dir = r2() < 0.5 ? 0 : Math.PI;   // a volley falls together, all leaning back the way it came
       for (let j = 0; j < n && i < 5200; j++, i++) { const a2 = r2() * 6.283, rr = Math.sqrt(r2()) * sp, x = cx + Math.cos(a2) * rr, z = cz + Math.sin(a2) * rr; o.position.set(x, ground(x, z) - 0.06, z); o.scale.setScalar(0.9 + r2() * 0.3); o.rotation.set(0.35 + r2() * 0.5, dir + (r2() - 0.5) * 0.5, 0, 'YXZ'); o.updateMatrix(); spent.setMatrixAt(i, o.matrix); } }
+    // wreckage left where cars broke: a wheel lying or leaning, a snapped pole, a split shield; nothing here stops the feet
+    const wk = this.wreck = new THREE.Group(), wdM = M(0x35241a, 0.9), tyM = M(0x55504a, 0.6, 0.8), hdM = M(0x6a4a2c, 0.85);
+    const wheelG = mergeGeometries([new THREE.TorusGeometry(0.55, 0.045, 6, 24), new THREE.CylinderGeometry(0.09, 0.09, 0.2, 10).rotateX(Math.PI / 2), ...[0, 1, 2, 3].map(i => new THREE.BoxGeometry(1.06, 0.045, 0.04).rotateZ(i * Math.PI / 4))].map(g2 => g2.index ? g2.toNonIndexed() : g2));
+    const poleG = new THREE.CylinderGeometry(0.04, 0.05, 2.6, 7).rotateZ(Math.PI / 2), shG = new THREE.SphereGeometry(0.36, 14, 6, 0, Math.PI * 1.55, 0, 0.6).scale(1, 0.35, 1);
+    for (let i = 0; i < 46; i++) { const x = -110 + r2() * 270, z = -78 + r2() * 170, y = ground(x, z), lean = r2() < 0.35;
+      const w = new THREE.Mesh(wheelG, wdM); w.position.set(x, y + (lean ? 0.42 : 0.05), z); w.rotation.set(lean ? -0.5 - r2() * 0.4 : -Math.PI / 2 + (r2() - 0.5) * 0.12, r2() * 6.28, 0, 'YXZ'); wk.add(w);
+      if (r2() < 0.6) { const pl = new THREE.Mesh(poleG, wdM); const px = x + 0.8 + r2() * 1.2, pz = z + (r2() - 0.5) * 2; pl.position.set(px, ground(px, pz) + 0.05, pz); pl.rotation.y = r2() * 6.28; wk.add(pl); }
+      for (let j = 0, n = Math.floor(r2() * 3); j < n; j++) { const sh = new THREE.Mesh(shG, hdM), sx = x + (r2() - 0.5) * 5, sz = z + (r2() - 0.5) * 5; sh.position.set(sx, ground(sx, sz) - 0.14, sz); sh.rotation.y = r2() * 6.28; wk.add(sh); } }
+    wk.traverse(m2 => { if (m2.isMesh) { m2.castShadow = true; m2.receiveShadow = true; } }); wk.name = 'wreck'; wk.visible = false; this.scene.add(wk);
     o.rotation.order = 'XYZ'; spent.castShadow = true; spent.computeBoundingSphere(); spent.visible = false; this.scene.add(spent);
   }
   // Fold every static prop (tents, carts, trees, stakes) into a few meshes per 90 m cell and material.
@@ -288,7 +297,7 @@ export class World {
     this.plumes = []; const pm = new THREE.SpriteMaterial({ map: this.dustMat.map, color: 0xd8b888, transparent: true, opacity: 0.0, depthWrite: false, fog: true });
     for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(pm.clone()); { const w = 22 + rnd() * 26; s.scale.set(w, w * 0.34, 1); }; s.userData = { a: rnd() * 6.283, r: 34 + rnd() * 90, h: 0.8 + rnd() * 2.6, v: 0.02 + rnd() * 0.05 }; this.scene.add(s); this.plumes.push(s); }
   }
-  setSky(name, sec = 4) { if (this.spent) this.spent.visible = !['dawn', 'morning', 'memory', 'vast'].includes(name); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
+  setSky(name, sec = 4) { if (this.spent) this.wreck.visible = this.spent.visible = !['dawn', 'morning', 'memory', 'vast'].includes(name); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
     this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0;
     this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();

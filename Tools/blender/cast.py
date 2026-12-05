@@ -115,7 +115,30 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
                 ny = [sum(e.other_vert(v).co.y for e in v.link_edges) / len(v.link_edges) * 0.5 + v.co.y * 0.5 for v in vs]
                 for v, y in zip(vs, ny): v.co.y = min(v.co.y, y)
             bm.to_mesh(ob.data); bm.free()
-        hang(K.shell(base, rig, name + "_Cuirass", pre, lambda co: min(co.z - (zp + 0.02 * k), neck(co), sleeve(co)), 0.009, m_upper, thickness=0.004), 14, push=0.002)
+        # a woven gold band finishes the neck and the sleeve hems, so the bodice does not end in a raw cut
+        m_trim = H.pbr("Youth_Trim", color=(0.62, 0.42, 0.12), rough=0.55, metal=0.35)
+        bod = K.shell(base, rig, name + "_Cuirass", pre, lambda co: min(co.z - (zp + 0.02 * k), neck(co), sleeve(co)), 0.009, m_upper, thickness=0.004); hang(bod, 14, push=0.002)
+        bm = bmesh.new(); bm.from_mesh(bod.data); bm.normal_update(); tb = bmesh.new(); rings = {}; src = []
+        edge = [e for e in bm.edges if e.is_boundary and all(v.co.z > zp + 0.05 * k for v in e.verts)]
+        for e in edge:
+            for v in e.verts:
+                if v.index in rings: continue
+                be = [e2 for e2 in v.link_edges if e2.is_boundary]; tg = sum(((e2.other_vert(v).co - v.co).normalized() * (1 if n_ == 0 else -1) for n_, e2 in enumerate(be[:2])), Vector()).normalized()
+                if tg.length < 0.5: tg = (be[0].other_vert(v).co - v.co).normalized()
+                nv = v.normal - tg * v.normal.dot(tg); nv.normalize(); bn = tg.cross(nv); c = v.co + nv * 0.002
+                rings[v.index] = (tg, [tb.verts.new(c + (nv * math.cos(a_) * 0.0042 + bn * math.sin(a_) * 0.0055)) for a_ in (q * math.pi / 3 for q in range(6))]); src += [v.index] * 6
+        for e in edge:
+            (ta, ra), (tb_, rb) = rings[e.verts[0].index], rings[e.verts[1].index]; d = (e.verts[1].co - e.verts[0].co)
+            if ta.dot(d) < 0: ra = [ra[0]] + ra[:0:-1]
+            if tb_.dot(d) < 0: rb = [rb[0]] + rb[:0:-1]
+            for q in range(6):
+                try: tb.faces.new((ra[q], ra[(q + 1) % 6], rb[(q + 1) % 6], rb[q]))
+                except ValueError: pass
+        bmesh.ops.recalc_face_normals(tb, faces=tb.faces); tm = bpy.data.meshes.new(name + "_Trim"); tb.to_mesh(tm); tb.free(); bm.free()
+        tr = bpy.data.objects.new(name + "_Trim", tm); bpy.context.scene.collection.objects.link(tr)
+        for dst, sv in enumerate(src):
+            for g in bod.data.vertices[sv].groups: nm_ = bod.vertex_groups[g.group].name; (tr.vertex_groups.get(nm_) or tr.vertex_groups.new(name=nm_)).add([dst], g.weight, "REPLACE")
+        K.finish_garment(tr, rig, m_trim)
         x0, z0, x1, z1 = 0.105 * k, zn - 0.02 * k, -0.150 * k, zp + 0.07 * k; L = math.hypot(x1 - x0, z1 - z0); lx, lz = (x1 - x0) / L, (z1 - z0) / L
         perp = lambda co: (co.x - x0) * lz - (co.z - z0) * lx
         # her upper cloth is woven, not flat colour: madder red with a small diamond buti, and a gold border down each edge
