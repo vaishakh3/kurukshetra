@@ -75,6 +75,29 @@ class Head:
         line = np.where(t < 0.42, front + (side - front) * (t / 0.42) ** 1.6, side + (back - side) * ((t - 0.42) / 0.58) ** 0.8)
         return el - line
 
+def sculpt(objs, base, strokes):
+    """Sculpt strokes as one space warp applied to every mesh (skin, eyes, lashes, brows, teeth, hair), so fitted parts stay fitted.
+    Each stroke is (centre, radius, move) in the base mesh's axes, mirrored across X; move is a vector, or ("pinch", k) to draw points toward the stroke's centre line in X,
+    or ("inflate", d) to push along the direction from the head axis. Falloff is a smooth bump."""
+    def warp(p):
+        d = np.zeros_like(p)
+        for c, r, mv in strokes:
+            for sgn in ((1, -1) if abs(c[0]) > 1e-4 else (1,)):
+                cc = np.array([c[0] * sgn, c[1], c[2]], np.float32); t = np.clip(1 - np.linalg.norm(p - cc, axis=1) / r, 0, 1); f = (t * t * (3 - 2 * t))[:, None]
+                if isinstance(mv[0], str):
+                    if mv[0] == "pinch": d[:, 0:1] += f * (cc[0] - p[:, 0:1]) * mv[1]
+                    else: v = p - cc; v[:, 2] = 0; v[:, 0] = 0; d += f * np.array([sgn * mv[1] * 0.0, 0, 0], np.float32)
+                else: d += f * np.array([mv[0] * sgn, mv[1], mv[2]], np.float32)
+        return p + d
+    bi = base.matrix_world.inverted()
+    for o in objs:
+        if o.type != "MESH": continue
+        M = np.array(bi @ o.matrix_world, np.float32); Mi = np.linalg.inv(M)
+        for blk in ([k.data for k in o.data.shape_keys.key_blocks] if o.data.shape_keys else [o.data.vertices]):
+            n = len(blk); co = np.empty(n * 3, np.float32); blk.foreach_get("co", co); co = co.reshape(n, 3)
+            w = warp(co @ M[:3, :3].T + M[:3, 3]); co = (w - M[:3, 3]) @ Mi[:3, :3].T; blk.foreach_set("co", co.ravel())
+        o.data.update()
+
 def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""

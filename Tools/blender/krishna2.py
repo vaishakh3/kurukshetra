@@ -12,6 +12,19 @@ F = faces.KRISHNA    # the face (proportions, complexion, brows, kohl, tilak) li
 base, rig, parts = K.build_human("Krishna", macro=F["macro"], targets=F["targets"], skin=F["skin"], tint=F["tone"], tex_dir=tex, hair="long01", hair_tint=(0.013, 0.011, 0.012))
 parts["Hair"].name = "Krishna_LongHair"
 hd = H.Head(base, rig)
+# the sculpt over the generated head: an oval face that tapers to a soft, defined chin; a slender straight nose with a fine tip; high cheekbones over lean lower cheeks; a full cupid's bow
+nz, ny, cz = float(hd.nose_z), float(hd.nose_y), float(hd.chin_z); mz = nz - 0.030
+H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, [
+    ((0.058, ny + 0.062, mz - 0.012), 0.052, (-0.0075, 0.0, 0.0015)),    # jaw angles drawn in
+    ((0.040, ny + 0.038, mz - 0.004), 0.034, (-0.0030, 0.0022, 0.0)),    # lower cheeks leaner
+    ((0.050, ny + 0.040, nz + 0.012), 0.030, (0.0012, -0.0022, 0.0012)), # cheekbones higher and forward
+    ((0.0, ny + 0.022, cz + 0.010), 0.032, (0.0, -0.0030, -0.0035)),     # chin a little longer and forward
+    ((0.0, ny + 0.004, nz), 0.022, ("pinch", 0.30)),                     # nose tip and wings finer
+    ((0.0, ny + 0.012, nz + 0.030), 0.024, (0.0, -0.0018, 0.0)),         # bridge straighter and higher
+    ((0.0, ny + 0.018, mz + 0.006), 0.014, (0.0, -0.0012, 0.0010)),      # upper lip's bow lifted
+    ((0.030, ny + 0.030, nz + 0.034), 0.016, (0.0010, 0.0, 0.0010)),     # outer eye corners up and out (lotus-petal eye)
+])
+hd = H.Head(base, rig)
 src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", iris=(0.10, 0.045, 0.018), sclera=(0.86, 0.80, 0.74))
 d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
@@ -22,10 +35,10 @@ hb = H.HairBuilder(base, hd); rr = H.rng.random
 crown_pt = hd.c + np.array([0, hd.ry * 0.75, hd.rz * 0.85], np.float32)
 hb.group(0.010, cols=(0, 1), taper=0.25)
 for root, nrm in hb.roots(1500, lambda p: hd.scalp(p) > 0.12): hb.swept(root, nrm, crown_pt)
-hb.group(0.0075, cols=(0, 1, 2), taper=0.7)
+hb.group(0.0075, cols=(0, 1, 2), taper=0.12)
 # two soft locks falling in front of each shoulder; strands in a lock share one wave so it reads as a single curl
 for root, nrm in hb.roots(1500, lambda p: (hd.scalp(p) > 0.1) & (hd.polar(p)[0] > 1.25) & (hd.polar(p)[0] < 1.85) & (hd.polar(p)[1] < 0.55)):
-    k = int(hd.polar(root)[0] * 5.0) + (7 if root[0] > hd.c[0] else 0); hb.falling(root, nrm, 0.20 + (k % 3) * 0.02 + rr() * 0.008, curl=0.0075, freq=34, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25)
+    k = int(hd.polar(root)[0] * 5.0) + (7 if root[0] > hd.c[0] else 0); hb.falling(root, nrm, 0.185 + (k % 3) * 0.02 + rr() ** 2 * 0.05, curl=0.0075, freq=34, out=0.007, back=-0.004, ph=k * 2.4 + (rr() - 0.5) * 0.25)
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.6, brow_arch=F["marks"]["brow_arch"])
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 

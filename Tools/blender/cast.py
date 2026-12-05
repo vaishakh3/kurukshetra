@@ -86,12 +86,15 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     K.loft(rig, name + "_Lower", rings, m_lower, segments=78, weights=w)
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
     K.loft(rig, name + "_Wrap", wrap, m_wrap, segments=32, weights=lambda ri, a, co: {"pelvis": 0.6, "spine_01": 0.4})
-    torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.03 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
+    torso = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and abs(co.x) < sx + 0.07 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
     if armour:
         f = lambda co: min(co.z - (zp + 0.02 * k), sx - 0.012 - abs(co.x), (zn - 0.05 * k) - co.z)
+        # the armhole is a clean cut round each upper arm, not the ragged boundary of whichever arm faces fell inside the torso's width
+        _arm = [K.along(B["upperarm_" + sd]) for sd in "lr"]
+        armhole = lambda co: min(max((0.16 - t(co)) * 0.25, r(co) - 0.078 * k) for t, r in _arm)
         if armour is True:
             # a quilted coat under real overlapping scales, a leather belt and bracers
-            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp - 0.03 * k), sx + 0.004 - abs(co.x), (zn - 0.035 * k) - co.z), 0.009, m_upper, thickness=0.004)
+            K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp - 0.03 * k), sx + 0.022 - abs(co.x), (zn - 0.035 * k) - co.z, armhole(co)), 0.009, m_upper, thickness=0.004)
             sd, sn, sr = H.scale_texture(tex, "Cast_Scale", metal=(0.62, 0.62, 0.62)); m_sc = H.pbr("Cast_Metal_Scale", sd, sn, sr, metal=0.9)
             H.scale_armour(base, rig, name + "_Cuirass", f, m_sc, zp - 0.02, zn - 0.03, axis_y=B["spine_02"].head_local.y, row=0.034, pitch=0.042, size=(0.050, 0.070))
             for side in "lr":
@@ -99,7 +102,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
                 K.shell(base, rig, name + "_Bracer_" + side.upper(), lambda co, ww, side=side, r=r: K.is_skin(ww) and ww.get("lowerarm_" + side, 0) > 0.15 and r(co) < 0.08,
                         lambda co, t=t: min(t(co) - 0.45, 0.96 - t(co)), 0.007, m_leather, thickness=0.004)
         else:
-            K.shell(base, rig, name + "_Vest" if name == "Drona" else name + "_Cuirass", torso, f, 0.014 if name != "Drona" else 0.009, m_upper, thickness=0.005)
+            K.shell(base, rig, name + "_Vest" if name == "Drona" else name + "_Cuirass", torso, (lambda co: min(co.z - (zp + 0.02 * k), sx + 0.022 - abs(co.x), (zn - 0.05 * k) - co.z, armhole(co))), 0.014 if name != "Drona" else 0.009, m_upper, thickness=0.005)
             if name == "Drona":   # the teacher's coat of broad bronze plates over his cloth, and leather bracers: not Bhishma's fine steel scales
                 sd, sn, sr = H.scale_texture(tex, "Cast_Scale", metal=(0.62, 0.62, 0.62)); m_sc = H.pbr("Cast_Metal_Scale", sd, sn, sr, metal=0.9)
                 H.scale_armour(base, rig, name + "_Cuirass", f, m_sc, zp - 0.02, zn - 0.03, axis_y=B["spine_02"].head_local.y, row=0.050, pitch=0.060, size=(0.072, 0.100))
