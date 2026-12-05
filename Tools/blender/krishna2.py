@@ -78,11 +78,22 @@ for v in lh.data.vertices:
     q = lh.matrix_world @ v.co; f_ = min(1.0, max(0.0, (ez_ - q.z) / 0.07)); f_ = f_ * f_ * (3 - 2 * f_)
     if q.y < ey_: q.y = ey_ - (ey_ - q.y) * (1 - 0.85 * f_)
     g_ = min(1.0, max(0.0, (ez_ + 0.05 - q.z) / 0.06)); g_ = g_ * g_ * (3 - 2 * g_)    # the width is drawn in from the temple down
-    dx_ = q.x - cx_; lim_ = rx_ + 0.004
-    if abs(dx_) > lim_: q.x = cx_ + math.copysign(lim_ + (abs(dx_) - lim_) * (1 - 0.75 * g_), dx_)
+    # below the ear the hair closes in to the neck and opens again onto the shoulders: held at the width of the head it stood off the neck as a flat panel behind the ear
+    n_ = min(1.0, max(0.0, (ez_ - 0.025 - q.z) / 0.07)) * min(1.0, max(0.0, (q.z - (zn_ - 0.07)) / 0.06)); n_ = n_ * n_ * (3 - 2 * n_)
+    dx_ = q.x - cx_; lim_ = rx_ + 0.004 - (rx_ - 0.060) * n_
+    if abs(dx_) > lim_: q.x = cx_ + math.copysign(lim_ + (abs(dx_) - lim_) * (1 - max(0.75 * g_, 0.9 * n_)), dx_)
     v.co = iw_ @ q
 # the long hair is modelled into locks: a finer surface, gathered into soft ridges that wave gently and more toward the ends (it lay as one flat faceted sheet)
 _b = _bm.new(); _b.from_mesh(lh.data); _bm.ops.subdivide_edges(_b, edges=_b.edges[:], cuts=1, smooth=0.6, use_grid_fill=True); _b.normal_update()
+# the cut edge of the side hair is eased into a clean line: it followed the faces it was cut along and showed as a saw-tooth behind the ear
+for _ in range(10):
+    _np = {}
+    for v_ in _b.verts:
+        if not v_.is_boundary: continue
+        nb_ = [e_.other_vert(v_) for e_ in v_.link_edges if e_.is_boundary]
+        if len(nb_) == 2: _np[v_] = v_.co * 0.5 + (nb_[0].co + nb_[1].co) * 0.25
+    for v_, c_ in _np.items(): v_.co = c_
+_b.normal_update()
 for v_ in _b.verts:
     q = lh.matrix_world @ v_.co; d_ = min(1.0, max(0.0, (ez_ - q.z) / 0.30)); nrm_ = (lh.matrix_world.to_3x3() @ v_.normal).normalized()
     wv_ = math.sin(q.z * 21 + math.sin((q.x - cx_) * 37) * 1.3)                      # each lock sways on its own phase
