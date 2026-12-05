@@ -21,7 +21,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     # second-generation skin and hair (same pipeline as the heroes, at 1024)
     hd = H.Head(base, rig); src = glob.glob(os.path.join(K.USER, "skins", skin, "*.png"))[0]; bright = hair_tint[0] > 0.3
     H.eye_grade(parts["Eyes"], tex, name)
-    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), scalp_args=F.get("scalp", {}), stubble=F.get("stubble", 0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55)), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
+    d_, n_, r_ = H.grade_skin(base, hd, src, tex, name, target=tuple(v * 1.12 for v in tint), scalp_args=F.get("scalp", dict(front=0.86, side=0.34) if armour is True else {}), stubble=F.get("stubble", 0.0 if macro["gender"] < 0.5 else (0.45 if bright else 0.55)), hair_col=hair_tint, size=1024, lip_tint=F.get("lip_tint", (1.25, 0.80, 0.72)),
                                paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0], **{"hair_col": hair_tint, **F["marks"]}))
     H.skin_material(base, d_, n_, r_)
     if hair.startswith("braid"):   # centre-parted, combed down over the ears to a low knot at the nape, with a long tail down the back
@@ -115,6 +115,10 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
             for i in range(14):
                 a_ = i / 14 * 6.2832; r = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=0.0045)
                 bmesh.ops.transform(bm, matrix=Matrix.Translation((math.sin(a_) * 0.105, -0.012 - math.cos(a_) * 0.128, hz + 0.088)), verts=r["verts"])
+            # fitted to this skull: the rim just above the brows, the bowl a finger clear of the bone all round
+            zr = float(hd.c[2]) + 0.046; sx = (hd.rx + 0.010) / 0.1015; sy = (hd.ry + 0.012) / 0.124; sz = (hd.top + 0.030 - zr) / 0.1286
+            for v in bm.verts:
+                dz = v.co.z - (hz + 0.085); v.co = Vector((v.co.x * sx, (v.co.y + 0.012) * sy + float(hd.c[1]), zr + dz * (sz if dz > 0 else 1.0)))
         K.prop(rig, "head", name + "_Helm", helm, m_chased)
     if name == "Ghatotkacha":   # bare-chested: a rakshasa prince's heavy gold, tiger-claw necklace, ear discs and arm rings
         g_gold = H.engraved(tex, "Ghat_Gold", [(0.0, 1.0, "scale", 2, 0.8)], colour=(0.74, 0.47, 0.13), n=256, depth=3.0, uv_scale=4)

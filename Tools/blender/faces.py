@@ -40,7 +40,7 @@ CAST = dict(
     Elder=dict(targets={"head-rectangular": 0.45, "nose-hump-incr": 0.45, "nose-scale-vert-incr": 0.4, "nose-point-down": 0.35, "l-cheek-bones-incr": 0.55, "r-cheek-bones-incr": 0.55,
                         "l-cheek-volume-decr": 0.5, "r-cheek-volume-decr": 0.5, "eyebrows-trans-down": 0.4, "l-eye-scale-incr": 0.2, "r-eye-scale-incr": 0.2, "chin-prominent-incr": 0.3},
                marks=dict(brow=0.9, kohl=0.25, moustache=1.0, tilak="tripundra", hair_col=(0.36, 0.36, 0.34), brow_thick=0.0075)),
-    Youth=dict(targets={"head-oval": 0.7, "l-eye-scale-incr": 0.7, "r-eye-scale-incr": 0.7, "l-eye-corner2-up": 0.5, "r-eye-corner2-up": 0.5, "l-eye-height2-incr": 0.2, "r-eye-height2-incr": 0.2,
+    Youth=dict(targets={"head-oval": 0.7, "l-eye-scale-incr": 0.42, "r-eye-scale-incr": 0.42, "fu:eyeBlinkLeft": 0.14, "fu:eyeBlinkRight": 0.14, "l-eye-corner2-up": 0.5, "r-eye-corner2-up": 0.5, "l-eye-height2-incr": 0.2, "r-eye-height2-incr": 0.2,
                         "nose-scale-vert-incr": 0.15, "nose-width2-decr": 0.2, "nose-greek-incr": 0.2, "mouth-lowerlip-volume-incr": 0.5, "mouth-upperlip-volume-incr": 0.35, "mouth-cupidsbow-incr": 0.4,
                         "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3, "chin-width-decr": 0.2},
                marks=dict(brow=1.0, kohl=0.9, moustache=0.0, tilak="bindi", brow_arch=0.0045, brow_thick=0.0048), lip_tint=(1.45, 0.66, 0.62), scalp=dict(side=0.04, front=0.58)),
