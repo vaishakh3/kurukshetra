@@ -24,7 +24,7 @@ KRISHNA = dict(
              "eyebrows-trans-up": 0.1, "eyebrows-angle-up": 0.1, "head-age-decr": 0.35,
              "mouth-angles-up": 0.5, "mouth-cupidsbow-incr": 0.5, "mouth-upperlip-volume-incr": 0.12, "mouth-lowerlip-volume-incr": 0.22, "mouth-scale-horiz-decr": 0.12,
              "fu:mouthSmileLeft": 0.42, "fu:mouthSmileRight": 0.42,
-             "fu:eyeBlinkLeft": 0.09, "fu:eyeBlinkRight": 0.09},
+             "fu:eyeBlinkLeft": 0.19, "fu:eyeBlinkRight": 0.19},
     skin="young_asian_male", tone=(0.105, 0.185, 0.335), stubble=0.0, lip_tint=(2.3, 1.0, 1.08), chroma=0.12,
     marks=dict(brow=1.0, kohl=0.42, kohl_width=0.0025, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0037, tilak_size=1.0))
 KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(1.0, 0.97, 0.93)); KRISHNA["micro"] = 0.2; KRISHNA["even"] = 0.9; KRISHNA["brow_hair"] = 0.0
@@ -92,4 +92,9 @@ CAST = dict(
     Shalya=dict(targets={"head-round": 0.4, "head-square": 0.3, "nose-width2-incr": 0.35, "nose-volume-incr": 0.35, "nose-nostrils-width-incr": 0.3, "l-cheek-volume-incr": 0.45, "r-cheek-volume-incr": 0.45,
                          "chin-width-incr": 0.45, "chin-jaw-drop-incr": 0.35, "eyebrows-trans-down": 0.35, "mouth-scale-horiz-incr": 0.3, "mouth-lowerlip-volume-incr": 0.4, "neck-scale-horiz-incr": 0.5,
                          "l-eye-scale-decr": 0.1, "r-eye-scale-decr": 0.1},
-                marks=dict(brow=1.0, kohl=0.35, moustache=1.0, tilak="flame", tilak_size=1.1, brow_thick=0.0076)))
+                marks=dict(brow=1.0, kohl=0.35, moustache=1.0, tilak="flame", tilak_size=1.1, brow_thick=0.0076)),
+    # Satyaki of the Vrishnis: a seasoned commander and a father of grown sons; a long firm face, strong nose, level brows
+    Satyaki=dict(targets={"head-oval": 0.35, "head-rectangular": 0.25, "nose-scale-vert-incr": 0.35, "nose-greek-incr": 0.3, "nose-width2-decr": 0.1, "l-cheek-bones-incr": 0.45, "r-cheek-bones-incr": 0.45,
+                          "l-cheek-volume-decr": 0.25, "r-cheek-volume-decr": 0.25, "chin-bones-incr": 0.35, "chin-width-incr": 0.2, "eyebrows-trans-down": 0.25, "l-eye-scale-incr": 0.25, "r-eye-scale-incr": 0.25,
+                          "mouth-lowerlip-volume-incr": 0.25, "neck-scale-horiz-incr": 0.3},
+                 marks=dict(brow=1.0, kohl=0.35, moustache=1.0, tilak="urdhva", tilak_size=0.85, brow_thick=0.0068)))

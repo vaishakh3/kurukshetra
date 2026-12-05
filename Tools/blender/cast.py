@@ -326,3 +326,4 @@ make("Kripa", dict(gender=1.0, age=0.78, muscle=0.5, weight=0.34, height=0.52, p
 make("Shalya", dict(gender=1.0, age=0.66, muscle=0.7, weight=0.62, height=0.6, proportions=0.8, race=race), {}, "middleage_asian_male", (0.27, 0.145, 0.085), "short04", (0.06, 0.055, 0.05), True, False)
 make("Boy", dict(gender=1.0, age=0.19, muscle=0.35, weight=0.4, height=0.5, proportions=0.6, race=race), {}, "young_asian_male", (0.29, 0.155, 0.09), "short04", (0.015, 0.012, 0.010), False, False)
 make("Ghatotkacha", dict(gender=1.0, age=0.42, muscle=1.0, weight=0.82, height=0.95, proportions=0.75, race=race), {}, "middleage_asian_male", (0.075, 0.060, 0.072), "short04", (0.012, 0.010, 0.010), False, False)
+make("Satyaki", dict(gender=1.0, age=0.6, muscle=0.74, weight=0.48, height=0.6, proportions=0.85, race=race), {}, "middleage_asian_male", (0.29, 0.155, 0.09), "short04", (0.03, 0.027, 0.025), True, False)

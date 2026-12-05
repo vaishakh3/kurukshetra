@@ -29,7 +29,7 @@ function field(g) {
 export const beats = {
   async 'D05.Open'(g) {
     g.world.setSky('dawn', g.fresh ? 0 : 3); g.world.dustAmount = 0.35; g.sound.mood({ wind: 0.07, crowd: 0.05, drone: 0.05 }); g.populateCamp(); g.placeChariot(P.chariot[0], P.chariot[1], Math.PI);
-    bench(g, false); const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); g.camYaw = Math.atan2(s.pos.x - BENCH[0], s.pos.z - BENCH[1]); g.snapCam = true;
+    bench(g, false); const s = satyaki(g, BENCH[0] + 10, BENCH[1] + 9, BENCH); g.camYaw = Math.atan2(BENCH[0] - s.pos.x, BENCH[1] - s.pos.z); g.snapCam = true;
     const sons = []; for (let i = 0; i < 10; i++) { const p = seat(i), h = g.spawn('son' + i, p[0], p[1] - 0.06, { face: [p[0], p[1] + 5], role: 'son' + (i % 3) }); h.setPose('sit'); h.dy = -0.47; sons.push(h); }
     const sudha = g.spawn('sudha', BENCH[0] - 1, BENCH[1] - 3, { face: BENCH, pose: 'work' }), chitra = g.spawn('chitra', BENCH[0] + 4.6, BENCH[1] + 1.2, { face: BENCH });
     let jostle = true; (async () => { let T = 0; try { while (jostle) { T += await g.frame(); sons.forEach((h, i) => { h.group.rotation.y = h.yaw + Math.sin(T * (1.3 + i * 0.17) + i) * 0.35; h.pos.x = seat(i)[0] + Math.sin(T * 0.9 + i * 2) * 0.05; }); } } catch { } })();
