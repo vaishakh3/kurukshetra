@@ -127,7 +127,7 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
     rings = []
     for i in range(n):
         t = i / (n - 1); z = zp + 0.10 * k - t * (zp + 0.10 * k - bottom); e = math.sin(min(1.0, t * 3) * math.pi / 2)
-        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t) * k, 0.020 * min(1, i / 2), 26))   # many narrow hanging pleats: a few broad lobes read as trouser legs under a low sun
+        rings.append((Vector((0, py - 0.01 * t, z)), (0.176 + 0.085 * e + 0.01 * t) * k, (0.136 + 0.05 * e + 0.01 * t + 0.026 * math.sin(math.pi * min(1.0, t * 3.2))) * k, 0.020 * min(1, i / 2), 26))   # many narrow hanging pleats: a few broad lobes read as trouser legs under a low sun
     K.loft(rig, name + "_Lower", rings, m_lower, segments=78, weights=w)
     seat_key(base, B, bpy.data.objects[name + "_Lower"])
     wrap = [(Vector((0, py, zp + (0.125 - i * 0.022) * k)), [0.168, 0.186, 0.190, 0.178][i] * k, [0.128, 0.146, 0.150, 0.138][i] * k, 0.012, 15) for i in range(4)]
@@ -201,13 +201,14 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         armhole = lambda co: min(max((0.16 - t(co)) * 0.25, r(co) - 0.078 * k) for t, r in _arm)
         # a round bound neck: the coat was cut straight across at the collarbone and left raw
         _thr = lambda co: (lambda u: u * u * (3 - 2 * u))(min(1.0, max(0.0, (B["neck_01"].head_local.y + 0.03 * k - co.y) / (0.075 * k))))  # 1 on the throat, easing to 0 over the shoulder, so the neckline dips in front without a step
-        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(_rn(co) - 0.096 * k, (zn + 0.012 * k) - co.z - 0.05 * k * _thr(co))
+        _rn = K.along(B["neck_01"])[1]; neck = lambda co: min(max(_rn(co) - 0.096 * k, (zn - 0.07 * k) - co.z), (zn + 0.012 * k) - co.z - 0.05 * k * _thr(co))
         def bound(part, off):
             rad = lambda co: _rn(co) - 0.096 * k
-            K.shell(base, rig, name + "_NeckBind", torso, lambda co: min(rad(co) + 0.004, 0.011 - rad(co), (zn + 0.012 * k) - co.z - 0.042 * k * _thr(co),   # nothing of it on the throat under the chin
+            K.shell(base, rig, name + "_NeckBind", torso, lambda co: min(rad(co) + 0.004, 0.011 - rad(co), co.z - (zn - 0.07 * k), (zn + 0.012 * k) - co.z - 0.042 * k * _thr(co),   # nothing of it on the throat under the chin
                      armhole(co), sx + 0.022 - abs(co.x)), off + 0.004, m_wrap, thickness=0.005, subdiv=3)
         # the waist cloth is wound on the body itself: the round sash sat inside the belly at the front, and bare skin showed under the hem of the coat
-        K.shell(base, rig, name + "_Girdle", torso, lambda co: min(co.z - (zp + 0.015 * k), (zp + 0.135 * k) - co.z), 0.019, m_wrap, thickness=0.006)
+        # and it sits lower over the seat at the back, where the hips pressed through the valleys of the pleats below a level band
+        K.shell(base, rig, name + "_Girdle", torso, lambda co: min(co.z - (zp + 0.015 * k - 0.075 * k * (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, (co.y - py + 0.02 * k) / (0.08 * k))))), (zp + 0.135 * k) - co.z), 0.019, m_wrap, thickness=0.006)
         if armour is True:
             # a quilted coat under real overlapping scales, a leather belt and bracers
             K.shell(base, rig, name + "_Quilt", torso, lambda co: min(co.z - (zp + 0.095 * k), sx + 0.022 - abs(co.x), neck(co), armhole(co)), 0.009, m_upper, thickness=0.004); bound(name, 0.009)
