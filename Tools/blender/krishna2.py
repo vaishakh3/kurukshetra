@@ -56,7 +56,7 @@ for k, ss in locks.items():
             t = i / max(1, len(st) - 1); m = mid[int(t * 15 + 0.5)]; te = max(0.0, t - 0.22) / 0.78
             a = hand * te * 1.35 * 6.283 + k * 1.7; R = 0.013 * te ** 0.8   # the strands keep their places in the lock: twisted on itself it read as a rope
             pt[0] += math.cos(a) * R; pt[1] += math.sin(a) * R
-H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.6, brow_arch=F["marks"]["brow_arch"])
+H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=0.9, brow_arch=F["marks"]["brow_arch"], brow_fine=True)
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]
