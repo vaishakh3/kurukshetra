@@ -28,7 +28,7 @@ function bake(g) { const by = new Map(); for (const o of [...g.children]) { if (
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 
 export const SKIES = {
-  dawn: { cl: 0.25, top: 0x3a70bc, hor: 0xf8c88a, sun: 0xffc088, sunI: 2.6, amb: 0x8c9cb8, ambI: 1.15, fog: 0xe2c09c, dens: 0.0030, dir: [0.75, 0.22, 0.45], exp: 1.0 },
+  dawn: { cl: 0.25, band: 0.3, top: 0x2a5aa8, hor: 0xf2b27a, sun: 0xffc088, sunI: 2.6, amb: 0x8c9cb8, ambI: 1.15, fog: 0xd8b494, dens: 0.0026, dir: [0.75, 0.22, 0.45], exp: 0.92 },
   morning: { cl: 0.6, top: 0x4f86c8, hor: 0xf1d6ae, sun: 0xffe0b0, sunI: 3.7, amb: 0xa8b4cc, ambI: 1.15, fog: 0xe6d2b0, dens: 0.0030, dir: [0.6, 0.5, 0.4], exp: 1.0 },
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.85, top: 0x33527e, hor: 0xeeaa6a, sun: 0xffa868, sunI: 3.5, amb: 0x7e8aa2, ambI: 1.4, fog: 0xc89468, dens: 0.0040, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
@@ -41,13 +41,13 @@ export class World {
   constructor(scene, renderer, settings) {
     this.scene = scene; this.renderer = renderer; this.s = settings; this.t = 0; this.flags = []; this.fires = []; this.sky = { ...SKIES.dawn }; this.skyFrom = null; this.colliders = [];
     // sky dome
-    this.skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() }, cl: { value: 0 }, t: { value: 0 } },
+    this.skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3() }, cl: { value: 0 }, t: { value: 0 }, band: { value: 0.55 } },
       vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, hor, sunC, sunD; uniform float cl, t;
+      fragmentShader: `varying vec3 d; uniform vec3 top, hor, sunC, sunD; uniform float cl, t, band;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         float fbm(vec2 p){ float a = 0.5, v = 0.0; for (int i = 0; i < 5; i++) { v += a * n2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return v; }
-        void main(){ vec3 n = normalize(d); vec3 sd = normalize(sunD); float hh = clamp(n.y, 0.0, 1.0); vec3 c = mix(hor, top, pow(hh, 0.55)); float s = max(dot(n, sd), 0.0);
+        void main(){ vec3 n = normalize(d); vec3 sd = normalize(sunD); float hh = clamp(n.y, 0.0, 1.0); vec3 c = mix(hor, top, pow(hh, band)); float s = max(dot(n, sd), 0.0);
           c += sunC * (pow(s, 12.0) * 0.28 + pow(s, 3.0) * 0.05);
           // high streaked cloud, thicker toward the horizon, lit warm on the side facing the sun
           vec2 q = n.xz / (n.y + 0.16) * vec2(0.55, 1.1) + vec2(t * 0.004, 0.0); float f = fbm(q * 1.3 + fbm(q * 0.6) * 0.8); float dens = smoothstep(1.0 - cl * 0.62, 1.0 - cl * 0.62 + 0.34, f) * smoothstep(0.0, 0.22, n.y);
@@ -320,7 +320,7 @@ export class World {
   litter(on = !this.noLitter) { this.noLitter = !on; const v = on && !['dawn', 'morning', 'memory', 'vast'].includes(this.skyName); for (const m of [this.spent, this.wreck, ...(this.fallen || [])]) if (m) m.visible = v; }
   setSky(name, sec = 4) { this.skyName = name; this.litter(); this.skyFrom = { ...this.sky }; this.skyTo = SKIES[name]; this.skyT = 0; this.skyDur = Math.max(0.01, sec); this.skyName = name; }
   applySky(s) {
-    this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0;
+    this.skyMat.uniforms.top.value.set(s.top); this.skyMat.uniforms.hor.value.set(s.hor); this.skyMat.uniforms.sunC.value.set(s.sun); this.skyMat.uniforms.sunD.value.set(...s.dir); this.skyMat.uniforms.cl.value = s.cl ?? 0; this.skyMat.uniforms.band.value = s.band ?? 0.55;
     this.sun.color.set(s.sun); this.sun.intensity = s.sunI; this.hemi.color.set(s.amb); this.hemi.intensity = s.ambI * 0.4; this.envDirty = true; this.scene.fog.color.set(s.fog); this.scene.fog.density = s.dens; this.renderer.toneMappingExposure = s.exp; this.sunDir = new THREE.Vector3(...s.dir).normalize();
   }
   updateEnv() {
@@ -331,7 +331,7 @@ export class World {
     this.t += dt; if (this.envDirty && (this.envAt === undefined || this.t - this.envAt > 1.5 || !this.skyTo)) this.updateEnv();
     if (this.skyTo) {
       this.skyT += dt / this.skyDur; const k = Math.min(1, this.skyT), a = this.skyFrom, b = this.skyTo, o = {}, c1 = new THREE.Color(), c2 = new THREE.Color();
-      for (const key of Object.keys(b)) { if (key === 'dir') o.dir = a.dir.map((v, i) => v + (b.dir[i] - v) * k); else if (b[key] > 100) o[key] = c1.set(a[key]).lerp(c2.set(b[key]), k).getHex(); else o[key] = a[key] + (b[key] - a[key]) * k; }
+      for (const key of Object.keys(b)) { if (key === 'dir') o.dir = a.dir.map((v, i) => v + (b.dir[i] - v) * k); else if (b[key] > 100) o[key] = c1.set(a[key]).lerp(c2.set(b[key]), k).getHex(); else { const v0 = a[key] ?? (key === 'band' ? 0.55 : b[key]); o[key] = v0 + (b[key] - v0) * k; } }  if (b.band === undefined && a.band !== undefined) o.band = a.band + (0.55 - a.band) * k;
       this.sky = o; this.applySky(o); if (k >= 1) this.skyTo = null;
     }
     this.dome.position.copy(cam.position); const f = cam.position; this.sun.target.position.copy(this.focus || f); this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 120);
