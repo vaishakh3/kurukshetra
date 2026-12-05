@@ -295,10 +295,21 @@ def finials(b):
 bm_part("Elephant_Brass", m_gold, "b_belly", finials)
 def ring(yc, name, bone, rad=0.035, zc=2.05, lift=0.03):
     vs, fs = [], []; N2, Sg2 = 72, 6
+    # a rope drawn taut round the barrel: where a ray met a leg instead of the body the rope kinked down round it, so those hits are dropped,
+    # the gap is bridged from the body either side, and the whole ring is smoothed
+    rr = []
     for i in range(N2):
         a = i / N2 * 6.2832; d = Vector((math.sin(a), 0, math.cos(a))); hit = bvh.ray_cast(Vector((0, yc, zc)) + d * 4, -d)
-        p = np.array(hit[0]) + np.array(d) * lift if hit[0] else np.array((0, yc, zc)) + np.array(d)
-        tg = np.array((math.cos(a), 0, -math.sin(a))); u = np.array(d); w = np.array((0, 1, 0))
+        rr.append((Vector(hit[0]) - Vector((0, yc, zc))).dot(d) if hit[0] and hit[0].z > 1.25 and abs(hit[0].y - yc) < 0.02 else None)
+    ok = [i for i in range(N2) if rr[i] is not None]
+    for i in range(N2):
+        if rr[i] is None:
+            lo = max((j for j in ok), key=lambda j: -((i - j) % N2)); hi = max((j for j in ok), key=lambda j: -((j - i) % N2)); n = ((hi - lo) % N2) or 1
+            rr[i] = rr[lo] + (rr[hi] - rr[lo]) * ((i - lo) % N2) / n
+    for _ in range(3): rr = [(rr[i - 1] + 2 * rr[i] + rr[(i + 1) % N2]) / 4 for i in range(N2)]
+    for i in range(N2):
+        a = i / N2 * 6.2832; d = Vector((math.sin(a), 0, math.cos(a))); p = np.array((0, yc, zc)) + np.array(d) * (rr[i] + lift)
+        u = np.array(d); w = np.array((0, 1, 0))
         for k in range(Sg2): b_ = k / Sg2 * 6.2832; vs.append(p + (u * math.cos(b_) + w * math.sin(b_)) * rad)
     for i in range(N2):
         for k in range(Sg2): fs.append((i * Sg2 + k, i * Sg2 + (k + 1) % Sg2, ((i + 1) % N2) * Sg2 + (k + 1) % Sg2, ((i + 1) % N2) * Sg2 + k))

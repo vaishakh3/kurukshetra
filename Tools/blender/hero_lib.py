@@ -501,19 +501,23 @@ def scale_armour(base, rig, name, field, material, z0, z1, axis_y, row=0.024, pi
             count += 1
     if band is not None:
         # the top row is finished under a rolled band that runs level round the chest, so the coat ends in an edge and not in a stair of loose scales
-        zb = z1 + row * 0.25; prof = [(-0.010, 0.002), (-0.008, 0.0075), (-0.003, 0.0095), (0.003, 0.0095), (0.008, 0.0075), (0.010, 0.002)]; rings = []
-        for k in range(96):
-            a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)), -d, 0.62)
-            if loc is None: rings.append(None); continue
-            b0 = len(vs); nv = min(faces[bvh.find_nearest(loc)[2]].verts, key=lambda v: (v.co - loc).length)
-            for dz, out in prof: vs.append(tuple(loc + d * (lift + out) + Vector((0, 0, dz)))); uvs.append((k / 96 * 6, 0.5 + dz * 20))
-            for g, wt in vw[nv.index].items():
-                if g in rig.data.bones: grp.setdefault(g, []).append((range(b0, b0 + len(prof)), wt))
-            rings.append(b0)
-        for k in range(96):
-            r0, r1 = rings[k], rings[(k + 1) % 96]
-            if r0 is None or r1 is None: continue
-            for i in range(len(prof) - 1): bandf.append(len(fs)); fs.append((r0 + i, r1 + i, r1 + i + 1, r0 + i + 1))
+        # and the tips of the bottom row are bound the same way, so the hem is one level edge with no plate missing from it
+        prof = [(-0.010, 0.002), (-0.008, 0.0075), (-0.003, 0.0095), (0.003, 0.0095), (0.008, 0.0075), (0.010, 0.002)]
+        for zb in (z1 + row * 0.25, z1 - nrows * row - h * 0.82):
+            rings = []
+            for k in range(96):
+                a = k / 96 * 2 * math.pi; d = Vector((math.sin(a), -math.cos(a), 0)); loc, nrm, fi, _ = cast.ray_cast(Vector((d.x * 0.6, axis_y + d.y * 0.6, zb)), -d, 0.62)
+                if loc is None: rings.append(None); continue
+                b0 = len(vs); nv = min(faces[bvh.find_nearest(loc)[2]].verts, key=lambda v: (v.co - loc).length)
+                for dz, out in prof: vs.append(tuple(loc + d * (lift + out) + Vector((0, 0, dz)))); uvs.append((k / 96 * 6, 0.5 + dz * 20))
+                ws = {g: wt for g, wt in vw[nv.index].items() if g in rig.data.bones and not g.startswith(("upperarm", "lowerarm", "hand"))}
+                tot = sum(ws.values()); ws = {g: wt / tot for g, wt in ws.items()} if tot > 0.05 else {"spine_03": 1.0}
+                for g, wt in ws.items(): grp.setdefault(g, []).append((range(b0, b0 + len(prof)), wt))
+                rings.append(b0)
+            for k in range(96):
+                r0, r1 = rings[k], rings[(k + 1) % 96]
+                if r0 is None or r1 is None: continue
+                for i in range(len(prof) - 1): bandf.append(len(fs)); fs.append((r0 + i, r1 + i, r1 + i + 1, r0 + i + 1))
     bm.free(); m2 = bpy.data.meshes.new(name); m2.from_pydata(vs, [], fs); uvl = m2.uv_layers.new(name="UVMap")
     for l in m2.loops: uvl.data[l.index].uv = uvs[l.vertex_index]
     m2.materials.append(material); ob = bpy.data.objects.new(name, m2); bpy.context.scene.collection.objects.link(ob); ob.parent = rig
