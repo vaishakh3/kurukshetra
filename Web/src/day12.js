@@ -48,11 +48,11 @@ export const beats = {
   async 'D12.Turn'(g) {
     g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 0.7; g.sound.mood({ wind: 0.22, crowd: 0.1, drone: 0.06 }); g.d12obj = 'D12.Turn.Obj'; (g.dayProps ||= []).push(() => { g.d12obj = null; g.camFollow = false; });
     const cx = SOUTH[0] - 14, cz = SOUTH[1] + 6, yaw = Math.PI / 2 + 0.25; g.placeChariot(cx, cz, yaw); const { c, a, k } = riders(g), gy = ground(cx, cz), fx = Math.sin(yaw) * -1, fz = Math.cos(yaw) * -1;
-    const E = [cx + 15, cz - 4], su = spear(g, g.spawn('susharma', E[0] + 3, E[1], { face: [cx, cz] }));
+    const E = [cx + 11, cz - 3], su = spear(g, g.spawn('susharma', E[0] + 3, E[1], { face: [cx, cz] }));
     const men = []; for (let i = 0; i < 16; i++) { const an = (i / 15 - 0.5) * 2.4, r = 9 + (i % 4) * 2.2, h = spear(g, g.spawn('sw' + i, E[0] + 2 + Math.cos(an) * r * 0.5, E[1] + Math.sin(an) * r, { face: [cx, cz], role: 'sworn' })); h.home = [h.pos.x, h.pos.z]; men.push(h); }
-    const over = () => g.shot([cx - 3.6, gy + 2.8, cz + 2.2], [E[0] - 5, gy + 0.9, E[1] + 1], { fov: 44 }), north = () => g.shot([cx - 5, gy + 2.6, cz + 1.2], [cx - 120, gy + 9, cz + 28], { fov: 30 });
+    const over = () => g.shot([cx - 2.6, gy + 2.5, cz + 2.6], [E[0] - 5, gy + 1.0, E[1] + 0.5], { fov: 46 }), north = () => g.shot([cx - 5, gy + 2.6, cz + 1.2], [cx - 120, gy + 9, cz + 28], { fov: 30 });
     const standing = () => men.filter(h => !h.fallen), near = n => standing().sort((p, q) => Math.hypot(p.pos.x - cx, p.pos.z - cz) - Math.hypot(q.pos.x - cx, q.pos.z - cz)).slice(0, n);
-    const come = n => { for (const h of near(n)) { const d = Math.hypot(h.pos.x - cx, h.pos.z - cz), u = (4.5 + (h.pos.z * 7 % 2)) / d; h.walkTo = { x: cx + (h.pos.x - cx) * u, z: cz + (h.pos.z - cz) * u, speed: 3.2 }; } };
+    const come = n => { for (const h of near(n)) { const d = Math.hypot(h.pos.x - cx, h.pos.z - cz), u = (3.2 + (h.pos.z * 7 % 2)) / d; h.walkTo = { x: cx + (h.pos.x - cx) * u, z: cz + (h.pos.z - cz) * u, speed: 3.2 }; } };
     const loose = async n => { g.objective('D12.Turn.Obj', 'D12.Turn.Fallback'); for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D12.Turn.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt(); a.setPose('windup'); await g.wait(0.3); a.setPose('bow'); g.sound.twang(); for (const h of near(n)) { down(g, h, chest(a)); await g.wait(0.09); } g.sound.thud(); g.shake = 0.12; await g.wait(0.5); };
     g.control = false; over(); await g.ui.fade(0, 1);
     g.shot([su.pos.x - 3.2, gy + 1.6, su.pos.z + 1.4], [su.pos.x, su.pos.y + 1.45, su.pos.z], { fov: 30 }); await g.say('D12.Turn.Susharma.01'); over(); await g.say('D12.Turn.Krishna.01');
@@ -79,13 +79,13 @@ export const beats = {
     // what he has walked through
     for (let i = 0; i < 9; i++) { const x = ex + (i % 3 - 1) * 5 + (i * 1.7) % 3, z = ez - 4 - i * 3.4, h = g.spawn('dead' + i, x, z, { role: 'guard' }); h.yaw = i * 1.9; h.group.rotation.y = h.yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; h.dy = 0.2; }
     for (let i = 0; i < 6; i++) { const h = spear(g, g.spawn('own' + i, ex + (i < 3 ? -7 - i * 1.8 : 7 + (i - 3) * 1.8), ez + 6 + (i % 2) * 2, { face: [ex, ez], role: 'guard' })); h.walkTo = { x: h.pos.x + (i < 3 ? -9 : 9), z: h.pos.z + 12, speed: 3.4 }; }
-    const head = () => V(e.pos.x, e.pos.y + 3.9 * 1.18, e.pos.z), over = () => g.shot([cx + 1.9, gy + 2.6, cz + 3.2], [ex, gy + 3.0, ez], { fov: 40 }), low = () => g.shot([ex + 5.5, gy + 1.0, ez + 9], [ex, gy + 3.4, ez], { fov: 38 }), onK = () => g.shot([cx - 1.9, gy + 1.9, cz - 2.6], [k.pos.x, k.pos.y + 1.25, k.pos.z], { fov: 28 }), onA = () => g.shot([cx + 1.9, gy + 2.0, cz - 2.4], [a.pos.x, a.pos.y + 1.5, a.pos.z], { fov: 28 });
+    const head = () => V(e.pos.x, e.pos.y + 3.9 * 1.18, e.pos.z), over = () => g.shot([cx + 1.9, gy + 2.6, cz + 3.2], [ex, gy + 3.0, ez], { fov: 40 }), low = () => g.shot([ex + 8, gy + 1.0, ez + 2.5], [ex, gy + 3.2, ez], { fov: 40 }), onK = () => g.shot([cx - 1.9, gy + 1.9, cz - 2.6], [k.pos.x, k.pos.y + 1.25, k.pos.z], { fov: 28 }), onA = () => g.shot([cx + 1.9, gy + 2.0, cz - 2.4], [a.pos.x, a.pos.y + 1.5, a.pos.z], { fov: 28 });
     const loose = async () => { g.objective('D12.Close.Obj', 'D12.Close.Fallback'); for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D12.Turn.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt(); a.setPose('windup'); await g.wait(0.3); a.setPose('bow'); g.sound.twang(); };
     g.control = false; low(); await g.ui.fade(0, 1); g.sound.trumpet(0.2); e.rear = 1; await g.wait(1.2); e.rear = 0; await g.say('D12.Close.Krishna.01');
-    g.shot([ex + 2.6, gy + 4.6, ez + 5.5], head(), { fov: 26 }); await g.say('D12.Close.Bhagadatta.01'); onA(); await g.say('D12.Close.Arjuna.01');
+    g.shot([ex + 1.8, gy + 5.6, ez + 5.0], [ex, gy + 5.5, ez], { fov: 30 }); await g.say('D12.Close.Bhagadatta.01'); onA(); await g.say('D12.Close.Arjuna.01');
     over(); await loose(); for (let i = 0; i < 4; i++) { shaft(g, chest(a), head().add(V((i - 1.5) * 0.4, -1.2, 0.8))); await g.wait(0.08); } g.sound.thud(); e.rear = 1; g.sound.trumpet(0.16); await g.wait(0.9); e.rear = 0;
     // the weapon: thrown at Arjuna's chest; the driver stands into it
-    g.shot([ex + 2.6, gy + 4.6, ez + 5.5], head(), { fov: 26 }); await g.say('D12.Close.Bhagadatta.02');
+    g.shot([ex + 1.8, gy + 5.6, ez + 5.0], [ex, gy + 5.5, ez], { fov: 30 }); await g.say('D12.Close.Bhagadatta.02');
     const w = prop(g, new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a0 }))), wl = new THREE.PointLight(0xffd070, 30, 14); w.add(wl);
     g.shot([cx + 2.6, gy + 2.2, cz + 2.4], [cx - 0.6, gy + 2.0, cz - 5], { fov: 40 }); g.sound.whoosh(); g.sound.tone(880, 1.2, { type: 'sine', gain: 0.1, slide: 0.5 });
     const from = head(), kd = k.dy || 0, kp = k.pose; g.krishnaDrives = false; (g.dayProps ||= []).push(() => { g.krishnaDrives = true; });
@@ -100,7 +100,7 @@ export const beats = {
     // the horn comes back
     g.world.setSky('dusk', 6); g.sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.08 }, 3); await g.wait(1.2); onK(); await g.say('D12.Close.Krishna.04'); horn(g, 0.8, 'D12.Horn.Near'); await g.wait(2.4);
     onA(); await g.say('D12.Close.Arjuna.05'); await g.say(back ? 'D12.Close.Arjuna.Back' : 'D12.Close.Arjuna.On'); onK(); await g.say('D12.Close.Krishna.05');
-    g.shot([cx + 4, gy + 3.6, cz + 9], [ex, gy + 1, ez], { fov: 40 }); await g.wait(1.6);
+    g.shot([cx + 5, gy + 3.2, cz + 7], [ex + 1, gy + 1, ez], { fov: 46 }); await g.wait(1.6);
     await g.ui.fade(1, 1.8); g.endShot(); gar.visible = false; k.dy = kd; k.setPose(kp || 'sit'); g.control = true; core.complete('ended');
   },
 };
