@@ -122,13 +122,20 @@ horse.parent = arm; horse.modifiers.new("Armature", "ARMATURE").object = arm
 # ---- coat: vertex colours (white-grey coat, darker skin on muzzle, eyes, knees and lower legs, dark hooves) ----
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 x, y, z = co.T; nz = (np.sin(x * 37 + y * 23) * np.sin(y * 31 + z * 29) * np.sin(z * 41 + x * 17)) * 0.5 + 0.5
-c = np.tile(np.array([0.74, 0.71, 0.66], np.float32), (len(co), 1)) * (0.93 + 0.07 * nz)[:, None]
+c = np.tile(np.array([0.69, 0.665, 0.62], np.float32), (len(co), 1)) * (0.93 + 0.07 * nz)[:, None]
+_r = np.random.default_rng(11); dap = np.zeros(len(co))                                # grey dapples over quarters, flank and shoulder
+for _ in range(240):
+    q = co[_r.integers(len(co))]
+    if q[2] < 0.95 or q[1] < -0.62: continue
+    d2 = ((co - q) ** 2).sum(1); r0 = 0.030 + _r.random() * 0.022; dap = np.maximum(dap, np.exp(-d2 / (r0 * r0)) - 0.9 * np.exp(-d2 / (r0 * r0 * 0.30)))
+dap = np.clip(dap, 0, 1) * (0.35 + 0.65 * sm(-0.1, 0.5, y)) * sm(0.95, 1.15, z); c *= (1 - 0.09 * dap)[:, None]
+fb = (_r.random(len(co)) > 0.94) * sm(0.8, 1.2, z); c = c * (1 - fb[:, None] * 0.22)                 # flea-bitten flecks
 grey = np.array([0.15, 0.13, 0.125], np.float32); pink = np.array([0.42, 0.27, 0.24], np.float32)
 dm = sm(-1.30, -1.46, y) * (z < 1.95); c = c * (1 - dm[:, None] * 0.85) + grey * dm[:, None] * 0.85
 pm = np.exp(-(((np.abs(x) - 0.03) / 0.03) ** 2 + ((y + 1.585) / 0.025) ** 2 + ((z - 1.70) / 0.03) ** 2)); c = c * (1 - pm[:, None] * 0.6) + pink * 0.4 * pm[:, None] * 0.6
-em = np.exp(-(((np.abs(x) - 0.105) / 0.04) ** 2 + ((y + 1.245) / 0.05) ** 2 + ((z - 2.045) / 0.042) ** 2)); c = c * (1 - em[:, None] * 0.6) + grey * 0.5 * em[:, None] * 0.6
-lm = (1 - sm(0.12, 0.75, z)) * 0.30; c = c * (1 - lm[:, None]) + grey * 1.5 * lm[:, None]
-c *= (0.80 + 0.20 * sm(0.9, 1.5, z))[:, None]                                         # belly and inner legs a little dirtier
+em = np.exp(-(((np.abs(x) - 0.105) / 0.04) ** 2 + ((y + 1.245) / 0.05) ** 2 + ((z - 2.045) / 0.042) ** 2)); c = c * (1 - em[:, None] * 0.85) + grey * 0.4 * em[:, None] * 0.85
+lm = (1 - sm(0.12, 0.80, z)) * 0.48; c = c * (1 - lm[:, None]) + grey * 1.5 * lm[:, None]
+c *= (0.70 + 0.30 * sm(0.85, 1.5, z))[:, None]                                         # belly and inner legs a little dirtier
 hoof = z < 0.112; c[hoof] = np.array([0.045, 0.038, 0.032]) * (0.7 + 0.6 * nz[hoof])[:, None]
 m.calc_loop_triangles() if False else None
 _n = np.zeros(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("normal", _n); _n = _n.reshape(-1, 3)
@@ -138,10 +145,10 @@ np.add.at(_acc, _e[:, 0], _P[_e[:, 1]]); np.add.at(_acc, _e[:, 1], _P[_e[:, 0]])
 _cv = ((_acc / np.maximum(_cnt, 1)[:, None] - _P) * _n).sum(1)
 for _ in range(6):
     _a2 = np.zeros(len(_P)); np.add.at(_a2, _e[:, 0], _cv[_e[:, 1]]); np.add.at(_a2, _e[:, 1], _cv[_e[:, 0]]); _cv = 0.5 * _cv + 0.5 * _a2 / np.maximum(_cnt, 1)
-_k = np.clip(1.0 - np.clip(_cv, 0, None) * 900.0, 0.72, 1.0) * (1 + np.clip(-_cv, 0, None) * 150.0).clip(1, 1.04); c = c * _k[:, None]
+_k = np.clip(1.0 - np.clip(_cv, 0, None) * 1500.0, 0.50, 1.0) * (1 + np.clip(-_cv, 0, None) * 150.0).clip(1, 1.04); c = c * _k[:, None]
 ca = m.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[c, np.ones(len(c))].astype(np.float32).ravel()); m.color_attributes.active_color = ca; m.color_attributes.render_color_index = 0
 m_coat = bpy.data.materials.new("Horse_Coat"); m_coat.use_nodes = True; nt = m_coat.node_tree; pb = nt.nodes["Principled BSDF"]
-a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"; nt.links.new(a.outputs[0], pb.inputs["Base Color"]); pb.inputs["Roughness"].default_value = 0.5
+a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"; nt.links.new(a.outputs[0], pb.inputs["Base Color"]); pb.inputs["Roughness"].default_value = 0.42
 if "Sheen Weight" in pb.inputs: pb.inputs["Sheen Weight"].default_value = 0.25
 m.materials.append(m_coat)
 bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = horse; horse.select_set(True)
@@ -164,7 +171,7 @@ def skinned(name, vs, fs, mat, uvs=None, bone=None, wfn=None, smooth=True):
     o.modifiers.new("Armature", "ARMATURE").object = arm; return o
 
 # ---- eyes, ears ----
-m_eye = K.principled("Horse_Eye", color=(0.012, 0.008, 0.006), rough=0.08)
+m_eye = K.principled("Horse_Eye", color=(0.035, 0.016, 0.008), rough=0.04)
 bm = bmesh.new()
 for sx in (-1, 1):
     hit, hn, _, _ = bvh.ray_cast(Vector((sx * 0.5, -1.245, 2.045)), Vector((-sx, 0, 0)), 0.6); ep = hit - hn * 0.013
@@ -181,7 +188,7 @@ for sx in (-1, 1):                                                              
             u = j / (Cn - 1) * 2 - 1; vs.append(base + up * t * 0.15 + np.array([-sx * 0.05 * t * t, 0, 0]) + side * u * wdt + fw * (abs(u) ** 1.6) * wdt * 0.9 * -1 + fw * 0.012 * t)
     for i in range(R):
         for j in range(Cn - 1): a0 = n0 + i * Cn + j; fs.append((a0, a0 + 1, a0 + Cn + 1, a0 + Cn))
-m_ear = K.principled("Horse_Ear", color=(0.62, 0.58, 0.54), rough=0.6)
+m_ear = K.principled("Horse_Ear", color=(0.50, 0.46, 0.43), rough=0.6)
 skinned("Horse_Ears", vs, fs, m_ear, bone="b_head")
 
 # ---- mane, forelock, tail: hair cards ----
