@@ -62,7 +62,7 @@ export const beats = {
     { c.group.updateMatrixWorld(true); const s = c.seat('driver'); g.shot([s.x + 1.5, s.y + 1.5, s.z + 2.3], [s.x - 0.1, s.y + 0.75, s.z - 0.6], { fov: 34 }); } await g.ui.fade(0, 0.4); await g.say('D09.Open.Arjuna.03');
     g.shot([k.pos.x + 2.6, k.pos.y + 1.3, k.pos.z - 3.6], [k.pos.x, k.pos.y + 1.2, k.pos.z], { fov: 36 }); g.cine.track = () => V(k.pos.x, k.pos.y + 1.2, k.pos.z); await g.say('D09.Open.Arjuna.04'); g.endShot();
     g.control = true; g.objective('D09.Open.Obj.Run', 'D09.Open.Fallback.Run'); bh.setPose('glove'); g.say('D09.Open.Bhishma.01').catch(() => { }); g.marker.visible = true;
-    try { for (;;) { await g.frame(); g.navTarget = V(k.pos.x, 0, k.pos.z + 1.0); g.marker.position.set(k.pos.x, k.pos.y, k.pos.z + 1.0); const p = g.player.pos, near = Math.hypot(k.pos.x - p.x, k.pos.z - p.z) < 2.0;
+    try { for (;;) { await g.frame(); g.navTarget = V(k.pos.x, 0, k.pos.z + 1.0); g.marker.position.set(k.pos.x, k.pos.y, k.pos.z + 1.0); const p = g.player.pos, near = Math.hypot(k.pos.x - p.x, k.pos.z - p.z) < 2.7;   /* arm's reach of the marker a pace behind him, not only of his back */
       if (!k.walkTo && !near) { k.walkTo = { x: CAR[0] + 0.4, z: CAR[1] + 13, speed: 0.5 }; }
       if (near) { g.ui.setPrompt('interact', 'Take hold of him'); if (g.input.consume('interact')) break; } else g.ui.setPrompt(); } } finally { g.marker.visible = false; g.navTarget = null; g.ui.setPrompt(); }
     // ten steps
