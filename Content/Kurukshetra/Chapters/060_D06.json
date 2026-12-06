@@ -3,21 +3,28 @@
  "order": 60,
  "day": 6,
  "titleKey": "D06.Title",
+ "timeBlock": "midday-to-dusk",
  "perspective": "dhrishtadyumna",
- "map": "A churned crossing behind the Kaurava line",
+ "map": "Kurukshetra_Field_Crossing",
+ "lighting": "D06_Dust_to_Dusk",
  "uniqueRule": "Follow material traces while keeping a frightened companion beside you.",
  "startBeat": "D06.Open",
  "next": "D07",
  "entersWith": [],
  "sourceLedger": [
-  "BhP.D06.Visoka"
+  "BhP.D06.Visoka",
+  "INV.D06.Traces"
  ],
  "beats": [
   {
    "id": "D06.Open",
    "objective": "D06.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D06.Start",
-   "placeholder": true,
+   "fallback": "D06.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -28,9 +35,14 @@
   },
   {
    "id": "D06.Turn",
-   "objective": "",
+   "objective": "D06.Turn.Obj",
+   "verbs": [
+    "walk",
+    "read",
+    "speak"
+   ],
    "saveAnchor": "D06.Turn",
-   "placeholder": true,
+   "fallback": "D06.Turn.Fallback",
    "completions": [
     {
      "id": "believed_driver",
@@ -54,9 +66,12 @@
   },
   {
    "id": "D06.Close",
-   "objective": "",
+   "objective": "D06.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D06.End",
-   "placeholder": true,
    "fixedFacts": [
     "Fixed.D06.BhimaFoundAlive"
    ],

@@ -23,6 +23,7 @@ export const TINT = {
   satyaki: ['satyaki', 1.03, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xa8905a }], bhurishravas: ['shalya', 1.06, { Cast_Metal: 0x5a5a66, Cast_Upper: 0x3a2a4a, Cast_Lower: 0x4a2a5a, Cast_Wrap: 0xd8d0c0 }],
   son0: ['soldier', 0.98, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], son1: ['man', 0.96, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0xc9a23a }], son2: ['nakula', 0.97, { Cast_Upper: 0x3a6a52, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x8a6a2a }],
   sudha: ['youth', 1.14, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xc9a23a }], chitra: ['boy', 0.84, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0xc9a23a }],
+  dhrishtadyumna: ['shalya', 1.03, { Cast_Upper: 0x7a1a14, Cast_Lower: 0xe0d0a8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xc9a23a }], visoka: ['man', 0.97, { Cast_Upper: 0x6a4a2a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x8a1f14 }],
   vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
 };

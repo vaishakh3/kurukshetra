@@ -282,7 +282,7 @@ export class Chariot {
     this.group = new THREE.Group(); this.model = asset(far ? 'chariot_far' : 'chariot').clone(true); this.group.add(this.model);
     this.wheels = []; this.model.traverse(o => { if (o.name === 'Wheel_L' || o.name === 'Wheel_R') this.wheels.push(o); if (o.name === 'Chariot_Banner') this.banner = o; if (/^Chariot_(Staff|StaffMetal)$/.test(o.name)) (this.staff ||= []).push(o); if (!canopy && /^Chariot_(Canopy|Posts|PostRings)/.test(o.name)) o.visible = false; });
     if (this.banner) { this.banner.visible = false; const f = this.banner = far ? pennant('plain', '#7a1c12', '#c9a04a', 1.7, 0.9) : pennant('kapi', '#c2410c', '#f0c463', 2.5, 1.25, true); f.position.set(-0.62, 4.26, -0.92); f.rotation.y = Math.PI / 2; this.model.add(f); (this.staff ||= []).push(f); f.userData.wave(0); }
-    this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : [-0.5, 0.5];
+    this.horses = []; const xs = horses === 4 ? [-1.32, -0.44, 0.44, 1.32] : horses ? [-0.5, 0.5] : [];   /* no team: a wrecked car */
     for (const x of xs) { const h = new Horse(); h.group.position.set(x, 0, 3.0); h.group.scale.setScalar(0.92); this.group.add(h.group); this.horses.push(h); }
     this.pos = this.group.position; this.yaw = 0; this.speed = 0; this.path = null; this.maxSpeed = 9; this.seats = { driver: new THREE.Vector3(0.27, 0.87, 0.36), rider: new THREE.Vector3(-0.24, 0.87, -0.42) }; this.t = 0; this.jolt = 0;
   }

@@ -8,9 +8,11 @@ const extra = {
   'Speaker.arjuna': 'Arjuna', 'Speaker.krishna': 'Krishna', 'Speaker.ila': 'Ila', 'Speaker.nakula': 'Nakula', 'Speaker.bhima': 'Bhima',
   'Speaker.yudhishthira': 'Yudhishthira', 'Speaker.bhishma': 'Bhishma', 'Speaker.child': 'Arjuna, as a boy', 'Speaker.dhruva': 'Dhruva',
   'Speaker.mitra': 'Water-carrier', 'Speaker.rival': 'Kalinga captain', 'Speaker.vasu': 'Vasu', 'Speaker.kanu': 'Kanu', 'Speaker.hari': 'Hari',
-  'Speaker.satyaki': 'Satyaki', 'Speaker.son1': 'Satyaki\'s son', 'Speaker.son2': 'Satyaki\'s eldest', 'Speaker.son3': 'Satyaki\'s son', 'Speaker.sudha': 'Sudha', 'Speaker.chitra': 'Chitra', 'Speaker.bhurishravas': 'Bhurishravas', 'Speaker.vcaptain': 'Vrishni captain', 'Speaker.runner': 'Runner', 'Speaker.ghatotkacha': 'Ghatotkacha',
+  'Speaker.dhrishtadyumna': 'Dhrishtadyumna', 'Speaker.visoka': 'Visoka', 'Speaker.satyaki': 'Satyaki', 'Speaker.son1': 'Satyaki\'s son', 'Speaker.son2': 'Satyaki\'s eldest', 'Speaker.son3': 'Satyaki\'s son', 'Speaker.sudha': 'Sudha', 'Speaker.chitra': 'Chitra', 'Speaker.bhurishravas': 'Bhurishravas', 'Speaker.vcaptain': 'Vrishni captain', 'Speaker.runner': 'Runner', 'Speaker.ghatotkacha': 'Ghatotkacha',
 };
-export const lines = Object.fromEntries(d01.lines.map(l => [l.key, l]));
+// every authored day's lines: without the later days, nobody after Day 1 had a name on the subtitle or moved when speaking
+const days = import.meta.glob('../../Content/Kurukshetra/Dialogue/*.json', { eager: true, import: 'default' });
+export const lines = Object.fromEntries([d01, ...Object.values(days)].flatMap(d => d.lines.map(l => [l.key, l])));
 export const t = k => en[k] ?? extra[k] ?? k;
 
 let M = null;

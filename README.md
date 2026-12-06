@@ -26,7 +26,8 @@ This repository is a work in progress, and this page says plainly what exists.
 | **Day 3, "When the Driver Steps Down"** | Playable start to finish in the browser (first pass): the call that goes unanswered, Krishna on foot with the discus, the run across the field, the pledge choice, the walk back to the car, the third evening roll. Staging is rough: the restraint is a procedural pose, not authored animation |
 | **Day 4, "Another Sky"** | Playable start to finish in the browser (first pass), as Bhima: the morning meal with Ghatotkacha, the elephants at the eastern rise, the sky that changes when he comes (scale and distance shift; the drum and the lamp stay true), the farewell choice, and Arjuna's evening roll. Ghatotkacha is a re-dressed Bhima body, not his own sculpt |
 | **Day 5, "The Empty Bench"** | Playable start to finish in the browser (first pass), as Satyaki: the morning bench with his ten sons, three calls at once on the field (the order you answer them in is recorded), Bhurishravas and the fallen sons, Bhima taking Satyaki up, and the choice of who is told first at dusk |
-| **Days 6–18, the night of Day 14, the aftermath** | Chapter outlines only |
+| **Day 6, "Where Bhima Went"** | Playable start to finish in the browser (first pass), as Dhrishtadyumna: Bhima's empty car and his driver Visoka, three traces followed into the Kaurava lines with Visoka kept beside you (he stops if you outpace him), Bhima found alive, the choice of whose account of the order is written, and the evening roll. Dhrishtadyumna and Visoka are re-dressed cast models, not their own sculpts |
+| **Days 7–18, the night of Day 14, the aftermath** | Chapter outlines only |
 | **Unreal Engine 5 build** (the intended shipping game) | Not started; needs engine access |
 | **Voices** | None recorded; sound is synthesised |
 | **Movement** | Procedural, not authored or captured |
@@ -118,7 +119,7 @@ The story rules live in one C++ library with no engine in it. The browser build 
 cmake -S Source/KurukshetraCore -B build/core && cmake --build build/core
 build/core/kuru_tests && build/core/kuru_audit Content/Kurukshetra
 
-# browser: drives Days 1 to 5 through to the Day 6 morning card (expects a Chrome with remote debugging)
+# browser: drives Days 1 to 6 through to the Day 7 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
 ```
 
@@ -142,7 +143,7 @@ All models, textures and interface art are made for this project or generated fr
 ## Roadmap
 
 1. Movement and performance: authored motion, recorded voices
-2. Day 3 to 5 visual pass, then Day 6 onward, one playable day at a time
+2. Day 3 to 6 visual pass, then Day 7 onward, one playable day at a time
 3. The Unreal Engine 5 build, linking the same story core
 4. Hindi text
 

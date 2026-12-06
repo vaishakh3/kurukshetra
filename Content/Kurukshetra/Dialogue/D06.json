@@ -1,0 +1,204 @@
+{
+ "chapter": "D06",
+ "lines": [
+  {
+   "key": "D06.Open.Dhrishta.01",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Visoka.01",
+   "speaker": "visoka",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Dhrishta.02",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Visoka.02",
+   "speaker": "visoka",
+   "beat": "D06.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, sixth day"
+  },
+  {
+   "key": "D06.Open.Visoka.03",
+   "speaker": "visoka",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Dhrishta.03",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Visoka.04",
+   "speaker": "visoka",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Open.Dhrishta.04",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Visoka.Wait",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Dhrishta.Wait",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace1.Dhrishta",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace1.Visoka",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace2.Dhrishta",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace2.Visoka",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace3.Dhrishta",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Trace3.Visoka",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Dhrishta.Near",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Dhrishta.Found",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Visoka.05",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Dhrishta.Driver",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Bhima.Driver",
+   "speaker": "bhima",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Visoka.Driver",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Dhrishta.Bhima",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Visoka.Bhima",
+   "speaker": "visoka",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Turn.Bhima.Bhima",
+   "speaker": "bhima",
+   "beat": "D06.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Close.Ila.01",
+   "speaker": "ila",
+   "beat": "D06.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Close.Ila.Driver",
+   "speaker": "ila",
+   "beat": "D06.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Close.Ila.Bhima",
+   "speaker": "ila",
+   "beat": "D06.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Close.Dhrishta.01",
+   "speaker": "dhrishtadyumna",
+   "beat": "D06.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D06.Close.Ila.02",
+   "speaker": "ila",
+   "beat": "D06.Close",
+   "kind": "original"
+  }
+ ]
+}
