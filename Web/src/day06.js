@@ -8,6 +8,14 @@ const START = [34, 62], CAR = [30, 36], T1 = [20, -4], T2 = [42, -38], T3 = [26,
 function commander(g, x, z, face) { const s = g.playAs('dhrishtadyumna', x, z); s.pos.set(x, ground(x, z), z); if (face) s.face(...face); s.setPose('stand'); g.camDist = 4.8; (g.dayProps ||= []).push(() => { g.camDist = 4.4; }); return s; }
 const prop = (g, o) => { g.scene.add(o); (g.dayProps ||= []).push(() => g.scene.remove(o)); return o; };
 // a car thrown on its side, the pole struck through
+// the field around the scene: standing companies, tipped carts and men lying where they fell, so the ground is not bare
+function dress(g, tag, comps, carts, dead) { const keep = [];
+  comps.forEach(([x, z, n, face, role], c) => { for (let j = 0; j < n; j++) { const h = g.spawn(tag + c + '_' + j, x + (j % 4) * 1.7, z + Math.floor(j / 4) * 1.6 + (j % 2) * 0.4, { face, role }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; } });
+  carts.forEach(([x, z, yaw, tip]) => { const c = g.world.cart(x, z, yaw, !!tip); g.scene.add(c); keep.push(c); });
+  dead.forEach(([x, z, yaw, role], i) => { const h = g.spawn(tag + 'd' + i, x, z, { role }); h.yaw = yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; keep.push(h); });
+  (g.dayProps ||= []).push(() => { for (const o of keep) { if (o.isObject3D) g.scene.remove(o); else { o.pitch = 0; } } }); }
+const field6 = g => dress(g, 'f6', [[14, 30, 8, [20, -60], 'guard'], [40, 26, 8, [40, -60], 'guard'], [2, -30, 8, [30, -20], 'rival'], [58, -14, 8, [30, -20], 'rival'], [4, -76, 8, BHIMA, 'rival'], [56, -70, 8, BHIMA, 'rival'], [28, -108, 12, BHIMA, 'rival']],
+      [[12, 8, 1.1, 1], [36, -18, 2.6, 1], [50, -50, 0.4, 1], [18, -52, 4.2]], [[24, 10, 0.5, 'guard'], [30, -12, 2.2, 'rival'], [36, -24, 4.4, 'rival'], [44, -46, 1.0, 'rival'], [33, -56, 3.1, 'rival'], [22, -62, 5.3, 'guard'], [30, -80, 0.9, 'rival'], [38, -84, 2.8, 'rival']]);
 function wreckedCar(g, [x, z]) {
   const c = new Chariot({ horses: 0, canopy: false }), y = ground(x, z); const w = new THREE.Group(); w.position.set(x, y + 0.7, z); w.rotation.y = 0.9; c.group.rotation.z = 1.45; if (c.banner) c.banner.visible = false; w.add(c.group); prop(g, w);
   const m = new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.9 }), raw = new THREE.MeshStandardMaterial({ color: 0xc9a878, roughness: 0.95 });
@@ -25,7 +33,7 @@ function sashSpear(g, [x, z]) {
 
 export const beats = {
   async 'D06.Open'(g) {
-    g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 0.9; g.sound.mood({ wind: 0.12, crowd: 0.12, drone: 0.04 }); g.placeChariot(CAR[0], CAR[1], Math.PI);
+    g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 0.9; g.sound.mood({ wind: 0.12, crowd: 0.12, drone: 0.04 }); g.placeChariot(CAR[0], CAR[1], Math.PI); field6(g);
     const s = commander(g, START[0], START[1], CAR), v = g.spawn('visoka', CAR[0] + 2.4, CAR[1] + 1.2, { face: [CAR[0], -60] }); g.camYaw = Math.PI; g.snapCam = true;
     g.objective('D06.Open.Obj', 'D06.Open.Fallback'); g.say('D06.Open.Dhrishta.01').catch(() => { }); await g.reach(CAR[0] + 3.4, CAR[1] + 3.4, { radius: 2.4, prompt: 'Speak to the driver' }); await g.until(() => !g.speaker);
     g.control = false; v.face(s.pos.x, s.pos.z); s.face(v.pos.x, v.pos.z); g.twoShot(s, v, { dist: 3.4 }); await g.sayAll(['D06.Open.Visoka.01', 'D06.Open.Dhrishta.02', 'D06.Open.Visoka.02', 'D06.Open.Visoka.03']);
@@ -34,7 +42,7 @@ export const beats = {
   async 'D06.Turn'(g) {
     g.resetStage(); g.world.setSky('battle', 0); g.world.dustAmount = 1.0; g.sound.mood({ wind: 0.14, crowd: 0.2, drone: 0.06 }); g.placeChariot(CAR[0], CAR[1], Math.PI);
     const s = commander(g, CAR[0] + 3, CAR[1] - 3, T1), v = g.spawn('visoka', CAR[0] + 4.4, CAR[1] - 2.2, { face: T1 }); g.camYaw = Math.PI; g.snapCam = true;
-    wreckedCar(g, T1); const el = g.elephant(T2[0], T2[1], { face: [T2[0] - 20, T2[1] + 30] }); el.fall = 1; el.fallK = 1; sashSpear(g, T3);
+    field6(g); wreckedCar(g, T1); const el = g.elephant(T2[0], T2[1], { face: [T2[0] - 20, T2[1] + 30] }); el.fall = 1; el.fallK = 1; sashSpear(g, T3);
     const bh = g.spawn('bhima', ...BHIMA, { face: T3 }); if (!bh.maceProp) bh.maceProp = g.give(bh, 'mace'); bh.grip = { r: 1 }; bh.setPose('stand');
     await g.ui.fade(0, 1.2);
     // Visoka keeps to the commander's left shoulder while he is near; left behind, he stops where he is and will not come on alone

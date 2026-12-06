@@ -28,8 +28,16 @@ function bench(g, bowls) {
 }
 const seat = i => [BENCH[0] - 3.33 + i * 0.74, BENCH[1]];
 function beacon(g, p, color) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 26, 10, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.position.set(p[0], ground(...p) + 13, p[1]); g.scene.add(m); (g.dayProps ||= []).push(() => g.scene.remove(m)); return m; }
+// the field around the scene: standing companies, tipped carts and men lying where they fell, so the ground is not bare
+function dress(g, tag, comps, carts, dead) { const keep = [];
+  comps.forEach(([x, z, n, face, role], c) => { for (let j = 0; j < n; j++) { const h = g.spawn(tag + c + '_' + j, x + (j % 4) * 1.7, z + Math.floor(j / 4) * 1.6 + (j % 2) * 0.4, { face, role }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; } });
+  carts.forEach(([x, z, yaw, tip]) => { const c = g.world.cart(x, z, yaw, !!tip); g.scene.add(c); keep.push(c); });
+  dead.forEach(([x, z, yaw, role], i) => { const h = g.spawn(tag + 'd' + i, x, z, { role }); h.yaw = yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; keep.push(h); });
+  (g.dayProps ||= []).push(() => { for (const o of keep) { if (o.isObject3D) g.scene.remove(o); else { o.pitch = 0; } } }); }
 function field(g) {
   if (g.d5) return g.d5; const d = g.d5 = {};
+  dress(g, 'f5', [[30, 54, 8, [40, -40], 'guard'], [46, 55, 8, [40, -40], 'guard'], [58, 40, 8, [70, -40], 'guard'], [18, 50, 8, [10, -40], 'guard'], [30, 14, 8, HOME, 'rival'], [48, 10, 8, HOME, 'rival'], [64, 2, 8, HOME, 'rival']],
+    [[52, 60, 0.7], [24, 34, 2.2, 1], [62, 30, -0.6, 1], [70, 52, 1.9]], [[36, 30, 0.6, 'rival'], [45, 27, 2.4, 'guard'], [28, 42, 4.0, 'guard'], [55, 22, 1.2, 'rival'], [66, 36, 5.1, 'guard']]);
   d.sons = []; for (let i = 0; i < 10; i++) { const h = g.spawn('son' + i, SONS[0] - 4 + (i % 5) * 2, SONS[1] + (i > 4 ? 2 : 0), { face: BHURI, role: 'son' + (i % 3) }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; d.sons.push(h); }
   d.cap = g.spawn('vcaptain', LINE[0], LINE[1], { face: [LINE[0], -40] }); d.men = []; for (let i = 0; i < 8; i++) { const h = g.spawn('vr' + i, LINE[0] - 10 + i * 2.6, LINE[1] - 2 - (i % 2) * 1.5, { face: [LINE[0], -40], role: 'guard' }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; d.men.push(h); }
   d.foes = []; for (let i = 0; i < 8; i++) { const h = g.spawn('foe' + i, LINE[0] - 10 + i * 2.8, LINE[1] - 16 - (i % 2) * 2, { face: LINE, role: 'rival' }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; d.foes.push(h); }
