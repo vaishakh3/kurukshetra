@@ -351,7 +351,7 @@ export class World {
     this.dome.position.copy(cam.position); const f = cam.position; this.sun.target.position.copy(this.focus || f); this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 120);
     for (const fl of this.flags) if (fl.position.distanceToSquared(f) < 320 * 320) fl.userData.wave(this.t);
     if (this.flameMat) this.flameMat.uniforms.t.value = this.t; this.skyMat.uniforms.t.value = this.t;
-    if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n; b.far.visible = !n; }
+    if (cam) for (const b of this.rankLod || []) { const sp = b.far.boundingSphere, n = cam.position.distanceTo(sp.center) < sp.radius + 40; b.near.visible = n && !this.noRanks; b.far.visible = !n && !this.noRanks; }
     for (const fi of this.fires) { const k = 0.8 + Math.sin(this.t * 11 + fi.o) * 0.12 + Math.sin(this.t * 23 + fi.o) * 0.08; if (fi.li) fi.li.intensity = 6 * k; fi.fl.scale.set(k, 0.8 + k * 0.4, k); }
     const p = this.dust.geometry.attributes.position; this.dust.position.set(f.x, f.y, f.z); this.dustMat.opacity = 0.06 + this.dustAmount * 0.18; this.dustMat.color.set(this.scene.fog.color);
     for (let i = 0; i < p.count; i++) { let x = p.getX(i) + dt * (0.6 + this.dustAmount * 2), y = p.getY(i) + dt * 0.08 * Math.sin(i + this.t); if (x > 35) x -= 70; p.setX(i, x); p.setY(i, y); } p.needsUpdate = true;
