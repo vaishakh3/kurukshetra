@@ -209,13 +209,14 @@ export class Horse {
         else { a['b_hstifle' + side] = [sw, 0, 0]; a['b_hhock' + side] = [fold * 0.5, 0, 0]; a['b_hfet' + side] = [-fold * 0.95, 0, 0]; a['b_hhoof' + side] = [fold * 0.7, 0, 0]; } };
       leg('L', true); leg('R', true); leg('L', false); leg('R', false);
       const c2 = Math.PI * 2;
-      if (gal) { a.b_neck1 = [9 + 5 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_head = [-4 - 3 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_tail1 = [34, Math.sin(this.t * 3) * 6, 0]; a.b_tail2 = [18 + 6 * Math.sin(c2 * ph), 0, 0];
+      if (gal) { const fx = Math.cos(c2 * (ph - 0.9));   /* the back: rounded as the limbs gather in the air, stretched flat at full reach; the neck drives forward and down with it */
+        a.b_belly = [5 * fx, 0, 0]; a.b_chest = [-4 * fx, 0, 0]; a.b_hthighL = a.b_hthighR = [-7 * fx, 0, 0]; a.b_neck1 = [10 + 9 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_neck2 = [4 * Math.sin(c2 * (ph - 0.46)), 0, 0]; a.b_head = [-5 - 6 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_tail1 = [34, Math.sin(this.t * 3) * 6, 0]; a.b_tail2 = [18 + 6 * Math.sin(c2 * ph), 0, 0];
         this.model.position.y = 0.02 + 0.06 * Math.max(0, Math.sin(c2 * (ph - 0.66))); this.model.rotation.x = -0.05 * Math.cos(c2 * (ph - 0.17)); }
-      else { a.b_neck1 = [3 * w * Math.sin(c2 * 2 * ph), 0, 0]; a.b_head = [0, 0, 0]; a.b_tail1 = [12 * w, 0, 0]; a.b_tail2 = [6 * w, Math.sin(this.t * 3) * 8, 0];
+      else { a.b_belly = a.b_chest = a.b_hthighL = a.b_hthighR = a.b_neck2 = [0, 0, 0]; a.b_neck1 = [3 * w * Math.sin(c2 * 2 * ph), 0, 0]; a.b_head = [0, 0, 0]; a.b_tail1 = [12 * w, 0, 0]; a.b_tail2 = [6 * w, Math.sin(this.t * 3) * 8, 0];
         this.model.position.y = 0.03 * w * Math.abs(Math.sin(c2 * ph + 0.6)); this.model.rotation.x = 0; }
       const st = Math.floor(this.phase / (Math.PI / 2)); if (st !== this._st) { this._st = st; this.onHoof?.(); }
     } else {
-      for (const b in a) if (/^b_[fh](thigh|knee|fet|hoof|stifle|hock)|^b_tail1/.test(b)) { const v = a[b]; v[0] *= Math.max(0, 1 - dt * 8); v[1] = 0; }   // settle out of the stride
+      for (const b in a) if (/^b_[fh](thigh|knee|fet|hoof|stifle|hock)|^b_tail1|^b_(belly|chest|neck2)$/.test(b)) { const v = a[b]; v[0] *= Math.max(0, 1 - dt * 8); v[1] = 0; }   // settle out of the stride
       const n = Math.sin(this.t * 0.5 + this.off * 6); a.b_neck1 = [n * 4 + (n > 0.9 ? 14 : 0), Math.sin(this.t * 0.31 + this.off * 9) * 6, 0]; a.b_tail2 = [0, Math.sin(this.t * 1.7 + this.off * 5) * 14, 0];
       a.b_head = [Math.sin(this.t * 0.9 + this.off * 3) * 4, 0, 0]; this.model.position.y = 0; this.model.rotation.x = 0;
       if (this.off > 0.6) a.b_hhockL = [Math.max(0, Math.sin(this.t * 0.4)) * 10, 0, 0];
