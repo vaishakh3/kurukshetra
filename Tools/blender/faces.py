@@ -105,4 +105,12 @@ CAST = dict(
     # Visoka, Bhima's driver: a lean working man past forty, weathered, broad nose, hollow cheeks, worried brows
     Visoka=dict(targets={"head-rectangular": 0.3, "nose-width2-incr": 0.3, "nose-volume-incr": 0.2, "l-cheek-volume-decr": 0.5, "r-cheek-volume-decr": 0.5, "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3,
                          "eyebrows-angle-down": 0.35, "chin-width-decr": 0.2, "mouth-lowerlip-volume-incr": 0.2, "neck-scale-horiz-decr": 0.2},
-                marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak=None, brow_thick=0.0070)))
+                marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak=None, brow_thick=0.0070)),
+    # Shankha, Virata's last son: barely twenty, a round open face not yet set, soft jaw, full mouth, no moustache to speak of
+    Shankha=dict(targets={"head-round": 0.35, "head-oval": 0.25, "l-cheek-volume-incr": 0.3, "r-cheek-volume-incr": 0.3, "chin-width-decr": 0.2, "nose-width2-decr": 0.15, "nose-scale-vert-decr": 0.15,
+                          "l-eye-scale-incr": 0.3, "r-eye-scale-incr": 0.3, "eyebrows-trans-up": 0.2, "mouth-upperlip-volume-incr": 0.25, "mouth-lowerlip-volume-incr": 0.3},
+                 marks=dict(brow=1.0, kohl=0.35, moustache=0.25, tilak="flame", tilak_size=0.9, brow_thick=0.0058)),
+    # Girika, keeper of the Matsya butts: an old servant, long thin face, heavy nose, sunken cheeks
+    Girika=dict(targets={"head-rectangular": 0.4, "head-oval": 0.2, "nose-hump-incr": 0.35, "nose-volume-incr": 0.3, "nose-scale-vert-incr": 0.25, "l-cheek-volume-decr": 0.6, "r-cheek-volume-decr": 0.6,
+                         "eyebrows-trans-down": 0.3, "chin-bones-incr": 0.2, "mouth-scale-horiz-decr": 0.15, "neck-scale-horiz-decr": 0.3},
+                marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak=None, brow_thick=0.0066)))

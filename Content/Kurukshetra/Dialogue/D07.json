@@ -1,0 +1,207 @@
+{
+ "chapter": "D07",
+ "lines": [
+  {
+   "key": "D07.Open.Shankha.01",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Shankha.02",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Shankha.03",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Girika.01",
+   "speaker": "girika",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Shankha.Count",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Shankha.04",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Open.Shankha.05",
+   "speaker": "shankha",
+   "beat": "D07.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, first day"
+  },
+  {
+   "key": "D07.Open.Girika.02",
+   "speaker": "girika",
+   "beat": "D07.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, seventh day"
+  },
+  {
+   "key": "D07.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Arjuna.Seen",
+   "speaker": "arjuna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.Seen",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.Old",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Arjuna.Old",
+   "speaker": "arjuna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.Old2",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Drona.01",
+   "speaker": "drona",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Drona.02",
+   "speaker": "drona",
+   "beat": "D07.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Turn.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D07.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, seventh day"
+  },
+  {
+   "key": "D07.Close.Girika.01",
+   "speaker": "girika",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Girika.02",
+   "speaker": "girika",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Arjuna.Seen",
+   "speaker": "arjuna",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Arjuna.Old",
+   "speaker": "arjuna",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Girika.03",
+   "speaker": "girika",
+   "beat": "D07.Close",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva"
+  },
+  {
+   "key": "D07.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Girika.04",
+   "speaker": "girika",
+   "beat": "D07.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D07.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D07.Close",
+   "kind": "original"
+  }
+ ]
+}

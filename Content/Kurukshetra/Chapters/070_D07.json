@@ -3,21 +3,31 @@
  "order": 70,
  "day": 7,
  "titleKey": "D07.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "arjuna",
- "map": "The practice ground at dawn and again at dusk",
+ "closingPerspective": "matsya_witness",
+ "map": "Kurukshetra_PracticeGround+Field_East",
+ "lighting": "D07_Dawn_to_Dusk",
  "uniqueRule": "A learned rhythm returns in an exchange, altered by one beat.",
  "startBeat": "D07.Open",
  "next": "D08",
  "entersWith": [],
  "sourceLedger": [
-  "BhP.D07.Shankha"
+  "BhP.D07.Shankha",
+  "INV.D07.Count"
  ],
  "beats": [
   {
    "id": "D07.Open",
    "objective": "D07.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak",
+    "brace",
+    "evade"
+   ],
    "saveAnchor": "D07.Start",
-   "placeholder": true,
+   "fallback": "D07.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -28,9 +38,14 @@
   },
   {
    "id": "D07.Turn",
-   "objective": "",
+   "objective": "D07.Turn.Obj",
+   "verbs": [
+    "ride",
+    "brace",
+    "evade"
+   ],
    "saveAnchor": "D07.Turn",
-   "placeholder": true,
+   "fallback": "D07.Turn.Fallback",
    "completions": [
     {
      "id": "recognised_change",
@@ -54,9 +69,14 @@
   },
   {
    "id": "D07.Close",
-   "objective": "",
+   "objective": "D07.Close.Obj",
+   "verbs": [
+    "walk",
+    "read",
+    "speak"
+   ],
    "saveAnchor": "D07.End",
-   "placeholder": true,
+   "perspective": "matsya_witness",
    "fixedFacts": [
     "Fixed.D07.ShankhaFalls"
    ],
@@ -66,8 +86,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "matsya_witness"
+   ]
   }
  ]
 }

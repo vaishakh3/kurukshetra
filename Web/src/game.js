@@ -23,6 +23,7 @@ export const TINT = {
   satyaki: ['satyaki', 1.03, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xa8905a }], bhurishravas: ['shalya', 1.06, { Cast_Metal: 0x5a5a66, Cast_Upper: 0x3a2a4a, Cast_Lower: 0x4a2a5a, Cast_Wrap: 0xd8d0c0 }],
   son0: ['soldier', 0.98, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], son1: ['man', 0.96, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0xc9a23a }], son2: ['nakula', 0.97, { Cast_Upper: 0x3a6a52, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x8a6a2a }],
   sudha: ['youth', 1.14, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xc9a23a }], chitra: ['boy', 0.84, { Cast_Upper: 0x2f5a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0xc9a23a }],
+  shankha: ['shankha', 1.0, { Cast_Upper: 0x2f4a6a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xb8a070 }], girika: ['girika', 0.95, { Cast_Upper: 0x8a7a5a, Cast_Lower: 0xbfae88, Cast_Wrap: 0x5a4a3a }], virata: ['elder', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a6a, Cast_Lower: 0xd8ccb0, Cast_Wrap: 0xc9a23a }], arjuna_npc: ['arjuna', 1.0, {}],
   dhrishtadyumna: ['dhrishtadyumna', 1.04, { Cast_Upper: 0x7a1a14, Cast_Lower: 0xe0d0a8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xc9a23a }], visoka: ['visoka', 0.97, { Cast_Upper: 0x6a4a2a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x8a1f14 }],
   vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
@@ -65,6 +66,10 @@ export class Game {
     return e;
   }
   despawn(...ids) { for (const id of ids) { const h = this.cast[id]; if (h && id !== 'krishna' && id !== 'arjuna') { this.scene.remove(h.group); delete this.cast[id]; } } }
+  giveBow(h, scale = 0.94) {   // a plain war bow in the left hand, hung the way the player's is
+    if (h.bowProp) return h.bowProp; const b = h.bowProp = asset('gandiva').clone(true); b.scale.multiplyScalar(scale); b.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color?.multiplyScalar(0.6); o.material.metalness = Math.min(o.material.metalness ?? 0, 0.3); } });
+    h.model.add(b); const was = h.pose; h.setPose('bow'); h.rig.rate = 1e6; h.rig.apply(1); h.rig.rate = 7; h.group.updateMatrixWorld(true); h.rig.byName.middle_01_l.o.getWorldPosition(_a); b.position.copy(h.model.worldToLocal(_a)); b.rotation.set(0.16, 0.25, 0.06); h.rig.byName.hand_l.o.attach(b); h.grip = { l: 1 }; if (was) h.setPose(was); return b;
+  }
   give(h, kind, low) {
     const m = { staff: [0.02, 1.25, 0x5a3a20, 0.2], mace: [0.03, 1.35, 0x2c2622, 0.42], spear: [0.02, 2.4, 0x4a3120, 0.6] }[kind], mesh = new THREE.Mesh(new THREE.CylinderGeometry(m[0], m[0], m[1], 12), new THREE.MeshStandardMaterial({ color: m[2], roughness: 0.6, metalness: kind === 'mace' ? 0.7 : 0 }));
     if (kind === 'mace') {   // a gada: a fluted bronze head turned on a lathe, with collars, a finial and a pommel
@@ -219,7 +224,7 @@ export class Game {
         }
         if (this.poseT > 0 && (this.poseT -= dt) <= 0) this.player.setPose(this.carrying ? 'support' : 'bow');
         if (winT >= 0) winT += dt * 1000 * (slow > 0 ? 0.4 : 1); fbT -= dt;
-        const showKey = this.s.assist < 2 || first, key = `<kbd>${this.input.label(keyOf[cur.answer])}</kbd>${names[cur.answer]}`;
+        const showKey = this.s.assist < 2 || first, key = `<kbd>${this.input.label(keyOf[cur.answer])}</kbd>${names[cur.answer]}` + (cur.choice && cur.partial ? ` &nbsp; <kbd>${this.input.label(keyOf[cur.partial])}</kbd>${names[cur.partial]}` : '');   // a beat marked choice shows both answers: which one is right is the player's to read
         let act = '', cls = ''; if (fbT > 0) { act = { clean: 'Clean', imperfect: 'Held, barely', missed: 'Struck' }[fb]; cls = fb; } else if (r.phase === 'response') { act = showKey ? key : '!'; cls = 'now'; } else if (r.phase === 'anticipation') act = showKey ? `<span style="opacity:.55">${key}</span>` : ''; else if (r.phase === 'staggered') act = 'Breathe';
         this.ui.setEx({ cue: r.phase === 'anticipation' || r.phase === 'response' ? (hints[cur.cue] || cur.cue) : '', act, cls, bar: winT >= 0 ? 1 - Math.min(1, winT / winMs) : 0, composure: r.composure, max, still: r.stillness ? `<kbd>${this.input.label('stillness')}</kbd>Stillness — let it slow` : (slow > 0 ? 'Stillness' : (r.skipOffered && allowSkip ? `<kbd>${this.input.label('skip')}</kbd>Let this pass` : '')) });
         if (r.skipOffered && allowSkip && this.input.consume('skip')) { res = { skipped: true, clean: r.clean, staggers: r.staggers }; break; }
