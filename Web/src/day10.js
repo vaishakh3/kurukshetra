@@ -70,7 +70,7 @@ export const beats = {
     const s = g.spawn('shikhandi', MARK[0], MARK[1], { face: CAR }); if (!s.bowProp) g.giveBow(s); s.setPose('bow');
     g.camYaw = Math.atan2(bh.pos.x - c.pos.x, bh.pos.z - c.pos.z); g.camPitch = 0.06; g.snapCam = true; g.control = false; await g.ui.fade(0, 0.8); g.objective('D10.Turn.Obj', 'D10.Turn.Fallback');
     await g.say('D10.Turn.Krishna.01');
-    g.shot([bh.pos.x + 1.1, bh.pos.y + 1.25, bh.pos.z + 2.6], [bh.pos.x, bh.pos.y + 1.2, bh.pos.z], { fov: 26 }); await g.say(core.fact('Know.Gesture.Bhishma') ? 'D10.Turn.Arjuna.Gesture' : 'D10.Turn.Arjuna.NoGesture'); const aim = () => g.shot([c.pos.x + 1.5, c.pos.y + 2.5, c.pos.z + 3.4], [bh.pos.x * 0.6 + s.pos.x * 0.4, bh.pos.y + 1.3, bh.pos.z], { fov: 24 }); aim();   /* a long lens down the line: Arjuna's shoulder, Shikhandi, and the old man beyond him */
+    g.shot([bh.pos.x + 1.1, bh.pos.y + 1.25, bh.pos.z + 2.6], [bh.pos.x, bh.pos.y + 1.2, bh.pos.z], { fov: 26 }); await g.say(core.fact('Know.Gesture.Bhishma') ? 'D10.Turn.Arjuna.Gesture' : 'D10.Turn.Arjuna.NoGesture'); const aim = () => g.shot([c.pos.x + 3.5, c.pos.y + 2.0, c.pos.z + 0.6], [bh.pos.x * 0.5 + s.pos.x * 0.5, bh.pos.y + 1.2, bh.pos.z], { fov: 15 }); aim();   /* a long lens down the line: Arjuna's shoulder, Shikhandi, and the old man beyond him */
     const said = { 1: 'D10.Turn.Bhishma.01', 3: 'D10.Turn.Bhishma.02', 4: 'D10.Turn.Shikhandi.01', 6: 'D10.Turn.Bhishma.03' }; let nudged = false;
     for (let n = 1; n <= 7; n++) {
       let idle = 0; for (;;) { idle += await g.frame(); g.ui.setPrompt('interact', 'Loose'); if (g.input.consume('interact')) break; if (!nudged && idle > 7 && !g.speaker) { nudged = true; g.say('D10.Turn.Krishna.Wait').catch(() => { }); } }

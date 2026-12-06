@@ -54,7 +54,7 @@ export const beats = {
     for (let u = 0; u < 1; u += (await g.frame()) / 3) { pool.scale.setScalar(Math.min(1, u)); roof.scale.y = Math.min(1, u * 1.4); } pool.scale.setScalar(1); roof.scale.y = 1;
     onK(); await g.say('D14.Turn.Krishna.02');
     // on foot: Krishna at the horses' heads
-    g.endShot(); g.krishnaDrives = false; k.ground = ground; k.grip = null; c.horses.forEach((h, i) => { h.group.position.set(HS[i][0], 0, HS[i][1]); h.group.rotation.y = HS[i][2]; h.drink = i === 0 ? 0 : 42; }); k.pos.set(T[0] + 1.7, gy, T[1] - 5.7); k.face(T[0] + 2.9, T[1] - 5.6); k.setPose('work'); g.dismount(); a.pos.set(T[0] + 3.2, gy, T[1] + 0.5); a.face(T[0], hz); g.camYaw = Math.PI; g.snapCam = true; sun(g, 4, 'D14.Turn.Obj');
+    g.endShot(); g.krishnaDrives = false; k.ground = ground; k.grip = null; c.horses.forEach((h, i) => { h.group.position.set(HS[i][0], 0, HS[i][1]); h.group.rotation.y = HS[i][2]; h.drink = i === 0 ? 0 : 42; }); k.pos.set(T[0] + 1.5, gy, T[1] - 8.0); k.face(T[0] + 2.6, T[1] - 7.7); k.setPose('work'); g.dismount(); a.pos.set(T[0] + 3.2, gy, T[1] + 0.5); a.face(T[0], hz); g.camYaw = Math.PI; g.snapCam = true; sun(g, 4, 'D14.Turn.Obj');
     wide(); await g.say('D14.Turn.Arjuna.03'); await g.say('D14.Turn.Krishna.03');
     g.shot([T[0] + 3.6, gy + 1.5, T[1] - 11.2], [T[0] + 0.6, gy + 1.05, T[1] - 6.2], { fov: 38 });   /* in under the roof: Krishna at the horses' heads over the water, not Arjuna's back at the frame edge */
     const pick = await g.choose('While they drink', [{ id: 'stayed_with_horses', text: t('D14.Turn.Choice.Stay'), note: t('D14.Turn.Choice.Stay.Sub') }, { id: 'kept_watch', text: t('D14.Turn.Choice.Watch'), note: t('D14.Turn.Choice.Watch.Sub') }]); g.endShot(); g.control = true; g.world.setSky('battle', 0);
