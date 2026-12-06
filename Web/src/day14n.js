@@ -38,7 +38,7 @@ export const beats = {
     for (const [mx, mz] of marks) { await g.reach(mx, mz, { radius: 3, auto: true });
       for (let got = false; !got;) { await bar(g, 0.22); g.ui.setObjective(t('D14N.Count'), ''); for (let w = 0; w < 1.5 && !got; w += await g.frame()) { g.ui.setPrompt('interact', t('D14N.Answer')); if (g.input.consume('interact')) got = true; } g.ui.setPrompt(); }
       n++; gh.setPose('point'); g.sound.tone(58, 1.1, { type: 'sawtooth', gain: 0.22, slide: 1.25 }); g.sound.tone(87, 0.9, { type: 'sine', gain: 0.16, slide: 1.2 }); g.shake = 0.35; gh.model.scale.setScalar(gh.scale0 * (1 + 0.28 * n)); g.camDist = 5.6 + n * 0.9; g.fovWarp = still ? 0 : 5 * n;
-      if (n === 1) { g.world.setSky('other', 6); g.say('D14N.Open.Bhima.04').catch(() => { }); } if (n === 2) g.say('D14N.Open.Bhima.05').catch(() => { });
+      if (n === 1) { g.world.setSky('maya', 6); g.say('D14N.Open.Bhima.04').catch(() => { }); } if (n === 2) g.say('D14N.Open.Bhima.05').catch(() => { });
       for (const f of foes.slice((n - 1) * 9, n * 9)) { if (f.spearProp) f.spearProp.visible = false; f.setPose('stand'); f.walkTo = { x: f.pos.x * 1.8 + (f.pos.x > KARNA[0] ? 9 : -9), z: KARNA[1] - 14, speed: 3.6 }; } g.sound.trumpet?.(0.12); await g.wait(1.2); gh.setPose('stand'); g.objective('D14N.Open.Obj', 'D14N.Open.Fallback'); await g.until(() => !g.speaker); }
     // Karna and the dart
     g.control = false; const ky = ground(...KARNA); gh.face(...KARNA); const cry = foes[20]; cry.walkTo = null; cry.pos.set(KARNA[0] + 1.8, ky, KARNA[1] + 1.6); cry.face(...KARNA); ka.face(cry.pos.x, cry.pos.z);
@@ -46,7 +46,7 @@ export const beats = {
     onC(); await g.say('D14N.Open.Kaurava.01'); onK(); await g.say('D14N.Open.Karna.01'); onC(); await g.say('D14N.Open.Kaurava.02'); onK(); ka.face(gh.pos.x, gh.pos.z); await g.say('D14N.Open.Karna.02');
     g.shot([gh.pos.x + 3.5, ky + 1.4, gh.pos.z + 7], [gh.pos.x, gh.pos.y + 2.6, gh.pos.z], { fov: 40 }); await g.say('D14N.Open.Ghat.05');
     // the dart: one line of light across the dark, and the false sky goes out
-    g.shot([KARNA[0] + 9, ky + 2.2, (KARNA[1] + gh.pos.z) / 2 + 3], [KARNA[0], ky + 2.4, (KARNA[1] + gh.pos.z) / 2], { fov: 50 }); ka.setPose('windup'); await g.wait(0.7); ka.setPose('strike');
+    g.shot([KARNA[0] + 17, ky + 1.6, (KARNA[1] + gh.pos.z) / 2], [KARNA[0], ky + 3.2, (KARNA[1] + gh.pos.z) / 2], { fov: 58 }); ka.setPose('windup'); await g.wait(0.7); ka.setPose('strike');
     const a = V(KARNA[0], ky + 1.8, KARNA[1]), c = V(gh.pos.x, gh.pos.y + 2.6, gh.pos.z), dart = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), new THREE.MeshBasicMaterial({ color: 0xfff2c0 })), dl = new THREE.PointLight(0xffe2a0, 60, 40, 1.2); dart.add(dl); dart.quaternion.setFromUnitVectors(V(0, 1, 0), c.clone().sub(a).normalize()); dart.scale.y = 2.4; prop(g, dart); g.sound.tone(880, 0.7, { type: 'sine', gain: 0.14, slide: 2 });
     for (let u = 0; u < 1; u += (await g.frame()) / 0.55) dart.position.lerpVectors(a, c, Math.min(1, u)); dart.visible = false; g.sound.thud(); g.shake = 0.6; g.world.setSky('night', 1.2); g.fovWarp = 0; gh.setPose('slump'); await g.wait(1.0);
     g.shot([gh.pos.x - 4, ky + 1.2, gh.pos.z + 6], [gh.pos.x, gh.pos.y + 3, gh.pos.z], { fov: 44 }); await g.say('D14N.Open.Ghat.06');

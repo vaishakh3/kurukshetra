@@ -33,6 +33,7 @@ export const SKIES = {
   battle: { cl: 0.58, top: 0x2f6fc4, hor: 0xbcc6d2, sun: 0xffe2b4, sunI: 4.4, amb: 0x8ea2c6, ambI: 0.85, fog: 0xb9b6ac, dens: 0.0030, dir: [0.55, 0.50, 0.42], exp: 0.84 },
   dusk: { cl: 0.5, band: 0.38, top: 0x4e6e98, hor: 0xf4b25c, sun: 0xffa868, sunI: 3.5, amb: 0xb09a78, ambI: 1.4, fog: 0xd0a06a, dens: 0.0030, dir: [-0.8, 0.16, 0.3], exp: 1.05 },
   other: { cl: 0.9, top: 0x2c2450, hor: 0xb4583e, sun: 0xff8458, sunI: 2.5, amb: 0x8a6aa0, ambI: 1.3, fog: 0x6c4852, dens: 0.015, dir: [-0.9, 0.09, 0.2], exp: 0.9 },
+  maya: { cl: 0.55, top: 0x12060c, hor: 0x5a1410, sun: 0xd0503a, sunI: 1.6, amb: 0x6a3238, ambI: 2.0, env: 0.08, fog: 0x1c0a0c, dens: 0.016, dir: [0.35, 0.7, 0.3], exp: 0.95 },
   night: { cl: 0.25, top: 0x070c18, hor: 0x16223a, sun: 0x9ab4e4, sunI: 1.5, amb: 0x4a5e8c, ambI: 2.4, env: 0.08, fog: 0x0a101c, dens: 0.014, dir: [0.35, 0.7, 0.3], exp: 0.95 },
   memory: { cl: 0.0, top: 0xd9c9a0, hor: 0xffe9bc, sun: 0xfff0c8, sunI: 3.0, amb: 0xd8c8a8, ambI: 1.2, fog: 0xffe6b4, dens: 0.016, dir: [0.4, 0.6, 0.5], exp: 1.1 },
   vast: { cl: 0.0, top: 0xfff6dc, hor: 0xffffff, sun: 0xffffff, sunI: 4.0, amb: 0xffffff, ambI: 2.0, fog: 0xfffbea, dens: 0.05, dir: [0, 1, 0.1], exp: 1.3 },
