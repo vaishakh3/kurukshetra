@@ -3,8 +3,11 @@
  "order": 160,
  "day": 16,
  "titleKey": "D16.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "karna",
- "map": "The Kaurava camp, seen at last from inside",
+ "closingPerspective": "nakula",
+ "map": "Kaurava_Camp_and_Field",
+ "lighting": "D16_Dawn_to_Dusk",
  "uniqueRule": "Restraint is the difficult ending of the encounter.",
  "startBeat": "D16.Open",
  "next": "D17",
@@ -12,31 +15,27 @@
   "Fixed.D15.DronaFalls"
  ],
  "sourceLedger": [
-  "KaP.D16.Nakula"
+  "KaP.D16.Nakula",
+  "INV.D16.Restraint"
  ],
  "beats": [
   {
    "id": "D16.Open",
    "objective": "D16.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak",
+    "choose"
+   ],
    "saveAnchor": "D16.Start",
-   "placeholder": true,
-   "completions": [
-    {
-     "id": "arrived",
-     "next": "D16.Turn",
-     "writes": {}
-    }
-   ]
-  },
-  {
-   "id": "D16.Turn",
-   "objective": "",
-   "saveAnchor": "D16.Turn",
-   "placeholder": true,
+   "fallback": "D16.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.D16.KarnaCommands"
+   ],
    "completions": [
     {
      "id": "gave_it_openly",
-     "next": "D16.Close",
+     "next": "D16.Turn",
      "writes": {
       "set": {
        "D16.Gift": "gave_it_openly"
@@ -45,7 +44,7 @@
     },
     {
      "id": "gave_it_unseen",
-     "next": "D16.Close",
+     "next": "D16.Turn",
      "writes": {
       "set": {
        "D16.Gift": "gave_it_unseen"
@@ -55,22 +54,41 @@
    ]
   },
   {
-   "id": "D16.Close",
-   "objective": "",
-   "saveAnchor": "D16.End",
-   "placeholder": true,
+   "id": "D16.Turn",
+   "objective": "D16.Turn.Obj",
+   "verbs": [
+    "shoot",
+    "withhold"
+   ],
+   "saveAnchor": "D16.Turn",
+   "fallback": "D16.Turn.Fallback",
    "fixedFacts": [
-    "Fixed.D16.KarnaCommands",
     "Fixed.D16.NakulaSpared"
    ],
    "completions": [
     {
-     "id": "ended",
+     "id": "let_go",
+     "next": "D16.Close",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D16.Close",
+   "objective": "D16.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D16.End",
+   "fallback": "D16.Close.Fallback",
+   "completions": [
+    {
+     "id": "returned",
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "nakula"
+   ]
   }
  ]
 }

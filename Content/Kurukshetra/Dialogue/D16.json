@@ -1,0 +1,254 @@
+{
+ "chapter": "D16",
+ "lines": [
+  {
+   "key": "D16.Open.Dur.01",
+   "speaker": "duryodhana",
+   "beat": "D16.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Open.Karna.01",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Open.Dur.02",
+   "speaker": "duryodhana",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.02",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Fire.01",
+   "speaker": "ksoldier",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Fire.02",
+   "speaker": "ksoldier2",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Fire.03",
+   "speaker": "ksoldier",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.03",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Dhruva.01",
+   "speaker": "dhruva",
+   "beat": "D16.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Open.Karna.04",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.Open",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Dhruva.Open",
+   "speaker": "dhruva",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.Open.02",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.Unseen",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Dhruva.Unseen",
+   "speaker": "dhruva",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.Unseen.02",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Driver.01",
+   "speaker": "kdriver",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Open.Karna.05",
+   "speaker": "karna",
+   "beat": "D16.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D16.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Turn.Karna.01",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Turn.Driver.01",
+   "speaker": "kdriver",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Driver.02",
+   "speaker": "kdriver",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Driver.03",
+   "speaker": "kdriver",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Karna.Hold",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Karna.Hold.02",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Karna.02",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Turn.Karna.03",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Turn.Nakula.02",
+   "speaker": "nakula",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Karna.04",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Driver.04",
+   "speaker": "kdriver",
+   "beat": "D16.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Turn.Karna.05",
+   "speaker": "karna",
+   "beat": "D16.Turn",
+   "kind": "paraphrase",
+   "source": "Udyoga Parva; Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Close.Sahadeva.01",
+   "speaker": "sahadeva",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D16.Close",
+   "kind": "paraphrase",
+   "source": "Karna Parva, sixteenth day"
+  },
+  {
+   "key": "D16.Close.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Nakula.02",
+   "speaker": "nakula",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Sahadeva.02",
+   "speaker": "sahadeva",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Nakula.Open",
+   "speaker": "nakula",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Nakula.Unseen",
+   "speaker": "nakula",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "D16.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D16.Close.Nakula.03",
+   "speaker": "nakula",
+   "beat": "D16.Close",
+   "kind": "original"
+  }
+ ]
+}

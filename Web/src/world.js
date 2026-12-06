@@ -65,7 +65,7 @@ export class World {
     sh.camera.left = sh.camera.bottom = -34; sh.camera.right = sh.camera.top = 34; sh.camera.near = 1; sh.camera.far = 260; sh.bias = -0.0004; sh.normalBias = 0.04;
     scene.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight(0xffffff, 0xa38866, 1); scene.add(this.hemi);
     scene.fog = new THREE.FogExp2(0xffffff, 0.005);
-    this.buildGround(); this.buildCamp(); this.buildField(); this.buildLeft(); this.mergeStatic(); this.buildDust(); this.applySky(this.sky);
+    this.buildGround(); this.buildCamp(); this.buildField(); this.buildLeft(); this.buildKuruCamp(); this.mergeStatic(); this.buildDust(); this.applySky(this.sky);
   }
   buildGround() {
     const N = 300, S = 1500, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -189,6 +189,12 @@ export class World {
     this._potG ||= new THREE.LatheGeometry([[0, 0], [0.1, 0], [0.2, 0.08], [0.27, 0.22], [0.28, 0.32], [0.24, 0.44], [0.15, 0.52], [0.11, 0.56], [0.115, 0.61], [0.15, 0.64], [0.14, 0.655], [0.1, 0.63]].map(v => new THREE.Vector2(v[0], v[1])), 28);
     if (!this._potM) { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = '#9a5634'; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '40,20,10' : '220,150,110'},${Math.random() * 0.12})`; c.fillRect(Math.random() * 256, Math.random() * 128, 2 + Math.random() * 14, 1 + Math.random() * 2); } c.fillStyle = '#e2d2b4'; c.fillRect(0, 44, 256, 3); c.fillRect(0, 54, 256, 2); c.fillStyle = '#3a1c10'; c.fillRect(0, 48, 256, 5); c.fillStyle = 'rgba(30,14,8,0.35)'; c.fillRect(0, 0, 256, 22); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; this._potM = new THREE.MeshStandardMaterial({ map: t, roughness: 0.78 }); }
     const m = new THREE.Mesh(this._potG, this._potM); m.scale.setScalar(s); m.rotation.z = (rnd() - 0.5) * 0.08; m.castShadow = m.receiveShadow = true; return this.place(m, x, z, rnd() * 6, 0); }
+  buildKuruCamp() {   // the other camp, behind the Kaurava line: darker cloth, one lane kept clear down the middle
+    const [cx, cz] = [0, -250];
+    for (let i = 0; i < 64; i++) { const a = rnd() * 6.283, r = 14 + rnd() * 58, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r * 0.8; if (Math.abs(x) < 10 || z > -200) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xb8a98c, 0xa8967a, 0x9c8a74, 0xc2b092][i % 4]); }
+    this.tent(-13, -280, 1.8, 0xc8b48a); this.tent(14, -282, 1.5, 0xb4a07c); for (const [x, z] of [[-5, -250], [8, -262], [-9, -226], [9, -240]]) this.fire(x, z);
+    for (let i = 0; i < 8; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (7 + rnd() * 5), z = -215 - rnd() * 60; this.pot(x, z, 0.8 + rnd() * 0.5); } this.cart(-12, -236, 1.0); this.cart(12, -256, 2.4);
+  }
   buildCamp() {
     const [cx, cz] = [0, 244];
     for (let i = 0; i < 84; i++) { const a = rnd() * 6.283, r = 22 + rnd() * 62, x = cx + Math.cos(a) * r * 1.5, z = cz + Math.sin(a) * r + 10; if (Math.abs(x) < 9 && z < 290) continue; if (Math.hypot(x - 32, z - 244) < 22) continue;   /* the Day 5 bench and the ground Satyaki walks to it */ if (Math.hypot(x - P.yard[0], z - P.yard[1]) < 13 || Math.hypot(x - P.ila[0], z - P.ila[1]) < 8) continue; this.tent(x, z, 0.8 + rnd() * 0.6, [0xd8c8a6, 0xcdb894, 0xc9b9a0, 0xb99a78][i % 4]); }
