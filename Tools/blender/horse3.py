@@ -118,7 +118,10 @@ if "--debug" in sys.argv: debug_view(os.path.join(out, "renders", "horse3_dbg_po
 def recolour(name, fn, alpha=False):
     im = bpy.data.images.load(os.path.join(src, name)); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
     if alpha:                                                                          # break the broad sheets into locks: the dark gaps between strands go clear
-        L = (px[..., :3] ** (1 / 2.2)) @ np.array([0.30, 0.59, 0.11], np.float32); op = px[..., 3] > 0.5; lo, hi = np.percentile(L[op], [20, 30]); px[..., 3] *= sm(lo, hi, L)
+        L = (px[..., :3] ** (1 / 2.2)) @ np.array([0.30, 0.59, 0.11], np.float32); op = px[..., 3] > 0.5; 
+        for _ in range(3):                                                             # blurred first, so gaps open between whole locks and not as pixel speckle
+            for ax in (0, 1): L = sum(np.roll(L, d, ax) for d in range(-5, 6)) / 11
+        lo, hi = np.percentile(L[op], [10, 20]); px[..., 3] *= sm(lo, hi, L)
     px[..., :3] = np.clip(fn(px[..., :3]), 0, 1); im.pixels = px.ravel(); im.filepath_raw = os.path.join(tex, name[:-4] + "_grey.png"); im.file_format = "PNG"; im.save(); return im
 def coat(c):
     c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1e-4)
