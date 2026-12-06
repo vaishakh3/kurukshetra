@@ -211,7 +211,7 @@ export class Horse {
       const c2 = Math.PI * 2;
       if (gal) { const fx = Math.cos(c2 * (ph - 0.9));   /* the back: rounded as the limbs gather in the air, stretched flat at full reach; the neck drives forward and down with it */
         a.b_belly = [5 * fx, 0, 0]; a.b_chest = [-4 * fx, 0, 0]; a.b_hthighL = a.b_hthighR = [-7 * fx, 0, 0]; a.b_neck1 = [10 + 9 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_neck2 = [4 * Math.sin(c2 * (ph - 0.46)), 0, 0]; a.b_head = [-5 - 6 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_tail1 = [34, Math.sin(this.t * 3) * 6, 0]; a.b_tail2 = [18 + 6 * Math.sin(c2 * ph), 0, 0];
-        this.model.position.y = 0.02 + 0.06 * Math.max(0, Math.sin(c2 * (ph - 0.66))); this.model.rotation.x = -0.05 * Math.cos(c2 * (ph - 0.17)); }
+        this.model.position.y = 0.02 + 0.06 * Math.max(0, Math.sin(c2 * (ph - 0.66))); this.model.rotation.x = -0.028 * Math.cos(c2 * (ph - 0.17)); }
       else { a.b_belly = a.b_chest = a.b_hthighL = a.b_hthighR = a.b_neck2 = [0, 0, 0]; a.b_neck1 = [3 * w * Math.sin(c2 * 2 * ph), 0, 0]; a.b_head = [0, 0, 0]; a.b_tail1 = [12 * w, 0, 0]; a.b_tail2 = [6 * w, Math.sin(this.t * 3) * 8, 0];
         this.model.position.y = 0.03 * w * Math.abs(Math.sin(c2 * ph + 0.6)); this.model.rotation.x = 0; }
       const st = Math.floor(this.phase / (Math.PI / 2)); if (st !== this._st) { this._st = st; this.onHoof?.(); }
