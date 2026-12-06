@@ -3,22 +3,31 @@
  "order": 120,
  "day": 12,
  "titleKey": "D12.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "arjuna",
- "map": "The southern ground, far from the camp's sound",
+ "map": "Kurukshetra_Southern_Ground",
+ "lighting": "D12_Morning_to_Dusk",
  "uniqueRule": "Distance is heard and seen: calls from home thin out and stop.",
  "startBeat": "D12.Open",
  "next": "D13",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D11.YudhishthiraNotTaken"
+ ],
  "sourceLedger": [
   "DrP.D12.Samsaptakas",
-  "DrP.D12.Bhagadatta"
+  "DrP.D12.Bhagadatta",
+  "INV.D12.Horn"
  ],
  "beats": [
   {
    "id": "D12.Open",
    "objective": "D12.Open.Obj",
+   "verbs": [
+    "speak",
+    "command"
+   ],
    "saveAnchor": "D12.Start",
-   "placeholder": true,
+   "fallback": "D12.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -29,9 +38,13 @@
   },
   {
    "id": "D12.Turn",
-   "objective": "",
+   "objective": "D12.Turn.Obj",
+   "verbs": [
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D12.Turn",
-   "placeholder": true,
+   "fallback": "D12.Turn.Fallback",
    "completions": [
     {
      "id": "looked_back",
@@ -55,9 +68,13 @@
   },
   {
    "id": "D12.Close",
-   "objective": "",
+   "objective": "D12.Close.Obj",
+   "verbs": [
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D12.End",
-   "placeholder": true,
+   "fallback": "D12.Close.Fallback",
    "fixedFacts": [
     "Fixed.D12.BhagadattaFalls"
    ],

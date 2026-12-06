@@ -1,0 +1,280 @@
+{
+ "chapter": "D12",
+ "lines": [
+  {
+   "key": "D12.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D12.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D12.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Open.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D12.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Open.Satyajit.01",
+   "speaker": "satyajit",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Yudhishthira.03",
+   "speaker": "yudhishthira",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Yudhishthira.04",
+   "speaker": "yudhishthira",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Arjuna.05",
+   "speaker": "arjuna",
+   "beat": "D12.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Open.Susharma.01",
+   "speaker": "susharma",
+   "beat": "D12.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Turn.Susharma.01",
+   "speaker": "susharma",
+   "beat": "D12.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Susharma.02",
+   "speaker": "susharma",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Arjuna.Back",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Susharma.Back",
+   "speaker": "susharma",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Arjuna.Back2",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Arjuna.On",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Krishna.On",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Turn.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Turn.Krishna.06",
+   "speaker": "krishna",
+   "beat": "D12.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D12.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Close.Bhagadatta.01",
+   "speaker": "bhagadatta",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Bhagadatta.02",
+   "speaker": "bhagadatta",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D12.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D12.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, twelfth day"
+  },
+  {
+   "key": "D12.Close.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Arjuna.05",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Arjuna.Back",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Arjuna.On",
+   "speaker": "arjuna",
+   "beat": "D12.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D12.Close.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D12.Close",
+   "kind": "original"
+  }
+ ]
+}
