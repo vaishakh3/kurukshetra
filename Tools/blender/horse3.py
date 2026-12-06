@@ -10,7 +10,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(__file__))
 import kuru_human as K, hero_lib as H
 
-out = sys.argv[sys.argv.index("--") + 1]
+out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])   # a relative path loses the textures on export
 src = os.path.join(out, "horse_cc0"); tex = os.path.join(out, "textures3"); os.makedirs(tex, exist_ok=True)
 web = os.path.join(out, "..", "..", "Web", "public", "assets")
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -124,7 +124,8 @@ def coat(c):
     c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1e-4)
     chest = sm(0.16, 0.36, sat)                                                        # chestnut hair, as against grey skin, hoof horn and white socks
     v = np.clip(0.70 + 0.80 * (L - 0.36), 0.40, 0.92) * chest + (1 - chest) * np.where(L > 0.62, np.clip(L * 1.02, 0, 0.92), L * 0.42)
-    warm = np.stack([v, v * 0.975, v * 0.93], -1); return warm ** 2.2
+    dark = ((1 - chest) * (L <= 0.62))[..., None]                                    # skin and horn: a warm brown-grey, so the lower legs do not go blue under the sky
+    warm = np.stack([v, v * 0.975, v * 0.93], -1) * (1 - dark) + np.stack([v * 1.25 + 0.05, v * 1.08 + 0.035, v * 0.86 + 0.02], -1) * dark; return warm ** 2.2
 def hair(c):
     c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); mu, sd = float(L.mean()), float(L.std()) + 1e-4
     v = np.clip(0.79 + 0.12 * (L - mu) / sd, 0.38, 0.95); return np.stack([v, v * 0.98, v * 0.94], -1) ** 2.2   # strands kept as light and dark, not washed to one tone
@@ -208,12 +209,13 @@ def fp(t): return f0 + fa * fl * t
 fa2 = unit(fa - 0.27 * fv); fv2 = np.cross(fa2, X)                                     # the nasal line is steeper than the poll-to-lip line
 strap("Tack_Noseband", fp(0.74), X, fv2, fa2, 0.024, m_leather, "b_muzzle", lift=0.004, seg=40, rad=0.4, thick=0.004, rows=3)
 strap("Tack_Brow", fp(0.17), X, fv2, fa2, 0.022, m_gold, "b_muzzle", lift=0.004, seg=40, rad=0.4, thick=0.004, rows=3, arc=(0.45, 2.69))
-strap("Tack_Crown", fp(0.02) - fv * 0.02, X, fa, -fv, 0.022, m_leather, "b_muzzle", lift=0.004, seg=40, rad=0.4, thick=0.004, rows=3)
+strap("Tack_Crown", fp(0.05), X, fv2, fa2, 0.022, m_leather, "b_muzzle", lift=0.004, seg=40, rad=0.4, thick=0.004, rows=3, arc=(3.25, 6.17))   # over the poll behind the ears, not down the face through the eyes
 vs, fs = [], []
 for sx in (-1, 1):
     n_0 = len(vs); k = 0
     for i in range(13):
-        c = fp(0.17 + 0.57 * i / 12) + fv * 0.01; h = wrap1(c + np.array([sx * 0.4, 0, 0], np.float32), c)
+        c = fp(0.06 + 0.68 * i / 12) - fv * (0.075 - 0.045 * i / 12);   # behind the eye and down the cheek to the bit: the strap must not cross the eye
+        h = wrap1(c + np.array([sx * 0.4, 0, 0], np.float32), c)
         if h is None: continue
         q, n = h; s2 = np.cross(n, fa); vs += [q + n * 0.007 - s2 * 0.010, q + n * 0.007 + s2 * 0.010]; k += 1
     for i in range(k - 1): a0 = n_0 + i * 2; fs.append((a0, a0 + 1, a0 + 3, a0 + 2))
