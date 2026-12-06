@@ -16,7 +16,7 @@ nz, ny, cz = float(hd.nose_z), float(hd.nose_y), float(hd.chin_z); mz = nz - 0.0
 H.sculpt([o for o in bpy.data.objects if o.type == "MESH"], base, F["sculpt"](nz, ny, cz, mz, (lambda ev: (float(np.abs(ev[:, 0]).mean()), float(ev[:, 1].min()), float(ev[:, 2].mean())))(np.array([(parts["Eyes"].matrix_world @ v.co)[:] for v in parts["Eyes"].data.vertices], np.float32))))
 hd = H.Head(base, rig)
 src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Krishna", **F["eyes"])
-d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"], micro=F.get("micro", 0.6), even=F.get("even", 0.0),
+d, nm, r = H.grade_skin(base, hd, src, tex, "Krishna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"], micro=F.get("micro", 0.6), even=F.get("even", 0.0), life=F.get("life", 0.0), pores=F.get("pores", 0.0),
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
 # hair: parted and swept back over the crown, then falling in loose curls to the shoulders

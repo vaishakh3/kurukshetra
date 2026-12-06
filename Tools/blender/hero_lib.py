@@ -121,7 +121,7 @@ def trim_lower_lashes(base, lashes, keep=0.35):
             if ok: a.co = a.co.lerp(back @ hit, 1 - keep)
     bm.to_mesh(lashes.data); bm.free()
 
-def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0, micro=0.6, even=0.0, life=0.0):
+def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0, micro=0.6, even=0.0, life=0.0, pores=0.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""
     src = s2l(load_rgb(src_path)); me = base.data
@@ -168,6 +168,10 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     if paint: lin = paint(lin, lips)
     d = save_img(name + "_Skin_D", l2s(lin), os.path.join(tex_dir, name + "_Skin_D.png"))
     hp = lum - blur(lum, 3); height = hp * 1.3 + (blur(noise, 1) - 0.5) * 0.025 + st * (dots - 0.5) * 0.25
+    if pores > 0:   # pore-scale grain and fine cross-hatched skin lines: without them a close-up cheek is a smooth moulded shell
+        n2 = rng.random((n, n)).astype(np.float32); cell = blur(n2, 1) - blur(n2, 3); yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n; wob = blur(rng.random((n, n)).astype(np.float32), 12) * 40
+        lines = np.sin((xx + yy) * 900 + wob) * np.sin((xx - yy) * 760 - wob) * 0.012
+        height = height + pores * (cell * 0.55 + lines) * (1 - lips * 0.7)
     nm = save_img(name + "_Skin_N", K.height_to_normal(height, 2.2), os.path.join(tex_dir, name + "_Skin_N.png"), "Non-Color")
     rough = np.clip(0.56 - (lum / np.median(lum[skin_px]) - 1) * 0.12 + st * 0.2 + ms * 0.3 - lips * 0.06, 0.3, 0.95)
     r = save_img(name + "_Skin_R", np.dstack([rough] * 3), os.path.join(tex_dir, name + "_Skin_R.png"), "Non-Color")
