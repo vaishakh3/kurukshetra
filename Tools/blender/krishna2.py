@@ -53,6 +53,7 @@ for ss in locks.values():
             t = i / max(1, len(st) - 1); dx = pt[0] - hd.c[0]; lim = hd.rx * (1.0 - 0.10 * t) + 0.006
             if abs(dx) > lim: pt[0] = hd.c[0] + math.copysign(lim + (abs(dx) - lim) * 0.25, dx)
 H.facial_hair(hb, base, hd, parts, moustache=0.0, brows=F["brow_hair"], brow_arch=F["marks"]["brow_arch"], brow_fine=True)
+_g0 = hb.groups[-1][0]; hb.strands[_g0:] = hb.strands[_g0:][::5]   # the side locks are carried by the ringlets; a few loose strands stay beside them
 hair = hb.cards("Krishna_HairCards", hm, width=0.010, rig=rig)
 
 old = open(os.path.join(os.path.dirname(__file__), "krishna.py")).read(); code = old[old.index("c, _ = K.cloth_tex"):old.index("K.strip_helpers(base)")]
@@ -68,11 +69,11 @@ def _ringlets():
     for k, ss in locks.items():
         at = lambda st, t: st[min(len(st) - 1, int(t * (len(st) - 1) + 0.5))][0]
         mid = np.array([np.mean([at(st, j / 15) for st in ss], axis=0) for j in range(16)], np.float32); hand = 1 if k % 2 else -1; L = float(np.linalg.norm(mid[-1] - mid[0]))
-        for s_ in range(2):
+        for s_ in range(3):                                                           # three strands wound tight on each other: a full glossy ringlet (two thin ones read as black wire)
             N = 96; b0 = len(vs)
             for i in range(N):
                 t = i / (N - 1); u = 0.12 + 0.88 * t; x = u * 15; j = min(14, int(x)); c = mid[j] * (1 - (x - j)) + mid[j + 1] * (x - j)
-                turns = 1.6 + L * 6; a = hand * (t ** 1.15) * turns * 6.283 + k * 1.7 + s_ * 3.1416; R = (0.0040 + 0.0065 * t) * (1 - 0.35 * t ** 4); r = 0.0042 * (1 - 0.75 * t ** 3) * min(1.0, 0.25 + t * 6)
+                turns = 2.2 + L * 9; a = hand * (t ** 1.1) * turns * 6.283 + k * 1.7 + s_ * 2.0944; r = 0.0046 * (1 - 0.7 * t ** 4) * min(1.0, 0.3 + t * 6); R = r * 0.95
                 p = c + np.array([math.cos(a) * R, math.sin(a) * R, 0], np.float32)
                 for q in range(7): b_ = q / 7 * 6.283; vs.append((float(p[0] + math.cos(a) * math.cos(b_) * r), float(p[1] + math.sin(a) * math.cos(b_) * r), float(p[2] + math.sin(b_) * r))); uv.append((0.3 + 0.4 * q / 7, t))
             fs += [(b0 + i * 7 + q, b0 + i * 7 + (q + 1) % 7, b0 + (i + 1) * 7 + (q + 1) % 7, b0 + (i + 1) * 7 + q) for i in range(N - 1) for q in range(7)]

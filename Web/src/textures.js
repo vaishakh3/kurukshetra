@@ -69,6 +69,8 @@ export function grassCard() {
 }
 // short directional coat hair (normal only)
 export function hairCoat() { const n = 256, a = fbm(n, 6, 8, 0.6), h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = Math.sin(x * 1.3 + a[y * n + x] * 9) * 0.3 + a[y * n + x]; const t = normalFrom(h, n, 2.5, 6); return t; }
+// combed hair: fine ridges running along the strand (v), gathered into locks, so a highlight breaks into hairs instead of lying on a black sheet
+export function hairStrands() { const n = 512, a = fbm(n, 5, 6, 0.55), h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const w = a[(y >> 3) * n + x] * 5; h[y * n + x] = Math.sin(x * 0.9 + w) * 0.5 + Math.sin(x * 0.123 + a[(y >> 4) * n + ((x * 3) % n)] * 3) * 0.9; } const t = normalFrom(h, n, 3, 1); t.repeat.set(9, 1); return t; }
 // roughness variation for handled metal: green channel carries roughness
 export function metalWear() { const n = 256, a = fbm(n, 6, 4, 0.6); const t = tex(n, d => { for (let i = 0; i < n * n; i++) { const v = (0.35 + a[i] * 0.55 + (rnd() - 0.5) * 0.08) * 255; d[i * 4] = 255; d[i * 4 + 1] = v; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; } }, false, 3); return t; }
 // a spray of small leaves on twigs, for canopy cards
