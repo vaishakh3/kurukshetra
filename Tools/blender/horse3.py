@@ -55,6 +55,11 @@ for _n in ("Horse_Body", "Horse_EyeL", "Horse_EyeR", "Horse_Mane"):
     _o = bpy.data.objects[_n]; _c = np.zeros(len(_o.data.vertices) * 3, np.float32); _o.data.vertices.foreach_get("co", _c); _c = _c.reshape(-1, 3)
     _t = (_c[:, 1] + 1.375) * -0.399 + (_c[:, 2] - 1.66) * -0.917; _k = np.clip(_t, 0, None) * 0.14 * sm(0.0, 0.12, _t) * (_c[:, 1] < -1.2)
     _c[:, 1] += -0.399 * _k; _c[:, 2] += -0.917 * _k; _o.data.vertices.foreach_set("co", _c.ravel()); _o.data.update()
+# the mane falls on both sides of the crest: a thinner mirrored fall on the near side, so the neck is not bare from the left
+import bmesh as _bmh
+_mo = bpy.data.objects["Horse_Mane"]; _b = _bmh.new(); _b.from_mesh(_mo.data); _d = _bmh.ops.duplicate(_b, geom=_b.verts[:] + _b.edges[:] + _b.faces[:])["geom"]
+for _v in (g for g in _d if isinstance(g, _bmh.types.BMVert)): _v.co.x = -_v.co.x * 0.92; _v.co.y += 0.012; _v.co.z -= 0.006
+_bmh.ops.reverse_faces(_b, faces=[g for g in _d if isinstance(g, _bmh.types.BMFace)]); _b.to_mesh(_mo.data); _b.free(); _mo.data.update()
 def coords(o):
     c = np.zeros(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", c); return c.reshape(-1, 3)
 def bone_list(): return [(b.name, np.array(b.head_local, np.float32), np.array(b.tail_local, np.float32)) for b in arm.data.bones]
