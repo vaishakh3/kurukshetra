@@ -84,9 +84,9 @@ export const beats = {
     await g.ui.fade(1, 0.6); g.objective(''); const eyes = pick === 'met_their_eyes'; A.pos.set(-22, ground(-22, -4), -4); A.yaw = Math.PI / 2; all.forEach((h, i) => { const kau = i % 2 === 0, x = -16 + Math.floor(i / 2) * 2.6, z = kau ? -8.5 : 0.5; h.pos.set(x, ground(x, z), z); h.face(x, -4); });
     kr.face(100, -4); a.face(eyes ? -22 : 100, eyes ? -100 : -4); a.lookYaw = 0; g.ui.fade(0, 0.8);
     for (let s = 0; s < 9;) { const dt = await g.frame(); s += dt; A.speed = 2.6; A.update(dt, ground, g.camera.position); A.speed = 2.6; A.group.position.copy(A.pos); A.group.updateMatrixWorld(true); const p = seat(a, A, 'rider'); seat(kr, A, 'driver');
-      if (eyes) { const sideK = s % 4.5 < 2.25; a.face(p.x + 1, sideK ? -100 : 100); g.shot([p.x - 1.3, p.y + 1.95, p.z + (sideK ? 1.1 : -1.1)], [p.x + 3.2, p.y + 1.3, sideK ? -8.5 : 0.5], { fov: 38 }); }
-      else g.shot([p.x - 1.4, p.y + 1.9, p.z + 0.5], [p.x + 9, p.y + 1.1, p.z - 0.2], { fov: 40 }); }
-    A.speed = 0; g.shot([A.pos.x + 5, A.pos.y + 1.7, A.pos.z + 1.8], [A.pos.x - 0.4, A.pos.y + 1.6, A.pos.z], { fov: 28 }); await g.say(eyes ? 'D17.Turn.Arjuna.Eyes' : 'D17.Turn.Arjuna.Ahead');
+      if (eyes) { const sideK = s % 4.5 < 2.25; a.face(p.x + 1, sideK ? -100 : 100); g.shot([p.x + 0.2, p.y + 1.7, p.z + (sideK ? -1.3 : 1.3)], [p.x + 5.5, p.y + 1.25, sideK ? -8.5 : 0.5], { fov: 40 }); }
+      else g.shot([p.x + 0.2, p.y + 2.5, p.z + 1.5], [p.x + 14, p.y + 1.0, p.z - 0.4], { fov: 40 }); }
+    A.speed = 0; { const p = seat(a, A, 'rider'); g.shot([p.x + 1.9, p.y + 1.6, p.z + 3.4], [p.x, p.y + 1.45, p.z], { fov: 28 }); } await g.say(eyes ? 'D17.Turn.Arjuna.Eyes' : 'D17.Turn.Arjuna.Ahead');
     await g.ui.fade(1, 1.6); a.ground = ground; g.endShot(); g.control = true; core.complete(pick);
   },
   // dusk: the camp

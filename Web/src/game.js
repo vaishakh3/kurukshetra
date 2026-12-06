@@ -283,7 +283,7 @@ export class Game {
     // HUD: reticle, objective hint, nav assist
     if (this.look && this.cine) this.ui.setReticle(false); else if (this.look) { const s = this.look.sel, known = s && this.look.known.has(s); this.ui.setReticle(true, s ? (known ? core.label(s) : (this.look.dwell > 0.05 ? '…' : '')) : '', s ? this.look.dwell : 0, !!known); }
     if (this.hintKey && (this.time > this.hintAt || inp.consume('hint'))) { this.ui.setObjective(this.ui.objective.querySelector('.o')?.textContent || '', t(this.hintKey)); this.hintKey = null; }
-    if (this.navTarget && this.s.navAssist) { this.marker.children[0].material.opacity = 0.3 + 0.12 * Math.sin(this.time * 3); this.marker.children[0].scale.set(1.6, 3, 1.6); } else { this.marker.children[0].material.opacity = 0.09; this.marker.children[0].scale.set(1, 1, 1); }
+    if (this.navTarget && this.s.navAssist) { this.marker.children[0].material.opacity = 0.3 + 0.12 * Math.sin(this.time * 3); this.marker.children[0].scale.set(1.6, 3, 1.6); } else { this.marker.children[0].material.opacity = 0.09; this.marker.children[0].scale.set(1, 1, 1); } { const md = Math.hypot(this.camera.position.x - this.marker.position.x, this.camera.position.z - this.marker.position.z); this.marker.children[0].material.opacity *= Math.min(1, Math.max(0, (md - 2.5) / 6)); }
     const w = this.waiters; this.waiters = []; for (const r of w) r.resolve(dt);
   }
   updateCamera(dt) {
