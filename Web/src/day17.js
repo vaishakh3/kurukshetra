@@ -24,7 +24,7 @@ function host(g, zK, zP) { let n = 0; for (const [z0, face, role, dir, tag] of [
   for (let j = 0; j < 4; j++) spear(g, g.spawn(tag + r + sd + j, x + sd * (j * 1.9 - 3), z + (j % 2) * 1.3, { face, role })); } }
 // both cars, both crews
 function field(g) {
-  const A = car(g, AC[0], AC[1], Math.PI, { horses: 4, canopy: true }), a = g.playAs('arjuna', AC[0], AC[1]), ap = seat(a, A, 'rider'); a.group.visible = true; a.face(...KC); g.giveBow(a); a.setPose('bow');
+  const A = car(g, AC[0], AC[1], Math.PI, { horses: 4 }), a = g.playAs('arjuna', AC[0], AC[1]), ap = seat(a, A, 'rider'); a.group.visible = true; a.face(...KC); g.giveBow(a); a.setPose('bow');
   const kr = g.spawn('krishna', 0, 0); seat(kr, A, 'driver'); kr.face(...KC); kr.setPose('reins');
   const K = car(g, KC[0], KC[1], 0, { emblem: ['girth', '#f1e6c8', '#8a1f14'] }), k = g.spawn('karna', 0, 0), kp = seat(k, K, 'rider'); k.face(...AC); g.giveBow(k); k.setPose('bow');
   const sh = g.spawn('shalya', 0, 0); seat(sh, K, 'driver'); sh.face(...AC); sh.setPose('reins');

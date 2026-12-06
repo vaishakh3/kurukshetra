@@ -92,7 +92,7 @@ export const beats = {
   // dusk: the car
   async 'D18.Close'(g) {
     setup(g, 'dusk', 0.15); g.populateCamp?.(); g.sound.mood({ wind: 0.18, crowd: 0.04, drone: 0.1 }); const stayed = (core.state().values || {})['D18.ByTheWater'] === 'stayed';
-    const A = car(g, CAR[0], CAR[1], 0, { horses: 4, canopy: true }), a = g.playAs('arjuna', CAR[0], CAR[1]); a.group.visible = true; const seat = (h, w) => { const p = A.seat(w); h.ground = null; h.seated = true; h.pos.set(p.x, p.y, p.z); return p; }, ap = seat(a, 'rider'); a.face(CAR[0], 400); g.giveBow(a); a.setPose('bow');
+    const A = car(g, CAR[0], CAR[1], 0, { horses: 4 }), a = g.playAs('arjuna', CAR[0], CAR[1]); a.group.visible = true; const seat = (h, w) => { const p = A.seat(w); h.ground = null; h.seated = true; h.pos.set(p.x, p.y, p.z); return p; }, ap = seat(a, 'rider'); a.face(CAR[0], 400); g.giveBow(a); a.setPose('bow');
     const kr = g.spawn('krishna', 0, 0); seat(kr, 'driver'); kr.face(CAR[0], 400); kr.setPose('reins'); const cy = ground(...CAR);
     const onA = (fov = 30) => g.shot([ap.x + 2.6, ap.y + 1.75, ap.z + 1.6], [ap.x, ap.y + 1.5, ap.z], { fov }), onK = (fov = 30) => g.shot([kr.pos.x - 2.3, kr.pos.y + 1.5, kr.pos.z + 2.0], [kr.pos.x, kr.pos.y + 1.35, kr.pos.z], { fov }), whole = (d = 9) => g.shot([CAR[0] + d, cy + 2.4, CAR[1] + d * 0.5], [CAR[0], cy + 1.5, CAR[1] + 2], { fov: 40 });
     g.control = false; whole(); await g.ui.fade(0, 1.8); onK(); kr.lookYaw = -0.9; await g.say('D18.Close.Krishna.01'); onA(); await g.say('D18.Close.Arjuna.01'); onK(); await g.say('D18.Close.Krishna.02'); kr.lookYaw = 0;
