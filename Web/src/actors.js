@@ -190,6 +190,9 @@ export class Horse {
   constructor() {
     this.group = new THREE.Group(); this.model = SkeletonUtils.clone(asset('horse')); this.group.add(this.model); this.model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     this.rig = new Rig(this.model); this.phase = Math.random() * 6; this.speed = 0; this.t = Math.random() * 9; this.off = Math.random();
+    // no two horses of a team alike: size, coat shade (warm cream to cool grey), mane shade and head carriage differ a little
+    const r = Math.random, sz = 0.97 + r() * 0.07, sh = 0.86 + r() * 0.14, warm = r() * 0.07 - 0.03; this.model.scale.multiplyScalar(sz); this.carry = r() * 9 - 4; this.turn = r() * 8 - 4;
+    const own = {}; this.model.traverse(o => { if (o.isMesh && /Horse_(Coat|Hair)/.test(o.material.name)) { const m = own[o.material.name] ||= o.material.clone(), hair = /Hair/.test(m.name); if (!m.userData.varied) { m.userData.varied = true; m.color.multiplyScalar(hair ? 0.8 + r() * 0.2 : sh); m.color.r *= 1 + warm; m.color.b *= 1 - warm; } o.material = m; } });
   }
   update(dt, cam) {
     this.t += dt; const a = this.rig.add, s = this.speed; if (cam) { const d2 = this.group.getWorldPosition(_v).distanceToSquared(cam); lodShadow(this, d2 < 40 * 40); if (d2 > 120 * 120) return; }
@@ -218,6 +221,7 @@ export class Horse {
       if (this.off > 0.6) a.b_hhockL = [Math.max(0, Math.sin(this.t * 0.4)) * 10, 0, 0];
       if (this.drink) { a.b_neck1 = [this.drink * (1 + n * 0.05), 0, 0]; a.b_head = [this.drink * 0.3, 0, 0]; }
     }
+    if (a.b_neck1) { a.b_neck1[0] += this.carry * (s > 0.2 ? 0.5 : 1); a.b_neck1[1] += s > 0.2 ? this.turn * 0.4 : this.turn; }
     this.rig.apply(dt);
   }
 }
