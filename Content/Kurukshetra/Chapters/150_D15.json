@@ -3,21 +3,30 @@
  "order": 150,
  "day": 15,
  "titleKey": "D15.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "yudhishthira",
- "map": "The space between the king's car and Drona's",
+ "map": "Kurukshetra_Between_Two_Cars",
+ "lighting": "D15_Morning_to_Dusk",
  "uniqueRule": "What each listener can hear differs, and the player hears why.",
  "startBeat": "D15.Open",
  "next": "D16",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D14N.KarnaSpendsTheDart"
+ ],
  "sourceLedger": [
-  "DrP.D15.Ashvatthama"
+  "DrP.D15.Ashvatthama",
+  "INV.D15.Ears"
  ],
  "beats": [
   {
    "id": "D15.Open",
    "objective": "D15.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D15.Start",
-   "placeholder": true,
+   "fallback": "D15.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -28,13 +37,38 @@
   },
   {
    "id": "D15.Turn",
-   "objective": "",
+   "objective": "D15.Turn.Obj",
+   "verbs": [
+    "speak",
+    "walk"
+   ],
    "saveAnchor": "D15.Turn",
-   "placeholder": true,
+   "fallback": "D15.Turn.Fallback",
+   "fixedFacts": [
+    "Fixed.D15.YudhishthiraSpeaks",
+    "Fixed.D15.DronaFalls"
+   ],
+   "completions": [
+    {
+     "id": "heard",
+     "next": "D15.Close",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D15.Close",
+   "objective": "D15.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
+   "saveAnchor": "D15.End",
+   "fallback": "D15.Close.Fallback",
    "completions": [
     {
      "id": "owned_it_aloud",
-     "next": "D15.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D15.Afterward": "owned_it_aloud"
@@ -43,29 +77,12 @@
     },
     {
      "id": "carried_it_alone",
-     "next": "D15.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D15.Afterward": "carried_it_alone"
       }
      }
-    }
-   ]
-  },
-  {
-   "id": "D15.Close",
-   "objective": "",
-   "saveAnchor": "D15.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D15.DronaFalls",
-    "Fixed.D15.YudhishthiraSpeaks"
-   ],
-   "completions": [
-    {
-     "id": "ended",
-     "next": "@end",
-     "writes": {}
     }
    ]
   }

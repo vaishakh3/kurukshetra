@@ -1,0 +1,241 @@
+{
+ "chapter": "D15",
+ "lines": [
+  {
+   "key": "D15.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Conch.01",
+   "speaker": "conchman",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Yudh.03",
+   "speaker": "yudhishthira",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Conch.02",
+   "speaker": "conchman",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Mahout.01",
+   "speaker": "mahout",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Yudh.04",
+   "speaker": "yudhishthira",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Open.Indra.01",
+   "speaker": "indrasena",
+   "beat": "D15.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Open.Yudh.05",
+   "speaker": "yudhishthira",
+   "beat": "D15.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Turn.Drona.01",
+   "speaker": "drona",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Yudh.Says",
+   "speaker": "yudhishthira",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Yudh.Rest",
+   "speaker": "yudhishthira",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Drona.02",
+   "speaker": "drona",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Conch.03",
+   "speaker": "conchman",
+   "beat": "D15.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Turn.Conch.04",
+   "speaker": "conchman",
+   "beat": "D15.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Turn.Indra.02",
+   "speaker": "indrasena",
+   "beat": "D15.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Turn.Indra.03",
+   "speaker": "indrasena",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D15.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D15.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Turn.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "D15.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D15.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  },
+  {
+   "key": "D15.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Indra.01",
+   "speaker": "indrasena",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Yudh.Own",
+   "speaker": "yudhishthira",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Arjuna.Own",
+   "speaker": "arjuna",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Yudh.Own.02",
+   "speaker": "yudhishthira",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Yudh.Alone",
+   "speaker": "yudhishthira",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Indra.Alone",
+   "speaker": "indrasena",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Yudh.Alone.02",
+   "speaker": "yudhishthira",
+   "beat": "D15.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D15.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D15.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fifteenth day"
+  }
+ ]
+}

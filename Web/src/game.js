@@ -32,6 +32,7 @@ export const TINT = {
   shankha: ['shankha', 1.0, { Cast_Upper: 0x2f4a6a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xb8a070 }], girika: ['girika', 0.95, { Cast_Upper: 0x8a7a5a, Cast_Lower: 0xbfae88, Cast_Wrap: 0x5a4a3a }], virata: ['virata', 1.0, { Cast_Metal: 0xb89a4a, Cast_Upper: 0x6a2a1e, Cast_Lower: 0xe6dcc4, Cast_Wrap: 0x2f4a6a }], arjuna_npc: ['arjuna', 1.0, {}],
   dhrishtadyumna: ['dhrishtadyumna', 1.04, { Cast_Upper: 0x7a1a14, Cast_Lower: 0xe0d0a8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xc9a23a }], visoka: ['visoka', 0.97, { Cast_Upper: 0x6a4a2a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x8a1f14 }],
   vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
+  indrasena: ['visoka', 1.0, { Cast_Upper: 0xd8c8a0, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xb8892f }], conchman: ['man', 1.0, { Cast_Upper: 0xe0d4b8, Cast_Lower: 0xd8c8a0, Cast_Wrap: 0xa82a14 }], mahout: ['man', 0.96, { Cast_Upper: 0x4a5a3a, Cast_Lower: 0xa89a6a, Cast_Wrap: 0x3a2a1a }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
 };
 const INTENT_TEXT = ['Come alongside', 'Hold here', 'Take us around', 'Bring me back', 'Let me down'];
