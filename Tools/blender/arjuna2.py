@@ -12,7 +12,7 @@ base, rig, parts = K.build_human("Arjuna", macro=F["macro"], targets=F["targets"
 parts["Hair"].hide_render = True; parts["Hair"].hide_viewport = True; bpy.data.objects.remove(parts["Hair"])
 hd = H.Head(base, rig); print("HEAD", {k: round(float(v), 3) if np.isscalar(v) else np.round(v, 3).tolist() for k, v in hd.__dict__.items() if k in ("top", "neck", "nose_y", "nose_z", "chin_z", "c", "rx", "ry", "rz", "back_y")})
 src = glob.glob(os.path.join(K.USER, "skins", F["skin"], "*.png"))[0]; UP = 2; H.eye_grade(parts["Eyes"], tex, "Arjuna")
-d, nm, r = H.grade_skin(base, hd, src, tex, "Arjuna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"],
+d, nm, r = H.grade_skin(base, hd, src, tex, "Arjuna", target=F["tone"], stubble=F["stubble"], lip_tint=F["lip_tint"], up=UP, chroma=F["chroma"], life=F.get("life", 0.0),
                         paint=H.face_marks(base, hd, parts, H.load_rgb(src).shape[0] * UP, **F["marks"]))
 H.skin_material(base, d, nm, r)
 # hair: combed back to a knot high at the back; loose waves at the temples and the nape

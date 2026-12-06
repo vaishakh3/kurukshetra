@@ -10,8 +10,8 @@ ARJUNA = dict(
              "mouth-upperlip-volume-incr": 0.1, "mouth-lowerlip-volume-incr": 0.2, "mouth-scale-horiz-incr": 0.15, "mouth-cupidsbow-incr": 0.4, "mouth-scale-depth-incr": 0.2,
              "neck-scale-horiz-incr": 0.4},
     skin="middleage_asian_male", tone=(0.235, 0.135, 0.085), stubble=0.7, lip_tint=(1.15, 0.72, 0.62),
-    chroma=1.0,
-    marks=dict(brow=1.0, kohl=0.6, moustache=1.0, tilak="flame", brow_thick=0.0068))
+    chroma=1.0, life=1.0,
+    marks=dict(brow=1.0, kohl=0.45, moustache=1.0, tilak="flame", brow_thick=0.0068))
 # Krishna follows the painted and screen tradition: shyama, the slate blue of a rain cloud rather than a flat bright blue; a young, full oval face;
 # long lotus-petal eyes under lowered lids; soft arched brows; and the held half smile.
 KRISHNA = dict(

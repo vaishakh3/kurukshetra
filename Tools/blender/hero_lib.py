@@ -121,7 +121,7 @@ def trim_lower_lashes(base, lashes, keep=0.35):
             if ok: a.co = a.co.lerp(back @ hit, 1 - keep)
     bm.to_mesh(lashes.data); bm.free()
 
-def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0, micro=0.6, even=0.0):
+def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), stubble=0.6, hair_col=(0.012, 0.010, 0.009), brow=0.0, size=2048, scalp_args={}, paint=None, lip_tint=(1.25, 0.80, 0.72), lip_mix=0.75, up=1, chroma=1.0, micro=0.6, even=0.0, life=0.0):
     """Photographic diffuse kept (only its mean is moved to `target`, linear), with stubble, scalp under-paint and lips;
     returns (diffuse, normal, roughness) images."""
     src = s2l(load_rgb(src_path)); me = base.data
@@ -143,6 +143,17 @@ def grade_skin(base, hd, src_path, tex_dir, name, target=(0.36, 0.20, 0.125), st
     lin = lin * (1 - fl[..., None]) + lin.mean(2, keepdims=True) * np.array(target, np.float32) / np.mean(target) * fl[..., None]
     if chroma < 1: lin = lin.mean(2, keepdims=True) * np.array(target, np.float32) / np.mean(target) * (1 - chroma) + lin * chroma   # keep the pores, drop the photograph's flush
     co = hd.co; z = co[:, 2]; x = np.abs(co[:, 0]); y = co[:, 1]
+    if life > 0:   # living skin is not one colour: broad drifts of lighter and darker, redder and sallower, and blood nearer the surface on cheeks, nose and ears
+        def drift(cells):
+            a_ = rng.random((cells + 1, cells + 1)).astype(np.float32); u_ = np.linspace(0, cells, n, endpoint=False, dtype=np.float32); k_ = u_.astype(int); f_ = u_ - k_; f_ = f_ * f_ * (3 - 2 * f_)
+            r_ = a_[k_] * (1 - f_)[:, None] + a_[k_ + 1] * f_[:, None]; b_ = r_[:, k_] * (1 - f_)[None] + r_[:, k_ + 1] * f_[None] - 0.5; return b_ / max(1e-3, float(b_.std())) * 0.5
+        lin = lin * (1 + life * (0.07 * drift(14) + 0.05 * drift(48) + 0.035 * drift(160)))[..., None]; h_ = drift(20) * 0.6 + drift(70) * 0.4
+        lin = lin * (1 + life * h_[..., None] * np.array([0.05, -0.01, -0.07], np.float32))
+        front = np.clip((hd.c[1] - y) / 0.03, 0, 1) * (hd.w > 0.5)
+        cheek = np.exp(-((x - hd.rx * 0.55) / (hd.rx * 0.30)) ** 2) * np.exp(-((z - (hd.nose_z + 0.010)) / 0.022) ** 2) * front
+        tip = np.exp(-(x / 0.013) ** 2) * np.exp(-((z - hd.nose_z) / 0.012) ** 2) * front; ear = np.clip((x - hd.rx * 0.93) / 0.008, 0, 1) * np.exp(-((z - (hd.nose_z + 0.02)) / 0.035) ** 2) * (hd.w > 0.5)
+        fl_ = blur(raster_vertex_mask(me, np.clip(cheek * 0.9 + tip * 0.7 + ear, 0, 1), n), max(4, n // 120))[..., None]
+        lin = lin * (1 + life * fl_ * np.array([0.14, -0.05, -0.09], np.float32))
     # beard zone: below the nose, forward of the ear, excluding the neck far below the jaw
     jaw = np.clip((hd.nose_z - 0.012 - z) / 0.02, 0, 1) * np.clip((z - (hd.chin_z - 0.035)) / 0.03, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.25 - y) / 0.03, 0, 1) * (hd.w > 0.3)
     side = np.clip((hd.nose_z + 0.03 - z) / 0.03, 0, 1) * np.clip((x - hd.rx * 0.72) / 0.012, 0, 1) * np.clip((hd.c[1] + hd.ry * 0.2 - y) / 0.03, 0, 1) * np.clip((z - hd.chin_z) / 0.02, 0, 1) * (hd.w > 0.3)
