@@ -118,6 +118,10 @@ CAST = dict(
     Abhimanyu=dict(targets={"head-oval": 0.5, "head-round": 0.2, "l-eye-scale-incr": 0.35, "r-eye-scale-incr": 0.35, "l-cheek-volume-incr": 0.2, "r-cheek-volume-incr": 0.2, "nose-scale-vert-decr": 0.2,
                             "nose-width2-decr": 0.2, "chin-width-decr": 0.25, "chin-bones-decr": 0.15, "mouth-lowerlip-volume-incr": 0.3, "mouth-upperlip-volume-incr": 0.15, "eyebrows-trans-up": 0.1, "neck-scale-horiz-decr": 0.2},
                    marks=dict(brow=1.0, kohl=0.35, moustache=0.0, tilak="urdhva", tilak_size=0.7, brow_arch=0.002, brow_thick=0.0056)),
+    # Karna: mid-thirties, lean long face, high cheekbones, straight high-bridged nose, level brows, firm narrow mouth, trimmed moustache; a face that gives nothing away
+    Karna=dict(targets={"head-oval": 0.35, "head-rectangular": 0.25, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-decr": 0.3, "r-cheek-volume-decr": 0.3, "nose-hump-incr": 0.15, "nose-scale-vert-incr": 0.25,
+                        "nose-width2-decr": 0.15, "chin-bones-incr": 0.2, "chin-width-decr": 0.1, "mouth-scale-horiz-decr": 0.1, "mouth-lowerlip-volume-decr": 0.1, "fu:eyeBlinkLeft": 0.12, "fu:eyeBlinkRight": 0.12},
+               marks=dict(brow=1.0, kohl=0.15, moustache=0.55, tilak="urdhva", tilak_size=0.6, brow_thick=0.0064)),
     # Jayadratha, king of Sindhu: about forty, heavy square face, low straight brows, thick nose, wide thin mouth, full moustache
     Jayadratha=dict(targets={"head-square": 0.5, "head-rectangular": 0.2, "nose-width2-incr": 0.3, "nose-volume-incr": 0.3, "nose-hump-incr": 0.2, "chin-width-incr": 0.35, "chin-bones-incr": 0.3, "eyebrows-trans-down": 0.4,
                              "fu:eyeBlinkLeft": 0.15, "fu:eyeBlinkRight": 0.15, "mouth-scale-horiz-incr": 0.3, "mouth-lowerlip-volume-decr": 0.2, "neck-scale-horiz-incr": 0.3, "l-cheek-bones-incr": 0.2, "r-cheek-bones-incr": 0.2},

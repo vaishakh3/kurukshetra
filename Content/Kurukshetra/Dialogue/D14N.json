@@ -1,0 +1,239 @@
+{
+ "chapter": "D14N",
+ "lines": [
+  {
+   "key": "D14N.Open.Ghat.01",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D14N.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Open.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Ghat.02",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Ghat.03",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Ghat.04",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Bhima.04",
+   "speaker": "bhima",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Bhima.05",
+   "speaker": "bhima",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Kaurava.01",
+   "speaker": "soldier",
+   "beat": "D14N.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Open.Karna.01",
+   "speaker": "karna",
+   "beat": "D14N.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Open.Kaurava.02",
+   "speaker": "soldier",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Karna.02",
+   "speaker": "karna",
+   "beat": "D14N.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Open.Ghat.05",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Open.Ghat.06",
+   "speaker": "ghatotkacha",
+   "beat": "D14N.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Turn.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Vasu.02",
+   "speaker": "vasu",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Mitra.01",
+   "speaker": "mitra",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Mitra.02",
+   "speaker": "mitra",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Vasu.03",
+   "speaker": "vasu",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Mitra.Carry",
+   "speaker": "mitra",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Turn.Mitra.Stay",
+   "speaker": "mitra",
+   "beat": "D14N.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D14N.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, night of the fourteenth day"
+  },
+  {
+   "key": "D14N.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.Carry",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Mitra.Carry",
+   "speaker": "mitra",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.Stay",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Mitra.Stay",
+   "speaker": "mitra",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Vasu.01",
+   "speaker": "vasu",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.04",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D14N.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14N.Close.Bhima.05",
+   "speaker": "bhima",
+   "beat": "D14N.Close",
+   "kind": "original"
+  }
+ ]
+}

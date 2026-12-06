@@ -3,8 +3,11 @@
  "order": 145,
  "day": 14,
  "titleKey": "D14N.Title",
+ "timeBlock": "night-to-dawn",
  "perspective": "ghatotkacha",
- "map": "The torchlit field",
+ "closingPerspective": "bhima",
+ "map": "Kurukshetra_Torchlit_Field",
+ "lighting": "D14N_Torchlight_to_Dawn",
  "uniqueRule": "The Day 4 sound returns with one response missing.",
  "startBeat": "D14N.Open",
  "next": "D15",
@@ -12,14 +15,19 @@
   "Fixed.D14.JayadrathaFalls"
  ],
  "sourceLedger": [
-  "DrP.D14N.Ghatotkacha"
+  "DrP.D14N.Ghatotkacha",
+  "INV.D14N.Answer"
  ],
  "beats": [
   {
    "id": "D14N.Open",
    "objective": "D14N.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D14N.Start",
-   "placeholder": true,
+   "fallback": "D14N.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -30,9 +38,14 @@
   },
   {
    "id": "D14N.Turn",
-   "objective": "",
+   "objective": "D14N.Turn.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D14N.Turn",
-   "placeholder": true,
+   "fallback": "D14N.Turn.Fallback",
+   "perspective": "mitra",
    "completions": [
     {
      "id": "carried_word_to_bhima",
@@ -56,9 +69,14 @@
   },
   {
    "id": "D14N.Close",
-   "objective": "",
+   "objective": "D14N.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D14N.End",
-   "placeholder": true,
+   "fallback": "D14N.Close.Fallback",
+   "perspective": "bhima",
    "fixedFacts": [
     "Fixed.D14N.GhatotkachaFalls",
     "Fixed.D14N.KarnaSpendsTheDart"
@@ -69,8 +87,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "bhima"
+   ]
   }
  ]
 }
