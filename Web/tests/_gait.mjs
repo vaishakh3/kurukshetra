@@ -1,7 +1,7 @@
 // the team's gallop in slow motion from the side, horses galloping in place: node _gait.mjs <outPrefix> [speed]
 import { chromium } from '/home/ubuntu/tools/pw/node_modules/playwright-core/index.mjs';
 const [out, sp = '9'] = process.argv.slice(2);
-const b = await chromium.connectOverCDP('http://localhost:29229'); const page = b.contexts()[0].pages().find(p => p.url().includes(':5173'));
+const b = await chromium.connectOverCDP('http://localhost:29229'); const page = b.contexts()[0].pages().find(p => p.url().includes(':5173')) || await b.contexts()[0].newPage();
 await page.bringToFront(); await page.goto('http://localhost:5173/'); await page.waitForFunction('window.__kuru'); await page.waitForTimeout(1500);
 await page.evaluate(() => { const K = window.__kuru; K.jump(['>D01.Between']); for (const e of document.querySelectorAll('#ui > *, .hud')) e.style.opacity = 0; }); await page.waitForTimeout(5000);
 await page.evaluate(sp => { const K = window.__kuru, g = K.game, c = g.chariot.group; c.updateMatrixWorld(true); const P = (x, y, z) => c.localToWorld(new (c.position.constructor)(x, y, z)).toArray();
