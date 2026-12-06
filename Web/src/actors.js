@@ -206,6 +206,7 @@ export class Horse {
       const n = Math.sin(this.t * 0.5 + this.off * 6); a.b_neck1 = [n * 4 + (n > 0.9 ? 14 : 0), Math.sin(this.t * 0.31 + this.off * 9) * 6, 0]; a.b_tail2 = [0, Math.sin(this.t * 1.7 + this.off * 5) * 14, 0];
       a.b_head = [Math.sin(this.t * 0.9 + this.off * 3) * 4, 0, 0]; this.model.position.y = 0; this.model.rotation.x = 0;
       if (this.off > 0.6) a.b_hhockL = [Math.max(0, Math.sin(this.t * 0.4)) * 10, 0, 0];
+      if (this.drink) { a.b_neck1 = [this.drink * (1 + n * 0.05), 0, 0]; a.b_head = [this.drink * 0.3, 0, 0]; }
     }
     this.rig.apply(dt);
   }
