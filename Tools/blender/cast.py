@@ -360,5 +360,6 @@ make("Shankha", dict(gender=1.0, age=0.3, muscle=0.6, weight=0.42, height=0.5, p
 make("Girika", dict(gender=1.0, age=0.9, muscle=0.35, weight=0.28, height=0.42, proportions=0.6, race=race), {}, "old_asian_male", (0.24, 0.125, 0.072), "short01", (0.42, 0.41, 0.39), False, False)
 make("Virata", dict(gender=1.0, age=0.82, muscle=0.5, weight=0.72, height=0.55, proportions=0.7, race=race), {}, "old_asian_male", (0.28, 0.15, 0.088), "long01", (0.55, 0.54, 0.52), True, False)
 make("Iravan", dict(gender=1.0, age=0.28, muscle=0.62, weight=0.36, height=0.58, proportions=0.9, race=race), {}, "young_asian_male", (0.30, 0.165, 0.10), "long01", (0.014, 0.011, 0.010), "vest", False)
+make("Shikhandi", dict(gender=0.78, age=0.42, muscle=0.55, weight=0.34, height=0.5, proportions=0.9, race=race), {}, "young_asian_male", (0.31, 0.17, 0.10), "short04", (0.014, 0.011, 0.010), True, False)
 make("Manika", dict(gender=0.0, age=0.88, muscle=0.3, weight=0.34, height=0.3, proportions=0.5, race=race), {}, "old_asian_female", (0.25, 0.135, 0.078), "braid01", (0.50, 0.49, 0.47), "vest", True)
 make("Alambusha", dict(gender=1.0, age=0.5, muscle=0.9, weight=0.4, height=0.95, proportions=0.8, race=race), {}, "middleage_asian_male", (0.10, 0.065, 0.055), "long01", (0.02, 0.012, 0.010), False, False)

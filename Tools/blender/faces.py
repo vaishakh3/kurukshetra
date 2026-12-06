@@ -119,6 +119,11 @@ CAST = dict(
                          "nose-scale-vert-incr": 0.2, "nose-width2-decr": 0.3, "nose-greek-incr": 0.25, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-decr": 0.2, "r-cheek-volume-decr": 0.2,
                          "chin-width-decr": 0.25, "mouth-lowerlip-volume-incr": 0.3, "mouth-upperlip-volume-incr": 0.2, "neck-scale-horiz-decr": 0.15},
                 marks=dict(brow=1.0, kohl=0.6, moustache=0.15, tilak="bindi", tilak_size=0.8, brow_arch=0.003, brow_thick=0.0054)),
+    # Shikhandi, prince of Panchala, born Drupada's daughter: fine-boned oval face, clean jaw, no moustache, level brows, long straight nose, a firm narrow mouth
+    Shikhandi=dict(targets={"head-oval": 0.5, "head-diamond": 0.15, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "l-cheek-volume-decr": 0.25, "r-cheek-volume-decr": 0.25, "chin-width-decr": 0.3,
+                            "nose-scale-vert-incr": 0.25, "nose-width2-decr": 0.25, "l-eye-scale-incr": 0.2, "r-eye-scale-incr": 0.2, "fu:eyeBlinkLeft": 0.12, "fu:eyeBlinkRight": 0.12,
+                            "mouth-scale-horiz-decr": 0.2, "mouth-lowerlip-volume-incr": 0.15, "eyebrows-trans-down": 0.15, "neck-scale-horiz-decr": 0.25},
+                   marks=dict(brow=1.0, kohl=0.5, moustache=0.0, tilak="flame", tilak_size=0.85, brow_thick=0.0056), stubble=0.0),
     # Manika, an old woman of the river people: small round weathered face, heavy lids, broad flat nose, thin mouth
     Manika=dict(targets={"head-round": 0.45, "head-oval": 0.2, "fu:eyeBlinkLeft": 0.28, "fu:eyeBlinkRight": 0.28, "nose-width2-incr": 0.3, "nose-scale-vert-decr": 0.2, "nose-volume-incr": 0.2,
                          "l-cheek-volume-decr": 0.45, "r-cheek-volume-decr": 0.45, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "mouth-lowerlip-volume-decr": 0.3, "mouth-upperlip-volume-decr": 0.3,

@@ -3,26 +3,37 @@
  "order": 100,
  "day": 10,
  "titleKey": "D10.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "shikhandi",
- "map": "The bed of arrows as the field goes still",
+ "turnPerspective": "arjuna",
+ "closingPerspective": "arjuna",
+ "map": "Kurukshetra_Field_Centre",
+ "lighting": "D10_Morning_to_Dusk",
  "uniqueRule": "Two perspectives, switched only at legible moments; the Day 1 gesture returns.",
  "startBeat": "D10.Open",
  "next": "D11",
  "entersWith": [
-  "Know.Gesture.Bhishma"
+  "Know.Gesture.Bhishma",
+  "Fixed.D09.BhishmaTellsTheWay"
  ],
  "sourceLedger": [
-  "BhP.D10.Fall"
+  "BhP.D10.Fall",
+  "INV.D10.Sky"
  ],
  "beats": [
   {
    "id": "D10.Open",
    "objective": "D10.Open.Obj",
+   "verbs": [
+    "walk",
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D10.Start",
-   "placeholder": true,
+   "fallback": "D10.Open.Fallback",
    "completions": [
     {
-     "id": "arrived",
+     "id": "stood_in_front",
      "next": "D10.Turn",
      "writes": {}
     }
@@ -30,13 +41,40 @@
   },
   {
    "id": "D10.Turn",
-   "objective": "",
+   "objective": "D10.Turn.Obj",
+   "verbs": [
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D10.Turn",
-   "placeholder": true,
+   "fallback": "D10.Turn.Fallback",
+   "fixedFacts": [
+    "Fixed.D10.BhishmaFalls"
+   ],
+   "completions": [
+    {
+     "id": "fell",
+     "next": "D10.Close",
+     "writes": {}
+    }
+   ]
+  },
+  {
+   "id": "D10.Close",
+   "objective": "D10.Close.Obj",
+   "verbs": [
+    "walk",
+    "shoot",
+    "speak"
+   ],
+   "saveAnchor": "D10.End",
+   "fixedFacts": [
+    "Fixed.D10.BhishmaLives"
+   ],
    "completions": [
     {
      "id": "sat_with_him",
-     "next": "D10.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D10.Visit": "sat_with_him"
@@ -45,33 +83,14 @@
     },
     {
      "id": "stood_apart",
-     "next": "D10.Close",
+     "next": "@end",
      "writes": {
       "set": {
        "D10.Visit": "stood_apart"
       }
      }
     }
-   ],
-   "perspective": "arjuna"
-  },
-  {
-   "id": "D10.Close",
-   "objective": "",
-   "saveAnchor": "D10.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D10.BhishmaFalls",
-    "Fixed.D10.BhishmaLives"
-   ],
-   "completions": [
-    {
-     "id": "ended",
-     "next": "@end",
-     "writes": {}
-    }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }
