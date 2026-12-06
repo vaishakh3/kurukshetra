@@ -32,6 +32,7 @@ export const TINT = {
   shankha: ['shankha', 1.0, { Cast_Upper: 0x2f4a6a, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xb8a070 }], girika: ['girika', 0.95, { Cast_Upper: 0x8a7a5a, Cast_Lower: 0xbfae88, Cast_Wrap: 0x5a4a3a }], virata: ['virata', 1.0, { Cast_Metal: 0xb89a4a, Cast_Upper: 0x6a2a1e, Cast_Lower: 0xe6dcc4, Cast_Wrap: 0x2f4a6a }], arjuna_npc: ['arjuna', 1.0, {}],
   dhrishtadyumna: ['dhrishtadyumna', 1.04, { Cast_Upper: 0x7a1a14, Cast_Lower: 0xe0d0a8, Cast_Wrap: 0xc9a23a, Cast_Metal: 0xc9a23a }], visoka: ['visoka', 0.97, { Cast_Upper: 0x6a4a2a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x8a1f14 }],
   vcaptain: ['soldier', 1.0, { Cast_Metal: 0x9a8a5a, Cast_Upper: 0x2f4a40, Cast_Lower: 0xe0d4b8, Cast_Wrap: 0x2f5a4a }], runner: ['man', 0.98, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xcbb890, Cast_Wrap: 0x4a3a2a }],
+  duhshasana: ['jayadratha', 1.03, { Cast_Metal: 0x9a7a3a, Cast_Upper: 0x3a1a2a, Cast_Lower: 0x5a2a1a, Cast_Wrap: 0xa8843a }],
   duryodhana: ['jayadratha', 1.05, { Cast_Metal: 0xe0b840, Cast_Upper: 0x5a1420, Cast_Lower: 0x7a1a1a, Cast_Wrap: 0xe8c468 }], sahadeva: ['nakula', 0.99, { Cast_Upper: 0x4a6a4a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }], dhruva: ['vetra', 0.98, { Cast_Metal: 0x4a4a52, Cast_Upper: 0x3a2420, Cast_Lower: 0x6a2f2a, Cast_Wrap: 0x1a1a1a }], kdriver: ['visoka', 1.0, { Cast_Upper: 0x5a2a20, Cast_Lower: 0xc8b890, Cast_Wrap: 0x2a1a14 }],
   indrasena: ['visoka', 1.0, { Cast_Upper: 0xd8c8a0, Cast_Lower: 0xe8dcc0, Cast_Wrap: 0xb8892f }], conchman: ['man', 1.0, { Cast_Upper: 0xe0d4b8, Cast_Lower: 0xd8c8a0, Cast_Wrap: 0xa82a14 }], mahout: ['man', 0.96, { Cast_Upper: 0x4a5a3a, Cast_Lower: 0xa89a6a, Cast_Wrap: 0x3a2a1a }],
   camp: ['man', 1.0, { Cast_Upper: 0xa87a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }],
@@ -105,7 +106,7 @@ export class Game {
   resetStage() { this.world.noLitter = false;
     for (const f of this.dayProps || []) f(); this.dayProps = []; this.convo = null; for (const e of this.elephants || []) this.scene.remove(e.group); this.elephants = [];
     for (const id of Object.keys(this.cast)) this.despawn(id); for (const a of this.ambient) this.scene.remove(a.group); this.ambient = [];
-    if (this.player) { this.player.reach = null; this.player.lean = 0; } this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
+    if (this.player) { this.player.seated = false; this.player.reach = null; this.player.lean = 0; } this.interacts = []; this.look = null; this.cine = null; this.riding = false; this.carrying = null; this.bounds = null; this.crouch = false; this.control = true; this.moveScale = 1; this.marker.visible = false; this.chariot.stop(); this.chariot.speed = 0;
     this.player.setPose('bow'); this.player.pitch = 0; this.player.dy = 0; this.bow.visible = true; this.ui.hideHud(); this.ui.setAsk(''); this.fresh = true; this.world.dustAmount = 0.3;
   }
   populateCamp() {
@@ -128,7 +129,7 @@ export class Game {
     routes.forEach((r, i) => { const [kind, sc, tn] = TINT[i === 1 ? 'guard' : 'camp'], h = new Human(kind, { scale: sc, tints: tn }); h.ground = ground; h.pos.set(r[0][0], 0, r[0][1]); let k = 1; const go = () => { h.walkTo = { x: r[k][0], z: r[k][1], speed: 1.25, done: () => { k = 1 - k; setTimeout(go, 1500 + i * 900); } }; }; go(); this.scene.add(h.group); this.ambient.push(h); });
   }
   // ---------- placement ----------
-  placePlayer(x, z, yaw = Math.PI) { this.riding = false; this.player.pos.set(x, ground(x, z), z); this.player.yaw = this.player.group.rotation.y = yaw; this.camYaw = yaw; this.camPitch = 0.12; this.snapCam = true; }
+  placePlayer(x, z, yaw = Math.PI) { this.riding = false; this.player.seated = false; this.player.pos.set(x, ground(x, z), z); this.player.yaw = this.player.group.rotation.y = yaw; this.camYaw = yaw; this.camPitch = 0.12; this.snapCam = true; }
   placeChariot(x, z, yaw = Math.PI) { const c = this.chariot; c.stop(); c.speed = 0; c.pos.set(x, ground(x, z), z); c.yaw = yaw; c.group.rotation.y = yaw; c.group.updateMatrixWorld(true); }
   mount(snap = true) { this.riding = true; this.player.setPose('bow'); this.player.speed = 0; if (snap) { this.camYaw = this.chariot.yaw; this.camPitch = 0.1; this.snapCam = true; } }
   dismount(side = -1) { const c = this.chariot; this.riding = false; const x = c.pos.x + Math.cos(c.yaw) * 1.9 * -side - Math.sin(c.yaw) * 1.2, z = c.pos.z - Math.sin(c.yaw) * 1.9 * -side - Math.cos(c.yaw) * 1.2; this.player.pos.set(x, ground(x, z), z); this.player.yaw = c.yaw; }
@@ -258,7 +259,7 @@ export class Game {
         if (this.bounds) { const b = this.bounds(nx, nz); nx = b[0]; nz = b[1]; }
         pl.pos.x = nx; pl.pos.z = nz; pl.speed = sp; } else pl.speed = 0;
       pl.pos.y = ground(pl.pos.x, pl.pos.z); pl.lookYaw = 0; pl.model.rotation.z = 0; pl.dy = this.crouch ? -0.28 : 0; if (this.crouch && pl.pose === 'bow') pl.rig.add.spine_01 = [30, 0, 0];
-    } else if (!this.riding) { if (!pl.walkTo) pl.speed = 0; pl.pos.y = ground(pl.pos.x, pl.pos.z) ; }
+    } else if (!this.riding) { if (!pl.walkTo) pl.speed = 0; if (!pl.seated) pl.pos.y = ground(pl.pos.x, pl.pos.z); }
     if (this.krishnaDrives) { c.group.updateMatrixWorld(true); c.seat('driver', this.krishna.pos); this.krishna.yaw = c.yaw + (this.krishnaYawOff || 0); this.krishna.setPose(this.krishnaPose || 'reins'); this.krishna.grip = this.krishnaPose ? null : { l: 1, r: 1 }; this.krishna.gripFwd = !this.krishnaPose; this.krishna.lookYaw = this.krishnaLook || 0; }
     if (this.carrying) { const m = this.carrying, y = pl.group.rotation.y; m.pos.set(pl.pos.x + Math.cos(y) * 0.42, pl.pos.y, pl.pos.z - Math.sin(y) * 0.42); m.yaw = y; m.speed = pl.speed; m.setPose('leaning'); }
     // whole-figure culling: the skinned meshes themselves are never frustum-culled (their bounds do not follow the pose)

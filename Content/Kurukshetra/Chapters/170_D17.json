@@ -3,21 +3,34 @@
  "order": 170,
  "day": 17,
  "titleKey": "D17.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "arjuna",
- "map": "Soft ground west of the old channel",
+ "map": "Soft_Ground_West_of_the_Channel",
+ "lighting": "D17_Morning_to_Dusk",
  "uniqueRule": "Three movements built on mirrored gestures, with breath between them.",
  "startBeat": "D17.Open",
  "next": "D18",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D16.NakulaSpared"
+ ],
  "sourceLedger": [
-  "KaP.D17.Karna"
+  "KaP.D17.Karna",
+  "INV.D17.Hands"
  ],
  "beats": [
   {
    "id": "D17.Open",
    "objective": "D17.Open.Obj",
+   "verbs": [
+    "ride",
+    "watch",
+    "speak"
+   ],
    "saveAnchor": "D17.Start",
-   "placeholder": true,
+   "fallback": "D17.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.D17.DuhshasanaFalls"
+   ],
    "completions": [
     {
      "id": "arrived",
@@ -28,9 +41,17 @@
   },
   {
    "id": "D17.Turn",
-   "objective": "",
+   "objective": "D17.Turn.Obj",
+   "verbs": [
+    "shoot",
+    "brace",
+    "choose"
+   ],
    "saveAnchor": "D17.Turn",
-   "placeholder": true,
+   "fallback": "D17.Turn.Fallback",
+   "fixedFacts": [
+    "Fixed.D17.KarnaFalls"
+   ],
    "completions": [
     {
      "id": "met_their_eyes",
@@ -50,18 +71,17 @@
       }
      }
     }
-   ],
-   "perspective": "arjuna"
+   ]
   },
   {
    "id": "D17.Close",
-   "objective": "",
-   "saveAnchor": "D17.End",
-   "placeholder": true,
-   "fixedFacts": [
-    "Fixed.D17.DuhshasanaFalls",
-    "Fixed.D17.KarnaFalls"
+   "objective": "D17.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
    ],
+   "saveAnchor": "D17.End",
+   "fallback": "D17.Close.Fallback",
    "completions": [
     {
      "id": "ended",

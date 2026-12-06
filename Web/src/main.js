@@ -23,7 +23,8 @@ import { beats as day14 } from './day14.js';
 import { beats as day14n } from './day14n.js';
 import { beats as day15 } from './day15.js';
 import { beats as day16 } from './day16.js';
-const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08, ...day09, ...day10, ...day11, ...day12, ...day13, ...day14, ...day14n, ...day15, ...day16 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
+import { beats as day17 } from './day17.js';
+const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08, ...day09, ...day10, ...day11, ...day12, ...day13, ...day14, ...day14n, ...day15, ...day16, ...day17 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -89,6 +90,7 @@ async function run() {
       if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
       if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
       if (b.chapter === 'D06' && b.beat === 'D06.Open' && game.titled !== 'D06') { game.titled = 'D06'; ui.fade(0, 2); ui.title('Day Six', t('D06.Title'), 'Dhrishtadyumna at the empty car'); }
+      if (b.chapter === 'D17' && b.beat === 'D17.Open' && game.titled !== 'D17') { game.titled = 'D17'; ui.fade(0, 2); ui.title('Day Seventeen', t('D17.Title'), 'Three raised hands'); }
       if (b.chapter === 'D16' && b.beat === 'D16.Open' && game.titled !== 'D16') { game.titled = 'D16'; ui.fade(0, 2); ui.title('Day Sixteen', t('D16.Title'), 'Inside the other camp'); }
       if (b.chapter === 'D15' && b.beat === 'D15.Open' && game.titled !== 'D15') { game.titled = 'D15'; ui.fade(0, 2); ui.title('Day Fifteen', t('D15.Title'), 'Between two cars'); }
       if (b.chapter === 'D14N' && b.beat === 'D14N.Open' && game.titled !== 'D14N') { game.titled = 'D14N'; ui.fade(0, 2); ui.title('The Fourteenth Night', t('D14N.Title'), 'By torchlight'); }
@@ -125,6 +127,11 @@ async function chapterEnd() {
   if (s.chapterId === 'D14N') {
     const stay = (s.values || {})['D14N.Dawn'] === 'stayed_by_him';
     await new Promise(res => ui.menu('The roll, fifteenth dawn', [{ html: `<table><tr><td>Ghatotkacha, son of Bhima and Hidimbi</td><td>fallen</td><td>To Karna's dart, in the night</td></tr><tr><td>The dart kept for Arjuna</td><td>spent</td><td></td></tr></table><p style="font-size:.9em">${stay ? 'Mitra kept a lamp lit beside him until it was light.' : 'Mitra carried the word to Bhima and left the lamp.'} Vasu's count goes on: three and one.</p>` }, { text: 'Continue to the fifteenth morning', run: res }], { note: 'Nobody slept.' }));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
+  if (s.chapterId === 'D17') {
+    const eyes = (s.values || {})['D17.RideBack'] === 'met_their_eyes';
+    await new Promise(res => ui.menu('The roll, seventeenth evening', [{ html: `<table><tr><td>Duhshasana, son of Dhritarashtra</td><td>fallen</td><td>To Bhima, as sworn</td></tr><tr><td>Karna, commander of the Kauravas</td><td>fallen</td><td>To Arjuna, his wheel in the earth</td></tr></table><p style="font-size:.9em">${eyes ? 'Arjuna rode back between the armies and looked at the men on both sides.' : 'Arjuna rode back between the armies looking over the horses.'} Nobody cheered.</p>` }, { text: 'Continue to the eighteenth morning', run: res }]));
     ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
   }
   if (s.chapterId === 'D16') {

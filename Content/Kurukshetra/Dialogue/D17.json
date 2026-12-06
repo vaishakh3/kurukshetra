@@ -1,0 +1,240 @@
+{
+ "chapter": "D17",
+ "lines": [
+  {
+   "key": "D17.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D17.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D17.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Open.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D17.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Open.Duh.01",
+   "speaker": "duhshasana",
+   "beat": "D17.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Open.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Open.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D17.Open",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Open.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Open.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D17.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Karna.01",
+   "speaker": "karna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Shalya.01",
+   "speaker": "shalya",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Karna.02",
+   "speaker": "karna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Karna.03",
+   "speaker": "karna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Turn.Arjuna.Wait",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.06",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Krishna.07",
+   "speaker": "krishna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Arjuna.Eyes",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Turn.Arjuna.Ahead",
+   "speaker": "arjuna",
+   "beat": "D17.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D17.Close",
+   "kind": "paraphrase",
+   "source": "Karna Parva, seventeenth day"
+  },
+  {
+   "key": "D17.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Arjuna.Eyes",
+   "speaker": "arjuna",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Arjuna.Ahead",
+   "speaker": "arjuna",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D17.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D17.Close.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "D17.Close",
+   "kind": "original"
+  }
+ ]
+}
