@@ -1,0 +1,3 @@
+Horse mesh and textures: "Realtime Ranchers 3D model pack" by Lyndon Daniels, CC0 1.0.
+https://opengameart.org/content/realtime-ranchers-3d-model-pack (horse.zip)
+Used by Tools/blender/horse3.py, which rescales, re-rigs, re-poses and re-colours it.

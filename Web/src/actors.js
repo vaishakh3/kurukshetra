@@ -19,7 +19,7 @@ export async function loadAssets(names, onProgress) {
     else if (/(high|low)-poly$/i.test(nm)) { m.roughness = 0.12; m.metalness = 0; m.envMapIntensity = 1.5; if (m.map) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.24; } if ('clearcoat' in m) { m.clearcoat = 1; m.clearcoatRoughness = 0.03; } o.castShadow = false; }   // wet eyes: a glossy coat, so they catch the sky
     else if (/body$/i.test(nm)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.name = nm; p.transparent = false; p.alphaTest = 0; p.depthWrite = true; p.sheen = 0.12; p.sheenRoughness = 0.45; p.sheenColor = new THREE.Color(0.36, 0.20, 0.14); p.specularIntensity = 0.42; if (p.normalMap) p.normalScale.set(1.35, 1.35); p.roughness *= 0.93;   /* skin, not wax: the tighter, brighter highlight made shoulders and cheeks look oiled */ if (!/krishna|ghatotkacha/i.test(nm)) p.color.multiply(new THREE.Color(0.93, 1.0, 1.12)); skinScatter(p, /krishna/i.test(nm) ? [0.35, 0.42, 1.0] : [1.0, 0.30, 0.16]); o.material = p; }
     else if (/^Chariot_(CarvedWood|Wood)|Quiver|BowWood/.test(nm)) { DET.w ||= wood(); if (!m.normalMap) { m.normalMap = DET.w.normalMap; m.normalScale.set(0.8, 0.8); } if (/Carved/.test(nm)) m.color.setRGB(0.5, 0.42, 0.36); m.roughness = 0.62; m.envMapIntensity = 0.7; }
-    else if (/Horse_Coat/.test(nm)) { DET.h ||= hairCoat(); m.color.setRGB(0.86, 0.86, 0.86); m.normalMap = DET.h; m.normalScale.set(0.06, 0.06); m.roughness = 0.5; m.metalness = 0; }
+    else if (/Horse_Coat/.test(nm)) { if (!m.normalMap) { DET.h ||= hairCoat(); m.color.setRGB(0.86, 0.86, 0.86); m.normalMap = DET.h; m.normalScale.set(0.06, 0.06); } m.roughness = 0.5; m.metalness = 0; }
     else if (/ScaleArmour|_Scale$/.test(nm)) { m.color.multiplyScalar(/^Cast_/.test(nm) ? 0.8 : 1.7); m.metalness = /^Cast_/.test(nm) ? 1 : 0.85; m.roughness = Math.min(1, m.roughness * 0.9); m.envMapIntensity = 1.7; if (m.normalMap) m.normalScale.set(1.4, 1.4); }
     else if (/Bronze|Gold|Metal/.test(nm) && !m.roughnessMap) { DET.m ||= metalWear(); m.roughnessMap = DET.m; m.metalnessMap = null; m.roughness = Math.min(1, m.roughness * 1.25); m.metalness = 1; m.envMapIntensity = 1.5; }
     else if (m.transparent) { m.transparent = false; m.alphaTest = 0.35; m.depthWrite = true; m.side = THREE.DoubleSide; }
@@ -194,15 +194,25 @@ export class Horse {
   update(dt, cam) {
     this.t += dt; const a = this.rig.add, s = this.speed; if (cam) { const d2 = this.group.getWorldPosition(_v).distanceToSquared(cam); lodShadow(this, d2 < 40 * 40); if (d2 > 120 * 120) return; }
     if (s > 0.2) {
-      const k = Math.min(1, s / 9), amp = 18 + 26 * k; this.phase += dt * (5 + s * 0.9);
-      const leg = (side, front, o) => { const p = this.phase + o, sn = Math.sin(p), cs = Math.cos(p);
-        if (front) { a['b_fknee' + side] = [-sn * amp, 0, 0]; a['b_ffet' + side] = [Math.max(0, cs) * amp * 1.7, 0, 0]; a['b_fhoof' + side] = [Math.max(0, cs) * 30, 0, 0]; }
-        else { a['b_hstifle' + side] = [-sn * amp * 0.8, 0, 0]; a['b_hhock' + side] = [Math.max(0, cs) * amp * 0.9, 0, 0]; a['b_hfet' + side] = [-Math.max(0, cs) * amp * 1.2, 0, 0]; } };
-      const g = k > 0.5 ? [0, 0.5, 2.6, 3.1] : [0, Math.PI, Math.PI, 0]; leg('L', true, g[0]); leg('R', true, g[1]); leg('L', false, g[2]); leg('R', false, g[3]);
-      a.b_neck1 = [Math.sin(this.phase * (k > 0.5 ? 1 : 2)) * (3 + 5 * k) + 10 * k, 0, 0]; a.b_tail2 = [-20 * k, Math.sin(this.t * 3) * 10, 0];
-      this.model.position.y = Math.abs(Math.sin(this.phase * (k > 0.5 ? 1 : 2))) * (0.03 + 0.07 * k); this.model.rotation.x = Math.sin(this.phase) * 0.03 * k;
+      // Authored gaits, as joint curves over one stride: a diagonal two-beat trot, and above half speed a four-beat transverse gallop
+      // (near hind, off hind, near fore, off fore, then all four gathered under the body). Stance sweeps the straight limb back; swing folds it and carries it forward.
+      const k = Math.min(1, s / 9), gal = k > 0.5, w = Math.min(1, s / 2.5); this.phase += dt * (5 + s * 0.9); const ph = this.phase / (Math.PI * 2);
+      const duty = gal ? 0.27 : 0.46, off = gal ? { hL: 0, hR: 0.11, fL: 0.39, fR: 0.50 } : { fL: 0, hR: 0, fR: 0.5, hL: 0.5 };
+      const F = gal ? [-34, 26, 92] : [-20, 17, 58], Hd = gal ? [-30, 24, 62] : [-17, 16, 40];
+      const leg = (side, front) => { let u = (ph - off[(front ? 'f' : 'h') + side]) % 1; if (u < 0) u += 1; const [fw, bk, fl] = front ? F : Hd; let sw, fold = 0;
+        if (u < duty) sw = fw + (bk - fw) * (u / duty); else { const t = (u - duty) / (1 - duty), e = t * t * (3 - 2 * t); sw = bk + (fw - bk) * e; fold = Math.sin(Math.PI * Math.pow(t, 0.8)) * fl; }
+        sw *= w; fold *= w;
+        if (front) { a['b_fthigh' + side] = [sw * 0.22, 0, 0]; a['b_fknee' + side] = [sw * 0.8, 0, 0]; a['b_ffet' + side] = [fold, 0, 0]; a['b_fhoof' + side] = [fold * 0.45, 0, 0]; }
+        else { a['b_hstifle' + side] = [sw, 0, 0]; a['b_hhock' + side] = [fold * 0.5, 0, 0]; a['b_hfet' + side] = [-fold * 0.95, 0, 0]; a['b_hhoof' + side] = [fold * 0.7, 0, 0]; } };
+      leg('L', true); leg('R', true); leg('L', false); leg('R', false);
+      const c2 = Math.PI * 2;
+      if (gal) { a.b_neck1 = [9 + 5 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_head = [-4 - 3 * Math.sin(c2 * (ph - 0.40)), 0, 0]; a.b_tail1 = [34, Math.sin(this.t * 3) * 6, 0]; a.b_tail2 = [18 + 6 * Math.sin(c2 * ph), 0, 0];
+        this.model.position.y = 0.02 + 0.06 * Math.max(0, Math.sin(c2 * (ph - 0.66))); this.model.rotation.x = -0.05 * Math.cos(c2 * (ph - 0.17)); }
+      else { a.b_neck1 = [3 * w * Math.sin(c2 * 2 * ph), 0, 0]; a.b_head = [0, 0, 0]; a.b_tail1 = [12 * w, 0, 0]; a.b_tail2 = [6 * w, Math.sin(this.t * 3) * 8, 0];
+        this.model.position.y = 0.03 * w * Math.abs(Math.sin(c2 * ph + 0.6)); this.model.rotation.x = 0; }
       const st = Math.floor(this.phase / (Math.PI / 2)); if (st !== this._st) { this._st = st; this.onHoof?.(); }
     } else {
+      for (const b in a) if (/^b_[fh](thigh|knee|fet|hoof|stifle|hock)|^b_tail1/.test(b)) { const v = a[b]; v[0] *= Math.max(0, 1 - dt * 8); v[1] = 0; }   // settle out of the stride
       const n = Math.sin(this.t * 0.5 + this.off * 6); a.b_neck1 = [n * 4 + (n > 0.9 ? 14 : 0), Math.sin(this.t * 0.31 + this.off * 9) * 6, 0]; a.b_tail2 = [0, Math.sin(this.t * 1.7 + this.off * 5) * 14, 0];
       a.b_head = [Math.sin(this.t * 0.9 + this.off * 3) * 4, 0, 0]; this.model.position.y = 0; this.model.rotation.x = 0;
       if (this.off > 0.6) a.b_hhockL = [Math.max(0, Math.sin(this.t * 0.4)) * 10, 0, 0];
