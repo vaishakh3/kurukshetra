@@ -358,3 +358,4 @@ make("Dhrishtadyumna", dict(gender=1.0, age=0.4, muscle=0.8, weight=0.42, height
 make("Visoka", dict(gender=1.0, age=0.68, muscle=0.5, weight=0.3, height=0.46, proportions=0.7, race=race), {}, "middleage_asian_male", (0.22, 0.115, 0.066), "short01", (0.07, 0.065, 0.06), False, False)
 make("Shankha", dict(gender=1.0, age=0.3, muscle=0.6, weight=0.42, height=0.5, proportions=0.85, race=race), {}, "young_asian_male", (0.34, 0.185, 0.11), "short04", (0.014, 0.011, 0.010), True, False)
 make("Girika", dict(gender=1.0, age=0.9, muscle=0.35, weight=0.28, height=0.42, proportions=0.6, race=race), {}, "old_asian_male", (0.24, 0.125, 0.072), "short01", (0.42, 0.41, 0.39), False, False)
+make("Virata", dict(gender=1.0, age=0.82, muscle=0.5, weight=0.72, height=0.55, proportions=0.7, race=race), {}, "old_asian_male", (0.28, 0.15, 0.088), "long01", (0.55, 0.54, 0.52), True, False)

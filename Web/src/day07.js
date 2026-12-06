@@ -57,11 +57,15 @@ export const beats = {
       await g.sayAll(seen ? ['D07.Turn.Arjuna.Seen', 'D07.Turn.Krishna.Seen'] : ['D07.Turn.Krishna.Old', 'D07.Turn.Arjuna.Old', 'D07.Turn.Krishna.Old2']);
       // the high one: the fourth shaft of the count goes to the next car
       const sh = d.shankha, c = d.car; g.shot([sh.pos.x + 1.2, sh.pos.y + 1.6, sh.pos.z - 4.2], [sh.pos.x - 0.2, sh.pos.y + 1.1, sh.pos.z], { fov: 40 }); await g.wait(0.7);
-      d.drona.setPose('bow'); g.sound.twang(); shaft(g, chest(d.drona), sh.pos.clone().setY(sh.pos.y + 1.6)); await g.wait(0.14); g.sound.thud(); g.shake = 0.4; sh.setPose('slump'); d.virata.setPose('stand'); d.virata.face(sh.pos.x, sh.pos.z); await g.wait(0.9);
-      sh.setPose('lie'); sh.pitch = -Math.PI / 2; sh.dy = 0.25; g.sound.conch(0, 196, 1.6); g.objective('D07.Turn.Obj.Cover'); await g.say('D07.Turn.Arjuna.02'); g.endShot();
+      d.drona.setPose('bow'); g.sound.twang(); shaft(g, chest(d.drona), sh.pos.clone().setY(sh.pos.y + 1.6)); await g.wait(0.14); g.sound.thud(); g.shake = 0.4; sh.setPose('brace'); d.virata.setPose('stand'); d.virata.face(sh.pos.x, sh.pos.z); await g.wait(0.55);
+      // he goes over the side rail; the old king gets down after him
+      { const bx = c.pos.x - 2.0, bz = c.pos.z + 0.5, gy = ground(bx, bz), vi = d.virata; sh.ground = ground; sh.pos.set(bx, gy, bz); sh.yaw = Math.PI * 0.62; sh.setPose('lie'); sh.pitch = -Math.PI / 2; sh.dy = 0.25; if (sh.bowProp) sh.bowProp.visible = false; g.sound.thud();
+        vi.face(bx, bz); vi.setPose('rail'); d.kneel = () => { vi.ground = ground; vi.pos.set(bx - 0.9, gy, bz - 0.9); vi.face(bx - 1.3, bz + 0.3); vi.setPose('slump'); vi.dy = -0.42; };
+        g.shot([bx - 3.4, gy + 1.0, bz + 2.4], [bx - 0.9, gy + 0.55, bz - 0.3], { fov: 36 }); await g.wait(0.6); }
+      g.sound.conch(0, 196, 1.6); g.objective('D07.Turn.Obj.Cover'); await g.say('D07.Turn.Arjuna.02'); g.endShot();
       g.camYaw = Math.atan2(DCAR[0] - g.chariot.pos.x, DCAR[1] - g.chariot.pos.z); g.camPitch = 0.04; g.shot([DCAR[0] - 2.6, ground(...DCAR) + 2.3, DCAR[1] + 6.5], [d.drona.pos.x, d.drona.pos.y + 1.5, d.drona.pos.z], { fov: 34 });
       await g.sayAll(['D07.Turn.Drona.01', 'D07.Turn.Arjuna.03', 'D07.Turn.Drona.02']); g.endShot();
-      d.virata.ground = ground; d.virata.pos.set(c.pos.x + 1.6, ground(c.pos.x + 1.6, c.pos.z + 1.5), c.pos.z + 1.5); d.virata.walkTo = { x: c.pos.x + 6, z: c.pos.z + 40, speed: 2.2 }; await g.say('D07.Turn.Krishna.03');
+      d.kneel(); g.shot([c.pos.x - 5.4, ground(c.pos.x - 5, c.pos.z) + 1.0, c.pos.z + 2.9], [c.pos.x - 2.9, ground(c.pos.x - 3, c.pos.z) + 0.55, c.pos.z + 0.2], { fov: 36 }); await g.say('D07.Turn.Krishna.03'); g.endShot();
       g.player.setPose('bow'); for (let i = 0; i < 3; i++) { g.sound.twang(); shaft(g, chest(g.player), chest(d.men[i + 2])); await g.wait(0.5); }
       await g.ui.fade(1, 1.6); g.control = true; core.complete(seen ? 'recognised_change' : 'answered_old_rhythm');
     } finally { on = false; g.camFollow = false; }

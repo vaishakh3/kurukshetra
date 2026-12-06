@@ -293,9 +293,9 @@ export class Game {
           _b.set(to.pos.x, to.pos.y + ht, to.pos.z); _a.set(from.pos.x - sg * ux * 0.85 + uz * 0.55, from.pos.y + hf + 0.16, from.pos.z - sg * uz * 0.85 - ux * 0.55); _a.y = Math.max(_a.y, ground(_a.x, _a.z) + 0.5); fov = 34; this.talkCam = true;
           pl.yaw = Math.atan2(dx, dz); if (!o.walkTo) { let d = Math.atan2(-dx, -dz) - o.group.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.lookYaw = Math.max(-1, Math.min(1, d)); } } }
     }
-    const k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : this.talkCam ? 4 : 14)); this.talkCam = false; this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
+    const cut = this.snapCam, k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : this.talkCam ? 4 : 14)); this.talkCam = false; this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
     if (this.shake > 0 && !this.s.reduceMotion) { this.shake -= dt * 1.6; cam.position.x += (Math.random() - 0.5) * 0.12 * this.shake; cam.position.y += (Math.random() - 0.5) * 0.12 * this.shake; }
-    cam.lookAt(this.camLook); fov += this.fovWarp || 0; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+    cam.lookAt(this.camLook); if (cut) { for (const h of Object.values(this.cast)) h.model.visible = true; for (const h of this.ambient) h.model.visible = true; }   // on a cut the culling above used the old view: show everyone for this one frame fov += this.fovWarp || 0; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
   }
 }
 export { V, P, ground, Intent, core, t };
