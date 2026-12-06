@@ -35,6 +35,10 @@ export const beats = {
     setup(g, 'dawn', 0.2); g.sound.mood({ wind: 0.12, crowd: 0.1, drone: 0.12 });
     const k = g.playAs('karna', TENT[0] + 1.2, TENT[1] + 5); k.setPose('stand'); const gy = k.pos.y, du = g.spawn('duryodhana', TENT[0] - 1.0, TENT[1] + 2.4, { face: [k.pos.x, k.pos.z] }); k.face(du.pos.x, du.pos.z);
     for (let i = 0; i < 6; i++) spear(g, g.spawn('kg' + i, TENT[0] + (i < 3 ? -4.5 : 4.5), TENT[1] + 3 + (i % 3) * 2.4, { face: [TENT[0], TENT[1] + 5 + (i % 3) * 2.4], role: 'rival' }));
+    // the other camp awake: companies forming up, an elephant being readied and carts along both sides of the way down to the car
+    { let n = 0; for (let u = 0.12; u < 0.95; u += 0.14) for (const sd of [-1, 1]) { const x = TENT[0] + (CAR[0] - TENT[0]) * u + sd * (9 + (n % 3) * 2.5), z = TENT[1] + 5 + (CAR[1] - TENT[1] - 5) * u, m = n++ % 4;
+      if (m === 0) g.elephant(x + sd * 6, z, { face: [x, z + 40], scale: 1 }); if (m === 2) prop(g, g.world.cart(x + sd * 4, z + 2, n * 0.9, false));
+      for (let j = 0; j < 5; j++) spear(g, g.spawn('cw' + n + '_' + j, x + sd * (j % 3) * 1.6, z + (j > 2) * 1.5, { face: [x - sd * 9, z + 1], role: 'rival' })); } }
     const s1 = g.spawn('ksoldier', FIRE[0] - 1.5, FIRE[1] + 0.3, { face: FIRE, pose: 'sit', role: 'rival' }), s2 = g.spawn('ksoldier2', FIRE[0] + 0.4, FIRE[1] - 1.5, { face: FIRE, pose: 'sit', role: 'son1' }); s1.dy = s2.dy = -0.45;
     const dh = spear(g, g.spawn('dhruva', ASK[0], ASK[1], { face: [0, ASK[1]], role: 'dhruva' })), line4 = []; for (let i = 0; i < 7; i++) line4.push(spear(g, g.spawn('kl' + i, ASK[0] + 3.2 + (i % 2) * 1.6, ASK[1] - 6 + i * 2, { face: [0, ASK[1] - 6 + i * 2], role: 'rival' })));
     const C = car(g, CAR[0], CAR[1], 0, { emblem: ['girth', '#f1e6c8', '#8a1f14'] }), dv = g.spawn('kdriver', 0, 0, { role: 'kdriver' }); seat(dv, C, 'driver'); dv.face(CAR[0], 300); dv.setPose('reins');
