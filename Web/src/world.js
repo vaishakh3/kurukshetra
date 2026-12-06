@@ -172,14 +172,14 @@ export class World {
   }
   fire(x, z, lit = true) {   // far fires burn without a light of their own
     const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 5), M(0x2a1a10)); l.rotation.set(1.2, i * 1.3, 0); l.position.y = 0.12; g.add(l); }
-    this.flameMat ||= new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+    this.flameMat ||= new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, gain: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
       vertexShader: 'varying vec2 vUv; varying float vO; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vO = fract(w.x * 0.37 + w.z * 0.61) * 20.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float t; varying vec2 vUv; varying float vO;
+      fragmentShader: `uniform float t, gain; varying vec2 vUv; varying float vO;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main(){ vec2 u = vUv; float tt = t + vO; float f = n(vec2(u.x * 4.0, u.y * 3.0 - tt * 2.6)) * 0.6 + n(vec2(u.x * 9.0 + 3.0, u.y * 7.0 - tt * 4.4)) * 0.4;
           float x = abs(u.x - 0.5 + (f - 0.5) * 0.22 * u.y) * 2.0; float w = (1.0 - u.y) * (0.55 + 0.45 * f); float a = smoothstep(w, w * 0.35, x) * smoothstep(1.0, 0.25, u.y + (1.0 - f) * 0.5) * smoothstep(0.0, 0.08, u.y);
-          vec3 c = mix(vec3(1.0, 0.22, 0.03), vec3(1.0, 0.78, 0.32), clamp(a * 1.4 - u.y * 0.9, 0.0, 1.0)); gl_FragColor = vec4(c * a * 2.2, a); }` });
+          vec3 c = mix(vec3(1.0, 0.22, 0.03), vec3(1.0, 0.78, 0.32), clamp(a * 1.4 - u.y * 0.9, 0.0, 1.0)); gl_FragColor = vec4(c * a * 2.2 * gain, a); }` });
     const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.1), this.flameMat); q.rotation.y = i * Math.PI / 3; q.position.y = 0.5; fl.add(q); } fl.position.y = 0.08; g.add(fl);
     const stone = new THREE.MeshStandardMaterial({ color: 0x5a544c, roughness: 1 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * 0.3, sg0 = new THREE.IcosahedronGeometry(0.11 + rnd() * 0.06, 2); sg0.deleteAttribute('uv'); sg0.deleteAttribute('normal'); const sg = mergeVertices(sg0, 1e-4), sp = sg.attributes.position; for (let j = 0; j < sp.count; j++) { const k = 1 + 0.16 * Math.sin(sp.getX(j) * 31 + i) * Math.sin(sp.getY(j) * 27 + i * 2) + 0.1 * Math.sin(sp.getZ(j) * 43); sp.setXYZ(j, sp.getX(j) * k, sp.getY(j) * k, sp.getZ(j) * k); } sg.computeVertexNormals(); const st = new THREE.Mesh(sg, stone);   /* worn river stones, not cut twelve-sided blocks */ st.position.set(Math.cos(a) * 0.52, 0.06, Math.sin(a) * 0.52); st.rotation.set(rnd() * 3, rnd() * 3, 0); st.scale.y = 0.7; g.add(st); }
     const ash = new THREE.Mesh(new THREE.CircleGeometry(0.5, 14), new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 1, emissive: 0xff5a1a, emissiveIntensity: 0.25 })); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.025; g.add(ash);
