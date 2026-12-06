@@ -21,6 +21,10 @@ function dronaCar(g, bow = true) { const K = g.world.kuruCars.drona, S = g.world
   const p = K.seat('rider'), dr = g.spawn('drona', p.x, p.z, { face: [KC[0], KC[1]], pose: bow ? 'bow' : 'stand' }); dr.ground = null; dr.pos.y = p.y; if (bow) { if (!dr.bowProp) dr.bowProp = g.giveBow(dr) || dr.bowProp; } return { K, dr }; }
 function lines(g) { for (let i = 0; i < 14; i++) { const x = DC[0] + (i - 6.5) * 2.4; if (Math.abs(x - DC[0]) < 3) continue; spear(g, g.spawn('kf' + i, x, DC[1] - 7 - (i % 2) * 1.4, { face: [KC[0], KC[1]], role: 'rival' })); }
   for (let i = 0; i < 14; i++) { const x = KC[0] + (i - 6.5) * 2.4; if (Math.abs(x - KC[0]) < 4) continue; spear(g, g.spawn('pf' + i, x, KC[1] + 8 + (i % 2) * 1.4, { face: [DC[0], DC[1]], role: 'guard' })); } }
+// the army the king walks through: companies, elephants and carts on both flanks of his path, so the walk is not across bare ground
+function flanks(g) { let n = 0; for (let z = 14; z <= 50; z += 9) for (const sd of [-1, 1]) { const x = sd * (17 + (n % 3) * 3), m = n++ % 4;
+  if (m === 1) g.elephant(x + sd * 7, z + 2, { face: [DC[0], DC[1]], scale: 1.05 }); if (m === 3) prop(g, g.world.cart(x + sd * 6, z + 3, n * 1.1, false));
+  for (let j = 0; j < 6; j++) spear(g, g.spawn('fl' + n + '_' + j, x + sd * (j % 3) * 1.7, z + (j > 2) * 1.5, { face: [DC[0], DC[1]], role: 'guard' })); } }
 function conchMen(g, d) { const out = []; for (let i = 0; i < 3; i++) { const h = g.spawn(i ? 'conch' + i : 'conchman', CONCH[0] + i * 1.3, CONCH[1] + (i % 2) * 0.7, { face: [KC[0], KC[1]], role: 'conchman' }); const m = prop(g, new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: 0.35 }))); m.rotation.x = Math.PI / 2; d.conch.push([h, m]); out.push(h); } return out; }
 const blow = (g, men, on) => { for (const h of men) h.setPose(on ? 'windup' : 'stand'); if (on) { g.sound.conch(0, 233, 3.4); g.sound.conch(0.2, 311, 3.2); g.sound.conch(0.45, 196, 3); } };
 function deadElephant(g) { const e = g.elephant(ELE[0], ELE[1], { face: [ELE[0] + 8, ELE[1] - 3] }); e.fall = 1; e.fallK = 1; return e; }
@@ -33,7 +37,7 @@ export const beats = {
   async 'D15.Open'(g) {
     const d = setup(g, 'morning'); g.sound.mood({ wind: 0.14, crowd: 0.22, drone: 0.1 }); const y = g.playAs('yudhishthira', C0[0], C0[1]); y.setPose('stand'); const gy = ground(...C0);
     const k = g.spawn('krishna', C0[0] - 1.6, C0[1] - 1.8, { face: C0 }); k.ground = ground; k.setPose('stand'); const a = g.spawn('arjuna', C0[0] + 1.7, C0[1] - 1.6, { face: C0 }), b = g.spawn('bhima', C0[0] + 0.2, C0[1] - 2.8, { face: C0 }); y.face(C0[0], C0[1] - 3);
-    g.placeChariot(C0[0] + 12, C0[1] + 4, Math.PI); const men = conchMen(g, d), K = kingCar(g, LIFT), D = dronaCar(g); lines(g); const e = deadElephant(g); e.model.visible = false;
+    g.placeChariot(C0[0] + 12, C0[1] + 4, Math.PI); const men = conchMen(g, d), K = kingCar(g, LIFT), D = dronaCar(g); lines(g); flanks(g); const e = deadElephant(g); e.model.visible = false;
     const mh = g.spawn('mahout', ELE[0] + 2.6, ELE[1] + 1.2, { face: ELE, role: 'mahout' });
     const wide = () => g.shot([C0[0] + 0.4, gy + 1.8, C0[1] + 3.6], [C0[0], gy + 1.45, C0[1] - 2], { fov: 40 }), on = (h, dx = 1.4, dz = 2.6, fov = 30) => g.shot([h.pos.x + dx, h.pos.y + 1.65, h.pos.z + dz], [h.pos.x, h.pos.y + 1.5, h.pos.z], { fov });
     g.control = false; wide(); await g.ui.fade(0, 1.6);
