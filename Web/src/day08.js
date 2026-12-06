@@ -13,7 +13,8 @@ function reeds(g, cx, cz, R, n, seed = 1, fixedY = null) {
     reedGeo = new THREE.PlaneGeometry(0.026, 1, 1, 6).translate(0, 0.5, 0); const p = reedGeo.attributes.position;
     for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y * 0.55)); p.setZ(i, y * y * 0.16); } reedGeo.computeVertexNormals();
     reedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
-    headGeo = new THREE.CylinderGeometry(0.004, 0.02, 0.3, 5).translate(0, 0.13, 0); headMat = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1 });
+    const near = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  { float nd = vViewPosition.z; if (nd < 2.6 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > (nd - 1.1) / 1.5) discard; }'); }; return m; }; near(reedMat);
+    headGeo = new THREE.CylinderGeometry(0.004, 0.02, 0.3, 5).translate(0, 0.13, 0); headMat = near(new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1 }));
   }
   const r = rnd(seed), grp = new THREE.Group(), m = new THREE.InstancedMesh(reedGeo, reedMat, n), heads = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   for (let i = 0; i < n; i++) {
@@ -60,6 +61,10 @@ export const beats = {
     (async () => { for (let k = 0; k < 1; k += await g.frame() / 3) for (const f of ring) f.scale.y = Math.max(0.01, k); for (const f of ring) f.scale.y = 1; })().catch(() => { });
     await g.sayAll(['D08.Turn.Iravan.01', 'D08.Turn.Tura.02', 'D08.Turn.Iravan.02', 'D08.Turn.Tura.03']); g.endShot();
     const al = g.spawn('alambusha', FIELD[0] - 3, FIELD[1] - 11, { face: [s.pos.x, s.pos.z] }); if (!al.maceProp) al.maceProp = g.give(al, 'mace'); al.grip = { r: 1 }; al.setPose('stand');
+    al.model.traverse(o => { if (o.isMesh && /eye/i.test(o.material.name) && !o.material.userData.lit) { o.material = o.material.clone(); o.material.userData.lit = 1; o.material.emissive = new THREE.Color(0xff5a1a); o.material.emissiveIntensity = 1.6; } });
+    // two echoes of him that stand where he is not
+    const echo = [0, 1].map(i => { const h = g.spawn('alam_echo' + i, FIELD[0], FIELD[1] - 30, { role: 'alambusha' }); if (!h.maceProp) h.maceProp = g.give(h, 'mace'); h.grip = { r: 1 }; h.setPose('stand');
+      if (!h.ghosted) { h.ghosted = 1; h.model.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.3; o.material.depthWrite = false; o.castShadow = false; } }); } h.group.visible = false; return h; });
     s.face(al.pos.x, al.pos.z); g.twoShot(s, al, { dist: 5.5, fov: 36 }); await g.sayAll(['D08.Turn.Alambusha.01', 'D08.Turn.Iravan.03', 'D08.Turn.Alambusha.02']); g.endShot(); al.group.visible = false;
     await g.say('D08.Turn.Iravan.04');
     // Tura is on dry ground, but each time the edge is nearly reached it is somewhere else
@@ -75,12 +80,14 @@ export const beats = {
     else { await g.say('D08.Turn.Iravan.Sign'); s.setPose('work'); await g.wait(0.9); const cr = cutReed(g, s.pos.x + 0.7, s.pos.z + 0.5); s.setPose('stand'); g.shot([cr.position.x + 1.6, cr.position.y + 1.1, cr.position.z + 1.9], [cr.position.x, cr.position.y + 0.9, cr.position.z], { fov: 34 }); await g.say('D08.Turn.Iravan.Sign2'); g.endShot(); }
     // Alambusha: the fight cannot be won; the source fixes how it ends
     al.group.visible = true; al.pos.set(s.pos.x - 2.5, ground(s.pos.x - 2.5, s.pos.z - 4.5), s.pos.z - 4.5); al.face(s.pos.x, s.pos.z); s.face(al.pos.x, al.pos.z); g.twoShot(s, al, { dist: 4.6, fov: 36 });
-    await g.sayAll(['D08.Turn.Alambusha.03', 'D08.Turn.Iravan.05', 'D08.Turn.Alambusha.04']); g.endShot(); g.objective('D08.Turn.Obj.Fight'); g.camYaw = Math.atan2(al.pos.x - s.pos.x, al.pos.z - s.pos.z); g.snapCam = true;
+    await g.sayAll(['D08.Turn.Alambusha.03', 'D08.Turn.Iravan.05', 'D08.Turn.Alambusha.04']); g.endShot(); echo.forEach((h, i) => { h.group.visible = true; });
+    let haunt = true; (async () => { let T = 0; try { while (haunt) { T += await g.frame(); echo.forEach((h, i) => { const a = T * 0.5 + i * 2.6 + Math.sin(T * 0.9 + i) * 0.6, r = 4.2 + Math.sin(T * 0.7 + i * 2) * 1.2, x = s.pos.x + Math.sin(a) * r, z = s.pos.z + Math.cos(a) * r; h.pos.set(x, ground(x, z), z); h.face(s.pos.x, s.pos.z); h.setPose(al.pose); }); } } catch { } echo.forEach(h => { h.group.visible = false; }); })();
+    g.objective('D08.Turn.Obj.Fight'); g.camYaw = Math.atan2(al.pos.x - s.pos.x, al.pos.z - s.pos.z); g.snapCam = true;
     await g.exchange([{ cue: 'high', answer: 'brace', anticipationMs: 1000 }, { cue: 'low', answer: 'evade', anticipationMs: 800 }, { cue: 'high', answer: 'brace', anticipationMs: 650 }], { rival: al, hints: { high: 'He raises the mace', low: 'He sweeps low' }, allowSkip: false });
     // he is not where he is seen
-    g.control = false; al.pos.set(s.pos.x + 0.4, s.pos.y, s.pos.z + 1.5); al.face(s.pos.x, s.pos.z); al.group.rotation.y = al.yaw; al.setPose('windup'); g.say('D08.Turn.Tura.04').catch(() => { });
+    haunt = false; echo.forEach(h => { h.group.visible = false; }); g.control = false; al.pos.set(s.pos.x + 0.4, s.pos.y, s.pos.z + 1.5); al.face(s.pos.x, s.pos.z); al.group.rotation.y = al.yaw; al.setPose('windup'); g.say('D08.Turn.Tura.04').catch(() => { });
     g.shot([s.pos.x + 3.6, s.pos.y + 1.3, s.pos.z - 2.6], [s.pos.x, s.pos.y + 1.1, s.pos.z + 0.4], { fov: 38 }); await g.wait(0.8); al.setPose('strike'); await g.wait(0.22); g.sound.thud(); g.shake = 0.7; s.setPose('slump'); await g.wait(0.7);
-    s.setPose('lie'); s.pitch = -Math.PI / 2; s.dy = 0.25; g.sound.conch(0, 174, 1.8); await g.until(() => !g.speaker); await g.wait(1.4); g.endShot(); await g.ui.fade(1, 1.8); g.world.setSky('battle', 0); g.control = true; core.complete(pick);
+    al.setPose('stand'); al.pos.set(s.pos.x + 1.3, s.pos.y, s.pos.z + 2.6); al.face(s.pos.x, s.pos.z); s.yaw = Math.PI * 0.6; s.setPose('lie'); s.pitch = -Math.PI / 2; s.dy = 0.25; g.sound.conch(0, 174, 1.8); g.shot([s.pos.x - 2.6, s.pos.y + 0.9, s.pos.z - 2.2], [s.pos.x + 0.2, s.pos.y + 0.5, s.pos.z + 0.4], { fov: 36 }); await g.until(() => !g.speaker); await g.wait(1.4); g.endShot(); await g.ui.fade(1, 1.8); g.world.setSky('battle', 0); g.control = true; core.complete(pick);
   },
   async 'D08.Close'(g) {
     const pass = (core.state().values || {})['D08.Message'] === 'message_passed';
