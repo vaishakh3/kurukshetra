@@ -239,13 +239,7 @@ async function chapterEnd() {
 }
 async function outline() {
   running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
-  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Seventeen', t('D17.Title'), 'The seventeenth morning');
-  ui.setObjective('The seventeenth morning', 'Day 16 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 16 complete · saved', 5000);
-}
-function outlineMenu() {
-  const ch = ['D17', 'D18', 'A01', 'A02'];
-  ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
-    { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); ui.setObjective('', 'This chapter is not staged in this interim build.');   // fallback only: every chapter in the campaign data is staged
 }
 
 // ---------- menus ----------
@@ -265,7 +259,7 @@ function pauseMenu() {
     { text: 'Resume', run: () => ui.closeMenu() },
     { text: 'Save', disabled: !inD1 || game.inExchange, note: inD1 ? 'Resumes from the start of this scene' : '', run: () => savesMenu('save', pauseMenu) }, { text: 'Load', run: () => savesMenu('load', pauseMenu) },
     ...(game.skippable ? [{ text: 'Skip this scene', note: 'A short summary is shown instead', run: () => { ui.closeMenu(); skipScene(); } }] : []),
-    { text: 'Settings and accessibility', run: () => settingsMenu(pauseMenu) }, { text: 'Controls', run: () => controls(pauseMenu) }, { text: 'The days still to be built', run: outlineMenu },
+    { text: 'Settings and accessibility', run: () => settingsMenu(pauseMenu) }, { text: 'Controls', run: () => controls(pauseMenu) },
     { text: 'Quit to title', run: () => { ui.closeMenu(); title(); } },
   ], { onClose: () => ui.closeMenu() });
 }
