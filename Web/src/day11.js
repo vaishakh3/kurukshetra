@@ -26,7 +26,7 @@ function keep(d, cx, cz, moving) {
   return worst;
 }
 function fall(g, d, h, from) { shaft(g, from, chest(h)); g.sound.thud(); d.men.splice(d.men.indexOf(h), 1); d.down.push(h); h.walkTo = null; h.setPose('slump'); setTimeout(() => { h.setPose('lie'); h.pitch = -Math.PI / 2; h.dy = 0.2; if (h.spearProp) h.spearProp.visible = false; }, 700); }
-function kingCar(g) { const c = new Chariot({ horses: 2, canopy: false }); c.pos.set(KCAR[0], ground(...KCAR), KCAR[1]); c.yaw = Math.PI; c.group.rotation.y = Math.PI; g.scene.add(c.group); c.update(0, ground, g.camera.position); c.group.updateMatrixWorld(true); (g.dayProps ||= []).push(() => g.scene.remove(c.group)); return c; }
+function kingCar(g) { const c = new Chariot({ horses: 2, canopy: false, emblem: ['moon', '#f1e6c8', '#c9962c'] }); c.pos.set(KCAR[0], ground(...KCAR), KCAR[1]); c.yaw = Math.PI; c.group.rotation.y = Math.PI; g.scene.add(c.group); c.update(0, ground, g.camera.position); c.group.updateMatrixWorld(true); (g.dayProps ||= []).push(() => g.scene.remove(c.group)); return c; }
 function dronaCar(g) {
   const K = g.world.kuruCars.drona, S = g.world.standards.drona, home = [K.pos.clone(), S && S.position.clone()];
   const place = z => { K.pos.set(DCAR[0], ground(DCAR[0], z), z); K.group.position.copy(K.pos); K.group.updateMatrixWorld(true); if (S) S.position.set(DCAR[0] + 1.6, ground(DCAR[0] + 1.6, z - 1), z - 1); const p = K.seat('rider'); dr.pos.set(p.x, p.y, p.z); for (let i = 0; i < esc.length; i++) { const e = esc[i], x = DCAR[0] + (i < 3 ? -4 - i * 2.2 : 4 + (i - 3) * 2.2), zz = z + 2 + (i % 2) * 1.6; e.pos.set(x, ground(x, zz), zz); } };
