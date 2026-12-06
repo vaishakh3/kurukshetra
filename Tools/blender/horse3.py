@@ -200,8 +200,8 @@ strap("Tack_CollarCloth", (0, -0.47, 1.22), X, vv, ax, 0.13, m_cloth, "b_chest",
 strap("Tack_Collar", (0, -0.47, 1.22), X, vv, ax, 0.06, m_leather, "b_chest", lift=0.011, studs=18, rows=3)
 # belled neck band midway up the neck
 n0, n1 = B["b_neck2"]; na = unit(n1 - n0); nv = np.cross(na, X); nc = n0 + (n1 - n0) * 0.2
-strap("Tack_NeckCloth", nc, X, nv, na, 0.085, m_cloth, "b_neck2", lift=0.005, thick=0.004, seg=48, rad=0.7, rows=4, arc=(2.05, 7.37))   # open at the crest, under the mane
-strap("Tack_NeckBand", nc, X, nv, na, 0.036, m_gold, "b_neck2", lift=0.010, seg=48, rad=0.7, studs=18, rows=3, arc=(2.05, 7.37))   # open at the crest, under the mane
+strap("Tack_NeckCloth", nc, X, nv, na, 0.085, m_cloth, "b_neck2", lift=0.005, thick=0.004, seg=48, rad=0.7, rows=4, arc=(3.0, 7.37))   # open at the crest and down the side the mane falls on
+strap("Tack_NeckBand", nc, X, nv, na, 0.036, m_gold, "b_neck2", lift=0.010, seg=48, rad=0.7, studs=18, rows=3, arc=(3.0, 7.37))   # open at the crest and down the side the mane falls on
 # bridle: noseband, browband, cheek pieces, bit rings, and a gold boss on the forehead
 f0, f1 = B["b_muzzle"][0], B["b_nose"][1]; fa = unit(f1 - f0); fv = np.cross(fa, X); fl = float(np.linalg.norm(f1 - f0))
 def fp(t): return f0 + fa * fl * t
