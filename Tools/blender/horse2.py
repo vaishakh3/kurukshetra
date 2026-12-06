@@ -47,37 +47,40 @@ def cap(p0, p1, r0, r1, sx=1.0):
     for i in range(n + 1):
         t = i / n; r = r0 + (r1 - r0) * t; ell(p0.lerp(p1, t), (r * sx, r, r))
 # trunk
-ell((0, 0.10, 1.215), (0.31, 0.54, 0.345)); ell((0, -0.34, 1.23), (0.27, 0.32, 0.38)); ell((0, -0.44, 1.47), (0.10, 0.26, 0.13), -12)
-ell((0, 0.56, 1.31), (0.285, 0.33, 0.31), 10); ell((0, 0.20, 1.44), (0.14, 0.42, 0.09)); ell((0, -0.46, 1.02), (0.17, 0.14, 0.13))
+ell((0, 0.10, 1.225), (0.31, 0.54, 0.33)); ell((0, -0.34, 1.22), (0.295, 0.34, 0.40)); ell((0, -0.44, 1.47), (0.10, 0.26, 0.13), -12)
+ell((0, 0.56, 1.31), (0.285, 0.33, 0.31), 10); ell((0, 0.20, 1.44), (0.14, 0.42, 0.09)); ell((0, -0.50, 1.04), (0.20, 0.16, 0.16))
 # neck: crest and throat lines, flattened sideways
-cap((0, -0.44, 1.53), (0, -1.04, 2.07), 0.15, 0.09, 0.78); cap((0, -0.56, 1.22), (0, -1.00, 1.88), 0.21, 0.10, 0.74); cap((0, -0.50, 1.38), (0, -1.03, 1.98), 0.19, 0.10, 0.78)
+NK = 0.80
+cap((0, -0.40, 1.55), (0, -0.66, 1.90), 0.19, 0.155, NK); cap((0, -0.66, 1.90), (0, -0.90, 2.09), 0.155, 0.12, NK); cap((0, -0.90, 2.09), (0, -1.07, 2.12), 0.12, 0.10, NK)   # crest
+cap((0, -0.58, 1.20), (0, -0.84, 1.62), 0.24, 0.16, 0.76); cap((0, -0.84, 1.62), (0, -1.02, 1.92), 0.16, 0.105, 0.76)                                                          # throat line
+cap((0, -0.50, 1.38), (0, -0.76, 1.76), 0.23, 0.17, NK); cap((0, -0.76, 1.76), (0, -1.00, 2.02), 0.17, 0.12, NK)                                                              # fill
 # head: skull, cheek, face, muzzle, chin
-ell((0, -1.15, 2.05), (0.098, 0.13, 0.115), 35); ell((0, -1.12, 1.92), (0.088, 0.12, 0.155), 20)
-cap((0, -1.22, 2.02), (0, -1.50, 1.74), 0.088, 0.058, 0.86); cap((0, -1.18, 1.90), (0, -1.47, 1.69), 0.062, 0.048, 0.9)
-ell((0, -1.535, 1.70), (0.062, 0.058, 0.062), 40)
+ell((0, -1.15, 2.05), (0.110, 0.145, 0.128), 35); ell((0, -1.12, 1.91), (0.098, 0.135, 0.175), 20)
+cap((0, -1.22, 2.02), (0, -1.50, 1.74), 0.098, 0.066, 0.86); cap((0, -1.18, 1.89), (0, -1.47, 1.68), 0.074, 0.054, 0.9)
+ell((0, -1.535, 1.70), (0.070, 0.064, 0.068), 40)
 for sx in (-1, 1):
-    ell((sx * 0.062, -1.20, 2.085), (0.040, 0.050, 0.036), 35)                       # brow ridge
+    ell((sx * 0.070, -1.20, 2.085), (0.042, 0.052, 0.036), 35)                       # brow ridge
     ell((sx * 0.038, -1.565, 1.715), (0.026, 0.026, 0.030), 40)                      # nostril flare
     # forehand: shoulder blade, upper arm, forearm, knee, cannon, fetlock, pastern, hoof
-    ell((sx * 0.185, -0.42, 1.22), (0.105, 0.17, 0.30), -18); ell((sx * 0.20, -0.47, 1.02), (0.085, 0.13, 0.15), 15)
-    cap((sx * 0.19, -0.45, 0.98), (sx * 0.19, -0.46, 0.68), 0.088, 0.054, 0.9); ell((sx * 0.19, -0.465, 0.66), (0.054, 0.060, 0.070))
-    cap((sx * 0.19, -0.455, 0.60), (sx * 0.19, -0.45, 0.24), 0.040, 0.034, 0.9); ell((sx * 0.19, -0.445, 0.20), (0.043, 0.050, 0.048))
-    cap((sx * 0.19, -0.455, 0.17), (sx * 0.19, -0.49, 0.09), 0.038, 0.042)
+    ell((sx * 0.185, -0.42, 1.22), (0.12, 0.19, 0.32), -18); ell((sx * 0.20, -0.47, 1.02), (0.098, 0.145, 0.16), 15)
+    cap((sx * 0.19, -0.45, 0.98), (sx * 0.19, -0.46, 0.68), 0.102, 0.064, 0.9); ell((sx * 0.19, -0.468, 0.66), (0.064, 0.070, 0.080))
+    cap((sx * 0.19, -0.455, 0.60), (sx * 0.19, -0.45, 0.24), 0.050, 0.044, 0.88); ell((sx * 0.19, -0.44, 0.20), (0.054, 0.064, 0.058))
+    cap((sx * 0.19, -0.455, 0.17), (sx * 0.19, -0.49, 0.09), 0.048, 0.054)
     # hind: thigh mass, buttock, gaskin, hock, cannon, fetlock, pastern
     ell((sx * 0.165, 0.60, 1.10), (0.135, 0.25, 0.30), 12); ell((sx * 0.13, 0.80, 1.14), (0.12, 0.13, 0.24), 5)
-    cap((sx * 0.20, 0.52, 0.90), (sx * 0.20, 0.72, 0.60), 0.105, 0.056, 0.85); ell((sx * 0.20, 0.755, 0.565), (0.050, 0.068, 0.072), -15)
-    cap((sx * 0.20, 0.74, 0.52), (sx * 0.20, 0.70, 0.23), 0.043, 0.036, 0.9); ell((sx * 0.20, 0.695, 0.19), (0.044, 0.052, 0.048))
-    cap((sx * 0.20, 0.685, 0.16), (sx * 0.20, 0.655, 0.09), 0.038, 0.043)
+    cap((sx * 0.20, 0.52, 0.90), (sx * 0.20, 0.72, 0.60), 0.118, 0.068, 0.85); ell((sx * 0.20, 0.76, 0.565), (0.060, 0.080, 0.086), -15)
+    cap((sx * 0.20, 0.74, 0.52), (sx * 0.20, 0.70, 0.23), 0.054, 0.047, 0.88); ell((sx * 0.20, 0.70, 0.19), (0.055, 0.066, 0.058))
+    cap((sx * 0.20, 0.685, 0.16), (sx * 0.20, 0.655, 0.09), 0.048, 0.055)
     # surface muscle: point of shoulder, triceps, pectoral, forearm, masseter, point of hip, stifle, quadriceps, hamstring, gaskin, rib spring
     ell((sx * 0.20, -0.575, 1.16), (0.075, 0.085, 0.10), -10); ell((sx * 0.235, -0.27, 1.19), (0.075, 0.13, 0.17), -30)
     ell((sx * 0.085, -0.585, 1.05), (0.09, 0.08, 0.11)); ell((sx * 0.215, -0.47, 0.86), (0.062, 0.078, 0.13))
-    ell((sx * 0.082, -1.16, 1.90), (0.034, 0.085, 0.10), 20)
+    ell((sx * 0.088, -1.16, 1.89), (0.040, 0.10, 0.12), 20)
     ell((sx * 0.175, 0.36, 1.47), (0.07, 0.10, 0.06)); ell((sx * 0.205, 0.42, 1.02), (0.075, 0.10, 0.11))
     ell((sx * 0.235, 0.60, 1.22), (0.075, 0.19, 0.20), 14)
     ell((sx * 0.212, 0.60, 0.78), (0.058, 0.08, 0.13), -30); ell((sx * 0.265, 0.05, 1.26), (0.075, 0.30, 0.22))
     for y in (-0.505, 0.635):                                                          # hooves: sloped frusta
-        q = bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.068, radius2=0.050, depth=0.10)
-        bmesh.ops.transform(bm, matrix=Matrix.Translation((sx * (0.19 if y < 0 else 0.20), y, 0.05)) @ Matrix.Diagonal((0.9, 1.08, 1, 1)), verts=q["verts"])
+        q = bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.084, radius2=0.064, depth=0.11)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((sx * (0.19 if y < 0 else 0.20), y, 0.055)) @ Matrix.Diagonal((0.9, 1.08, 1, 1)), verts=q["verts"])
 cap((0, 0.84, 1.45), (0, 0.98, 1.30), 0.055, 0.035)                                    # dock
 me = bpy.data.meshes.new("Horse"); bm.to_mesh(me); bm.free()
 horse = bpy.data.objects.new("Horse", me); col.objects.link(horse)
@@ -123,10 +126,10 @@ c = np.tile(np.array([0.74, 0.71, 0.66], np.float32), (len(co), 1)) * (0.93 + 0.
 grey = np.array([0.15, 0.13, 0.125], np.float32); pink = np.array([0.42, 0.27, 0.24], np.float32)
 dm = sm(-1.30, -1.46, y) * (z < 1.95); c = c * (1 - dm[:, None] * 0.85) + grey * dm[:, None] * 0.85
 pm = np.exp(-(((np.abs(x) - 0.03) / 0.03) ** 2 + ((y + 1.585) / 0.025) ** 2 + ((z - 1.70) / 0.03) ** 2)); c = c * (1 - pm[:, None] * 0.6) + pink * 0.4 * pm[:, None] * 0.6
-em = np.exp(-(((np.abs(x) - 0.095) / 0.035) ** 2 + ((y + 1.225) / 0.045) ** 2 + ((z - 2.065) / 0.04) ** 2)); c = c * (1 - em[:, None] * 0.6) + grey * 0.5 * em[:, None] * 0.6
+em = np.exp(-(((np.abs(x) - 0.105) / 0.04) ** 2 + ((y + 1.245) / 0.05) ** 2 + ((z - 2.045) / 0.042) ** 2)); c = c * (1 - em[:, None] * 0.6) + grey * 0.5 * em[:, None] * 0.6
 lm = (1 - sm(0.12, 0.75, z)) * 0.30; c = c * (1 - lm[:, None]) + grey * 1.5 * lm[:, None]
 c *= (0.80 + 0.20 * sm(0.9, 1.5, z))[:, None]                                         # belly and inner legs a little dirtier
-hoof = z < 0.105; c[hoof] = np.array([0.045, 0.038, 0.032]) * (0.7 + 0.6 * nz[hoof])[:, None]
+hoof = z < 0.112; c[hoof] = np.array([0.045, 0.038, 0.032]) * (0.7 + 0.6 * nz[hoof])[:, None]
 m.calc_loop_triangles() if False else None
 _n = np.zeros(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("normal", _n); _n = _n.reshape(-1, 3)
 _e = np.zeros(len(m.edges) * 2, np.int32); m.edges.foreach_get("vertices", _e); _e = _e.reshape(-1, 2)
@@ -164,17 +167,18 @@ def skinned(name, vs, fs, mat, uvs=None, bone=None, wfn=None, smooth=True):
 m_eye = K.principled("Horse_Eye", color=(0.012, 0.008, 0.006), rough=0.08)
 bm = bmesh.new()
 for sx in (-1, 1):
-    q = bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=0.020); bmesh.ops.transform(bm, matrix=Matrix.Translation((sx * 0.080, -1.235, 2.050)), verts=q["verts"])
+    hit, hn, _, _ = bvh.ray_cast(Vector((sx * 0.5, -1.245, 2.045)), Vector((-sx, 0, 0)), 0.6); ep = hit - hn * 0.013
+    q = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12, radius=0.023); bmesh.ops.transform(bm, matrix=Matrix.Translation(ep), verts=q["verts"])
 mm = bpy.data.meshes.new("Horse_Eyes"); bm.to_mesh(mm); bm.free()
 skinned("Horse_Eyes", [v.co for v in mm.vertices], [tuple(p.vertices) for p in mm.polygons], m_eye, bone="b_head")
 vs, fs, vc = [], [], []
 for sx in (-1, 1):                                                                     # leaf-shaped cupped ears
-    base = np.array([sx * 0.062, -1.085, 2.150]); up = np.array([sx * 0.22, -0.10, 1.0]); up /= np.linalg.norm(up); side = np.array([0.55, 0.55 * -sx, 0.0]) * sx; side /= np.linalg.norm(side); fw = np.cross(up, side)
+    base = np.array([sx * 0.070, -1.085, 2.165]); up = np.array([sx * 0.22, -0.10, 1.0]); up /= np.linalg.norm(up); side = np.array([0.55, 0.55 * -sx, 0.0]) * sx; side /= np.linalg.norm(side); fw = np.cross(up, side)
     n0 = len(vs); R, Cn = 8, 7
     for i in range(R + 1):
-        t = i / R; wdt = 0.034 * math.sin(math.pi * min(1, t * 0.9 + 0.12)) ** 0.8 * (1 - t ** 3)
+        t = i / R; wdt = 0.044 * math.sin(math.pi * min(1, t * 0.9 + 0.12)) ** 0.8 * (1 - t ** 3)
         for j in range(Cn):
-            u = j / (Cn - 1) * 2 - 1; vs.append(base + up * t * 0.155 + side * u * wdt + fw * (abs(u) ** 1.6) * wdt * 0.9 * -1 + fw * 0.012 * t)
+            u = j / (Cn - 1) * 2 - 1; vs.append(base + up * t * 0.15 + np.array([-sx * 0.05 * t * t, 0, 0]) + side * u * wdt + fw * (abs(u) ** 1.6) * wdt * 0.9 * -1 + fw * 0.012 * t)
     for i in range(R):
         for j in range(Cn - 1): a0 = n0 + i * Cn + j; fs.append((a0, a0 + 1, a0 + Cn + 1, a0 + Cn))
 m_ear = K.principled("Horse_Ear", color=(0.62, 0.58, 0.54), rough=0.6)
@@ -197,15 +201,15 @@ def hang(root, v0, length, side, width, wave=0.01, n=9, drag=0.80, collide=True)
             loc, nn, _, dist = bvh.find_nearest(Vector(p))
             if loc is not None and (dist < 0.012 or (Vector(p) - loc).dot(nn) < 0): p = np.array(loc, np.float32) + np.array(nn, np.float32) * 0.012
     lock(pts, width, side)
-crest = [np.array(q, np.float32) for q in ((0, -0.50, 1.625), (0, -0.66, 1.80), (0, -0.82, 1.96), (0, -0.96, 2.09), (0, -1.07, 2.165))]
+crest = [np.array(q, np.float32) for q in ((0, -0.44, 1.74), (0, -0.62, 1.98), (0, -0.80, 2.14), (0, -0.96, 2.22), (0, -1.07, 2.22))]
 def crest_at(t):
     f = t * (len(crest) - 1); i = min(int(f), len(crest) - 2); return crest[i] + (crest[i + 1] - crest[i]) * (f - i)
-for k in range(260):
+for k in range(360):
     t = rng.random(); p = crest_at(t); tan = crest_at(min(1, t + 0.02)) - crest_at(max(0, t - 0.02)); tan /= np.linalg.norm(tan)
     sd = 1 if rng.random() < 0.86 else -1; loc, nn, _, _ = bvh.find_nearest(Vector(p)); p = np.array(loc, np.float32) + np.array([0, 0, 0.004], np.float32)
-    hang(p + np.array([sd * 0.012, 0, 0]), (sd * 0.9, 0.05, 0.35), 0.24 + rng.random() * 0.16, tan, 0.024 + rng.random() * 0.012)
+    hang(p + np.array([sd * 0.012, 0, 0]), (sd * 0.9, 0.05, 0.35), 0.32 + rng.random() * 0.24, tan, 0.026 + rng.random() * 0.012)
 for k in range(46):                                                                    # forelock between the ears
-    p = np.array([(rng.random() - 0.5) * 0.07, -1.115 - rng.random() * 0.03, 2.168], np.float32)
+    p = np.array([(rng.random() - 0.5) * 0.07, -1.115 - rng.random() * 0.03, 2.21], np.float32)
     hang(p, ((rng.random() - 0.5) * 0.5, -1.0, 0.25), 0.15 + rng.random() * 0.08, np.array([1.0, 0, 0], np.float32), 0.013, n=7)
 n_mane = len(hv)
 for k in range(230):                                                                   # tail: from the dock, long, with a slight outward spray
@@ -287,6 +291,26 @@ for sx in (-1, 1):
 mm = bpy.data.meshes.new("Tack_Rings"); bm.to_mesh(mm); bm.free()
 skinned("Tack_Rings", [v.co for v in mm.vertices], [tuple(p.vertices) for p in mm.polygons], m_gold, bone="b_head")
 
+# ---- war dress: saddle cloth over the back, a belled neck band, a face ornament ----
+for i in range(6):
+    yc = -0.02 + i * 0.085
+    strap("Tack_Capar%d" % i, (0, yc, 1.24), X, Z, Y, 0.087, m_cloth, "b_belly", lift=0.010, thick=0.004, seg=40, arc=(0.30, 2.84), rad=0.9)
+for yc in (-0.065, 0.45):
+    strap("Tack_CaparEdge%d" % (yc > 0), (0, yc, 1.24), X, Z, Y, 0.028, m_gold, "b_belly", lift=0.013, thick=0.004, seg=40, arc=(0.30, 2.84), rad=0.9)
+na = np.array([0, -0.60, 0.80]); na /= np.linalg.norm(na); nv = np.cross(na, X)
+strap("Tack_NeckCloth", (0, -0.70, 1.74), X, nv, na, 0.075, m_cloth, "b_neck1", lift=0.005, thick=0.004, seg=44, rad=0.6)
+strap("Tack_NeckBand", (0, -0.70, 1.74), X, nv, na, 0.034, m_gold, "b_neck1", lift=0.010, seg=44, rad=0.6, studs=18)
+bm = bmesh.new()
+h = wrap([(0, -1.80, 2.30)], (0, -1.22, 1.96))[0]
+if h:
+    for dd, r in ((0.0, 0.022), (0.036, 0.013), (0.060, 0.009)):
+        hh = wrap([np.array([0, -1.80, 2.30]) + np.array([0, -0.70, -0.71]) * dd], np.array([0, -1.22, 1.96]) + np.array([0, -0.70, -0.71]) * dd)[0]
+        if hh is None: continue
+        q = bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=r)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(hh[0] + hh[1] * 0.006) @ Vector(hh[1]).to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, 0.4, 1)), verts=q["verts"])
+mm = bpy.data.meshes.new("Tack_Face"); bm.to_mesh(mm); bm.free()
+if len(mm.vertices): skinned("Tack_Face", [v.co for v in mm.vertices], [tuple(p.vertices) for p in mm.polygons], m_gold, bone="b_head")
+
 H.ensure_uvs()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "Horse2.blend"))
 if "--noexport" not in sys.argv:
@@ -300,3 +324,4 @@ if "--norender" not in sys.argv:
     cam = K.setup_render(res=(1400, 1000), samples=64)
     K.shoot(cam, os.path.join(out, "renders", "horse2_side.png"), (0, -0.2, 1.15), 8.5, 70, lens=70)
     K.shoot(cam, os.path.join(out, "renders", "horse2_head.png"), (0, -1.2, 1.85), 3.2, 40, lens=70)
+    K.shoot(cam, os.path.join(out, "renders", "horse2_front.png"), (0, -0.6, 1.4), 7.0, 25, lens=70)
