@@ -145,7 +145,7 @@ np.add.at(_acc, _e[:, 0], _P[_e[:, 1]]); np.add.at(_acc, _e[:, 1], _P[_e[:, 0]])
 _cv = ((_acc / np.maximum(_cnt, 1)[:, None] - _P) * _n).sum(1)
 for _ in range(6):
     _a2 = np.zeros(len(_P)); np.add.at(_a2, _e[:, 0], _cv[_e[:, 1]]); np.add.at(_a2, _e[:, 1], _cv[_e[:, 0]]); _cv = 0.5 * _cv + 0.5 * _a2 / np.maximum(_cnt, 1)
-_k = np.clip(1.0 - np.clip(_cv, 0, None) * 1500.0, 0.50, 1.0) * (1 + np.clip(-_cv, 0, None) * 150.0).clip(1, 1.04); c = c * _k[:, None]
+_k = np.clip(1.0 - np.clip(_cv, 0, None) * 1100.0, 0.66, 1.0) * (1 + np.clip(-_cv, 0, None) * 150.0).clip(1, 1.04); c = c * _k[:, None]
 ca = m.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", np.c_[c, np.ones(len(c))].astype(np.float32).ravel()); m.color_attributes.active_color = ca; m.color_attributes.render_color_index = 0
 m_coat = bpy.data.materials.new("Horse_Coat"); m_coat.use_nodes = True; nt = m_coat.node_tree; pb = nt.nodes["Principled BSDF"]
 a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"; nt.links.new(a.outputs[0], pb.inputs["Base Color"]); pb.inputs["Roughness"].default_value = 0.42
