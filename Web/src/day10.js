@@ -15,7 +15,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 function stick(h, n) {
   const k = 1 / (h.model.scale.x || 1); h.arrows ||= [];
   for (let i = 0; i < n; i++) { const a = arrowMesh(0.95), body = rnd() < 0.72, x = body ? (rnd() - 0.5) * 0.3 : (rnd() < 0.5 ? -1 : 1) * (0.07 + rnd() * 0.07), y = body ? 0.95 + rnd() * 0.5 : 0.25 + rnd() * 0.6;
-    a.rotation.set(Math.PI / 2 + (rnd() - 0.5) * 0.3, 0, (rnd() - 0.5) * 0.3); a.position.set(x * k, y * k, 0.12 * k); a.scale.setScalar(k); h.model.add(a); h.arrows.push(a); }
+    a.rotation.set(Math.PI / 2 + (rnd() - 0.5) * 0.3, 0, (rnd() - 0.5) * 0.3); a.position.set(x * k, y * k, -0.02 * k); a.scale.setScalar(k); h.model.add(a); h.arrows.push(a); }
 }
 function clearArrows(g, h) { (g.dayProps ||= []).push(() => { for (const a of h.arrows || []) a.removeFromParent(); h.arrows = null; }); }
 function restore(g) { (g.dayProps ||= []).push(() => { g.krishnaDrives = true; g.krishna.ground = null; g.krishna.grip = null; g.camDist = 4.4; g.d10 = null; g.world.noRanks = false; }); }
@@ -30,6 +30,8 @@ function field(g) {
 // the bed: he lies on his back on the points, head to the east, a hand's breadth clear of the ground
 function bed(g, d, x, z) {
   const bh = d.bhishma, gy = ground(x, z); bh.ground = null; bh.pos.set(x, gy, z); bh.yaw = -Math.PI / 2; bh.group.rotation.y = bh.yaw; bh.setPose('lie'); bh.pitch = -Math.PI / 2; bh.dy = 0.42; if (bh.bowProp) bh.bowProp.visible = false;
+  // the points he rests on: a close thicket from the ground up to his back, from the shoulders to the heels
+  for (let i = 0; i < 70; i++) { const a = arrowMesh(0.5), u = rnd(); a.position.set(x - 0.55 + u * 1.75, gy + 0.2, z + (rnd() - 0.5) * (u < 0.5 ? 0.42 : 0.3)); a.rotation.set(Math.PI + (rnd() - 0.5) * 0.3, rnd() * 3, (rnd() - 0.5) * 0.3); prop(g, a); }
   // the arrows that missed stand in the ground round him
   for (let i = 0; i < 46; i++) { const a = arrowMesh(0.8), ang = rnd() * 6.283, r = 1.2 + rnd() * 3.4; a.position.set(x + Math.cos(ang) * r * 1.3, gy + 0.3, z + Math.sin(ang) * r * 0.8); a.rotation.set(-0.5 - rnd() * 0.4, 0, (rnd() - 0.5) * 0.5); prop(g, a); }
 }
@@ -78,7 +80,7 @@ export const beats = {
     }
     await g.until(() => !g.speaker); await g.say('D10.Turn.Arjuna.01');
     // he goes over the side of the car, head to the east, and does not touch the ground
-    g.sound.mood({ wind: 0.04, crowd: 0, drone: 0.2 }); g.shot([BED[0] - 1.5, ground(...BED) + 1.0, BED[1] + 6.5], [BED[0] + 0.6, ground(...BED) + 0.7, BED[1] + 0.5], { fov: 36 });
+    g.sound.mood({ wind: 0.04, crowd: 0, drone: 0.2 }); g.shot([BED[0] + 0.4, ground(...BED) + 1.1, BED[1] + 7.4], [BED[0] + 2.6, ground(...BED) + 0.6, BED[1] + 3.2], { fov: 36 });
     const line = g.say('D10.Turn.Krishna.02').catch(() => { }); bh.setPose('slump'); await g.wait(0.9); bed(g, d, BED[0] + 2.6, BED[1] + 3.2); g.sound.thud(); g.shake = 0.3; await line; g.sound.mood({ wind: 0.02, crowd: 0, drone: 0 });
     for (const h of d.men) { h.face(bh.pos.x, bh.pos.z); h.setPose('stand'); } await g.wait(1.6);
     g.shot([bh.pos.x + 0.4, bh.pos.y + 7, bh.pos.z + 9], [bh.pos.x, bh.pos.y + 0.4, bh.pos.z], { fov: 40 }); await g.say('D10.Turn.Shikhandi.02'); await g.wait(1.2); g.endShot();
@@ -91,6 +93,9 @@ export const beats = {
     for (const h of d.men) { h.setPose('stand'); h.face(bx, bz); }
     g.placeChariot(STAND[0] + 14, STAND[1] + 6, Math.PI); g.placePlayer(bx + 1, bz + 13, Math.PI); g.player.setPose('stand'); g.bow.visible = true;
     const ring = [['yudhishthira', 2.6, 3.4], ['bhima', 4.2, 2.6], ['nakula', -2.6, 3.6], ['shikhandi', 5.6, 4.6], ['drona', -2.2, -3.2], ['kripa', 0.4, -3.6], ['shalya', 3.0, -3.2]].map(([id, ox, oz]) => { const h = g.spawn(id, bx + ox, bz + oz, { face: [bx, bz] }); h.setPose('stand'); if (h.bowProp) h.bowProp.visible = false; if (h.maceProp) h.maceProp.visible = false; return h; });
+    // both armies have stopped and stand round at a distance
+    for (let i = 0; i < 22; i++) { const own = i < 11, j = own ? i : i - 11, ang = (own ? 0.25 : Math.PI + 0.25) + j * 0.26 + (rnd() - 0.5) * 0.08, r = 9.5 + (j % 3) * 1.5 + rnd(), X = bx + Math.cos(ang) * r * 1.25, Z = bz + Math.sin(ang) * r;
+      const h = g.spawn((own ? 'own' : 'ring') + j, X, Z, { face: [bx, bz], role: own ? 'guard' : 'rival' }); if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; }
     const k = g.krishna; g.krishnaDrives = false; k.ground = ground; k.pos.set(bx + 4.4, ground(bx + 4.4, bz + 5.6), bz + 5.6); k.face(bx, bz); k.setPose('stand'); k.grip = null; k.walkTo = null;
     g.camYaw = Math.PI; g.snapCam = true; g.camDist = 5; await g.ui.fade(0, 2); g.objective('D10.Close.Obj', 'D10.Close.Fallback');
     await g.reach(bx + 0.4, bz + 2.4, { radius: 1.8, auto: true }); g.control = false; g.player.face(bx, bz);
