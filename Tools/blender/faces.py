@@ -31,15 +31,18 @@ KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(1.0, 0.97, 0.93)); KRIS
 # the sculpt over the generated head, as (centre, radius, move) strokes placed from the nose tip (nz, ny), chin (cz) and mouth (mz)
 KRISHNA["sculpt"] = lambda nz, ny, cz, mz, e: [
     ((0.058, ny + 0.062, mz - 0.012), 0.052, (-0.0040, 0.0, 0.0010)),    # jaw angles drawn in a little: a soft oval, not a square
-    ((0.044, ny + 0.034, mz + 0.012), 0.032, (0.0010, -0.0016, 0.0006)), # cheeks full and young
-    ((0.0, ny + 0.022, cz + 0.010), 0.030, (0.0, -0.0016, 0.0012)),      # chin small and rounded
+    ((0.044, ny + 0.034, mz + 0.012), 0.032, (0.0004, -0.0008, 0.0003)), # cheeks young, but not a ball: the fullness is held under the bone
+    ((0.0, ny + 0.022, cz + 0.010), 0.024, (0.0, -0.0026, 0.0006)),      # chin small but carried forward: a jaw line, not a round ball
     ((0.0, ny + 0.004, nz), 0.022, ("pinch", 0.26)),                     # nose tip and wings finer
     ((0.0, ny + 0.012, nz + 0.030), 0.024, (0.0, -0.0014, 0.0)),         # bridge straight
     ((0.0, ny + 0.018, mz + 0.006), 0.014, (0.0, -0.0012, 0.0010)),      # upper lip's bow lifted
-    ((e[0], e[1] + 0.006, e[2]), 0.030, ("scale", (0.27, 0.0, 0.15))),   # large, long lotus eyes: lids, lashes and eyeball grown together about the eye's centre
+    ((e[0], e[1] + 0.006, e[2]), 0.030, ("scale", (0.21, 0.0, 0.11))),   # large, long lotus eyes: lids, lashes and eyeball grown together about the eye's centre
     ((e[0] + 0.016, e[1] + 0.008, e[2] + 0.001), 0.014, (0.0012, 0.0, 0.0012)),  # outer corner drawn out and a touch up
     ((0.056, ny + 0.062, cz + 0.030), 0.055, (-0.0075, 0.0, 0.0)),       # lower jaw slimmer toward the chin
     ((0.0, ny + 0.008, nz - 0.001), 0.024, ("pinch", 0.30)),             # nostril wings closer
+    ((0.047, ny + 0.030, nz + 0.020), 0.020, (0.0008, -0.0016, 0.0006)),  # cheekbones carried forward and out: structure under the skin
+    ((0.040, ny + 0.040, mz + 0.002), 0.020, (-0.0014, 0.0014, 0.0)),     # the hollow under them, slight
+    ((0.027, ny + 0.014, e[2] + 0.017), 0.020, (0.0, -0.0013, 0.0)),      # brow ridge: the eyes sit under it, not on the surface
 ]
 # Cast templates (cast.py). Several named people share a template; these give each template its own face.
 CAST = dict(
