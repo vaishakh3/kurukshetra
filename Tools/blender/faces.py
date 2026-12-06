@@ -114,6 +114,14 @@ CAST = dict(
     Virata=dict(targets={"head-square": 0.45, "head-round": 0.2, "l-cheek-volume-incr": 0.45, "r-cheek-volume-incr": 0.45, "nose-width2-incr": 0.3, "nose-volume-incr": 0.25, "nose-scale-vert-decr": 0.1,
                          "chin-width-incr": 0.35, "chin-jaw-drop-incr": 0.2, "eyebrows-trans-down": 0.2, "mouth-scale-horiz-incr": 0.15, "neck-scale-horiz-incr": 0.45, "neck-double-incr": 0.4},
                 marks=dict(brow=1.0, kohl=0.2, moustache=1.0, tilak="urdhva", tilak_size=0.9, brow_thick=0.0072)),
+    # Abhimanyu, son of Arjuna and Subhadra: sixteen, his father's oval face not yet hardened, wide clear eyes, soft cheeks, short straight nose, full mouth, no moustache
+    Abhimanyu=dict(targets={"head-oval": 0.5, "head-round": 0.2, "l-eye-scale-incr": 0.35, "r-eye-scale-incr": 0.35, "l-cheek-volume-incr": 0.2, "r-cheek-volume-incr": 0.2, "nose-scale-vert-decr": 0.2,
+                            "nose-width2-decr": 0.2, "chin-width-decr": 0.25, "chin-bones-decr": 0.15, "mouth-lowerlip-volume-incr": 0.3, "mouth-upperlip-volume-incr": 0.15, "eyebrows-trans-up": 0.1, "neck-scale-horiz-decr": 0.2},
+                   marks=dict(brow=1.0, kohl=0.35, moustache=0.0, tilak="urdhva", tilak_size=0.7, brow_arch=0.002, brow_thick=0.0056)),
+    # Jayadratha, king of Sindhu: about forty, heavy square face, low straight brows, thick nose, wide thin mouth, full moustache
+    Jayadratha=dict(targets={"head-square": 0.5, "head-rectangular": 0.2, "nose-width2-incr": 0.3, "nose-volume-incr": 0.3, "nose-hump-incr": 0.2, "chin-width-incr": 0.35, "chin-bones-incr": 0.3, "eyebrows-trans-down": 0.4,
+                             "fu:eyeBlinkLeft": 0.15, "fu:eyeBlinkRight": 0.15, "mouth-scale-horiz-incr": 0.3, "mouth-lowerlip-volume-decr": 0.2, "neck-scale-horiz-incr": 0.3, "l-cheek-bones-incr": 0.2, "r-cheek-bones-incr": 0.2},
+                    marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak=None, brow_thick=0.0078)),
     # Iravan, son of Arjuna and the Naga princess Ulupi: about nineteen, long narrow face, large long eyes tilted up at the corner, fine straight nose, full mouth, almost no moustache
     Iravan=dict(targets={"head-oval": 0.6, "head-diamond": 0.2, "l-eye-scale-incr": 0.4, "r-eye-scale-incr": 0.4, "l-eye-corner2-up": 0.45, "r-eye-corner2-up": 0.45, "fu:eyeBlinkLeft": 0.1, "fu:eyeBlinkRight": 0.1,
                          "nose-scale-vert-incr": 0.2, "nose-width2-decr": 0.3, "nose-greek-incr": 0.25, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-decr": 0.2, "r-cheek-volume-decr": 0.2,

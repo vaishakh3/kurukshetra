@@ -1,0 +1,290 @@
+{
+ "chapter": "D13",
+ "lines": [
+  {
+   "key": "D13.Open.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Open.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Abhimanyu.01",
+   "speaker": "abhimanyu",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Abhimanyu.02",
+   "speaker": "abhimanyu",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Open.Sumitra.01",
+   "speaker": "sumitra",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Abhimanyu.03",
+   "speaker": "abhimanyu",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Abhimanyu.04",
+   "speaker": "abhimanyu",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Open.Abhimanyu.05",
+   "speaker": "abhimanyu",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Open.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Open.Jayadratha.01",
+   "speaker": "jayadratha",
+   "beat": "D13.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Open.Sumitra.02",
+   "speaker": "sumitra",
+   "beat": "D13.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.01",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Turn.Roha.01",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.02",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Roha.02",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.03",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Roha.03",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.04",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Roha.Behind",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.05",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.06",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Roha.04",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.07",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.Name",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Turn.Roha.Name",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.Call",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Roha.Call",
+   "speaker": "roha",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.08",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Turn.Abhimanyu.09",
+   "speaker": "abhimanyu",
+   "beat": "D13.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Close.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D13.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Close.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D13.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Close.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D13.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  },
+  {
+   "key": "D13.Close.Roha.Name",
+   "speaker": "roha",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Arjuna.Name",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Roha.Call",
+   "speaker": "roha",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Bhima.Call",
+   "speaker": "bhima",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Arjuna.Call",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D13.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D13.Close.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D13.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, thirteenth day"
+  }
+ ]
+}

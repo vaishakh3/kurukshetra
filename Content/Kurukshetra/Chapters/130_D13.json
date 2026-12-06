@@ -3,21 +3,31 @@
  "order": 130,
  "day": 13,
  "titleKey": "D13.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "abhimanyu",
- "map": "The wheel formation",
+ "closingPerspective": "arjuna",
+ "map": "Kurukshetra_Wheel",
+ "lighting": "D13_Morning_to_Dusk",
  "uniqueRule": "Concentric moving human patterns; the goal is to keep a connection alive and pass something on.",
  "startBeat": "D13.Open",
  "next": "D14",
- "entersWith": [],
+ "entersWith": [
+  "Fixed.D12.BhagadattaFalls"
+ ],
  "sourceLedger": [
-  "DrP.D13.Abhimanyu"
+  "DrP.D13.Abhimanyu",
+  "INV.D13.Roha"
  ],
  "beats": [
   {
    "id": "D13.Open",
    "objective": "D13.Open.Obj",
+   "verbs": [
+    "speak",
+    "walk"
+   ],
    "saveAnchor": "D13.Start",
-   "placeholder": true,
+   "fallback": "D13.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -28,9 +38,17 @@
   },
   {
    "id": "D13.Turn",
-   "objective": "",
+   "objective": "D13.Turn.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D13.Turn",
-   "placeholder": true,
+   "fallback": "D13.Turn.Fallback",
+   "perspective": "abhimanyu",
+   "fixedFacts": [
+    "Fixed.D13.JayadrathaHoldsTheGate"
+   ],
    "completions": [
     {
      "id": "passed_a_name",
@@ -50,17 +68,20 @@
       }
      }
     }
-   ],
-   "perspective": "abhimanyu"
+   ]
   },
   {
    "id": "D13.Close",
-   "objective": "",
+   "objective": "D13.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D13.End",
-   "placeholder": true,
+   "fallback": "D13.Close.Fallback",
+   "perspective": "arjuna",
    "fixedFacts": [
-    "Fixed.D13.AbhimanyuFalls",
-    "Fixed.D13.JayadrathaHoldsTheGate"
+    "Fixed.D13.AbhimanyuFalls"
    ],
    "completions": [
     {
@@ -68,8 +89,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }
