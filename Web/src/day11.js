@@ -86,16 +86,17 @@ export const beats = {
     const word = async () => { over(); g.objective('D11.Turn.Obj', 'D11.Turn.Fallback'); for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D11.Turn.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt(); g.sound.conch?.(0, 220, 0.5); spread(d); wide(); await g.until(() => keep(d, cx, cz, true) < 0.5); for (const h of d.men) h.walkTo = null; keep(d, cx, cz, false); };
     const front = () => d.men.reduce((b, h) => (h.pos.z < b.pos.z ? h : b));
     g.control = false; wide(); await g.ui.fade(0, 1); g.objective('D11.Turn.Obj', 'D11.Turn.Fallback');
+    const onVe = () => { const dx = cx - ve.pos.x, dz = cz - ve.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([ve.pos.x + dx / L * 2.3 - dz / L * 0.7, ve.pos.y + 1.6, ve.pos.z + dz / L * 2.3 + dx / L * 0.7], [ve.pos.x, ve.pos.y + 1.5, ve.pos.z], { fov: 30 }); };   // in front of the king, so his head is not in the lens
     g.shot([DCAR[0] + 3.5, ground(...DCAR) + 1.4, DCAR[1] + 9], [DCAR[0], ground(...DCAR) + 1.5, DCAR[1]], { fov: 34 }); const l1 = g.say('D11.Turn.Nakula.01').catch(() => { }); await D.to(-34, 3.2); await l1;
     over(); await g.say('D11.Turn.Yudhishthira.01');
     wide(); dr.setPose('windup'); await g.wait(0.3); dr.setPose('bow'); g.sound.twang(); fall(g, d, front(), chest(dr)); g.shake = 0.15; await g.wait(0.9); await g.say('D11.Turn.Nakula.02'); await word();
     await D.to(-22, 2.6); dr.setPose('windup'); await g.wait(0.3); dr.setPose('bow'); g.sound.twang(); fall(g, d, front(), chest(dr)); g.shake = 0.15; await g.wait(0.9);
     // the man who wants his judgment now
-    g.shot([cx - 0.7, gy + 1.75, cz + 0.3], [ve.pos.x, ve.pos.y + 1.45, ve.pos.z], { fov: 34 }); await g.sayAll(['D11.Turn.Vetra.01', 'D11.Turn.Harita.01']);
+    onVe(); await g.sayAll(['D11.Turn.Vetra.01', 'D11.Turn.Harita.01']);
     const pick = await g.choose('He is asking now', [{ id: 'judged_now', text: t('D11.Turn.Choice.Now'), note: t('D11.Turn.Choice.Now.Sub') }, { id: 'judged_at_night', text: t('D11.Turn.Choice.Night'), note: t('D11.Turn.Choice.Night.Sub') }]); g.control = false;
     if (pick === 'judged_now') { y.face(ve.pos.x, ve.pos.z); g.shot([cx - 2.5, gy + 1.5, cz + 0.9], [y.pos.x, y.pos.y + 1.4, y.pos.z], { fov: 32 }); await g.say('D11.Turn.Yudhishthira.Now');
-      g.shot([cx - 0.7, gy + 1.75, cz + 0.3], [ve.pos.x, ve.pos.y + 1.45, ve.pos.z], { fov: 34 }); await g.say('D11.Turn.Vetra.Now'); spear(g, ve); ve.slot = Math.PI; d.men.push(ve); spread(d); y.face(cx, -300); wide(); await g.until(() => keep(d, cx, cz, true) < 0.5); for (const h of d.men) h.walkTo = null; }
-    else { g.shot([cx - 2.5, gy + 1.5, cz + 0.9], [y.pos.x, y.pos.y + 1.4, y.pos.z], { fov: 32 }); await g.say('D11.Turn.Yudhishthira.Night'); g.shot([cx - 0.7, gy + 1.75, cz + 0.3], [ve.pos.x, ve.pos.y + 1.45, ve.pos.z], { fov: 34 }); await g.say('D11.Turn.Vetra.Night');
+      onVe(); await g.say('D11.Turn.Vetra.Now'); spear(g, ve); ve.slot = Math.PI; d.men.push(ve); spread(d); y.face(cx, -300); wide(); await g.until(() => keep(d, cx, cz, true) < 0.5); for (const h of d.men) h.walkTo = null; }
+    else { g.shot([cx - 2.5, gy + 1.5, cz + 0.9], [y.pos.x, y.pos.y + 1.4, y.pos.z], { fov: 32 }); await g.say('D11.Turn.Yudhishthira.Night'); onVe(); await g.say('D11.Turn.Vetra.Night');
       g.shot([cx - 2.5, gy + 1.5, cz + 0.9], [y.pos.x, y.pos.y + 1.4, y.pos.z], { fov: 32 }); await g.say('D11.Turn.Yudhishthira.Night2'); ve.walkTo = { x: cx + 0.2, z: cz + 2.6, speed: 2 }; await word(); }
     // he is through
     await D.to(-11, 2.6); for (let n = 0; n < 2; n++) { dr.setPose('windup'); await g.wait(0.25); dr.setPose('bow'); g.sound.twang(); const f = front(); fall(g, d, f.name === 'vetra' ? d.men.find(h => h !== f) : f, chest(dr)); g.shake = 0.2; await g.wait(0.6); }
