@@ -3,21 +3,29 @@
  "order": 80,
  "day": 8,
  "titleKey": "D08.Title",
+ "timeBlock": "dawn-to-dusk",
  "perspective": "iravan",
- "map": "The reed margin where the ground stops behaving",
+ "closingPerspective": "naga_witness",
+ "map": "Kurukshetra_ReedMargin+Field_East",
+ "lighting": "D08_Dawn_to_Dusk",
  "uniqueRule": "A boundary between the familiar and the uncanny moves under the player.",
  "startBeat": "D08.Open",
  "next": "D09",
  "entersWith": [],
  "sourceLedger": [
-  "BhP.D08.Iravan"
+  "BhP.D08.Iravan",
+  "INV.D08.Margin"
  ],
  "beats": [
   {
    "id": "D08.Open",
    "objective": "D08.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D08.Start",
-   "placeholder": true,
+   "fallback": "D08.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -28,9 +36,15 @@
   },
   {
    "id": "D08.Turn",
-   "objective": "",
+   "objective": "D08.Turn.Obj",
+   "verbs": [
+    "walk",
+    "speak",
+    "brace",
+    "evade"
+   ],
    "saveAnchor": "D08.Turn",
-   "placeholder": true,
+   "fallback": "D08.Turn.Fallback",
    "completions": [
     {
      "id": "message_passed",
@@ -54,9 +68,14 @@
   },
   {
    "id": "D08.Close",
-   "objective": "",
+   "objective": "D08.Close.Obj",
+   "verbs": [
+    "walk",
+    "read",
+    "speak"
+   ],
    "saveAnchor": "D08.End",
-   "placeholder": true,
+   "perspective": "naga_witness",
    "fixedFacts": [
     "Fixed.D08.IravanFalls"
    ],
@@ -66,8 +85,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "naga_witness"
+   ]
   }
  ]
 }

@@ -1,0 +1,227 @@
+{
+ "chapter": "D08",
+ "lines": [
+  {
+   "key": "D08.Open.Manika.01",
+   "speaker": "manika",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Iravan.01",
+   "speaker": "iravan",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Manika.02",
+   "speaker": "manika",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Iravan.02",
+   "speaker": "iravan",
+   "beat": "D08.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva"
+  },
+  {
+   "key": "D08.Open.Manika.03",
+   "speaker": "manika",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Iravan.03",
+   "speaker": "iravan",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Manika.04",
+   "speaker": "manika",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Tura.01",
+   "speaker": "tura",
+   "beat": "D08.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, eighth day"
+  },
+  {
+   "key": "D08.Open.Iravan.04",
+   "speaker": "iravan",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Open.Manika.05",
+   "speaker": "manika",
+   "beat": "D08.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Tura.01",
+   "speaker": "tura",
+   "beat": "D08.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, eighth day"
+  },
+  {
+   "key": "D08.Turn.Iravan.01",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Tura.02",
+   "speaker": "tura",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.02",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Tura.03",
+   "speaker": "tura",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Alambusha.01",
+   "speaker": "alambusha",
+   "beat": "D08.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, eighth day"
+  },
+  {
+   "key": "D08.Turn.Iravan.03",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Alambusha.02",
+   "speaker": "alambusha",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.04",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.Pass",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Tura.Pass",
+   "speaker": "tura",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.Sign",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.Sign2",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Alambusha.03",
+   "speaker": "alambusha",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Iravan.05",
+   "speaker": "iravan",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Alambusha.04",
+   "speaker": "alambusha",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Turn.Tura.04",
+   "speaker": "tura",
+   "beat": "D08.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Manika.01",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Tura.01",
+   "speaker": "tura",
+   "beat": "D08.Close",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, eighth day"
+  },
+  {
+   "key": "D08.Close.Manika.02",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Tura.Pass",
+   "speaker": "tura",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Manika.Pass",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Tura.Sign",
+   "speaker": "tura",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Manika.Sign",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D08.Close.Manika.03",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, eighth day"
+  },
+  {
+   "key": "D08.Close.Manika.04",
+   "speaker": "manika",
+   "beat": "D08.Close",
+   "kind": "original"
+  }
+ ]
+}

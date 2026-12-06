@@ -114,6 +114,22 @@ CAST = dict(
     Virata=dict(targets={"head-square": 0.45, "head-round": 0.2, "l-cheek-volume-incr": 0.45, "r-cheek-volume-incr": 0.45, "nose-width2-incr": 0.3, "nose-volume-incr": 0.25, "nose-scale-vert-decr": 0.1,
                          "chin-width-incr": 0.35, "chin-jaw-drop-incr": 0.2, "eyebrows-trans-down": 0.2, "mouth-scale-horiz-incr": 0.15, "neck-scale-horiz-incr": 0.45, "neck-double-incr": 0.4},
                 marks=dict(brow=1.0, kohl=0.2, moustache=1.0, tilak="urdhva", tilak_size=0.9, brow_thick=0.0072)),
+    # Iravan, son of Arjuna and the Naga princess Ulupi: about nineteen, long narrow face, large long eyes tilted up at the corner, fine straight nose, full mouth, almost no moustache
+    Iravan=dict(targets={"head-oval": 0.6, "head-diamond": 0.2, "l-eye-scale-incr": 0.4, "r-eye-scale-incr": 0.4, "l-eye-corner2-up": 0.45, "r-eye-corner2-up": 0.45, "fu:eyeBlinkLeft": 0.1, "fu:eyeBlinkRight": 0.1,
+                         "nose-scale-vert-incr": 0.2, "nose-width2-decr": 0.3, "nose-greek-incr": 0.25, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-decr": 0.2, "r-cheek-volume-decr": 0.2,
+                         "chin-width-decr": 0.25, "mouth-lowerlip-volume-incr": 0.3, "mouth-upperlip-volume-incr": 0.2, "neck-scale-horiz-decr": 0.15},
+                marks=dict(brow=1.0, kohl=0.6, moustache=0.15, tilak="bindi", tilak_size=0.8, brow_arch=0.003, brow_thick=0.0054)),
+    # Manika, an old woman of the river people: small round weathered face, heavy lids, broad flat nose, thin mouth
+    Manika=dict(targets={"head-round": 0.45, "head-oval": 0.2, "fu:eyeBlinkLeft": 0.28, "fu:eyeBlinkRight": 0.28, "nose-width2-incr": 0.3, "nose-scale-vert-decr": 0.2, "nose-volume-incr": 0.2,
+                         "l-cheek-volume-decr": 0.45, "r-cheek-volume-decr": 0.45, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "mouth-lowerlip-volume-decr": 0.3, "mouth-upperlip-volume-decr": 0.3,
+                         "eyebrows-trans-down": 0.2, "chin-width-decr": 0.1},
+                marks=dict(brow=1.0, kohl=0.25, moustache=0.0, tilak=None, brow_thick=0.0044), lip_tint=(1.2, 0.8, 0.74), scalp=dict(side=0.10, front=0.56)),
+    # Alambusha, the rakshasa: a long heavy skull, deep brow, hooked nose, wide thin mouth, pointed ears; gaunt where Ghatotkacha is broad
+    Alambusha=dict(targets={"head-rectangular": 0.6, "head-scale-vert-incr": 0.4, "forehead-scale-vert-incr": 0.5, "chin-bones-incr": 0.8, "chin-prognathism-incr": 0.3, "chin-jaw-drop-incr": 0.5,
+                            "eyebrows-trans-down": 0.9, "eyebrows-angle-down": 0.7, "eyebrows-trans-forward": 0.7, "nose-hump-incr": 0.8, "nose-scale-vert-incr": 0.5, "nose-greek-incr": 0.3,
+                            "mouth-scale-horiz-incr": 0.7, "mouth-lowerlip-volume-decr": 0.3, "l-cheek-bones-incr": 0.8, "r-cheek-bones-incr": 0.8, "l-cheek-volume-decr": 0.7, "r-cheek-volume-decr": 0.7,
+                            "l-ear-shape-pointed": 0.9, "r-ear-shape-pointed": 0.9, "l-ear-scale-incr": 0.6, "r-ear-scale-incr": 0.6},
+                   marks=dict(brow=1.0, kohl=0.9, moustache=0.6, tilak=None, brow_thick=0.0078)),
     # Girika, keeper of the Matsya butts: an old servant, long thin face, heavy nose, sunken cheeks
     Girika=dict(targets={"head-rectangular": 0.4, "head-oval": 0.2, "nose-hump-incr": 0.35, "nose-volume-incr": 0.3, "nose-scale-vert-incr": 0.25, "l-cheek-volume-decr": 0.6, "r-cheek-volume-decr": 0.6,
                          "eyebrows-trans-down": 0.3, "chin-bones-incr": 0.2, "mouth-scale-horiz-decr": 0.15, "neck-scale-horiz-decr": 0.3},

@@ -13,7 +13,8 @@ import { beats as day04 } from './day04.js';
 import { beats as day05 } from './day05.js';
 import { beats as day06 } from './day06.js';
 import { beats as day07 } from './day07.js';
-const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
+import { beats as day08 } from './day08.js';
+const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -52,7 +53,7 @@ let game = null, running = false, atTitle = true;
 async function boot() {
   applyQuality(); ui.fade(1, 0); ui.card.style.display = 'flex'; ui.card.style.opacity = 1; ui.card.innerHTML = '<div class="a">Kurukshetra</div><div class="c" id="ld">Loading…</div>';
   try {
-    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'chariot_far', 'horse', 'elephant', 'man', 'fallen_a', 'fallen_b', 'fallen_c', 'fallen_d', 'soldier', 'elder', 'youth', 'boy', 'bhima', 'ghatotkacha', 'satyaki', 'dhrishtadyumna', 'visoka', 'shankha', 'girika', 'virata', 'yudhishthira', 'drona', 'nakula', 'kripa', 'shalya', 'rank', 'rank_near', 'rank_b', 'rank_near_b'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
+    await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'chariot_far', 'horse', 'elephant', 'man', 'fallen_a', 'fallen_b', 'fallen_c', 'fallen_d', 'soldier', 'elder', 'youth', 'boy', 'bhima', 'ghatotkacha', 'satyaki', 'dhrishtadyumna', 'visoka', 'shankha', 'girika', 'virata', 'iravan', 'manika', 'alambusha', 'yudhishthira', 'drona', 'nakula', 'kripa', 'shalya', 'rank', 'rank_near', 'rank_b', 'rank_near_b'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
   } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
   game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, POSES, settings, start, title, jump, look, get composer() { return composer; } };
   renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();
@@ -79,6 +80,7 @@ async function run() {
       if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
       if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
       if (b.chapter === 'D06' && b.beat === 'D06.Open' && game.titled !== 'D06') { game.titled = 'D06'; ui.fade(0, 2); ui.title('Day Six', t('D06.Title'), 'Dhrishtadyumna at the empty car'); }
+      if (b.chapter === 'D08' && b.beat === 'D08.Open' && game.titled !== 'D08') { game.titled = 'D08'; ui.fade(0, 2); ui.title('Day Eight', t('D08.Title'), 'The reed margin at dawn'); }
       if (b.chapter === 'D07' && b.beat === 'D07.Open' && game.titled !== 'D07') { game.titled = 'D07'; ui.fade(0, 2); ui.title('Day Seven', t('D07.Title'), 'The practice ground at dawn'); }
       if (b.chapter === 'D05' && b.beat === 'D05.Open' && game.titled !== 'D05') { game.titled = 'D05'; ui.fade(0, 2); ui.title('Day Five', t('D05.Title'), 'Satyaki at the Vrishni fires'); }
       if (b.chapter === 'D04' && b.beat === 'D04.Open' && game.titled !== 'D04') { game.titled = 'D04'; ui.fade(0, 2); ui.title('Day Four', t('D04.Title'), 'Bhima at the cooking fire'); }
@@ -102,6 +104,11 @@ function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids)
 
 async function chapterEnd() {
   const s = core.state(); await core.autosave(); game.ui.hideHud();
+  if (s.chapterId === 'D08') {
+    const pass = (s.values || {})['D08.Message'] === 'message_passed';
+    await new Promise(res => ui.menu('The roll, eighth evening', [{ html: `<table><tr><td>Iravan, son of Arjuna and Ulupi</td><td>fallen</td><td>By Alambusha, on false ground</td></tr><tr><td>Six sons of Subala</td><td>fallen</td><td>By Iravan's horse</td></tr></table><p style="font-size:.9em">${pass ? "Ulupi's word reached Arjuna's wheel, by a rider." : 'A cut reed stands in the dry ground. No one has come to it.'}</p>` }, { text: 'Continue to the ninth morning', run: res }], { note: 'The reeds have gone back to where they grow.' }));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
   if (s.chapterId === 'D07') {
     const seen = (s.values || {})['D07.Rhythm'] === 'recognised_change';
     await new Promise(res => ui.menu('The roll, seventh evening', [{ html: `<table><tr><td>Shankha, son of Virata</td><td>fallen</td><td>By Drona's hand, on the count of three</td></tr><tr><td>Virata</td><td>living</td><td>Got down from his son's car</td></tr></table><p style="font-size:.9em">${seen ? 'Arjuna saw the count change, and answered it.' : 'Arjuna answered the count as it was taught.'}</p>` }, { text: 'Continue to the eighth morning', run: res }], { note: 'One arrow is left in the straw.' }));
@@ -141,11 +148,11 @@ async function chapterEnd() {
 }
 async function outline() {
   running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
-  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Eight', t('D08.Title'), 'The eighth morning');
-  ui.setObjective('The eighth morning', 'Day 7 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 7 complete · saved', 5000);
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Nine', t('D09.Title'), 'The ninth morning');
+  ui.setObjective('The ninth morning', 'Day 8 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 8 complete · saved', 5000);
 }
 function outlineMenu() {
-  const ch = ['D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
+  const ch = [ 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
   ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
     { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
 }
