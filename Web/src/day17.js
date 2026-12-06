@@ -76,7 +76,7 @@ export const beats = {
     g.shot([wx + 5, k.pos.y + 1.6, wz + 8], [wx, k.pos.y + 0.4, wz + 0.6], { fov: 36 }); g.cine.drift = V(0, 0.02, 0.06); await g.wait(3.2); onKr(); await g.say('D17.Turn.Krishna.07');
     side(); const pick = await g.choose(t('D17.Turn.Choice'), [{ id: 'met_their_eyes', text: t('D17.Turn.Choice.Eyes'), note: t('D17.Turn.Choice.Eyes.Sub') }, { id: 'looked_ahead', text: t('D17.Turn.Choice.Ahead'), note: t('D17.Turn.Choice.Ahead.Sub') }]);
     // the ride back, along the gap between the two lines
-    await g.ui.fade(1, 0.6); const eyes = pick === 'met_their_eyes'; A.pos.set(-22, ground(-22, -4), -4); A.yaw = Math.PI / 2; all.forEach((h, i) => { const kau = i % 2 === 0, x = -16 + Math.floor(i / 2) * 2.6, z = kau ? -8.5 : 0.5; h.pos.set(x, ground(x, z), z); h.face(x, -4); });
+    await g.ui.fade(1, 0.6); g.objective(''); const eyes = pick === 'met_their_eyes'; A.pos.set(-22, ground(-22, -4), -4); A.yaw = Math.PI / 2; all.forEach((h, i) => { const kau = i % 2 === 0, x = -16 + Math.floor(i / 2) * 2.6, z = kau ? -8.5 : 0.5; h.pos.set(x, ground(x, z), z); h.face(x, -4); });
     kr.face(100, -4); a.face(eyes ? -22 : 100, eyes ? -100 : -4); a.lookYaw = 0; g.ui.fade(0, 0.8);
     for (let s = 0; s < 9;) { const dt = await g.frame(); s += dt; A.speed = 2.6; A.update(dt, ground, g.camera.position); A.speed = 2.6; A.group.position.copy(A.pos); A.group.updateMatrixWorld(true); const p = seat(a, A, 'rider'); seat(kr, A, 'driver');
       if (eyes) { const sideK = s % 4.5 < 2.25; a.face(p.x + 1, sideK ? -100 : 100); g.shot([p.x - 1.3, p.y + 1.95, p.z + (sideK ? 1.1 : -1.1)], [p.x + 3.2, p.y + 1.3, sideK ? -8.5 : 0.5], { fov: 38 }); }
