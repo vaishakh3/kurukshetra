@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { V, ground, core, t } from './game.js';
 import { Chariot } from './actors.js';
 
-const AC = [0, 10], KC = [0, -20], LEFT = [-17, -4], HOME = [-6, 276];
+const AC = [0, 10], KC = [7, -7], LEFT = [-17, -4], HOME = [-6, 276];
 const spear = (g, h) => { if (!h.spearProp) h.spearProp = g.give(h, 'spear'); h.spearProp.userData.upright = true; h.setPose('spear'); h.grip = { r: 1 }; return h; };
 const chest = h => V(h.pos.x, h.pos.y + 1.35, h.pos.z);
 function shaft(g, a, b, col = 0xf4e6c0, ms = 140) { const d = b.clone().sub(a), L = d.length(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, Math.min(L, 9), 4), new THREE.MeshBasicMaterial({ color: col })); m.position.copy(a).addScaledVector(d, 0.6); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); g.scene.add(m); setTimeout(() => g.scene.remove(m), ms); }
@@ -17,13 +17,18 @@ const seat = (h, c, which) => { const p = c.seat(which); h.ground = null; h.seat
 const press = async (g, key, min = 0) => { let s = 0; g.input.consume('interact'); for (;;) { s += await g.frame(); if (s < min) continue; g.ui.setPrompt('interact', t(key)); if (g.input.consume('interact')) break; } g.ui.setPrompt(); };
 const stop = async (g, x, z, r = 2.4) => { await g.reach(x, z, { radius: r, auto: true }); g.control = false; g.ui.setPrompt(); };
 function ranks(g, zK, zP, n = 16, gap = 5) { const out = []; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 2.4; if (Math.abs(x) < gap) continue; out.push(spear(g, g.spawn('kl' + i, x, zK - (i % 2) * 1.4, { face: [x, 100], role: 'rival' }))); out.push(spear(g, g.spawn('pf' + i, x, zP + (i % 2) * 1.4, { face: [x, -100], role: 'guard' }))); } return out; }
+// the two hosts stopped behind their lines: cars, elephants and blocks of spearmen, so the duel is watched by armies and not by one thin row
+function host(g, zK, zP) { let n = 0; for (const [z0, face, role, dir, tag] of [[zK, [0, 100], 'rival', -1, 'hk'], [zP, [0, -100], 'guard', 1, 'hp']]) for (let r = 0; r < 3; r++) for (const sd of [-1, 1]) {
+  const z = z0 + dir * (7 + r * 9), x = sd * (9 + r * 4 + (n++ % 2) * 3), yaw = dir < 0 ? 0 : Math.PI;
+  if ((r + (sd > 0)) % 2 === 0) g.elephant(x + sd * 7, z + dir * 3, { face, scale: 1.05 }); else { const c = car(g, x + sd * 6, z + dir * 2, yaw, { far: true, canopy: r === 1 }), p = c.seat('rider'), h = g.spawn(tag + r + sd + 'c', p.x, p.z, { face, role, pose: 'bow' }); h.ground = null; h.pos.y = p.y; g.giveBow(h); }
+  for (let j = 0; j < 4; j++) spear(g, g.spawn(tag + r + sd + j, x + sd * (j * 1.9 - 3), z + (j % 2) * 1.3, { face, role })); } }
 // both cars, both crews
 function field(g) {
   const A = car(g, AC[0], AC[1], Math.PI, { horses: 4, canopy: true }), a = g.playAs('arjuna', AC[0], AC[1]), ap = seat(a, A, 'rider'); a.group.visible = true; a.face(...KC); g.giveBow(a); a.setPose('bow');
   const kr = g.spawn('krishna', 0, 0); seat(kr, A, 'driver'); kr.face(...KC); kr.setPose('reins');
   const K = car(g, KC[0], KC[1], 0, { emblem: ['girth', '#f1e6c8', '#8a1f14'] }), k = g.spawn('karna', 0, 0), kp = seat(k, K, 'rider'); k.face(...AC); g.giveBow(k); k.setPose('bow');
   const sh = g.spawn('shalya', 0, 0); seat(sh, K, 'driver'); sh.face(...AC); sh.setPose('reins');
-  return { A, a, ap, kr, K, k, kp, sh };
+  g.d17.K = K; return { A, a, ap, kr, K, k, kp, sh };
 }
 
 export const beats = {
@@ -31,7 +36,7 @@ export const beats = {
   async 'D17.Open'(g) {
     setup(g, 'battle', 0.4); g.sound.mood({ wind: 0.16, crowd: 0.3, drone: 0.14 });
     const { A, a, ap, kr, K, k, sh } = field(g); K.pos.set(8, ground(8, -46), -46); K.group.position.copy(K.pos); K.group.updateMatrixWorld(true); seat(k, K, 'rider'); seat(sh, K, 'driver');
-    const all = ranks(g, -16, 22, 18, 3);
+    const all = ranks(g, -16, 22, 18, 3); host(g, -18, 24);
     const b = g.spawn('bhima', LEFT[0] + 1.6, LEFT[1] + 2.2, { face: [LEFT[0] - 1.4, LEFT[1] - 1.6] }), du = g.spawn('duhshasana', LEFT[0] - 1.4, LEFT[1] - 1.6, { face: [LEFT[0] + 1.6, LEFT[1] + 2.2], role: 'duhshasana' }); const bm = g.give(b, 'mace'); g.give(du, 'mace'); const ly = ground(...LEFT);
     const onA = (fov = 30) => g.shot([ap.x - 2.6, ap.y + 1.75, ap.z - 1.5], [ap.x, ap.y + 1.5, ap.z], { fov }), onK = (fov = 30) => g.shot([kr.pos.x + 2.3, kr.pos.y + 1.5, kr.pos.z - 2.0], [kr.pos.x, kr.pos.y + 1.35, kr.pos.z], { fov }), far = (fov = 26) => g.shot([ap.x - 2.6, ap.y + 1.9, ap.z + 1.0], [LEFT[0], ly + 1.2, LEFT[1]], { fov: fov * 0.7 }), mid = () => g.shot([LEFT[0] + 6, ly + 1.7, LEFT[1] + 6.5], [LEFT[0], ly + 1.3, LEFT[1]], { fov: 34 });
     g.control = false; g.shot([ap.x + 3.4, ap.y + 2.0, ap.z + 5], [8, ap.y + 1.2, -46], { fov: 34 }); await g.ui.fade(0, 1.6);
@@ -49,10 +54,10 @@ export const beats = {
   // noon: the second hand and the third
   async 'D17.Turn'(g) {
     setup(g, 'battle', 0.55); g.sound.mood({ wind: 0.18, crowd: 0.26, drone: 0.16 });
-    const { A, a, ap, kr, K, k, kp, sh } = field(g); const all = ranks(g, -30, 20, 18, 5);
+    const { A, a, ap, kr, K, k, kp, sh } = field(g); const all = ranks(g, -24, 20, 18, 5); host(g, -26, 22);
     const onA = (fov = 30) => g.shot([ap.x - 2.6, ap.y + 1.75, ap.z - 1.5], [ap.x, ap.y + 1.5, ap.z], { fov }), onKr = (fov = 30) => g.shot([kr.pos.x + 2.3, kr.pos.y + 1.5, kr.pos.z - 2.0], [kr.pos.x, kr.pos.y + 1.35, kr.pos.z], { fov }), onK = (fov = 30) => g.shot([k.pos.x + 1.5, k.pos.y + 1.7, k.pos.z + 4.0], [k.pos.x, k.pos.y + 1.5, k.pos.z], { fov }),
-      over = () => g.shot([ap.x + 3.4, ap.y + 2.0, ap.z + 3.6], [k.pos.x - 1.5, k.pos.y + 1.2, k.pos.z], { fov: 40 }), side = () => g.shot([16, ap.y + 1.9, (AC[1] + KC[1]) / 2], [0, ap.y + 1.1, (AC[1] + KC[1]) / 2], { fov: 52 });
-    const his = async (dx = 0.6) => { k.setPose('windup'); await g.wait(0.45); k.setPose('bow'); g.sound.twang(); shaft(g, chest(k), chest(a).add(V(dx, 0.5, 0))); await g.wait(0.25); };
+      over = () => g.shot([ap.x + 1.0, ap.y + 1.8, ap.z + 1.2], [k.pos.x - 0.6, k.pos.y + 0.9, k.pos.z], { fov: 18 })   /* a long lens past Arjuna's shoulder: Karna's car fills the frame */, side = () => g.shot([16, ap.y + 1.9, (AC[1] + KC[1]) / 2], [0, ap.y + 1.1, (AC[1] + KC[1]) / 2], { fov: 52 });
+    const his = async (dx = 0.6) => { g.shot([k.pos.x - 2.6, k.pos.y + 1.6, k.pos.z + 3.4], [k.pos.x, k.pos.y + 1.4, k.pos.z], { fov: 30 }); k.setPose('windup'); await g.wait(0.7); k.setPose('bow'); g.sound.twang(); shaft(g, chest(k), chest(a).add(V(dx, 0.5, 0))); await g.wait(0.3); over(); };
     const mine = async to => { await press(g, 'D17.Turn.Loose'); a.setPose('windup'); await g.wait(0.3); a.setPose('bow'); g.sound.twang(); shaft(g, chest(a), to); g.sound.thud(); await g.wait(0.35); };
     g.control = false; side(); await g.ui.fade(0, 1.6); onK(); await g.say('D17.Turn.Karna.01'); onA(); await g.say('D17.Turn.Arjuna.01'); g.objective('D17.Turn.Obj', 'D17.Turn.Fallback');
     over(); for (let i = 0; i < 3; i++) { await his(i % 2 ? -0.7 : 0.7); await mine(chest(k).add(V(i % 2 ? 0.6 : -0.6, 0.4, 0))); }
@@ -63,7 +68,7 @@ export const beats = {
     for (let s = 0; s < 0.5;) { s += await g.frame(); A.group.position.y = y0 - 0.3 * (1 - Math.min(1, s / 0.5)); A.group.updateMatrixWorld(true); seat(a, A, 'rider'); seat(kr, A, 'driver'); }
     a.setPose('stand'); onA(26); await g.say('D17.Turn.Arjuna.02'); onKr(); await g.say('D17.Turn.Krishna.02'); a.setPose('bow'); over(); await his(0.5); await mine(chest(k).add(V(0.5, 0.3, 0))); await mine(chest(sh).add(V(-0.7, 0.2, 0)));
     // the wheel
-    g.sound.thud(); g.shake = 0.2; for (let s = 0; s < 1.2;) { s += await g.frame(); const u = Math.min(1, s / 1.2); K.group.rotation.z = -0.17 * u; K.group.position.y = K.pos.y - 0.16 * u; K.group.updateMatrixWorld(true); seat(k, K, 'rider'); seat(sh, K, 'driver'); }
+    g.sound.thud(); g.shake = 0.2; const ky = K.pos.y; for (let s = 0; s < 1.2;) { s += await g.frame(); const u = Math.min(1, s / 1.2); K.group.rotation.z = -0.17 * u; K.group.position.y = ky - 0.16 * u;   /* K.pos is the group's own position: sink from the height it had, once */ K.group.updateMatrixWorld(true); seat(k, K, 'rider'); seat(sh, K, 'driver'); }
     g.shot([KC[0] + 4.6, ground(KC[0] + 4.6, KC[1] + 4.6) + 1.7, KC[1] + 4.6], [KC[0] + 0.6, ground(KC[0], KC[1]) + 0.9, KC[1]], { fov: 34 }); await g.say('D17.Turn.Shalya.01');
     const wx = KC[0] + 1.75, wz = KC[1] + 0.9; k.ground = ground; k.seated = false; k.pos.set(wx, ground(wx, wz), wz); k.face(KC[0], KC[1]); k.setPose('work'); if (k.bowProp) k.bowProp.visible = false; k.dy = -0.35; await g.wait(1.6);
     k.face(...AC); k.setPose('point'); g.shot([wx + 1.6, k.pos.y + 1.0, wz + 3.0], [wx, k.pos.y + 0.95, wz], { fov: 30 }); await g.say('D17.Turn.Karna.02'); onKr(); await g.say('D17.Turn.Krishna.03');

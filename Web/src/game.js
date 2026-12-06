@@ -306,7 +306,7 @@ export class Game {
     }
     const cut = this.snapCam, k = this.snapCam ? 1 : Math.min(1, dt * (this.cine ? 3 : this.talkCam ? 4 : 14)); this.talkCam = false; this.snapCam = false; this.camPos.lerp(_a, k); this.camLook.lerp(_b, k); cam.position.copy(this.camPos);
     if (this.shake > 0 && !this.s.reduceMotion) { this.shake -= dt * 1.6; cam.position.x += (Math.random() - 0.5) * 0.12 * this.shake; cam.position.y += (Math.random() - 0.5) * 0.12 * this.shake; }
-    cam.lookAt(this.camLook); if (cut) { for (const h of Object.values(this.cast)) h.model.visible = true; for (const h of this.ambient) h.model.visible = true; }   // on a cut the culling above used the old view: show everyone for this one frame fov += this.fovWarp || 0; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+    cam.lookAt(this.camLook); if (cut) { for (const h of Object.values(this.cast)) h.model.visible = true; for (const h of this.ambient) h.model.visible = true; } fov += this.fovWarp || 0; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * (cut ? 1 : Math.min(1, dt * 3)); cam.updateProjectionMatrix(); }   // on a cut the culling above used the old view: show everyone for this one frame
   }
 }
 export { V, P, ground, Intent, core, t };
