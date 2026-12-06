@@ -1,0 +1,279 @@
+{
+ "chapter": "D14",
+ "lines": [
+  {
+   "key": "D14.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D14.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D14.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D14.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Open.Drona.01",
+   "speaker": "drona",
+   "beat": "D14.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D14.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Open.Drona.02",
+   "speaker": "drona",
+   "beat": "D14.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D14.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Open.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D14.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Open.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D14.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Open.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D14.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Turn.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.Stay",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Arjuna.Stay",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.Stay2",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Arjuna.Watch",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.Watch",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Arjuna.Watch2",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Turn.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Turn.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D14.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Bhurishravas.01",
+   "speaker": "bhurishravas",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.06",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Jayadratha.01",
+   "speaker": "jayadratha",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.07",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "paraphrase",
+   "source": "Drona Parva, fourteenth day"
+  },
+  {
+   "key": "D14.Close.Arjuna.05",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.08",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Arjuna.Stay",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Arjuna.Watch",
+   "speaker": "arjuna",
+   "beat": "D14.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D14.Close.Krishna.09",
+   "speaker": "krishna",
+   "beat": "D14.Close",
+   "kind": "original"
+  }
+ ]
+}

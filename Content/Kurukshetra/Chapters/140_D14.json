@@ -3,8 +3,10 @@
  "order": 140,
  "day": 14,
  "titleKey": "D14.Title",
+ "timeBlock": "dawn-to-sunset",
  "perspective": "arjuna",
- "map": "The long road to Jayadratha under a moving sun",
+ "map": "Kurukshetra_Long_Road",
+ "lighting": "D14_Dawn_to_Sunset",
  "uniqueRule": "The sun is the clock; the detour to water the horses is given time.",
  "startBeat": "D14.Open",
  "next": "D14N",
@@ -13,14 +15,22 @@
  ],
  "sourceLedger": [
   "DrP.D14.Jayadratha",
-  "DrP.D14.Bhurishravas"
+  "DrP.D14.Bhurishravas",
+  "INV.D14.Water"
  ],
  "beats": [
   {
    "id": "D14.Open",
    "objective": "D14.Open.Obj",
+   "verbs": [
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D14.Start",
-   "placeholder": true,
+   "fallback": "D14.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.D14.ArjunaVows"
+   ],
    "completions": [
     {
      "id": "arrived",
@@ -31,16 +41,21 @@
   },
   {
    "id": "D14.Turn",
-   "objective": "",
+   "objective": "D14.Turn.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D14.Turn",
-   "placeholder": true,
+   "fallback": "D14.Turn.Fallback",
+   "perspective": "arjuna",
    "completions": [
     {
      "id": "stayed_with_horses",
      "next": "D14.Close",
      "writes": {
       "set": {
-       "D14.Horses": "stayed_with_horses"
+       "D14.Water": "stayed_with_horses"
       }
      }
     },
@@ -49,20 +64,22 @@
      "next": "D14.Close",
      "writes": {
       "set": {
-       "D14.Horses": "kept_watch"
+       "D14.Water": "kept_watch"
       }
      }
     }
-   ],
-   "perspective": "arjuna"
+   ]
   },
   {
    "id": "D14.Close",
-   "objective": "",
+   "objective": "D14.Close.Obj",
+   "verbs": [
+    "shoot",
+    "speak"
+   ],
    "saveAnchor": "D14.End",
-   "placeholder": true,
+   "fallback": "D14.Close.Fallback",
    "fixedFacts": [
-    "Fixed.D14.ArjunaVows",
     "Fixed.D14.BhurishravasFalls",
     "Fixed.D14.JayadrathaFalls"
    ],
