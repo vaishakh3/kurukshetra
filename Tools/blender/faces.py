@@ -16,17 +16,17 @@ ARJUNA = dict(
 # long lotus-petal eyes under lowered lids; soft arched brows; and the held half smile.
 KRISHNA = dict(
     macro=dict(gender=1.0, age=0.37, muscle=0.55, weight=0.42, height=0.58, proportions=0.95, race={"asian": 0.2, "caucasian": 0.8, "african": 0.0}),
-    targets={"head-oval": 0.8, "head-scale-horiz-decr": 0.25, "chin-width-decr": 0.25, "chin-bones-decr": 0.1,
+    targets={"head-oval": 0.8, "head-scale-horiz-decr": 0.4, "chin-width-decr": 0.25, "chin-bones-decr": 0.0,
              "l-cheek-bones-incr": 0.2, "r-cheek-bones-incr": 0.2, "l-cheek-volume-incr": 0.2, "r-cheek-volume-incr": 0.2,
-             "nose-scale-vert-incr": 0.2, "nose-greek-incr": 0.25, "nose-scale-horiz-decr": 0.45, "nose-nostrils-width-decr": 0.4, "nose-point-width-decr": 0.2, "nose-volume-decr": 0.35, "nose-flaring-decr": 0.3,
+             "nose-scale-vert-incr": 0.2, "nose-greek-incr": 0.25, "nose-scale-horiz-decr": 0.45, "nose-nostrils-width-decr": 0.4, "nose-point-width-decr": 0.45, "nose-volume-decr": 0.5, "nose-flaring-decr": 0.3,
              "l-eye-scale-incr": 1.0, "r-eye-scale-incr": 1.0, "l-eye-corner2-up": 0.4, "r-eye-corner2-up": 0.4, "l-eye-height2-incr": 0.25, "r-eye-height2-incr": 0.25, "l-eye-height1-incr": 0.3, "r-eye-height1-incr": 0.3, "l-eye-height3-incr": 0.3, "r-eye-height3-incr": 0.3,
              "l-eye-trans-in": 0.3, "r-eye-trans-in": 0.3, "l-eye-bag-decr": 0.8, "r-eye-bag-decr": 0.8,
              "eyebrows-trans-up": 0.1, "eyebrows-angle-up": 0.1, "head-age-decr": 0.35,
              "mouth-angles-up": 0.5, "mouth-cupidsbow-incr": 0.5, "mouth-upperlip-volume-incr": 0.12, "mouth-lowerlip-volume-incr": 0.22, "mouth-scale-horiz-decr": 0.12,
              "fu:mouthSmileLeft": 0.42, "fu:mouthSmileRight": 0.42,
-             "fu:eyeBlinkLeft": 0.11, "fu:eyeBlinkRight": 0.11},
+             "fu:eyeBlinkLeft": 0.17, "fu:eyeBlinkRight": 0.17},
     skin="young_asian_male", tone=(0.046, 0.071, 0.132), stubble=0.0, lip_tint=(2.9, 1.05, 1.0), chroma=0.12,
-    marks=dict(brow=1.0, kohl=0.42, kohl_width=0.0025, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0037, tilak_size=1.0))
+    marks=dict(brow=1.0, kohl=0.5, kohl_width=0.0025, kohl_wing=0.005, moustache=0.0, tilak="urdhva", hair_col=(0.008, 0.008, 0.012), brow_arch=0.0095, brow_thick=0.0046, tilak_size=1.0))
 KRISHNA["eyes"] = dict(iris=(0.17, 0.075, 0.03), sclera=(1.0, 0.97, 0.93)); KRISHNA["micro"] = 0.2; KRISHNA["even"] = 0.9; KRISHNA["brow_hair"] = 0.0
 # the sculpt over the generated head, as (centre, radius, move) strokes placed from the nose tip (nz, ny), chin (cz) and mouth (mz)
 KRISHNA["sculpt"] = lambda nz, ny, cz, mz, e: [
