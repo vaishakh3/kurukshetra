@@ -1,0 +1,133 @@
+{
+ "chapter": "A02",
+ "lines": [
+  {
+   "key": "A02.Open.King.01",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Open.Sanjaya.01",
+   "speaker": "sanjaya",
+   "beat": "A02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Open.King.02",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Open.Sanjaya.02",
+   "speaker": "sanjaya",
+   "beat": "A02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Open.King.03",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, frame"
+  },
+  {
+   "key": "A02.Open.Sanjaya.03",
+   "speaker": "sanjaya",
+   "beat": "A02.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, frame"
+  },
+  {
+   "key": "A02.Open.King.04",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.01",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.02",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.Wait.01",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.Wait.02",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.Wait.03",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.Sanjaya.Answer.01",
+   "speaker": "sanjaya",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.Sanjaya.Answer.02",
+   "speaker": "sanjaya",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Turn.King.Answer.01",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.King.Answered",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.King.Waited",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.Sanjaya.01",
+   "speaker": "sanjaya",
+   "beat": "A02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.King.01",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.Sanjaya.02",
+   "speaker": "sanjaya",
+   "beat": "A02.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A02.Close.King.02",
+   "speaker": "dhritarashtra",
+   "beat": "A02.Close",
+   "kind": "original"
+  }
+ ]
+}

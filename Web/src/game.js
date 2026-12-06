@@ -9,6 +9,8 @@ export const CANCEL = Symbol('cancel');
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V();
 // the quilted coat under a man's armour is dyed in his company's colour; undyed it read as a fleece vest on every soldier
 export const TINT = {
+  driver: ['visoka', 1.0, { Cast_Upper: 0x5a3a2a, Cast_Lower: 0xb8a888, Cast_Wrap: 0x3a2a20 }], kunti: ['manika', 1.02, { Cast_Upper: 0xe8e2d4, Cast_Lower: 0xe2dccc, Cast_Wrap: 0xd8d2c2 }],
+  dhritarashtra: ['virata', 1.03, { Cast_Metal: 0x8a7a4a, Cast_Upper: 0x3a2a3a, Cast_Lower: 0xd8d0bc, Cast_Wrap: 0x4a2a2a }], sanjaya: ['girika', 1.0, { Cast_Upper: 0xd8ccb0, Cast_Lower: 0xe2d8c0, Cast_Wrap: 0x7a5a2a }],
   ila: ['youth', 1.17, { Cast_Upper: 0xb8553a, Cast_Lower: 0xd8c9a8, Cast_Wrap: 0xa01818 }], nakula: ['nakula', 1.0, { Cast_Upper: 0x3f5f8a, Cast_Lower: 0xd8cdb4, Cast_Wrap: 0x8a6a2a }],
   boy1: ['man', 0.74, { Cast_Upper: 0xb08a4a, Cast_Lower: 0xcbb890, Cast_Wrap: 0x7a4a2a }], boy2: ['man', 0.7, { Cast_Upper: 0x7a8a5a, Cast_Lower: 0xc8b898, Cast_Wrap: 0x5a3a2a }],
   bhima: ['bhima', 1.0, { Cast_Upper: 0x8a1f14, Cast_Lower: 0xd0b890, Cast_Wrap: 0xb8892f }], yudhishthira: ['yudhishthira', 1.0, { Cast_Upper: 0xe8dcc0, Cast_Lower: 0xf0e8d4, Cast_Wrap: 0xb8892f }],

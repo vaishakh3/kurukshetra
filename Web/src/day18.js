@@ -7,22 +7,22 @@ import { V, ground, core, t } from './game.js';
 import { Chariot } from './actors.js';
 import { reeds } from './day08.js';
 
-const SH = [0, -10], SP = [-38, 26], HU = [-84, 62], SHORE = [-126, 90], LEVEL = -1.22, DUEL = [-119, 92], HOME = [-6, 276], CAR = [-4, 246];
-const press = async (g, key, min = 0) => { let s = 0; g.input.consume('interact'); for (;;) { s += await g.frame(); if (s < min) continue; g.ui.setPrompt('interact', t(key)); if (g.input.consume('interact')) break; } g.ui.setPrompt(); };
-const stop = async (g, x, z, r = 2.4) => { await g.reach(x, z, { radius: r, auto: true }); g.control = false; g.ui.setPrompt(); };
-const prop = (g, o) => { g.scene.add(o); (g.dayProps ||= []).push(() => o.parent && o.parent.remove(o)); return o; };
-const eye = h => V(h.pos.x, h.pos.y + 1.5 + (h.dy || 0), h.pos.z);
+export const SH = [0, -10], SP = [-38, 26], HU = [-84, 62], SHORE = [-126, 90], LEVEL = -1.22, DUEL = [-119, 92], HOME = [-6, 276], CAR = [-4, 246];
+export const press = async (g, key, min = 0) => { let s = 0; g.input.consume('interact'); for (;;) { s += await g.frame(); if (s < min) continue; g.ui.setPrompt('interact', t(key)); if (g.input.consume('interact')) break; } g.ui.setPrompt(); };
+export const stop = async (g, x, z, r = 2.4) => { await g.reach(x, z, { radius: r, auto: true }); g.control = false; g.ui.setPrompt(); };
+export const prop = (g, o) => { g.scene.add(o); (g.dayProps ||= []).push(() => o.parent && o.parent.remove(o)); return o; };
+export const eye = h => V(h.pos.x, h.pos.y + 1.5 + (h.dy || 0), h.pos.z);
 // a camera placed beside `from`, looking at `h`
-const to = (g, from, h, fov = 28) => { const dx = h.pos.x - from.pos.x, dz = h.pos.z - from.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([from.pos.x - dx / L * 1.2 - dz / L * 0.7, from.pos.y + 1.72, from.pos.z - dz / L * 1.2 + dx / L * 0.7], eye(h).toArray(), { fov }); };
-const face2 = (a, b) => { a.face(b.pos.x, b.pos.z); b.face(a.pos.x, a.pos.z); };
+export const to = (g, from, h, fov = 28) => { const dx = h.pos.x - from.pos.x, dz = h.pos.z - from.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([from.pos.x - dx / L * 1.2 - dz / L * 0.7, from.pos.y + 1.72, from.pos.z - dz / L * 1.2 + dx / L * 0.7], eye(h).toArray(), { fov }); };
+export const face2 = (a, b) => { a.face(b.pos.x, b.pos.z); b.face(a.pos.x, a.pos.z); };
 function setup(g, sky, dust = 0.2) { g.resetStage(); const d = g.d18 = { on: true }; g.world.setSky(sky, 0); g.world.noRanks = true; g.world.dustAmount = dust; g.krishnaDrives = false; g.placeChariot(160, 150, Math.PI);
   (g.dayProps ||= []).push(() => { d.on = false; g.d18 = null; g.krishnaDrives = true; g.world.noRanks = false; g.camDist = 4.4; }); return d; }
 function car(g, x, z, yaw, opts = {}) { const c = new Chariot({ horses: 2, canopy: false, ...opts }); c.pos.set(x, ground(x, z), z); c.yaw = yaw; c.group.rotation.y = yaw; g.scene.add(c.group); c.update(0, ground, g.camera.position); c.group.updateMatrixWorld(true); (g.dayProps ||= []).push(() => c.group.parent && c.group.parent.remove(c.group)); return c; }
 // the lake: one flat sheet at a fixed level, so the low ground west of the shore is under it
-function lake(g) {
+export function lake(g, only = null) {
   const w = prop(g, new THREE.Mesh(new THREE.CircleGeometry(120, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x24322f, roughness: 0.04, metalness: 0.7, transparent: true, opacity: 0.9, envMapIntensity: 1.8 })));
   w.position.set(SHORE[0] - 118, LEVEL, SHORE[1] - 20); w.receiveShadow = true;
-  for (const [dx, dz, R, n, s] of [[-3, -9, 5, 420, 2], [-2, 10, 6, 520, 5], [-7, 22, 7, 600, 7], [-6, -24, 7, 600, 11], [3, 17, 3, 160, 13]]) reeds(g, SHORE[0] + dx, SHORE[1] + dz, R, n, s);
+  for (const [dx, dz, R, n, s] of [[-3, -9, 5, 420, 2], [-2, 10, 6, 520, 5], [-7, 22, 7, 600, 7], [-6, -24, 7, 600, 11], [3, 17, 3, 160, 13]].filter((_, i) => !only || only.includes(i))) reeds(g, SHORE[0] + dx, SHORE[1] + dz, R, n, s);
   return w;
 }
 
@@ -96,7 +96,7 @@ export const beats = {
     const onA = (fov = 30) => g.shot([ap.x + 2.6, ap.y + 1.75, ap.z + 1.6], [ap.x, ap.y + 1.5, ap.z], { fov }), onK = (fov = 30) => g.shot([kr.pos.x - 2.3, kr.pos.y + 1.5, kr.pos.z + 2.0], [kr.pos.x, kr.pos.y + 1.35, kr.pos.z], { fov }), whole = (d = 9) => g.shot([CAR[0] + d, cy + 2.4, CAR[1] + d * 0.5], [CAR[0], cy + 1.5, CAR[1] + 2], { fov: 40 });
     g.control = false; whole(); await g.ui.fade(0, 1.8); onK(); kr.lookYaw = -0.9; await g.say('D18.Close.Krishna.01'); onA(); await g.say('D18.Close.Arjuna.01'); onK(); await g.say('D18.Close.Krishna.02'); kr.lookYaw = 0;
     g.objective('D18.Close.Obj', 'D18.Close.Fallback'); whole(8); await press(g, 'D18.Close.Down'); await g.ui.fade(1, 0.4); a.seated = false; a.ground = ground; const AX = CAR[0] + 4.2, AZ = CAR[1] - 1.5; a.pos.set(AX, ground(AX, AZ), AZ); a.face(...CAR); a.setPose('stand'); await g.ui.fade(0, 0.5);
-    await g.wait(0.8); kr.setPose('stand'); await g.wait(0.8); await g.ui.fade(1, 0.4); kr.seated = false; kr.pos.set(AX + 0.6, ground(AX + 0.6, AZ + 1.8), AZ + 1.8); kr.face(...CAR); if (A.banner) A.banner.visible = false; await g.ui.fade(0, 0.5);
+    await g.wait(0.8); kr.setPose('stand'); await g.wait(0.8); await g.ui.fade(1, 0.4); kr.seated = false; kr.pos.set(AX + 0.6, ground(AX + 0.6, AZ + 1.8), AZ + 1.8); kr.face(...CAR); if (A.banner) A.banner.visible = false; for (const hs of A.horses || []) if (hs.group) hs.group.visible = false; g.objective(''); await g.ui.fade(0, 0.5);
     g.shot([AX + 1.2, cy + 1.6, AZ - 2.2], [CAR[0], cy + 4.2, CAR[1]], { fov: 40 }); await g.say('D18.Close.Arjuna.02');
     // it burns from nothing: flames climb, the car darkens and settles, and ash is left
     const fires = []; for (const [dx, dz, s] of [[0, 0, 3.2], [0.4, 2.6, 2.6], [-0.5, 4.6, 2.4], [0.6, 4.2, 2.2], [-0.3, -1, 2.4]]) { const f = g.world.fire(CAR[0] + dx, CAR[1] + dz); f.scale.setScalar(0.01); f.userData.s = s; fires.push(f); (g.dayProps ||= []).push(() => f.parent && f.parent.remove(f)); }

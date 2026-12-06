@@ -1,0 +1,257 @@
+{
+ "chapter": "A01",
+ "lines": [
+  {
+   "key": "A01.Open.Ila.01",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Driver.01",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "paraphrase",
+   "source": "Sauptika Parva"
+  },
+  {
+   "key": "A01.Open.Driver.02",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "paraphrase",
+   "source": "Sauptika Parva"
+  },
+  {
+   "key": "A01.Open.Ila.02",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Driver.03",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "paraphrase",
+   "source": "Sauptika Parva"
+  },
+  {
+   "key": "A01.Open.Ila.03",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Ila.04",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Driver.04",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "paraphrase",
+   "source": "Sauptika Parva"
+  },
+  {
+   "key": "A01.Open.Ila.05",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Driver.05",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "paraphrase",
+   "source": "Sauptika Parva"
+  },
+  {
+   "key": "A01.Open.Ila.06",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Ila.07",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Driver.06",
+   "speaker": "driver",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Open.Ila.08",
+   "speaker": "ila",
+   "beat": "A01.Open",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Ila.01",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "paraphrase",
+   "source": "Stri Parva"
+  },
+  {
+   "key": "A01.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Ila.02",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Ila.Kept",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Ila.NotKept",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Closed.Ila.01",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Closed.Ila.02",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Open.Ila.01",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Open.Ila.02",
+   "speaker": "ila",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Turn.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "A01.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Stri Parva"
+  },
+  {
+   "key": "A01.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Kunti.01",
+   "speaker": "kunti",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Stri Parva"
+  },
+  {
+   "key": "A01.Close.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Kunti.02",
+   "speaker": "kunti",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Stri Parva"
+  },
+  {
+   "key": "A01.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Yudh.03",
+   "speaker": "yudhishthira",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Shanti Parva"
+  },
+  {
+   "key": "A01.Close.Kunti.03",
+   "speaker": "kunti",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Udyoga Parva"
+  },
+  {
+   "key": "A01.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "A01.Close",
+   "kind": "paraphrase",
+   "source": "Udyoga Parva"
+  },
+  {
+   "key": "A01.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Ila.Closed",
+   "speaker": "ila",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Ila.Open",
+   "speaker": "ila",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "A01.Close",
+   "kind": "original"
+  },
+  {
+   "key": "A01.Close.Ila.Last",
+   "speaker": "ila",
+   "beat": "A01.Close",
+   "kind": "original"
+  }
+ ]
+}

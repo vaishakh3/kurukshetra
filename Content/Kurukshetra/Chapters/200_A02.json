@@ -3,8 +3,10 @@
  "order": 200,
  "day": 19,
  "titleKey": "A02.Title",
+ "timeBlock": "night",
  "perspective": "sanjaya",
- "map": "The blind king's hall",
+ "map": "The_Blind_Kings_Hall",
+ "lighting": "A02_Lamp",
  "uniqueRule": "A real-time scene held long enough for control to matter.",
  "startBeat": "A02.Open",
  "next": "@credits",
@@ -12,14 +14,19 @@
   "Fixed.A01.KarnaRevealed"
  ],
  "sourceLedger": [
-  "FRAME.Sanjaya"
+  "FRAME.Sanjaya",
+  "INV.A02.Hall"
  ],
  "beats": [
   {
    "id": "A02.Open",
    "objective": "A02.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "A02.Start",
-   "placeholder": true,
+   "fallback": "A02.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -30,9 +37,13 @@
   },
   {
    "id": "A02.Turn",
-   "objective": "",
+   "objective": "A02.Turn.Obj",
+   "verbs": [
+    "answer",
+    "wait"
+   ],
    "saveAnchor": "A02.Turn",
-   "placeholder": true,
+   "fallback": "A02.Turn.Fallback",
    "completions": [
     {
      "id": "answered",
@@ -56,9 +67,12 @@
   },
   {
    "id": "A02.Close",
-   "objective": "",
+   "objective": "A02.Close.Obj",
+   "verbs": [
+    "leave"
+   ],
    "saveAnchor": "A02.End",
-   "placeholder": true,
+   "fallback": "A02.Close.Fallback",
    "fixedFacts": [],
    "completions": [
     {

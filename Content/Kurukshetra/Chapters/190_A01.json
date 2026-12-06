@@ -3,8 +3,10 @@
  "order": 190,
  "day": 19,
  "titleKey": "A01.Title",
+ "timeBlock": "dawn-to-noon",
  "perspective": "ila",
- "map": "The rope line, and the riverbank",
+ "map": "The_Rope_Line_and_the_Riverbank",
+ "lighting": "A01_Dawn_to_Noon",
  "uniqueRule": "Complete the roll from names, objects and testimony gathered across the campaign.",
  "startBeat": "A01.Open",
  "next": "A02",
@@ -14,14 +16,23 @@
  "sourceLedger": [
   "SaP.Raid",
   "StP.Lament",
-  "StP.Karna"
+  "StP.Karna",
+  "INV.A01.Roll"
  ],
  "beats": [
   {
    "id": "A01.Open",
    "objective": "A01.Open.Obj",
+   "verbs": [
+    "walk",
+    "listen",
+    "enter"
+   ],
    "saveAnchor": "A01.Start",
-   "placeholder": true,
+   "fallback": "A01.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.A01.NightRaid"
+   ],
    "completions": [
     {
      "id": "arrived",
@@ -32,9 +43,13 @@
   },
   {
    "id": "A01.Turn",
-   "objective": "",
+   "objective": "A01.Turn.Obj",
+   "verbs": [
+    "listen",
+    "choose"
+   ],
    "saveAnchor": "A01.Turn",
-   "placeholder": true,
+   "fallback": "A01.Turn.Fallback",
    "completions": [
     {
      "id": "left_open",
@@ -47,26 +62,30 @@
     },
     {
      "id": "closed_on_testimony",
+     "requires": {
+      "promise": "Promise.Bells",
+      "is": "Fulfilled"
+     },
      "next": "A01.Close",
      "writes": {
       "set": {
        "A01.OpenEntry": "closed_on_testimony"
       }
-     },
-     "requires": {
-      "promise": "Promise.Bells",
-      "is": "Fulfilled"
      }
     }
    ]
   },
   {
    "id": "A01.Close",
-   "objective": "",
+   "objective": "A01.Close.Obj",
+   "verbs": [
+    "walk",
+    "pour"
+   ],
    "saveAnchor": "A01.End",
-   "placeholder": true,
+   "fallback": "A01.Close.Fallback",
+   "perspective": "arjuna",
    "fixedFacts": [
-    "Fixed.A01.NightRaid",
     "Fixed.A01.KarnaRevealed"
    ],
    "completions": [
@@ -75,8 +94,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }

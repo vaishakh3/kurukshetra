@@ -25,7 +25,9 @@ import { beats as day15 } from './day15.js';
 import { beats as day16 } from './day16.js';
 import { beats as day17 } from './day17.js';
 import { beats as day18 } from './day18.js';
-const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08, ...day09, ...day10, ...day11, ...day12, ...day13, ...day14, ...day14n, ...day15, ...day16, ...day17, ...day18 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
+import { beats as after01 } from './after01.js';
+import { beats as after02 } from './after02.js';
+const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08, ...day09, ...day10, ...day11, ...day12, ...day13, ...day14, ...day14n, ...day15, ...day16, ...day17, ...day18, ...after01, ...after02 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -91,6 +93,8 @@ async function run() {
       if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
       if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
       if (b.chapter === 'D06' && b.beat === 'D06.Open' && game.titled !== 'D06') { game.titled = 'D06'; ui.fade(0, 2); ui.title('Day Six', t('D06.Title'), 'Dhrishtadyumna at the empty car'); }
+      if (b.chapter === 'A01' && b.beat === 'A01.Open' && game.titled !== 'A01') { game.titled = 'A01'; ui.fade(0, 2); ui.title('After', t('A01.Title'), 'The nineteenth dawn'); }
+      if (b.chapter === 'A02' && b.beat === 'A02.Open' && game.titled !== 'A02') { game.titled = 'A02'; ui.fade(0, 2); ui.title('After', t('A02.Title'), 'The blind king\'s hall'); }
       if (b.chapter === 'D18' && b.beat === 'D18.Open' && game.titled !== 'D18') { game.titled = 'D18'; ui.fade(0, 2); ui.title('Day Eighteen', t('D18.Title'), 'A handful of voices'); }
       if (b.chapter === 'D17' && b.beat === 'D17.Open' && game.titled !== 'D17') { game.titled = 'D17'; ui.fade(0, 2); ui.title('Day Seventeen', t('D17.Title'), 'Three raised hands'); }
       if (b.chapter === 'D16' && b.beat === 'D16.Open' && game.titled !== 'D16') { game.titled = 'D16'; ui.fade(0, 2); ui.title('Day Sixteen', t('D16.Title'), 'Inside the other camp'); }
@@ -131,9 +135,19 @@ async function chapterEnd() {
     await new Promise(res => ui.menu('The roll, fifteenth dawn', [{ html: `<table><tr><td>Ghatotkacha, son of Bhima and Hidimbi</td><td>fallen</td><td>To Karna's dart, in the night</td></tr><tr><td>The dart kept for Arjuna</td><td>spent</td><td></td></tr></table><p style="font-size:.9em">${stay ? 'Mitra kept a lamp lit beside him until it was light.' : 'Mitra carried the word to Bhima and left the lamp.'} Vasu's count goes on: three and one.</p>` }, { text: 'Continue to the fifteenth morning', run: res }], { note: 'Nobody slept.' }));
     ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
   }
+  if (s.chapterId === 'A01') {
+    const closed = (s.values || {})['A01.OpenEntry'] === 'closed_on_testimony';
+    await new Promise(res => ui.menu('The roll, after', [{ html: `<table><tr><td>Dhrishtadyumna, commander</td><td>fallen</td><td>In the night, unarmed. Seen by his driver</td></tr><tr><td>Shikhandi</td><td>fallen</td><td>In the night, awake</td></tr><tr><td>The five sons of Draupadi</td><td>fallen</td><td>Five lines</td></tr><tr><td>Vasu, rider</td><td>${closed ? 'fallen' : 'open'}</td><td>${closed ? 'Going toward the horses. Seen by Arjuna' : 'Thread cut, bells found, no witness'}</td></tr><tr><td>Karna, son of Kunti</td><td>fallen</td><td>Entered a second time, on this side</td></tr></table><p style="font-size:.9em">${closed ? 'Ila closed her brother\'s line on Arjuna\'s word.' : 'Ila left her brother\'s line open.'} She has stopped counting the names.</p>` }, { text: 'Continue to what came after', run: res }]));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
+  if (s.chapterId === 'A02') {
+    const answered = (s.values || {})['A02.Answer'] === 'answered';
+    await new Promise(res => ui.menu('Kurukshetra', [{ html: `<p>${answered ? 'Sanjaya answered the king.' : 'Sanjaya let the silence stand.'}</p><p style="font-size:.9em">Eighteen days and what came after. This is the end of the campaign in this interim browser build. Every day can be replayed from the chapter list, and the other choices are still there to be made.</p>` }, { text: 'Return to the title', run: res }], { note: 'An original retelling. Passages marked as paraphrase follow the Mahabharata; the rest is invention, listed in the source ledger.' }));
+    ui.closeMenu(); location.reload(); await new Promise(() => { });
+  }
   if (s.chapterId === 'D18') {
     const stayed = (s.values || {})['D18.ByTheWater'] === 'stayed';
-    await new Promise(res => ui.menu('The roll, eighteenth evening', [{ html: `<table><tr><td>Shalya, king of Madra, commander</td><td>fallen</td><td>To Yudhishthira's dart</td></tr><tr><td>Shakuni of Gandhara</td><td>fallen</td><td>To Sahadeva, as sworn</td></tr><tr><td>Duryodhana, son of Dhritarashtra</td><td>struck down</td><td>Alive at dusk, beside the lake</td></tr><tr><td>Arjuna's car</td><td>burnt</td><td>After Krishna stepped down</td></tr></table><p style="font-size:.9em">${stayed ? 'Bhima sat beside him until the light went.' : 'Bhima walked away and heard him naming his brothers.'} There was nobody left across the field to keep a roll.</p>` }, { text: 'Continue', run: res }]));
+    await new Promise(res => ui.menu('The roll, eighteenth evening', [{ html: `<table><tr><td>Shalya, king of Madra, commander</td><td>fallen</td><td>To Yudhishthira's dart</td></tr><tr><td>Shakuni of Gandhara</td><td>fallen</td><td>To Sahadeva, as sworn</td></tr><tr><td>Duryodhana, son of Dhritarashtra</td><td>struck down</td><td>Alive at dusk, beside the lake</td></tr><tr><td>Arjuna's car</td><td>burnt</td><td>After Krishna stepped down</td></tr></table><p style="font-size:.9em">${stayed ? 'Bhima sat beside him until the light went.' : 'Bhima walked away and heard him naming his brothers.'} There was nobody left across the field to keep a roll.</p>` }, { text: 'Continue to what came after', run: res }]));
     ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
   }
   if (s.chapterId === 'D17') {
