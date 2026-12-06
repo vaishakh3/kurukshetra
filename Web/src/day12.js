@@ -34,6 +34,12 @@ export const beats = {
     for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D12.Open.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt();
     g.camFollow = true; const leg = (pts, sp = 10) => g.driveTo(pts, { speed: sp });
     const L = k => [HOME[0] + (SOUTH[0] - 14 - HOME[0]) * k, HOME[1] + (SOUTH[1] + 6 - HOME[1]) * k + Math.sin(k * 3.1) * 8];
+    // the road south is not empty: the edge of the day's fighting falls behind on both sides of it
+    { const W_ = g.world, put = o => { (g.dayProps ||= []).push(() => g.scene.remove(o)); return o; }; let n = 0;
+      for (let k = 0.08; k < 0.8; k += 0.06) for (const sd of [-1, 1]) { const [x, z] = L(k), ox = x + (n % 3) * 3, oz = z + sd * (8 + (n * 5) % 7), m = n % 6;
+        if (m === 0 || m === 3) put(W_.tree(ox, oz + sd * 5, 0.9 + (n % 4) * 0.12)); if (m === 1) put(W_.cart(ox, oz + sd * 2, n * 1.3, true)); if (m === 4) g.elephant(ox, oz + sd * 12, { face: [HOME[0], HOME[1]], scale: 1 });
+        if (m === 2 || m === 5) for (let j = 0; j < 6; j++) spear(g, g.spawn('rd' + n + '_' + j, ox + (j % 3) * 1.5, oz + sd * (1 + (j > 2) * 1.4), { face: [HOME[0], oz], role: m === 2 ? 'guard' : 'rival' }));
+        n++; } }
     horn(g, 1, 'D12.Horn.Near'); g.say('D12.Open.Krishna.02').catch(() => { }); await leg([L(0.12), L(0.26)]);
     g.world.dustAmount = 0.45; horn(g, 0.45, 'D12.Horn.Thin'); await g.until(() => !g.speaker); g.say('D12.Open.Arjuna.04').catch(() => { }); await leg([L(0.4), L(0.52)]); await g.until(() => !g.speaker); g.say('D12.Open.Krishna.03').catch(() => { }); await leg([L(0.62), L(0.72)]);
     g.sound.mood({ wind: 0.2, crowd: 0.02, drone: 0.05 }, 3); horn(g, 0.14, 'D12.Horn.Faint'); await g.until(() => !g.speaker); g.say('D12.Open.Arjuna.05').catch(() => { });

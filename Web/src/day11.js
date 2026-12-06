@@ -82,11 +82,11 @@ export const beats = {
     const d = ring(g, cx, cz); const D = dronaCar(g), dr = D.dr;
     const nk = g.spawn('nakula', cx + 1.6, cz + 0.4, { face: [cx, -300] }); if (!nk.bowProp) g.giveBow(nk); nk.setPose('bow');
     const ha = g.spawn('harita', cx - 1.7, cz + 1.2, { face: [cx, -300] }), ve = g.spawn('vetra', cx - 1.5, cz + 1.7, { face: [cx, cz] });
-    const wide = () => g.shot([cx + 3.0, gy + 5.2, cz + 9.6], [cx - 0.6, gy + 0.6, cz - 6], { fov: 44 }), over = () => g.shot([sp.x + 0.7, sp.y + 2.0, sp.z + 2.0], [DCAR[0], gy + 1.2, D.z], { fov: 40 });
+    const hidV = [], wide = () => { hidV.splice(0).forEach(h => { h.group.visible = true; }); wide0(); }, wide0 = () => g.shot([cx + 3.0, gy + 5.2, cz + 9.6], [cx - 0.6, gy + 0.6, cz - 6], { fov: 44 }), over = () => g.shot([sp.x + 0.5, sp.y + 2.3, sp.z - 1.5], [DCAR[0], gy + 1.2, D.z], { fov: 44 });   /* from over the yoke, clear of the canopy poles and his spear */
     const word = async () => { over(); g.objective('D11.Turn.Obj', 'D11.Turn.Fallback'); for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D11.Turn.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt(); g.sound.conch?.(0, 220, 0.5); spread(d); wide(); await g.until(() => keep(d, cx, cz, true) < 0.5); for (const h of d.men) h.walkTo = null; keep(d, cx, cz, false); };
     const front = () => d.men.reduce((b, h) => (h.pos.z < b.pos.z ? h : b));
     g.control = false; wide(); await g.ui.fade(0, 1); g.objective('D11.Turn.Obj', 'D11.Turn.Fallback');
-    const onVe = () => { const dx = cx - ve.pos.x, dz = cz - ve.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([ve.pos.x + dx / L * 2.3 - dz / L * 0.7, ve.pos.y + 1.6, ve.pos.z + dz / L * 2.3 + dx / L * 0.7], [ve.pos.x, ve.pos.y + 1.5, ve.pos.z], { fov: 30 }); };   // in front of the king, so his head is not in the lens
+    const onVe = () => { const dx = cx - ve.pos.x, dz = cz - ve.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([ve.pos.x + dx / L * 1.5 - dz / L * 0.45, ve.pos.y + 1.6, ve.pos.z + dz / L * 1.5 + dx / L * 0.45], [ve.pos.x, ve.pos.y + 1.28, ve.pos.z], { fov: 36 }); for (const h of d.men) if (Math.hypot(h.pos.x - ve.pos.x, h.pos.z - ve.pos.z) < 1.7) { h.group.visible = false; hidV.push(h); } };   // in front of the king, so his head is not in the lens
     g.shot([DCAR[0] + 3.5, ground(...DCAR) + 1.4, DCAR[1] + 9], [DCAR[0], ground(...DCAR) + 1.5, DCAR[1]], { fov: 34 }); const l1 = g.say('D11.Turn.Nakula.01').catch(() => { }); await D.to(-34, 3.2); await l1;
     over(); await g.say('D11.Turn.Yudhishthira.01');
     wide(); dr.setPose('windup'); await g.wait(0.3); dr.setPose('bow'); g.sound.twang(); fall(g, d, front(), chest(dr)); g.shake = 0.15; await g.wait(0.9); await g.say('D11.Turn.Nakula.02'); await word();
