@@ -3,8 +3,10 @@
  "order": 90,
  "day": 9,
  "titleKey": "D09.Title",
+ "timeBlock": "afternoon-to-night",
  "perspective": "arjuna",
- "map": "Bhishma's tent at night",
+ "map": "Kurukshetra_Field_Centre+Kaurava_Camp_Night",
+ "lighting": "D09_Afternoon_to_Night",
  "uniqueRule": "One continuous moving event; afterwards a walk in which nobody leads.",
  "startBeat": "D09.Open",
  "next": "D10",
@@ -13,14 +15,21 @@
  ],
  "sourceLedger": [
   "BhP.D09.Whip",
-  "BhP.D09.NightVisit"
+  "BhP.D09.NightVisit",
+  "INV.D09.Abreast"
  ],
  "beats": [
   {
    "id": "D09.Open",
    "objective": "D09.Open.Obj",
+   "verbs": [
+    "ride",
+    "run",
+    "hold",
+    "speak"
+   ],
    "saveAnchor": "D09.Start",
-   "placeholder": true,
+   "fallback": "D09.Open.Fallback",
    "completions": [
     {
      "id": "arrived",
@@ -31,9 +40,13 @@
   },
   {
    "id": "D09.Turn",
-   "objective": "",
+   "objective": "D09.Turn.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D09.Turn",
-   "placeholder": true,
+   "fallback": "D09.Turn.Fallback",
    "completions": [
     {
      "id": "asked_himself",
@@ -57,9 +70,12 @@
   },
   {
    "id": "D09.Close",
-   "objective": "",
+   "objective": "D09.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D09.End",
-   "placeholder": true,
    "fixedFacts": [
     "Fixed.D09.KrishnaAdvancesAgain",
     "Fixed.D09.BhishmaTellsTheWay"

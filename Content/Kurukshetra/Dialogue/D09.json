@@ -1,0 +1,247 @@
+{
+ "chapter": "D09",
+ "lines": [
+  {
+   "key": "D09.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D09.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth day"
+  },
+  {
+   "key": "D09.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth day"
+  },
+  {
+   "key": "D09.Open.Bhishma.01",
+   "speaker": "bhishma",
+   "beat": "D09.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth day"
+  },
+  {
+   "key": "D09.Open.Arjuna.Hold",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Arjuna.05",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth day"
+  },
+  {
+   "key": "D09.Open.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Arjuna.06",
+   "speaker": "arjuna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Open.Bhishma.02",
+   "speaker": "bhishma",
+   "beat": "D09.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D09.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth night"
+  },
+  {
+   "key": "D09.Turn.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Bhima.03",
+   "speaker": "bhima",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Bhishma.01",
+   "speaker": "bhishma",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Bhishma.02",
+   "speaker": "bhishma",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Arjuna.Ask",
+   "speaker": "arjuna",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Bhishma.Arjuna",
+   "speaker": "bhishma",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Turn.Yudhishthira.Ask",
+   "speaker": "yudhishthira",
+   "beat": "D09.Turn",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth night"
+  },
+  {
+   "key": "D09.Turn.Bhishma.Yudhi",
+   "speaker": "bhishma",
+   "beat": "D09.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Bhishma.01",
+   "speaker": "bhishma",
+   "beat": "D09.Close",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth night"
+  },
+  {
+   "key": "D09.Close.Bhishma.02",
+   "speaker": "bhishma",
+   "beat": "D09.Close",
+   "kind": "paraphrase",
+   "source": "Bhishma Parva, ninth night"
+  },
+  {
+   "key": "D09.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Bhishma.03",
+   "speaker": "bhishma",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Arjuna.Asked",
+   "speaker": "arjuna",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Bhishma.Asked",
+   "speaker": "bhishma",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Arjuna.Silent",
+   "speaker": "arjuna",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Bhishma.Silent",
+   "speaker": "bhishma",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D09.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D09.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D09.Close",
+   "kind": "original"
+  }
+ ]
+}

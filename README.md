@@ -29,7 +29,8 @@ This repository is a work in progress, and this page says plainly what exists.
 | **Day 6, "Where Bhima Went"** | Playable start to finish in the browser (first pass), as Dhrishtadyumna: Bhima's empty car and his driver Visoka, three traces followed into the Kaurava lines with Visoka kept beside you (he stops if you outpace him), Bhima found alive, the choice of whose account of the order is written, and the evening roll. Dhrishtadyumna and Visoka are re-dressed cast models, not their own sculpts |
 | **Day 7, "A Teacher's Habit"** | Playable start to finish in the browser (first pass), as Arjuna and then Girika: Drona's count learned at the practice butts with Shankha, the same count met on the field with one beat changed, Shankha's fall, and the arrows left in the straw at dusk. Both answers to the changed beat are recorded in the shared core |
 | **Day 8, "A Son of Two Worlds"** | Playable start to finish in the browser (first pass), as Iravan and then Manika: the reed margin at dawn, Alambusha's false ground whose dry edge keeps moving, the choice between sending Ulupi's word by a rider or leaving a cut reed, Iravan's fall, and the evening after |
-| **Days 9–18, the night of Day 14, the aftermath** | Chapter outlines only |
+| **Day 9, "The Vow Strains"** | Playable start to finish in the browser (first pass), as Arjuna: Krishna leaves the car with the whip and is held at the tenth step, the unlit walk to Bhishma's lamp in which the brothers keep abreast and nobody leads, the choice of who asks, and Bhishma's answer |
+| **Days 10–18, the night of Day 14, the aftermath** | Chapter outlines only |
 | **Unreal Engine 5 build** (the intended shipping game) | Not started; needs engine access |
 | **Voices** | None recorded; sound is synthesised |
 | **Movement** | Procedural, not authored or captured |
@@ -121,7 +122,7 @@ The story rules live in one C++ library with no engine in it. The browser build 
 cmake -S Source/KurukshetraCore -B build/core && cmake --build build/core
 build/core/kuru_tests && build/core/kuru_audit Content/Kurukshetra
 
-# browser: drives Days 1 to 8 through to the Day 9 morning card (expects a Chrome with remote debugging)
+# browser: drives Days 1 to 9 through to the Day 10 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
 ```
 

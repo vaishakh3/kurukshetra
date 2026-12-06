@@ -14,7 +14,8 @@ import { beats as day05 } from './day05.js';
 import { beats as day06 } from './day06.js';
 import { beats as day07 } from './day07.js';
 import { beats as day08 } from './day08.js';
-const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
+import { beats as day09 } from './day09.js';
+const beats = { ...day01, ...day02, ...day03, ...day04, ...day05, ...day06, ...day07, ...day08, ...day09 }, PLAYABLE = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09'], KEEP_FRESH = ['D01.Memory', 'D01.Reconnect'];
 import { P } from './world.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -80,6 +81,7 @@ async function run() {
       if (!PLAYABLE.includes(b.chapter)) { await outline(); return; }
       if (b.chapter === 'D02' && b.beat === 'D02.Open' && game.titled !== 'D02') { game.titled = 'D02'; ui.fade(0, 2); ui.title('Day Two', t('D02.Title'), 'A morning wind over the camp'); }
       if (b.chapter === 'D06' && b.beat === 'D06.Open' && game.titled !== 'D06') { game.titled = 'D06'; ui.fade(0, 2); ui.title('Day Six', t('D06.Title'), 'Dhrishtadyumna at the empty car'); }
+      if (b.chapter === 'D09' && b.beat === 'D09.Open' && game.titled !== 'D09') { game.titled = 'D09'; ui.fade(0, 2); ui.title('Day Nine', t('D09.Title'), 'The ninth afternoon'); }
       if (b.chapter === 'D08' && b.beat === 'D08.Open' && game.titled !== 'D08') { game.titled = 'D08'; ui.fade(0, 2); ui.title('Day Eight', t('D08.Title'), 'The reed margin at dawn'); }
       if (b.chapter === 'D07' && b.beat === 'D07.Open' && game.titled !== 'D07') { game.titled = 'D07'; ui.fade(0, 2); ui.title('Day Seven', t('D07.Title'), 'The practice ground at dawn'); }
       if (b.chapter === 'D05' && b.beat === 'D05.Open' && game.titled !== 'D05') { game.titled = 'D05'; ui.fade(0, 2); ui.title('Day Five', t('D05.Title'), 'Satyaki at the Vrishni fires'); }
@@ -104,6 +106,11 @@ function jump(ids) { game.cancelAll(); core.newGame('D01'); for (const i of ids)
 
 async function chapterEnd() {
   const s = core.state(); await core.autosave(); game.ui.hideHud();
+  if (s.chapterId === 'D09') {
+    const self = (s.values || {})['D09.Asked'] === 'asked_himself';
+    await new Promise(res => ui.menu('The ninth night', [{ html: `<p>Krishna left the car a second time, with the whip, and was held at the tenth step.</p><p>Bhishma has told the way: Shikhandi in front, and Arjuna behind.</p><p style="font-size:.9em">${self ? 'Arjuna asked him.' : 'Yudhishthira asked him. Arjuna stood behind.'}</p>` }, { text: 'Continue to the tenth morning', run: res }], { note: 'Nobody walked in front.' }));
+    ui.closeMenu(); const e = core.advance(); if (e) console.warn(e); await core.autosave(); return;
+  }
   if (s.chapterId === 'D08') {
     const pass = (s.values || {})['D08.Message'] === 'message_passed';
     await new Promise(res => ui.menu('The roll, eighth evening', [{ html: `<table><tr><td>Iravan, son of Arjuna and Ulupi</td><td>fallen</td><td>By Alambusha, on false ground</td></tr><tr><td>Six sons of Subala</td><td>fallen</td><td>By Iravan's horse</td></tr></table><p style="font-size:.9em">${pass ? "Ulupi's word reached Arjuna's wheel, by a rider." : 'A cut reed stands in the dry ground. No one has come to it.'}</p>` }, { text: 'Continue to the ninth morning', run: res }], { note: 'The reeds have gone back to where they grow.' }));
@@ -148,11 +155,11 @@ async function chapterEnd() {
 }
 async function outline() {
   running = true; game.resetStage(); game.world.setSky('dawn', 0); game.populateCamp(); game.placeChariot(P.chariot[0], P.chariot[1], Math.PI); game.placePlayer(...P.start); game.spawn('ila', P.ila[0], P.ila[1], { face: [P.ila[0] + 0.3, P.ila[1] - 2], pose: 'work' });
-  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Nine', t('D09.Title'), 'The ninth morning');
-  ui.setObjective('The ninth morning', 'Day 8 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 8 complete · saved', 5000);
+  sound.mood({ wind: 0.12, crowd: 0.03, drone: 0.1 }); game.world.dustAmount = 0.5; await ui.fade(0, 2); await ui.title('Day Ten', t('D10.Title'), 'The tenth morning');
+  ui.setObjective('The tenth morning', 'Day 9 ends here in this interim build. Pause for the campaign outline.'); ui.toast('Day 9 complete · saved', 5000);
 }
 function outlineMenu() {
-  const ch = [ 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
+  const ch = [ 'D10', 'D11', 'D12', 'D13', 'D14', 'D14N', 'D15', 'D16', 'D17', 'D18', 'A01', 'A02'];
   ui.menu('The days still to be built', [{ html: '<table>' + ch.map(c => `<tr><td style="white-space:nowrap;color:var(--gold)">${c.startsWith('A') ? 'After' : 'Day ' + c.slice(1).replace(/^0/, '').replace('14N', '14, night')}</td><td>${t(c + '.Title')}</td></tr>`).join('') + '</table>' }, { text: 'Back', run: pauseMenu }],
     { note: 'These chapters exist as route-complete outlines in the campaign data (fixed events, choices, save anchors) and pass the story audit, but they are not staged or playable yet.', onClose: pauseMenu });
 }
