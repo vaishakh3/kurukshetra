@@ -97,4 +97,12 @@ CAST = dict(
     Satyaki=dict(targets={"head-oval": 0.35, "head-rectangular": 0.25, "nose-scale-vert-incr": 0.35, "nose-greek-incr": 0.3, "nose-width2-decr": 0.1, "l-cheek-bones-incr": 0.45, "r-cheek-bones-incr": 0.45,
                           "l-cheek-volume-decr": 0.25, "r-cheek-volume-decr": 0.25, "chin-bones-incr": 0.35, "chin-width-incr": 0.2, "eyebrows-trans-down": 0.25, "l-eye-scale-incr": 0.25, "r-eye-scale-incr": 0.25,
                           "mouth-lowerlip-volume-incr": 0.25, "neck-scale-horiz-incr": 0.3},
-                 marks=dict(brow=1.0, kohl=0.35, moustache=1.0, tilak="urdhva", tilak_size=0.85, brow_thick=0.0068)))
+                 marks=dict(brow=1.0, kohl=0.35, moustache=1.0, tilak="urdhva", tilak_size=0.85, brow_thick=0.0068)),
+    # Dhrishtadyumna of Panchala, the commander: a young prince's face, lean and sharp, high cheekbones, straight narrow nose, hard jaw
+    Dhrishtadyumna=dict(targets={"head-diamond": 0.35, "head-oval": 0.2, "nose-greek-incr": 0.4, "nose-width2-decr": 0.3, "nose-scale-vert-incr": 0.2, "l-cheek-bones-incr": 0.6, "r-cheek-bones-incr": 0.6,
+                                 "l-cheek-volume-decr": 0.4, "r-cheek-volume-decr": 0.4, "chin-bones-incr": 0.3, "chin-jaw-drop-incr": 0.2, "eyebrows-angle-up": 0.3, "mouth-scale-horiz-decr": 0.15},
+                        marks=dict(brow=1.0, kohl=0.4, moustache=0.7, tilak="flame", tilak_size=1.0, brow_thick=0.0064)),
+    # Visoka, Bhima's driver: a lean working man past forty, weathered, broad nose, hollow cheeks, worried brows
+    Visoka=dict(targets={"head-rectangular": 0.3, "nose-width2-incr": 0.3, "nose-volume-incr": 0.2, "l-cheek-volume-decr": 0.5, "r-cheek-volume-decr": 0.5, "l-cheek-bones-incr": 0.3, "r-cheek-bones-incr": 0.3,
+                         "eyebrows-angle-down": 0.35, "chin-width-decr": 0.2, "mouth-lowerlip-volume-incr": 0.2, "neck-scale-horiz-decr": 0.2},
+                marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak=None, brow_thick=0.0070)))
