@@ -30,7 +30,7 @@ function hall(g) {
   for (const [i, sx] of [[1, 1], [3, -1], [5, 1]]) { const z = Z0 + 2 + i * 6, x = HX + sx * (HW - 1.75); lampAt(x, ground(x, z) + 2.1, z, 6); }
   d.flicker = () => { const w = 0.9 + Math.sin(g.time * 9.1) * 0.05 + Math.sin(g.time * 23.7) * 0.04; d.lamp.userData.li.intensity = d.lamp.userData.power * w; d.seatLamp.userData.li.intensity = 7 * (2 - w); d.lamp.userData.fl.scale.x = 0.9 + (w - 0.9) * 2; };
   (async () => { try { while (d.on) { await g.frame(); d.flicker(); } } catch (e) { } })();
-  d.ky = ky; return d;
+  d.carry = lampAt(HX, gy - 20, Z0, 6); d.ky = ky; return d;
 }
 function people(g, d, sx, sz) {
   const k = g.spawn('dhritarashtra', KING[0], KING[1] + 0.25, { face: [HX, Z0] }); k.setPose('sit'); k.ground = null; k.seated = true; k.pos.y = d.ky + 0.42;
@@ -68,11 +68,11 @@ export const beats = {
     down(g, d); g.objective('A02.Close.Obj', 'A02.Close.Fallback'); await press(g, 'A02.Close.Lead'); await g.ui.fade(1, 0.6);
     // he stands, and they go down the hall along the seats; the king's hand passes over each back
     k.seated = false; k.ground = ground; k.setPose('stand'); const sx = d.seats[99][0] + 1.5; k.pos.set(sx, ground(sx, KING[1] - 5), KING[1] - 5); k.face(sx, Z0); g.placePlayer?.(sx + 0.9, KING[1] - 5.4, Math.PI); s.pos.set(sx + 0.9, ground(sx + 0.9, KING[1] - 5.4), KING[1] - 5.4); s.face(sx, Z0);
-    g.endShot(); g.control = true; g.camYaw = Math.PI; g.snapCam = true; await g.ui.fade(0, 0.8); d.lead = true;
+    g.endShot(); g.control = true; g.camYaw = Math.PI; g.snapCam = true; await g.ui.fade(0, 0.8); d.lead = true; (async () => { try { while (d.on) { await g.frame(); const yw = s.group.rotation.y; d.carry.position.set(s.pos.x + Math.sin(yw) * 0.3 + Math.cos(yw) * 0.28, s.pos.y + 1.12, s.pos.z + Math.cos(yw) * 0.3 - Math.sin(yw) * 0.28); } } catch (e) { } })();
     (async () => { try { while (d.on && d.lead) { await g.frame(); const tz = Math.min(KING[1] - 5, s.pos.z + 0.5); if (k.pos.z - tz > 0.4 && !k.walkTo) k.walkTo = { x: sx, z: tz, speed: 0.8, done: () => { } }; } } catch (e) { } })();
     const mid = Z0 + LEN * 0.5; await g.reach(sx + 0.9, mid + 5, { radius: 2.2, auto: true }); g.ui.setPrompt(); if (k.pos.z - s.pos.z > 2) { k.walkTo = null; k.pos.set(sx, ground(sx, s.pos.z + 0.6), s.pos.z + 0.6); }
     g.control = false; g.shot([sx + 3.2, d.ky + 1.7, k.pos.z - 4.6], [sx - 0.4, d.ky + 1.2, k.pos.z + 1], { fov: 34 }); await g.say('A02.Close.Sanjaya.02'); await g.say('A02.Close.King.02');
-    g.shot([HX + 1.5, d.ky + 3.4, Z0 + 1], [HX - 2.5, d.ky + 0.8, Z0 + 26], { fov: 44 }); g.cine.drift = V(0, 0.03, -0.1); d.lead = false; k.walkTo = { x: sx, z: Z0 + 6, speed: 0.55, done: () => { } }; s.walkTo = { x: sx + 0.9, z: Z0 + 5.6, speed: 0.55, done: () => { } };
+    g.shot([HX + 2.4, d.ky + 1.9, k.pos.z - 10], [sx + 0.4, d.ky + 1.0, k.pos.z], { fov: 38 }); g.cine.drift = V(0, 0.02, -0.05); d.lead = false; k.walkTo = { x: sx, z: Z0 + 6, speed: 0.55, done: () => { } }; s.walkTo = { x: sx + 0.9, z: Z0 + 5.6, speed: 0.55, done: () => { } };
     await g.wait(6.5); await g.ui.fade(1, 3); g.endShot(); k.walkTo = s.walkTo = null; g.control = true; core.complete('ended');
   },
 };
