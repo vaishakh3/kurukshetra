@@ -22,13 +22,13 @@ export const beats = {
     const y = g.spawn('yudhishthira', HOME[0] - 0.6, HOME[1] + 4.6, { face: [p.pos.x, p.pos.z] }); if (y.bowProp) y.bowProp.visible = false; p.face(y.pos.x, y.pos.z);
     const sj = spear(g, g.spawn('satyajit', HOME[0] - 2.2, HOME[1] + 4.0, { face: [p.pos.x, p.pos.z] }));
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; spear(g, g.spawn('own' + i, y.pos.x - 1 + Math.sin(a) * 6.5, y.pos.z + 1 + Math.cos(a) * 6.5, { face: [y.pos.x + Math.sin(a) * 40, y.pos.z + Math.cos(a) * 40], role: 'guard' })); }
-    const gy = ground(...HOME), two = () => g.shot([p.pos.x + 2.6, gy + 1.6, p.pos.z + 0.2], [(y.pos.x + p.pos.x) / 2, gy + 1.4, (y.pos.z + p.pos.z) / 2], { fov: 34 }), onY = () => g.shot([p.pos.x + 0.5, gy + 1.6, p.pos.z - 0.9], [y.pos.x, gy + 1.48, y.pos.z], { fov: 28 }), onA = () => g.shot([y.pos.x + 0.9, gy + 1.6, y.pos.z + 0.5], [p.pos.x, gy + 1.5, p.pos.z], { fov: 28 });
+    const gy = ground(...HOME), two = () => g.shot([p.pos.x + 2.6, gy + 1.6, p.pos.z + 0.2], [(y.pos.x + p.pos.x) / 2, gy + 1.4, (y.pos.z + p.pos.z) / 2], { fov: 34 }), onY = () => { const dx = p.pos.x - y.pos.x, dz = p.pos.z - y.pos.z, L = Math.hypot(dx, dz) || 1; g.shot([y.pos.x + dx / L * 2.3 - dz / L * 0.8, gy + 1.6, y.pos.z + dz / L * 2.3 + dx / L * 0.8], [y.pos.x, gy + 1.5, y.pos.z], { fov: 28 }); }   /* from beside Arjuna, not over his quiver */, onA = () => g.shot([y.pos.x + 0.9, gy + 1.6, y.pos.z + 0.5], [p.pos.x, gy + 1.5, p.pos.z], { fov: 28 });
     g.control = false; two(); await g.ui.fade(0, 1.2);
     // the summons: a hard high call, three times, from far to the right
     for (let i = 0; i < 3; i++) g.sound.tone(392, 0.7, { type: 'square', gain: 0.05, when: i * 0.9, attack: 0.05, slide: 0.94 }); await g.wait(2.6);
     g.shot([p.pos.x - 1.6, gy + 1.8, p.pos.z + 1.4], [HOME[0] + 60, gy + 3, HOME[1] - 10], { fov: 40 }); await g.say('D12.Open.Krishna.01');
     onY(); await g.say('D12.Open.Yudhishthira.01'); onA(); await g.say('D12.Open.Arjuna.01'); onY(); await g.say('D12.Open.Yudhishthira.02');
-    two(); await g.say('D12.Open.Arjuna.02'); g.shot([p.pos.x - 0.4, gy + 1.6, p.pos.z + 1.2], [sj.pos.x, gy + 1.5, sj.pos.z], { fov: 30 }); await g.say('D12.Open.Satyajit.01');
+    two(); await g.say('D12.Open.Arjuna.02'); g.shot([sj.pos.x + 1.6, gy + 1.6, sj.pos.z - 1.7], [sj.pos.x, gy + 1.5, sj.pos.z], { fov: 30 }); await g.say('D12.Open.Satyajit.01');
     onY(); await g.say('D12.Open.Yudhishthira.03'); onA(); await g.say('D12.Open.Arjuna.03'); onY(); await g.say('D12.Open.Yudhishthira.04'); g.endShot();
     const { c } = riders(g); g.camYaw = c.yaw; g.snapCam = true; g.objective('D12.Open.Obj', 'D12.Open.Fallback');
     for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D12.Open.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt();
