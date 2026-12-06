@@ -119,6 +119,18 @@ CAST = dict(
                          "nose-scale-vert-incr": 0.2, "nose-width2-decr": 0.3, "nose-greek-incr": 0.25, "l-cheek-bones-incr": 0.4, "r-cheek-bones-incr": 0.4, "l-cheek-volume-decr": 0.2, "r-cheek-volume-decr": 0.2,
                          "chin-width-decr": 0.25, "mouth-lowerlip-volume-incr": 0.3, "mouth-upperlip-volume-incr": 0.2, "neck-scale-horiz-decr": 0.15},
                 marks=dict(brow=1.0, kohl=0.6, moustache=0.15, tilak="bindi", tilak_size=0.8, brow_arch=0.003, brow_thick=0.0054)),
+    # Vetra, a spearman of the king's ring: early twenties, a broad plain farm face, heavy brows, short wide nose, strong jaw, thin first moustache
+    Vetra=dict(targets={"head-square": 0.35, "head-round": 0.15, "nose-width2-incr": 0.35, "nose-scale-vert-decr": 0.2, "nose-volume-incr": 0.2, "chin-width-incr": 0.3, "chin-bones-incr": 0.2,
+                        "eyebrows-trans-down": 0.3, "eyebrows-angle-down": 0.2, "l-cheek-bones-incr": 0.25, "r-cheek-bones-incr": 0.25, "mouth-scale-horiz-incr": 0.2, "mouth-lowerlip-volume-incr": 0.25},
+               marks=dict(brow=1.0, kohl=0.0, moustache=0.45, tilak=None, brow_thick=0.0074)),
+    # Harita, a scout: about thirty, thin and sun-dark, long narrow face, sharp hooked nose, hollow cheeks, narrow watchful eyes
+    Harita=dict(targets={"head-oval": 0.3, "head-triangular": 0.3, "nose-hump-incr": 0.45, "nose-scale-vert-incr": 0.3, "nose-width2-decr": 0.2, "l-cheek-volume-decr": 0.6, "r-cheek-volume-decr": 0.6,
+                         "l-cheek-bones-incr": 0.45, "r-cheek-bones-incr": 0.45, "chin-width-decr": 0.35, "fu:eyeBlinkLeft": 0.18, "fu:eyeBlinkRight": 0.18, "neck-scale-horiz-decr": 0.3, "mouth-scale-horiz-decr": 0.15},
+                marks=dict(brow=1.0, kohl=0.0, moustache=0.8, tilak=None, brow_thick=0.0060)),
+    # Kuvala, the water-master: past fifty, stout, round soft face, full cheeks, broad nose, grey moustache
+    Kuvala=dict(targets={"head-round": 0.55, "l-cheek-volume-incr": 0.5, "r-cheek-volume-incr": 0.5, "nose-width2-incr": 0.35, "nose-volume-incr": 0.3, "chin-width-incr": 0.2, "neck-double-incr": 0.45,
+                         "neck-scale-horiz-incr": 0.35, "eyebrows-trans-up": 0.15, "mouth-scale-horiz-incr": 0.15, "mouth-lowerlip-volume-incr": 0.2},
+                marks=dict(brow=1.0, kohl=0.0, moustache=1.0, tilak="urdhva", tilak_size=0.7, brow_thick=0.0068)),
     # Shikhandi, prince of Panchala, born Drupada's daughter: fine-boned oval face, clean jaw, no moustache, level brows, long straight nose, a firm narrow mouth
     Shikhandi=dict(targets={"head-oval": 0.5, "head-diamond": 0.15, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "l-cheek-volume-decr": 0.25, "r-cheek-volume-decr": 0.25, "chin-width-decr": 0.3,
                             "nose-scale-vert-incr": 0.25, "nose-width2-decr": 0.25, "l-eye-scale-incr": 0.2, "r-eye-scale-incr": 0.2, "fu:eyeBlinkLeft": 0.12, "fu:eyeBlinkRight": 0.12,

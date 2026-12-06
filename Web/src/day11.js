@@ -46,15 +46,15 @@ export const beats = {
     const a = g.arjuna; a.group.visible = true; a.pos.set(START[0] - 1.6, ground(START[0] - 1.6, START[1] - 1.2), START[1] - 1.2); a.face(START[0], START[1]); a.setPose('stand');
     const k = g.krishna; g.krishnaDrives = false; k.ground = ground; k.pos.set(START[0] + 1.7, ground(START[0] + 1.7, START[1] - 1.0), START[1] - 1.0); k.face(START[0], START[1]); k.setPose('stand'); k.grip = null; k.walkTo = null;
     (g.dayProps ||= []).push(() => { g.krishnaDrives = true; g.krishna.ground = null; });
-    const ha = g.spawn('harita', START[0] - 0.3, START[1] - 1.9, { face: START, role: 'guard' }), nk = g.spawn('nakula', START[0] + 0.9, START[1] + 1.6, { face: [START[0], -300] });
+    const ha = g.spawn('harita', START[0] - 0.3, START[1] - 1.9, { face: START }), nk = g.spawn('nakula', START[0] + 0.9, START[1] + 1.6, { face: [START[0], -300] });
     y.face(ha.pos.x, ha.pos.z); g.control = false; g.shot([START[0] + 2.4, y.pos.y + 1.6, START[1] + 2.6], [START[0] - 0.4, y.pos.y + 1.35, START[1] - 1.2], { fov: 42 }); await g.ui.fade(0, 1.2);
     await g.sayAll(['D11.Open.Harita.01', 'D11.Open.Yudhishthira.01', 'D11.Open.Harita.02', 'D11.Open.Arjuna.01', 'D11.Open.Harita.03']);
     g.shot([START[0] + 0.6, y.pos.y + 1.55, START[1] + 1.4], [a.pos.x, a.pos.y + 1.45, a.pos.z], { fov: 30 }); await g.say('D11.Open.Arjuna.02');
     g.shot([START[0] - 1.6, y.pos.y + 1.55, START[1] - 2.2], [y.pos.x, y.pos.y + 1.45, y.pos.z], { fov: 30 }); await g.say('D11.Open.Yudhishthira.02');
     g.shot([START[0] + 2.4, y.pos.y + 1.6, START[1] + 2.6], [START[0] - 0.4, y.pos.y + 1.35, START[1] - 1.2], { fov: 42 }); await g.say('D11.Open.Krishna.01'); g.endShot();
     // the walk: the ring keeps its place round him; if he outpaces it he has to stand until it closes
-    const ku = g.spawn('kuvala', START[0] + 1.2, 31, { face: [START[0], 60], role: 'guard' }); ha.pos.set(START[0] - 1.4, ground(START[0] - 1.4, 17), 17); ha.face(START[0], 60);
-    const ve = g.spawn('vetra', START[0] - 2.3, 16.6, { face: [START[0], 60], role: 'guard' });
+    const ku = g.spawn('kuvala', START[0] + 1.2, 31, { face: [START[0], 60] }); ha.pos.set(START[0] - 1.4, ground(START[0] - 1.4, 17), 17); ha.face(START[0], 60);
+    const ve = g.spawn('vetra', START[0] - 2.3, 16.6, { face: [START[0], 60] });
     g.camYaw = Math.PI; g.snapCam = true; g.camDist = 5.6; g.control = true; g.objective('D11.Open.Obj', 'D11.Open.Fallback');
     let on = true, held = false, warned = false, last = y.pos.clone();
     (async () => { try { while (on) { await g.frame(); const moving = y.pos.distanceTo(last) > 0.002; last.copy(y.pos); const w = keep(d, y.pos.x, y.pos.z, moving);
@@ -81,7 +81,7 @@ export const beats = {
     const y = g.playAs('yudhishthira', sp.x, sp.z); y.pos.set(sp.x, sp.y, sp.z); y.face(cx, -300); y.setPose('stand'); const ys = spear(g, y); ys.setPose('spear');
     const d = ring(g, cx, cz); const D = dronaCar(g), dr = D.dr;
     const nk = g.spawn('nakula', cx + 1.6, cz + 0.4, { face: [cx, -300] }); if (!nk.bowProp) g.giveBow(nk); nk.setPose('bow');
-    const ha = g.spawn('harita', cx - 1.7, cz + 1.2, { face: [cx, -300], role: 'guard' }), ve = g.spawn('vetra', cx - 1.5, cz + 1.7, { face: [cx, cz], role: 'guard' });
+    const ha = g.spawn('harita', cx - 1.7, cz + 1.2, { face: [cx, -300] }), ve = g.spawn('vetra', cx - 1.5, cz + 1.7, { face: [cx, cz] });
     const wide = () => g.shot([cx + 3.0, gy + 5.2, cz + 9.6], [cx - 0.6, gy + 0.6, cz - 6], { fov: 44 }), over = () => g.shot([sp.x + 0.7, sp.y + 2.0, sp.z + 2.0], [DCAR[0], gy + 1.2, D.z], { fov: 40 });
     const word = async () => { over(); g.objective('D11.Turn.Obj', 'D11.Turn.Fallback'); for (;;) { await g.frame(); g.ui.setPrompt('interact', t('D11.Turn.Prompt')); if (g.input.consume('interact')) break; } g.ui.setPrompt(); g.sound.conch?.(0, 220, 0.5); spread(d); wide(); await g.until(() => keep(d, cx, cz, true) < 0.5); for (const h of d.men) h.walkTo = null; keep(d, cx, cz, false); };
     const front = () => d.men.reduce((b, h) => (h.pos.z < b.pos.z ? h : b));
@@ -115,10 +115,12 @@ export const beats = {
   async 'D11.Close'(g) {
     g.resetStage(); g.world.setSky('dusk', 0); g.world.dustAmount = 0.2; g.sound.mood({ wind: 0.1, crowd: 0.03, drone: 0.1 });
     const now = (core.state().values || {})['D11.Judgment'] === 'judged_now', cx = KCAR[0], cz = KCAR[1], gy = ground(cx, cz); kingCar(g);
-    const d = ring(g, cx, cz, now ? 7 : 6); d.men.forEach((h, i) => { if (i % 2) { h.setPose('stand'); } });
+    const d = ring(g, cx, cz, 6); d.men.forEach((h, i) => { if (i % 2) { h.setPose('stand'); } });
     for (let i = 0; i < 4; i++) { const x = cx - 2.4 + i * 1.5 + (i % 2) * 0.4, z = cz - 4.6 - (i % 2) * 0.9, h = g.spawn('dead' + i, x, z, { role: 'guard' }); h.yaw = 0.6 + i * 1.3; h.group.rotation.y = h.yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; h.dy = 0.2; }
     const y = g.spawn('yudhishthira', cx - 3.6, cz - 0.4, { face: [cx - 2.4, cz - 5] }); y.setPose('stand'); if (y.bowProp) y.bowProp.visible = false;
-    const ve = now ? d.men[3] : g.spawn('vetra', cx - 6.0, cz + 2.4, { face: [cx - 3.6, cz - 0.4], role: 'guard' }); if (!now) ve.setPose('stand');
+    let ve;
+    if (now) { const a = 2.5 / 6 * 6.283; ve = spear(g, g.spawn('vetra', cx + Math.sin(a) * R, cz + Math.cos(a) * R, { face: [cx + Math.sin(a) * 40, cz + Math.cos(a) * 40] })); }
+    else { ve = g.spawn('vetra', cx - 6.0, cz + 2.4, { face: [cx - 3.6, cz - 0.4] }); ve.setPose('stand'); }
     g.placeChariot(cx + 12, cz + 8, Math.PI); g.placePlayer(cx + 9, cz + 9, Math.PI); g.player.setPose('stand'); g.bow.visible = true;
     const k = g.krishna; g.krishnaDrives = false; k.ground = ground; k.pos.set(cx - 4.7, ground(cx - 4.7, cz + 1.3), cz + 1.3); k.face(y.pos.x, y.pos.z); k.setPose('stand'); k.grip = null; k.walkTo = null;
     (g.dayProps ||= []).push(() => { g.krishnaDrives = true; g.krishna.ground = null; });
