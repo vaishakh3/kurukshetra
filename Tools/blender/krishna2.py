@@ -127,6 +127,27 @@ for p_ in lh.data.polygons: p_.use_smooth = True
 for v in lh.data.vertices:
     w = min(1.0, max(0.0, ((lh.matrix_world @ v.co).z - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); gh.add([v.index], w, "REPLACE"); gs.add([v.index], 1 - w, "REPLACE")
 lh.parent = rig; lh.modifiers.new("Armature", "ARMATURE").object = rig
+# the back fall as separate locks: rounded, gently waving ropes of hair laid over the sheet, which alone reads as one flat black panel
+def _backlocks():
+    W = np.array([tuple(lh.matrix_world @ v.co) for v in lh.data.vertices], np.float32); cy = float(hd.c[1]); B = W[W[:, 1] > cy]
+    z1 = float(hd.c[2]) + 0.005; z0 = float(B[:, 2].min()) + 0.015; vs, fs, uv = [], [], []; NL, N, Q = 15, 40, 8
+    for i in range(NL):
+        f = (i - (NL - 1) / 2) / ((NL - 1) / 2); b0 = len(vs); yp = None; ph = i * 2.1; amp = 0.004 + 0.003 * ((i * 7) % 5) / 4
+        for j in range(N):
+            t = j / (N - 1); z = z1 + (z0 - z1) * t + 0.012 * (1 - abs(f)) * -t; sl = B[np.abs(B[:, 2] - z) < 0.02]
+            if len(sl) == 0: sl = B[np.abs(B[:, 2] - z) < 0.05]
+            hw = float(np.abs(sl[:, 0] - cx_).max()) if len(sl) else 0.05; x = cx_ + f * 0.9 * hw + amp * math.sin(z * 34 + ph) * min(1.0, t * 4)
+            nb = sl[np.abs(sl[:, 0] - x) < 0.018] if len(sl) else sl; y = float(nb[:, 1].max()) if len(nb) else (yp if yp is not None else cy + 0.08); yp = y = y if yp is None else yp * 0.5 + y * 0.5
+            r = (0.0125 - 0.003 * abs(f)) * (1 - 0.7 * t ** 3) * min(1.0, 0.35 + t * 5)
+            for q in range(Q): b_ = q / Q * 6.283; vs.append((x + math.cos(b_) * r, y + 0.001 + math.sin(b_) * r * 0.55, z)); uv.append((0.3 + 0.4 * q / Q, t))
+        fs += [(b0 + j * Q + q, b0 + j * Q + (q + 1) % Q, b0 + (j + 1) * Q + (q + 1) % Q, b0 + (j + 1) * Q + q) for j in range(N - 1) for q in range(Q)]
+    me = bpy.data.meshes.new("Krishna_BackLocks"); me.from_pydata(vs, [], fs); ul = me.uv_layers.new(name="UVMap")
+    for l in me.loops: ul.data[l.index].uv = uv[l.vertex_index]
+    for p_ in me.polygons: p_.use_smooth = True
+    me.materials.append(lh.data.materials[0]); ob = bpy.data.objects.new("Krishna_BackLocks", me); bpy.context.scene.collection.objects.link(ob); a_ = ob.vertex_groups.new(name="head"); b_g = ob.vertex_groups.new(name="spine_03")
+    for k_, v in enumerate(vs): w = min(1.0, max(0.0, (v[2] - (zn_ - 0.05)) / 0.11)); w = w * w * (3 - 2 * w); a_.add([k_], w, "REPLACE"); b_g.add([k_], 1 - w, "REPLACE")
+    ob.parent = rig; ob.modifiers.new("Armature", "ARMATURE").object = rig; print("KRISHNA back locks", NL, len(fs), "quads")
+_backlocks()
 # replace the flat first-pass materials with worn ones
 swap = {"Krishna_Gold": H.worn(tex, "Krishna_Gold2", (0.62, 0.40, 0.12), rough=0.34, metal=1.0, seed=11, uv_scale=3, contrast=0.6),
         "Krishna_Leather": H.worn(tex, "Krishna_Leather2", (0.16, 0.08, 0.04), rough=0.6, seed=12, uv_scale=4)}
