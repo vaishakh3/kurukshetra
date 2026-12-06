@@ -3,8 +3,8 @@
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import day01, day02, day03, outline
-import day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day14n, day15, day16, day17
-DAYS = (day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day14n, day15, day16, day17)
+import day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day14n, day15, day16, day17, day18
+DAYS = (day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day14n, day15, day16, day17, day18)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "Content" / "Kurukshetra"
 

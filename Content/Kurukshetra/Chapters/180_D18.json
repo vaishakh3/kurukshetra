@@ -3,8 +3,10 @@
  "order": 180,
  "day": 18,
  "titleKey": "D18.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "yudhishthira",
- "map": "The lake",
+ "map": "The_Lake",
+ "lighting": "D18_Morning_to_Dusk",
  "uniqueRule": "A great army reduced to a handful of voices; search by reflection, testimony and silence.",
  "startBeat": "D18.Open",
  "next": "A01",
@@ -14,14 +16,25 @@
  "sourceLedger": [
   "ShP.D18.Shalya",
   "ShP.D18.Lake",
-  "ShP.D18.Chariot"
+  "ShP.D18.Chariot",
+  "INV.D18.Water"
  ],
  "beats": [
   {
    "id": "D18.Open",
    "objective": "D18.Open.Obj",
+   "verbs": [
+    "walk",
+    "throw",
+    "ask",
+    "listen"
+   ],
    "saveAnchor": "D18.Start",
-   "placeholder": true,
+   "fallback": "D18.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.D18.ShalyaFalls",
+    "Fixed.D18.ShakuniFalls"
+   ],
    "completions": [
     {
      "id": "arrived",
@@ -32,9 +45,18 @@
   },
   {
    "id": "D18.Turn",
-   "objective": "",
+   "objective": "D18.Turn.Obj",
+   "verbs": [
+    "strike",
+    "brace",
+    "choose"
+   ],
    "saveAnchor": "D18.Turn",
-   "placeholder": true,
+   "fallback": "D18.Turn.Fallback",
+   "perspective": "bhima",
+   "fixedFacts": [
+    "Fixed.D18.DuryodhanaStruckDown"
+   ],
    "completions": [
     {
      "id": "stayed",
@@ -54,18 +76,20 @@
       }
      }
     }
-   ],
-   "perspective": "bhima"
+   ]
   },
   {
    "id": "D18.Close",
-   "objective": "",
+   "objective": "D18.Close.Obj",
+   "verbs": [
+    "step down",
+    "watch",
+    "speak"
+   ],
    "saveAnchor": "D18.End",
-   "placeholder": true,
+   "fallback": "D18.Close.Fallback",
+   "perspective": "arjuna",
    "fixedFacts": [
-    "Fixed.D18.ShalyaFalls",
-    "Fixed.D18.ShakuniFalls",
-    "Fixed.D18.DuryodhanaStruckDown",
     "Fixed.D18.ChariotBurns"
    ],
    "completions": [
@@ -74,8 +98,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }

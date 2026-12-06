@@ -8,7 +8,7 @@ const prop = (g, o) => { g.scene.add(o); (g.dayProps ||= []).push(() => g.scene.
 const rnd = s => { let a = s >>> 0; return () => ((a = Math.imul(a ^ (a >>> 15), 2246822507) + 0x9e3779b9 | 0), ((a ^ (a >>> 13)) >>> 0) / 4294967296); };
 let reedGeo = null, reedMat = null, headGeo = null, headMat = null;
 // a stand of river reeds: tall tapering stems that bow at the top, some carrying a brown seed plume
-function reeds(g, cx, cz, R, n, seed = 1, fixedY = null) {
+export function reeds(g, cx, cz, R, n, seed = 1, fixedY = null) {
   if (!reedGeo) {
     reedGeo = new THREE.PlaneGeometry(0.026, 1, 1, 6).translate(0, 0.5, 0); const p = reedGeo.attributes.position;
     for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y * 0.55)); p.setZ(i, y * y * 0.16); } reedGeo.computeVertexNormals();

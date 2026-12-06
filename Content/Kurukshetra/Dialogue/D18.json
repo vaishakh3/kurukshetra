@@ -1,0 +1,331 @@
+{
+ "chapter": "D18",
+ "lines": [
+  {
+   "key": "D18.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Shalya.01",
+   "speaker": "shalya",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.02",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Yudh.03",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Sahadeva.01",
+   "speaker": "sahadeva",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.04",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Spear.01",
+   "speaker": "spearman",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Spear.02",
+   "speaker": "spearman",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Hunter.01",
+   "speaker": "hunter",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Hunter.02",
+   "speaker": "hunter",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Yudh.05",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Open.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.06",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Dur.01",
+   "speaker": "duryodhana",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.07",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Yudh.08",
+   "speaker": "yudhishthira",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Open.Dur.02",
+   "speaker": "duryodhana",
+   "beat": "D18.Open",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Dur.01",
+   "speaker": "duryodhana",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Dur.02",
+   "speaker": "duryodhana",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Dur.03",
+   "speaker": "duryodhana",
+   "beat": "D18.Turn",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Turn.Stay.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Stay.Dur.01",
+   "speaker": "duryodhana",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Stay.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Away.Bhima.01",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Away.Dur.01",
+   "speaker": "duryodhana",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Turn.Away.Bhima.02",
+   "speaker": "bhima",
+   "beat": "D18.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Krishna.02",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Krishna.03",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Arjuna.04",
+   "speaker": "arjuna",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Krishna.04",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Bhima.Stay",
+   "speaker": "bhima",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Bhima.Away",
+   "speaker": "bhima",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Yudh.01",
+   "speaker": "yudhishthira",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Krishna.05",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "paraphrase",
+   "source": "Shalya Parva, eighteenth day"
+  },
+  {
+   "key": "D18.Close.Arjuna.05",
+   "speaker": "arjuna",
+   "beat": "D18.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D18.Close.Krishna.06",
+   "speaker": "krishna",
+   "beat": "D18.Close",
+   "kind": "original"
+  }
+ ]
+}
