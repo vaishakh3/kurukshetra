@@ -20,7 +20,7 @@ SC, YO, ZO = 0.1915, -0.03, 5.008
 # ---- rig: same joint names as v1/v2, placed on this horse's anatomy ----
 S = [("hip", None, (0, 0.58, 1.36), 0), ("belly", "hip", (0, 0.06, 1.29), 0), ("chest", "belly", (0, -0.46, 1.29), 0),
      ("withers", "chest", (0, -0.66, 1.44), 0), ("neck1", "withers", (0, -0.94, 1.52), 0), ("neck2", "neck1", (0, -1.18, 1.60), 0),
-     ("head", "neck2", (0, -1.375, 1.66), 0), ("muzzle", "head", (0, -1.50, 1.37), 0), ("nose", "muzzle", (0, -1.575, 1.20), 0),
+     ("head", "neck2", (0, -1.375, 1.66), 0), ("muzzle", "head", (0, -1.518, 1.329), 0), ("nose", "muzzle", (0, -1.603, 1.136), 0),
      ("tail1", "hip", (0, 0.875, 1.37), 0), ("tail2", "tail1", (0, 0.94, 1.12), 0), ("tail3", "tail2", (0, 0.98, 0.72), 0), ("tail4", "tail3", (0, 0.99, 0.32), 0)]
 for s, sx in (("L", 1), ("R", -1)):
     S += [("fthigh" + s, "chest", (sx * 0.245, -0.52, 0.96), 0), ("fknee" + s, "fthigh" + s, (sx * 0.250, -0.42, 0.47), 0),
@@ -50,6 +50,11 @@ bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.act
 ss = horse.modifiers.new("Sub", "SUBSURF"); ss.levels = 1; ss.boundary_smooth = "PRESERVE_CORNERS"; bpy.ops.object.modifier_apply(modifier="Sub")
 
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+# a longer face: the source head is short from eye to nostril and reads as a pony; draw everything below the poll out along the face line
+for _n in ("Horse_Body", "Horse_EyeL", "Horse_EyeR", "Horse_Mane"):
+    _o = bpy.data.objects[_n]; _c = np.zeros(len(_o.data.vertices) * 3, np.float32); _o.data.vertices.foreach_get("co", _c); _c = _c.reshape(-1, 3)
+    _t = (_c[:, 1] + 1.375) * -0.399 + (_c[:, 2] - 1.66) * -0.917; _k = np.clip(_t, 0, None) * 0.14 * sm(0.0, 0.12, _t) * (_c[:, 1] < -1.2)
+    _c[:, 1] += -0.399 * _k; _c[:, 2] += -0.917 * _k; _o.data.vertices.foreach_set("co", _c.ravel()); _o.data.update()
 def coords(o):
     c = np.zeros(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", c); return c.reshape(-1, 3)
 def bone_list(): return [(b.name, np.array(b.head_local, np.float32), np.array(b.tail_local, np.float32)) for b in arm.data.bones]
