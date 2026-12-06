@@ -127,3 +127,5 @@ kbd { font-family: var(--lab); border-radius: 0; clip-path: polygon(50% 0, 100% 
 .menu .row input[type=range]::-moz-range-thumb { width: 12px; height: 12px; background: #f0c35e; border: 1px solid #5a2408; border-radius: 0; transform: rotate(45deg); }
 .hc .menu .row input[type=checkbox] { background: #000; border: 2px solid #fff; } .hc .menu .row input[type=checkbox]:checked { background: #ffd84a; }
 .hc .menu .row input[type=range] { background: #fff; } .hc .menu .row input[type=range]::-webkit-slider-thumb { background: #ffd84a; border-color: #000; }
+/* the chapter title takes the frame: a soft dusk falls behind it, so it no longer sits bare across whoever stands in the shot */
+.card { background: radial-gradient(ellipse 75% 60% at 50% 50%, rgba(10, 5, 3, .78) 0, rgba(10, 5, 3, .5) 55%, rgba(10, 5, 3, .18) 100%); }
