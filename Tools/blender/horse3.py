@@ -118,7 +118,7 @@ if "--debug" in sys.argv: debug_view(os.path.join(out, "renders", "horse3_dbg_po
 def recolour(name, fn, alpha=False):
     im = bpy.data.images.load(os.path.join(src, name)); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
     if alpha:                                                                          # break the broad sheets into locks: the dark gaps between strands go clear
-        L = (px[..., :3] ** (1 / 2.2)) @ np.array([0.30, 0.59, 0.11], np.float32); op = px[..., 3] > 0.5; lo, hi = np.percentile(L[op], [6, 20]); px[..., 3] *= sm(lo, hi, L)
+        L = (px[..., :3] ** (1 / 2.2)) @ np.array([0.30, 0.59, 0.11], np.float32); op = px[..., 3] > 0.5; lo, hi = np.percentile(L[op], [20, 30]); px[..., 3] *= sm(lo, hi, L)
     px[..., :3] = np.clip(fn(px[..., :3]), 0, 1); im.pixels = px.ravel(); im.filepath_raw = os.path.join(tex, name[:-4] + "_grey.png"); im.file_format = "PNG"; im.save(); return im
 def coat(c):
     c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1e-4)
@@ -126,7 +126,8 @@ def coat(c):
     v = np.clip(0.70 + 0.80 * (L - 0.36), 0.40, 0.92) * chest + (1 - chest) * np.where(L > 0.62, np.clip(L * 1.02, 0, 0.92), L * 0.42)
     warm = np.stack([v, v * 0.975, v * 0.93], -1); return warm ** 2.2
 def hair(c):
-    c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); v = np.clip(0.30 + 1.0 * L, 0, 0.90); return np.stack([v, v * 0.97, v * 0.90], -1) ** 2.2
+    c = c ** (1 / 2.2); L = c @ np.array([0.30, 0.59, 0.11], np.float32); mu, sd = float(L.mean()), float(L.std()) + 1e-4
+    v = np.clip(0.79 + 0.12 * (L - mu) / sd, 0.38, 0.95); return np.stack([v, v * 0.98, v * 0.94], -1) ** 2.2   # strands kept as light and dark, not washed to one tone
 def mat(name, img, normal=None, rough=0.5, clip=False, sheen=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = img
     nt.links.new(t.outputs[0], pb.inputs["Base Color"]); pb.inputs["Roughness"].default_value = rough
@@ -199,8 +200,8 @@ strap("Tack_CollarCloth", (0, -0.47, 1.22), X, vv, ax, 0.13, m_cloth, "b_chest",
 strap("Tack_Collar", (0, -0.47, 1.22), X, vv, ax, 0.06, m_leather, "b_chest", lift=0.011, studs=18, rows=3)
 # belled neck band midway up the neck
 n0, n1 = B["b_neck2"]; na = unit(n1 - n0); nv = np.cross(na, X); nc = n0 + (n1 - n0) * 0.2
-strap("Tack_NeckCloth", nc, X, nv, na, 0.085, m_cloth, "b_neck2", lift=0.005, thick=0.004, seg=48, rad=0.7, rows=4)
-strap("Tack_NeckBand", nc, X, nv, na, 0.036, m_gold, "b_neck2", lift=0.010, seg=48, rad=0.7, studs=18, rows=3)
+strap("Tack_NeckCloth", nc, X, nv, na, 0.085, m_cloth, "b_neck2", lift=0.005, thick=0.004, seg=48, rad=0.7, rows=4, arc=(2.05, 7.37))   # open at the crest, under the mane
+strap("Tack_NeckBand", nc, X, nv, na, 0.036, m_gold, "b_neck2", lift=0.010, seg=48, rad=0.7, studs=18, rows=3, arc=(2.05, 7.37))   # open at the crest, under the mane
 # bridle: noseband, browband, cheek pieces, bit rings, and a gold boss on the forehead
 f0, f1 = B["b_muzzle"][0], B["b_nose"][1]; fa = unit(f1 - f0); fv = np.cross(fa, X); fl = float(np.linalg.norm(f1 - f0))
 def fp(t): return f0 + fa * fl * t
