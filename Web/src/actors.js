@@ -200,10 +200,10 @@ export class Horse {
       // Authored gaits, as joint curves over one stride: a diagonal two-beat trot, and above half speed a four-beat transverse gallop
       // (near hind, off hind, near fore, off fore, then all four gathered under the body). Stance sweeps the straight limb back; swing folds it and carries it forward.
       const k = Math.min(1, s / 9), gal = k > 0.5, w = Math.min(1, s / 2.5); this.phase += dt * (5 + s * 0.9); const ph = this.phase / (Math.PI * 2);
-      const duty = gal ? 0.27 : 0.46, off = gal ? { hL: 0, hR: 0.11, fL: 0.39, fR: 0.50 } : { fL: 0, hR: 0, fR: 0.5, hL: 0.5 };
-      const F = gal ? [-34, 26, 92] : [-20, 17, 58], Hd = gal ? [-30, 24, 62] : [-17, 16, 40];
+      const duty = gal ? 0.34 : 0.46, off = gal ? { hL: 0, hR: 0.10, fL: 0.36, fR: 0.48 } : { fL: 0, hR: 0, fR: 0.5, hL: 0.5 };
+      const F = gal ? [-36, 28, 66] : [-20, 17, 58], Hd = gal ? [-32, 26, 46] : [-17, 16, 40];
       const leg = (side, front) => { let u = (ph - off[(front ? 'f' : 'h') + side]) % 1; if (u < 0) u += 1; const [fw, bk, fl] = front ? F : Hd; let sw, fold = 0;
-        if (u < duty) sw = fw + (bk - fw) * (u / duty); else { const t = (u - duty) / (1 - duty), e = t * t * (3 - 2 * t); sw = bk + (fw - bk) * e; fold = Math.sin(Math.PI * Math.pow(t, 0.8)) * fl; }
+        if (u < duty) sw = fw + (bk - fw) * (u / duty); else { const t = (u - duty) / (1 - duty), e = t * t * (3 - 2 * t); sw = bk + (fw - bk) * e; fold = (gal ? (t < 0.78 ? Math.pow(Math.sin(Math.PI * t / 0.78), 1.4) : 0) : Math.sin(Math.PI * Math.pow(t, 0.8))) * fl; }   /* at the gallop the limb is straight again well before it lands: it reaches, it does not stay tucked */
         sw *= w; fold *= w;
         if (front) { a['b_fthigh' + side] = [sw * 0.22, 0, 0]; a['b_fknee' + side] = [sw * 0.8, 0, 0]; a['b_ffet' + side] = [fold, 0, 0]; a['b_fhoof' + side] = [fold * 0.45, 0, 0]; }
         else { a['b_hstifle' + side] = [sw, 0, 0]; a['b_hhock' + side] = [fold * 0.5, 0, 0]; a['b_hfet' + side] = [-fold * 0.95, 0, 0]; a['b_hhoof' + side] = [fold * 0.7, 0, 0]; } };
