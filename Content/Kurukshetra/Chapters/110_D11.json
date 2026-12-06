@@ -3,8 +3,11 @@
  "order": 110,
  "day": 11,
  "titleKey": "D11.Title",
+ "timeBlock": "morning-to-dusk",
  "perspective": "yudhishthira",
- "map": "The king's guarded circle",
+ "closingPerspective": "arjuna",
+ "map": "Kurukshetra_Field_Centre",
+ "lighting": "D11_Morning_to_Dusk",
  "uniqueRule": "Being protected is the constraint: movement is weighed against people asking for decisions.",
  "startBeat": "D11.Open",
  "next": "D12",
@@ -12,14 +15,22 @@
   "Fixed.D10.BhishmaFalls"
  ],
  "sourceLedger": [
-  "DrP.D11.Command"
+  "DrP.D11.Command",
+  "INV.D11.Ring"
  ],
  "beats": [
   {
    "id": "D11.Open",
    "objective": "D11.Open.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D11.Start",
-   "placeholder": true,
+   "fallback": "D11.Open.Fallback",
+   "fixedFacts": [
+    "Fixed.D11.DronaCommands"
+   ],
    "completions": [
     {
      "id": "arrived",
@@ -30,9 +41,13 @@
   },
   {
    "id": "D11.Turn",
-   "objective": "",
+   "objective": "D11.Turn.Obj",
+   "verbs": [
+    "speak",
+    "command"
+   ],
    "saveAnchor": "D11.Turn",
-   "placeholder": true,
+   "fallback": "D11.Turn.Fallback",
    "completions": [
     {
      "id": "judged_now",
@@ -56,11 +71,14 @@
   },
   {
    "id": "D11.Close",
-   "objective": "",
+   "objective": "D11.Close.Obj",
+   "verbs": [
+    "walk",
+    "speak"
+   ],
    "saveAnchor": "D11.End",
-   "placeholder": true,
+   "perspective": "arjuna",
    "fixedFacts": [
-    "Fixed.D11.DronaCommands",
     "Fixed.D11.YudhishthiraNotTaken"
    ],
    "completions": [
@@ -69,8 +87,7 @@
      "next": "@end",
      "writes": {}
     }
-   ],
-   "perspective": "arjuna"
+   ]
   }
  ]
 }

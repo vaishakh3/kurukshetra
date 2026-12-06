@@ -1,0 +1,263 @@
+{
+ "chapter": "D11",
+ "lines": [
+  {
+   "key": "D11.Open.Harita.01",
+   "speaker": "harita",
+   "beat": "D11.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Open.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Harita.02",
+   "speaker": "harita",
+   "beat": "D11.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Open.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Harita.03",
+   "speaker": "harita",
+   "beat": "D11.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Open.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D11.Open",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Open.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Kuvala.01",
+   "speaker": "kuvala",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Yudhishthira.03",
+   "speaker": "yudhishthira",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Harita.04",
+   "speaker": "harita",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Vetra.01",
+   "speaker": "vetra",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Yudhishthira.04",
+   "speaker": "yudhishthira",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Open.Yudhishthira.05",
+   "speaker": "yudhishthira",
+   "beat": "D11.Open",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Nakula.01",
+   "speaker": "nakula",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Nakula.02",
+   "speaker": "nakula",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Vetra.01",
+   "speaker": "vetra",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Harita.01",
+   "speaker": "harita",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Yudhishthira.Now",
+   "speaker": "yudhishthira",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Vetra.Now",
+   "speaker": "vetra",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Yudhishthira.Night",
+   "speaker": "yudhishthira",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Vetra.Night",
+   "speaker": "vetra",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Yudhishthira.Night2",
+   "speaker": "yudhishthira",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Drona.01",
+   "speaker": "drona",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Nakula.03",
+   "speaker": "nakula",
+   "beat": "D11.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Turn.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Drona.02",
+   "speaker": "drona",
+   "beat": "D11.Turn",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Turn.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D11.Turn",
+   "kind": "paraphrase",
+   "source": "Drona Parva, eleventh day"
+  },
+  {
+   "key": "D11.Close.Yudhishthira.01",
+   "speaker": "yudhishthira",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Arjuna.01",
+   "speaker": "arjuna",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Yudhishthira.02",
+   "speaker": "yudhishthira",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Yudhishthira.Now",
+   "speaker": "yudhishthira",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Vetra.Now",
+   "speaker": "vetra",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Vetra.Night",
+   "speaker": "vetra",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Yudhishthira.Night",
+   "speaker": "yudhishthira",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Arjuna.02",
+   "speaker": "arjuna",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Krishna.01",
+   "speaker": "krishna",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Arjuna.03",
+   "speaker": "arjuna",
+   "beat": "D11.Close",
+   "kind": "original"
+  },
+  {
+   "key": "D11.Close.Yudhishthira.03",
+   "speaker": "yudhishthira",
+   "beat": "D11.Close",
+   "kind": "original"
+  }
+ ]
+}
