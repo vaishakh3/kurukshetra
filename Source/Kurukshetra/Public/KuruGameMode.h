@@ -138,6 +138,11 @@ private:
 	void SetNight(float K);
 	UPROPERTY() TObjectPtr<class UExponentialHeightFogComponent> FogC;
 	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> FillC;
+	FKuruTask D15Open();
+	FKuruTask D15Turn();
+	FKuruTask D15Close();
+	void D15Stage(float Dusk_, float Lift, bool bDrona, bool bFlanks);
+	void D15Blow(bool bOn);
 	FKuruTask D14NOpen();
 	FKuruTask D14NTurn();
 	FKuruTask D14NClose();
