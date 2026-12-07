@@ -115,6 +115,18 @@ private:
 	FKuruTask D12Close();
 	FKuruTask D12Loose();
 	void D12Horn(float Vol, const TCHAR* Obj, const TCHAR* Key);
+	AKuruFigure* CastAs(const TCHAR* Role, const FString& Id, float X, float Z, float Yaw);
+	FKuruTask D13Open();
+	FKuruTask D13Turn();
+	FKuruTask D13Close();
+	struct FD13Ring { float R = 0, W = 0, Gw = 0, A = 0, To = -1; bool bShut = false; TArray<AKuruFigure*> Men; };
+	TArray<FD13Ring> D13Rings;
+	void D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& A0);
+	void D13Turn_(float Dt);
+	FVector2D D13Gap(int32 K, float Off) const;
+	bool D13Blocked(FVector2D From, FVector2D To) const;
+	AActor* D13Disc(FVector At, FVector Normal, float Rad);
+	AKuruFigure* D13Abhi(float X, float Z);
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
 	FKuruTask D09Close();
