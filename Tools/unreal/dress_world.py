@@ -4,8 +4,18 @@ import sys, unreal
 name = ([a for a in sys.argv[1:] if not a.startswith("-")] or ["world_d01"])[0]
 eal = unreal.EditorAssetLibrary; mel = unreal.MaterialEditingLibrary; tools = unreal.AssetToolsHelpers.get_asset_tools()
 folder = "/Game/Kuru/" + name
+vcm = None
 for path in eal.list_assets(folder, recursive=True):
     mesh = eal.load_asset(path)
+    # companies of men carry their colours per vertex
+    if isinstance(mesh, unreal.StaticMesh) and "_VC" in mesh.get_name():
+        if not vcm:
+            if eal.does_asset_exist(folder + "/M_VertexColour"): eal.delete_asset(folder + "/M_VertexColour")
+            vcm = tools.create_asset("M_VertexColour", folder, unreal.Material, unreal.MaterialFactoryNew()); vcm.set_editor_property("two_sided", True)
+            v = mel.create_material_expression(vcm, unreal.MaterialExpressionVertexColor, -400, 0); mel.connect_material_property(v, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            r = mel.create_material_expression(vcm, unreal.MaterialExpressionConstant, -400, 300); r.set_editor_property("r", 0.75); mel.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            mel.recompile_material(vcm); eal.save_asset(folder + "/M_VertexColour")
+        mesh.set_material(0, vcm); eal.save_asset(path); unreal.log("KURU_DRESS %s -> M_VertexColour" % mesh.get_name()); continue
     if not isinstance(mesh, unreal.StaticMesh) or "Ground" not in mesh.get_name(): continue
     src = mesh.get_material(0); tex = {}
     if isinstance(src, unreal.MaterialInstanceConstant):

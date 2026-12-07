@@ -10,6 +10,7 @@ export async function exportWorld(scene, { maxInstances = 60000, centre = null, 
   const key = m => { const k = [m.color?.getHexString(), m.map?.uuid, m.normalMap?.uuid, (m.roughness ?? 0.9).toFixed(1), (m.metalness ?? 0).toFixed(1), m.side, m.alphaTest || 0, m.vertexColors ? 1 : 0].join('|'); if (!sigs.has(k)) sigs.set(k, m); return sigs.get(k); };
   const visible = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const skinnedUnder = o => { for (let p = o; p; p = p.parent) if (p.userData?.actor || p.isSkinnedMesh || p.isBone) return true; return false; };
+  const VC = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }); VC.name = 'VC';
   scene.traverse(o => {
     if (!o.isMesh || o.isSkinnedMesh || !visible(o) || skinnedUnder(o) || /^(Chariot|Wheel)/.test(o.name)) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -17,16 +18,20 @@ export async function exportWorld(scene, { maxInstances = 60000, centre = null, 
     if (o.isInstancedMesh && o.count > maxInstances) { skipped.push(`${o.name || 'instanced'} x${o.count}`); return; }
     const mats = [];
     if (o.isInstancedMesh) { const im = new THREE.Matrix4(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); mats.push(new THREE.Matrix4().multiplyMatrices(o.matrixWorld, im)); } } else mats.push(o.matrixWorld);
+    const g0 = o.geometry; let ii = -1;
     for (const mw of mats) {
-      let g = o.geometry.clone().applyMatrix4(mw); if (g.index) g = g.toNonIndexed();
+      ii++; let g = o.geometry.clone().applyMatrix4(mw); if (g.index) g = g.toNonIndexed();
       if (C) { g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(bc); bb.getSize(bs); bc.y = 0; if (Math.max(bs.x, bs.z) < big && bc.distanceTo(C) > radius) continue; }
       g.computeBoundingBox(); stats.push([g.attributes.position.count / 3, o.name || o.parent?.name || (o.isInstancedMesh ? 'inst' + o.count : 'mesh') + '_' + g.boundingBox.getSize(new THREE.Vector3()).toArray().map(v => v > 50 ? Math.round(v) : '.').join('x') + '_' + (m.color?.getHexString() || ''), m.name || m.type]);
-      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k) && !(k === 'color' && m.vertexColors && !o.isInstancedMesh)) g.deleteAttribute(k);
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k) && !(k === 'color' && m.vertexColors && (!o.isInstancedMesh || g0.attributes.tintMask))) g.deleteAttribute(k);
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
       g.morphAttributes = {};
-      const tint = o.isInstancedMesh && o.instanceColor ? (o.userData.kuruTint ||= (() => { const c = new THREE.Color(), a = new THREE.Color(0, 0, 0); for (let i = 0; i < o.count; i++) { o.getColorAt(i, c); a.add(c); } a.multiplyScalar(1 / Math.max(1, o.count)); const t = m.clone(); t.color.multiply(a); t.userData = {}; return t; })()) : null;
-      const mk = tint ? key(tint) : Math.max(bs.x, bs.z) >= big && C ? (m.userData.kuruGround = true, m) : key(m); if (!by.has(mk)) by.set(mk, []); by.get(mk).push(g);
+      // companies of men: the shader mixes each man's cloth colour into his painted vertex colour by tintMask; bake that in
+      let tint = null;
+      if (o.isInstancedMesh && o.instanceColor && g0.attributes.color && g0.attributes.tintMask) { const c = new THREE.Color(); o.getColorAt(ii, c); const col = g.attributes.color, tm = g0.attributes.tintMask; for (let v = 0; v < col.count; v++) { const t = tm.getX(g0.index ? g0.index.getX(v) : v), k = t > 1.5 ? 0 : t; col.setXYZ(v, col.getX(v) * (1 - k + k * c.r), col.getY(v) * (1 - k + k * c.g), col.getZ(v) * (1 - k + k * c.b)); } tint = VC; }
+      else if (o.isInstancedMesh && o.instanceColor) tint = (o.userData.kuruTint ||= (() => { const c = new THREE.Color(), a = new THREE.Color(0, 0, 0); for (let i = 0; i < o.count; i++) { o.getColorAt(i, c); a.add(c); } a.multiplyScalar(1 / Math.max(1, o.count)); const t = m.clone(); t.color.multiply(a); t.userData = {}; return t; })());
+      const mk = tint === VC ? VC : tint ? key(tint) : Math.max(bs.x, bs.z) >= big && C ? (m.userData.kuruGround = true, m) : key(m); if (!by.has(mk)) by.set(mk, []); by.get(mk).push(g);
     }
   });
   if (dry) { const agg = new Map(); for (const [t, a, b] of stats) agg.set(a + '/' + b, (agg.get(a + '/' + b) || 0) + t); return { stats: [...agg].sort((a, b) => b[1] - a[1]).slice(0, 40), mats: by.size, skipped }; }
