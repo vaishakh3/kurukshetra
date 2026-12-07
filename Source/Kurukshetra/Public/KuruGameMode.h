@@ -33,6 +33,8 @@ public:
 	void SetPose(FName Name) { const bool bWas = PoseName == FName("lie"); PoseName = Name; if (bWas != (Name == FName("lie"))) Apply(); }
 	// A plain pole in the right hand (staff, spear shaft); metres.
 	void Give(float Length, float Radius, FLinearColor Colour, float At = -1.f);
+	void Drop();
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Given;
 	void Dress(const TCHAR* Slot, uint32 Hex, float Glow = 0.f);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
 	bool bHorse = false; float Phase = 0.f, Off = 0.f;
@@ -144,6 +146,11 @@ private:
 	FKuruTask D15Close();
 	void D15Stage(float Dusk_, float Lift, bool bDrona, bool bFlanks);
 	void D15Blow(bool bOn);
+	FKuruTask D18Open();
+	FKuruTask D18Turn();
+	FKuruTask D18Close();
+	void D18Lake();
+	void D18Setup(float DuskK);
 	FKuruTask D17Open();
 	FKuruTask D17Turn();
 	FKuruTask D17Close();

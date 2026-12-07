@@ -17,6 +17,10 @@ for n in names:
     for m in j.get("meshes", []):
         m.pop("weights", None); m.get("extras", {}).pop("targetNames", None)
         for p in m["primitives"]: p.pop("targets", None)
+    # the eye mesh has a clear cornea shell over the eyeball (alpha 0 in its texture). As a blended material Unreal draws the
+    # whole eye unlit-looking and blank; cut out instead, the cornea is dropped and the eyeball is lit like the face.
+    for m in j.get("materials", []):
+        if m.get("name", "").endswith(".high-poly"): m["alphaMode"] = "MASK"; m["alphaCutoff"] = 0.5; m.get("extensions", {}).pop("KHR_materials_clearcoat", None)
     body = json.dumps(j, separators=(",", ":")).encode(); body += b" " * (-len(body) % 4)
     with open(out, "wb") as f:
         f.write(b"glTF" + struct.pack("<II", 2, 20 + len(body) + len(rest)) + struct.pack("<I4s", len(body), b"JSON") + body + rest)
