@@ -71,6 +71,11 @@ private:
 	FKuruTask Vastness();
 	FKuruTask Conches();
 	FKuruTask BrokenLine();
+	FKuruTask Grove();
+	FKuruTask Channel();
+	FKuruTask Reconnect();
+	FKuruTask Roll();
+	void Dusk(float K);
 	void Loose(FVector From, FVector To);
 	void Elders();
 	void StageTalk(bool bStanding);
@@ -111,6 +116,7 @@ private:
 	UPROPERTY() TMap<FString, TObjectPtr<AKuruFigure>> Figures;
 	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
 	UPROPERTY() TObjectPtr<AActor> Marker;
+	UPROPERTY() TObjectPtr<AKuruFigure> Carrying;
 
 	TArray<FVector2D> CarPath; float CarSpeed = 0.f, CarMax = 0.f;
 	FName KrPose = "reins"; float KrYawOff = 0.f, RiderDrop = 0.f, SunBase = 11.f, SkyBase = 1.2f;

@@ -22,6 +22,8 @@ public:
 	FString Autosave();
 	bool Has(const FString& Fact) const;
 	FString Value(const FString& Key) const;
+	// 0 None, 1 Accepted, 2 Entrusted, 3 Deferred, 4 Fulfilled, 5 Failed
+	int32 PromiseState(const FString& Id) const;
 	FString Text(const FString& Key) const;
 	FString SpeakerOf(const FString& Key) const;
 	FString SourceOf(const FString& Key) const;
