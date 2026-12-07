@@ -25,6 +25,7 @@ public:
 	void Face(float X, float Z) { YawRad = FMath::Atan2(X - Pos.X, Z - Pos.Y); Apply(); }
 	void Apply();
 	FVector Head() const;
+	FVector Eye() const; float EyeZ = 0.f;   // eye level measured from the model, for close shots
 	virtual void Tick(float Dt) override;
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
@@ -143,6 +144,18 @@ private:
 	FKuruTask D15Close();
 	void D15Stage(float Dusk_, float Lift, bool bDrona, bool bFlanks);
 	void D15Blow(bool bOn);
+	FKuruTask D17Open();
+	FKuruTask D17Turn();
+	FKuruTask D17Close();
+	TArray<AKuruFigure*> D17Ranks(float ZK, float ZP, int32 N, float Gap);
+	void D17Field(float Kx, float Kz);
+	FKuruTask D16Open();
+	FKuruTask D16Turn();
+	FKuruTask D16Close();
+	AKuruFigure* D16Car(const FString& Id, float X, float Z, float Yaw);
+	void D16Seat(AKuruFigure* H, AKuruFigure* C, bool bDriver);
+	void D16Camp(float X0, float Z0, float Z1, const TCHAR* Role, bool bLit);
+	AKuruFigure* D16Karna(float X, float Z);
 	FKuruTask D14NOpen();
 	FKuruTask D14NTurn();
 	FKuruTask D14NClose();
