@@ -45,7 +45,8 @@ public:
 	void HorseTick(float Dt);
 	FName PoseName = "stand";
 	TMap<FName, FVector> Cur;
-	float Dy = 0.f;
+	float Dy = 0.f, Roll = 0.f;
+	void ShowSlot(const TCHAR* Slot, bool bShow);
 	TOptional<FVector2D> WalkTo; float WalkSpeed = 1.4f;
 	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Body;
 	float Speed = 0.f, Stride = 0.f, Sway = 0.f;
