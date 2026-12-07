@@ -7,7 +7,7 @@ export class UI {
     this.root = root; this.input = input; this.sound = sound; this.s = settings;
     this.banner = root.appendChild(el('banner', t('UI.Interim')));
     this.objective = root.appendChild(el('objective'));
-    this.reticle = root.appendChild(el('reticle', '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(246,233,207,.4)" stroke-width="1.5"/><circle class="ring" cx="32" cy="32" r="26" fill="none" stroke="#f0c463" stroke-width="3" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="1.6" fill="#f4ead8"/></svg><div class="lbl"></div>'));
+    this.reticle = root.appendChild(el('reticle', '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(236,227,207,.35)" stroke-width="1.5"/><circle class="ring" cx="32" cy="32" r="26" fill="none" stroke="#ece3cf" stroke-width="3" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="1.6" fill="#f4ead8"/></svg><div class="lbl"></div>'));
     this.ex = root.appendChild(el('ex', '<div class="cue"></div><div class="act"></div><div class="bar"><i></i></div><div class="pips"></div><div class="still"></div>'));
     this.ask = root.appendChild(el('ask')); this.prompt = root.appendChild(el('prompt'));
     this.sub = root.appendChild(el('sub')); this.choices = root.appendChild(el('choices'));

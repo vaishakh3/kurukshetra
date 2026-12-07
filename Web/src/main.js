@@ -1,4 +1,4 @@
-import '@fontsource/eczar/400.css'; import '@fontsource/eczar/500.css'; import '@fontsource/eczar/600.css'; import '@fontsource/rozha-one/400.css'; import '@fontsource/tiro-devanagari-sanskrit/400.css'; import '@fontsource/yatra-one/400.css'; import '@fontsource/martel/400.css'; import '@fontsource/martel/600.css'; import '@fontsource/martel/700.css'; import '@fontsource/mukta/500.css'; import '@fontsource/mukta/600.css';
+import '@fontsource/eczar/400.css'; import '@fontsource/eczar/500.css'; import '@fontsource/eczar/600.css'; import '@fontsource/eczar/700.css'; import '@fontsource-variable/anek-latin/wdth.css'; import '@fontsource-variable/anek-devanagari/wdth.css';
 import * as THREE from 'three';
 import { core, t, setLang } from './core.js';
 import { Input, defaultBinds, keyName } from './input.js';
@@ -251,7 +251,7 @@ function title() {
     { text: 'Continue', note: has ? 'From the most recent save' : 'No save yet', disabled: !has, run: () => { const st = core.load(''); if (st === 'Ok' || st === 'RecoveredFromBackup') { if (st !== 'Ok') ui.toast('The newest save was damaged; the backup was used.', 5000); start(false); } } },
     { text: 'New game', note: 'Day 1 · Between Two Armies', run: () => start(true) },
     { text: 'Load', run: () => savesMenu('load', title) }, { text: 'Settings and accessibility', run: () => settingsMenu(title) }, { text: 'About this build', run: () => about(title) },
-  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field. Days 1 to 5 are playable here.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic so Days 1 to 5 can be played now. Runs offline: no account, no network, no recorded or generated voices.' });
+  ], { clear: true, heading: 'h1', tag: 'Eighteen days. One field.', note: 'Interim browser build. The shipping game targets Unreal Engine 5; this build runs the same story logic. Runs offline, with no account. Day 1 has draft synthetic voices.' });
 }
 function pauseMenu() {
   const b = core.beat(), inD1 = PLAYABLE.includes(b.chapter) && !b.finished;
@@ -293,6 +293,6 @@ function controls(back) {
   ui.menu('Controls', items, { onClose: back, note: 'Mouse or right stick: look. Controller: A act, X brace, B step aside, Y call Krishna, LB stillness, RB next person, Start pause.' });
 }
 function about(back) {
-  ui.menu('About this build', [{ html: `<p style="font-size:.9em;line-height:1.55">This is an interim browser build of Days 1 to 5, made while the Unreal Engine 5 build is waiting on engine access. It is not the shipping game.</p><p style="font-size:.9em;line-height:1.55">Story state, saves, recognition, Krishna's request channel and encounter timing run in the same C++ campaign core that the Unreal build will use, compiled here to WebAssembly. Characters, chariot and horse are original Blender sources (human base: MakeHuman/MPFB CC0 assets). Motion is procedural; sound is synthesised at runtime; there are no voices.</p><p style="font-size:.9em;line-height:1.55">The conversation on the chariot paraphrases the Bhagavad Gita (chapters 1–3 and 18) and each such line names its source. Ila, Vasu, Mitra, Dhruva and the Kalinga captain are invented for this telling and are recorded as inventions in the source ledger. The vision is not depicted.</p>` }, { text: 'Back', run: back }], { onClose: back });
+  ui.menu('About this build', [{ html: `<p style="font-size:.9em;line-height:1.55">This is an interim browser build of the eighteen days and what came after, made while the Unreal Engine 5 build is waiting on engine access. It is not the shipping game.</p><p style="font-size:.9em;line-height:1.55">Story state, saves, recognition, Krishna's request channel and encounter timing run in the same C++ campaign core that the Unreal build will use, compiled here to WebAssembly. Characters, chariot and horse are original Blender sources (human base: MakeHuman/MPFB CC0 assets). Motion is procedural; sound is synthesised at runtime; Day 1 has draft synthetic voices, not actors.</p><p style="font-size:.9em;line-height:1.55">The conversation on the chariot paraphrases the Bhagavad Gita (chapters 1–3 and 18) and each such line names its source. Ila, Vasu, Mitra, Dhruva and the Kalinga captain are invented for this telling and are recorded as inventions in the source ledger. The vision is not depicted.</p>` }, { text: 'Back', run: back }], { onClose: back });
 }
 boot();
