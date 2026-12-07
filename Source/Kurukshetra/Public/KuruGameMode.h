@@ -99,6 +99,17 @@ private:
 	void D10Bedded(AKuruFigure* Bh);
 	AKuruFigure* D10Shikhandi(float X, float Z);
 	TArray<TWeakObjectPtr<AActor>> D10Stuck; FRandomStream D10Rand; bool bD10Bow = false;
+	FKuruTask D11Open();
+	FKuruTask D11Turn();
+	FKuruTask D11Close();
+	FKuruTask D11DronaTo(float Z1, float Sec);
+	void D11Ring(float Cx, float Cz, int32 N);
+	void D11Spread();
+	float D11Keep(float Cx, float Cz, bool bMoving);
+	void D11Fall(AKuruFigure* H, FVector From);
+	AKuruFigure* D11KingCar();
+	void D11Drona(float Z);
+	TArray<AKuruFigure*> D11Men; TArray<float> D11Slot; float D11Z = 0.f;
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
 	FKuruTask D09Close();
