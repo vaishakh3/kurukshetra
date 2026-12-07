@@ -125,7 +125,16 @@ private:
 	void D13Turn_(float Dt);
 	FVector2D D13Gap(int32 K, float Off) const;
 	bool D13Blocked(FVector2D From, FVector2D To) const;
-	AActor* D13Disc(FVector At, FVector Normal, float Rad);
+	AActor* D13Disc(FVector At, FVector Normal, float Rad, FLinearColor Col = FLinearColor(0.1f, 0.05f, 0.02f));
+	FKuruTask D14Open();
+	FKuruTask D14Turn();
+	FKuruTask D14Close();
+	FKuruTask D14Loose(TArray<AKuruFigure*> Men, int32 N);
+	void D14Sun(int32 N, const TCHAR* Obj);
+	AKuruFigure* D14Car(const FString& Id, float X, float Z, float Yaw, const TCHAR* Role);
+	void D14Host(const TArray<float>& Zs, FVector2D Face, const TCHAR* Tag);
+	TArray<AKuruFigure*> D14Line(const TCHAR* Tag, float X, float Z, int32 N, FVector2D Face);
+	void D14Light(float Sun, float Sky, FLinearColor Col);
 	AKuruFigure* D13Abhi(float X, float Z);
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
