@@ -1,0 +1,161 @@
+#include "KuruOverlay.h"
+#include "Misc/Paths.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Colors/SColorBlock.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace
+{
+	const FLinearColor Ink = FColor(11, 10, 9);
+	const FLinearColor Bone = FColor(236, 227, 207);
+	const FLinearColor Ash = FColor(163, 154, 136);
+	const FLinearColor Ver = FColor(224, 67, 27);
+	const FLinearColor Panel(Ink.R, Ink.G, Ink.B, 0.86f);
+
+	FSlateFontInfo Serif(float Size) { return FSlateFontInfo(FPaths::ProjectContentDir() / TEXT("Kurukshetra/Fonts/Eczar.ttf"), Size); }
+	FSlateFontInfo Label(float Size, int32 Spacing = 160) { FSlateFontInfo F(FPaths::ProjectContentDir() / TEXT("Kurukshetra/Fonts/AnekLatin.ttf"), Size); F.LetterSpacing = Spacing; return F; }
+	const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("GenericWhiteBox"); }
+
+	// A flat panel hung from a rule: the rule is the top edge, in bone or vermilion.
+	TSharedRef<SWidget> Hung(const TSharedRef<SWidget>& Content, const FLinearColor& Rule = Bone, const FMargin& Pad = FMargin(26, 10, 26, 16))
+	{
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(2)[SNew(SColorBlock).Color(Rule)]]
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Panel).Padding(Pad)[Content]];
+	}
+}
+
+void SKuruOverlay::Construct(const FArguments& Args)
+{
+	SetVisibility(EVisibility::HitTestInvisible);
+	ChildSlot
+	[
+		SNew(SOverlay)
+		// objective, top left
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(28, 26)
+		[
+			SAssignNew(ObjectiveBox, SBox).MaxDesiredWidth(430)
+			[
+				Hung(SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("NOW"))).Font(Label(9, 220)).ColorAndOpacity(Ver)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[SAssignNew(Objective, STextBlock).Font(Serif(15)).ColorAndOpacity(Bone).AutoWrapText(true)],
+					Bone, FMargin(16, 8, 16, 10))
+			]
+		]
+		// save notice, top centre
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0, 18)
+		[
+			SAssignNew(ToastBox, SBox)[Hung(SAssignNew(Toast, STextBlock).Font(Label(10, 200)).ColorAndOpacity(Bone), Ver, FMargin(18, 6, 18, 7))]
+		]
+		// chapter card and title, centre
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SAssignNew(CardBox, SBox).MinDesiredWidth(520)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardLabel, STextBlock).Font(Label(12, 320)).ColorAndOpacity(Ver)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8)[SNew(SBox).HeightOverride(3)[SNew(SColorBlock).Color(Bone)]]
+				+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardTitle, STextBlock).Font(Serif(46)).ColorAndOpacity(Bone)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SAssignNew(CardLine, STextBlock).Font(Serif(16)).ColorAndOpacity(Ash)]
+			]
+		]
+		// prompt, choices and subtitle stack up from the bottom
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 52)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
+			[
+				SAssignNew(PromptBox, SBox)[Hung(SAssignNew(Prompt, STextBlock).Font(Label(11, 180)).ColorAndOpacity(Bone), Ver, FMargin(18, 7, 18, 8))]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
+			[
+				SAssignNew(ChoiceBox, SBox).MinDesiredWidth(560).MaxDesiredWidth(760)
+				[
+					Hung(SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[SAssignNew(Question, STextBlock).Font(Label(10, 220)).ColorAndOpacity(Ver)]
+						+ SVerticalBox::Slot().AutoHeight()[SAssignNew(ChoiceList, SVerticalBox)],
+						Bone, FMargin(0, 8, 0, 4))
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SAssignNew(SubBox, SBox).MinDesiredWidth(380).MaxDesiredWidth(860)
+				[
+					Hung(SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SAssignNew(WhoDeva, STextBlock).Font(Serif(17)).ColorAndOpacity(Bone)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12, 0, 0, 3)[SAssignNew(Who, STextBlock).Font(Label(9, 220)).ColorAndOpacity(Ver)]
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[SAssignNew(SubText, STextBlock).Font(Serif(16)).ColorAndOpacity(Bone).AutoWrapText(true).LineHeightPercentage(1.15f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[SAssignNew(SubSrc, STextBlock).Font(Label(8, 140)).ColorAndOpacity(Ash)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SAssignNew(SubAdv, STextBlock).Font(Label(8, 180)).ColorAndOpacity(Ash)])
+				]
+			]
+		]
+		// build notice, bottom right
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18, 12)
+		[
+			SNew(STextBlock).Text(FText::FromString(TEXT("UNREAL BUILD · FIRST EXECUTABLE · DAY 1 OPENING ONLY"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
+		]
+		// fade
+		+ SOverlay::Slot()
+		[
+			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		]
+	];
+	SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));
+	SetChoices(TEXT(""), {}, 0);
+	SetObjective(TEXT("")); SetPrompt(TEXT("")); SetCard(TEXT(""), TEXT(""), TEXT("")); SetToast(TEXT(""));
+}
+
+static EVisibility Shown(bool b) { return b ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }
+static void Put(const TSharedPtr<STextBlock>& T, const FString& S) { T->SetText(FText::FromString(S)); T->SetVisibility(Shown(!S.IsEmpty())); }
+
+void SKuruOverlay::SetSubtitle(const FString& InWho, const FString& InDeva, const FString& Text, const FString& Source, const FString& Advance)
+{
+	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, Advance.ToUpper());
+	SubBox->SetVisibility(Shown(!Text.IsEmpty()));
+}
+
+void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& Options, int32 Selected)
+{
+	static const TCHAR* Num[] = { TEXT("१"), TEXT("२"), TEXT("३"), TEXT("४"), TEXT("५"), TEXT("६") };
+	ChoiceList->ClearChildren();
+	Question->SetText(FText::FromString(InQuestion.ToUpper()));
+	Question->SetVisibility(Shown(!InQuestion.IsEmpty()));
+	Question->SetMargin(FMargin(26, 0, 26, 6));
+	for (int32 i = 0; i < Options.Num(); ++i)
+	{
+		const bool bSel = i == Selected;
+		ChoiceList->AddSlot().AutoHeight()
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1).Visibility(Shown(i > 0))[SNew(SColorBlock).Color(FLinearColor(Bone.R, Bone.G, Bone.B, 0.22f))]]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bSel ? FLinearColor(Ver.R, Ver.G, Ver.B, 0.16f) : FLinearColor::Transparent).Padding(FMargin(26, 9, 26, 9))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 0, 16, 0)[SNew(STextBlock).Text(FText::FromString(Num[FMath::Min(i, 5)])).Font(Serif(16)).ColorAndOpacity(Ver)]
+					+ SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::FromString(Options[i])).Font(Serif(16)).ColorAndOpacity(bSel ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.78f)).AutoWrapText(true)]
+				]
+			]
+		];
+	}
+	ChoiceBox->SetVisibility(Shown(Options.Num() > 0));
+}
+
+void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetPrompt(const FString& Text) { Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetToast(const FString& Text) { Put(Toast, Text.ToUpper()); ToastBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetCard(const FString& InLabel, const FString& Title, const FString& Line)
+{
+	Put(CardLabel, InLabel.ToUpper()); Put(CardTitle, Title); Put(CardLine, Line);
+	CardBox->SetVisibility(Shown(!Title.IsEmpty()));
+}

@@ -1,0 +1,31 @@
+// The interface, in the same style as the browser build: every block of text hangs from one
+// horizontal rule. Lamp-black, bone and a single vermilion accent; Eczar for reading, Anek for labels.
+#pragma once
+#include "CoreMinimal.h"
+#include "Widgets/SCompoundWidget.h"
+
+class STextBlock;
+class SVerticalBox;
+class SBorder;
+
+class SKuruOverlay : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SKuruOverlay) {}
+	SLATE_END_ARGS()
+	void Construct(const FArguments& Args);
+
+	void SetSubtitle(const FString& Who, const FString& WhoDeva, const FString& Text, const FString& Source, const FString& Advance);
+	void SetChoices(const FString& Question, const TArray<FString>& Options, int32 Selected);
+	void SetObjective(const FString& Text);
+	void SetPrompt(const FString& Text);
+	void SetCard(const FString& Label, const FString& Title, const FString& Line);
+	void SetToast(const FString& Text);
+	void SetFade(float Alpha) { Fade = Alpha; }
+
+private:
+	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question;
+	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox;
+	TSharedPtr<SVerticalBox> ChoiceList;
+	float Fade = 0.f;
+};

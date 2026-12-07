@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.4",
+	"Category": "",
+	"Description": "Kurukshetra: eighteen days, one field.",
+	"Modules": [
+		{ "Name": "Kurukshetra", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "Interchange", "Enabled": true }
+	]
+}

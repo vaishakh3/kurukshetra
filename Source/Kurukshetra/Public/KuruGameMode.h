@@ -1,0 +1,80 @@
+// First Unreal runtime: stages the opening of Day 1 on the shared story core.
+// Positions and angles are kept in the browser build's units (metres, x/z ground plane, yaw about up)
+// and converted at the edge, so scene scripts port across line for line.
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "KuruStory.h"
+#include "KuruTask.h"
+#include "KuruGameMode.generated.h"
+
+class SKuruOverlay;
+class ACameraActor;
+class UAudioComponent;
+class UDirectionalLightComponent;
+
+UCLASS()
+class AKuruFigure : public AActor
+{
+	GENERATED_BODY()
+public:
+	AKuruFigure();
+	// Attaches every mesh imported under /Game/Kuru/<Asset>.
+	void Build(const FString& Asset);
+	void Place(float X, float Z, float Yaw) { Pos = FVector2D(X, Z); YawRad = Yaw; Apply(); }
+	void Face(float X, float Z) { YawRad = FMath::Atan2(X - Pos.X, Z - Pos.Y); Apply(); }
+	void Apply();
+	FVector Head() const;
+	FVector2D Pos = FVector2D::ZeroVector;
+	float YawRad = 0.f, Height = 1.7f, MeshYaw = 0.f;
+	int32 NumMeshes = 0;
+};
+
+UCLASS()
+class AKuruGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+public:
+	AKuruGameMode();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+	// scene script
+	FKuruTask Run();
+	FKuruTask Knot();
+	FKuruTask Say(FString Key);
+	FKuruTask Choose(FString Question, TArray<FString> Keys);
+	FKuruTask Reach(float X, float Z, FString Prompt, float Radius = 2.2f);
+	FKuruTask FadeTo(float Alpha, float Seconds);
+	FKuruUntil Wait(float Seconds);
+	FKuruUntil Until(TFunction<bool()> Ready) { return FKuruUntil{ &Scheduler, MoveTemp(Ready) }; }
+
+	void BuildWorld();
+	AKuruFigure* Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw = PI);
+	void Prop(const TCHAR* Shape, FVector Metres, FVector Scale, FLinearColor Colour, float YawDeg = 0.f);
+	void TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward);
+	void UpdatePlayer(float Dt);
+	void UpdateCamera(float Dt);
+	bool Pressed(const FKey& Key) const;
+	static FVector ToUE(float X, float Y, float Z) { return FVector(X * 100.f, Z * 100.f, Y * 100.f); }
+
+	FKuruStory Story;
+	FKuruScheduler Scheduler;
+	TOptional<FKuruTask> Root;
+	TSharedPtr<SKuruOverlay> Overlay;
+
+	UPROPERTY() TObjectPtr<ACameraActor> Camera;
+	UPROPERTY() TObjectPtr<AKuruFigure> Player;
+	UPROPERTY() TMap<FString, TObjectPtr<AKuruFigure>> Figures;
+	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
+	UPROPERTY() TObjectPtr<AActor> Marker;
+
+	bool bControl = false, bCine = false, bAuto = false, bInteract = false;
+	FVector CinePos = FVector::ZeroVector, CineLook = FVector::ZeroVector;
+	float CineFov = 32.f, CamYaw = PI, CamPitch = 0.12f, Time = 0.f, AutoPress = 0.f, ShotEvery = 0.f, ShotAt = 0.f, Fade = 1.f;
+	int32 ShotIndex = 0, ChoiceIndex = 0;
+	FString Pick, ShotDir;
+	TOptional<FVector2D> Nav;
+};

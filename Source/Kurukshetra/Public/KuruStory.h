@@ -1,0 +1,32 @@
+// Unreal-side face of the engine-free story core (Source/KurukshetraCore). Every story result is
+// written by the core; the Unreal runtime only stages scenes and reports completions to it.
+#pragma once
+#include "CoreMinimal.h"
+
+class FKuruStory
+{
+public:
+	FKuruStory();
+	~FKuruStory();
+	// Returns an empty string on success, otherwise the reason.
+	FString Init(const FString& ContentDir, const FString& SaveDir);
+	FString NewGame(const FString& ChapterId);
+	FString Chapter() const;
+	FString Beat() const;
+	FString ChapterTitleKey() const;
+	int32 Day() const;
+	bool Finished() const;
+	TArray<FString> Available() const;
+	int32 Complete(const FString& CompletionId);   // kuru::ApplyResult
+	FString Advance();
+	FString Autosave();
+	bool Has(const FString& Fact) const;
+	FString Text(const FString& Key) const;
+	FString SpeakerOf(const FString& Key) const;
+	FString SourceOf(const FString& Key) const;
+	int32 NumChapters() const;
+	int32 NumLines() const;
+private:
+	struct FImpl;
+	TUniquePtr<FImpl> Impl;
+};
