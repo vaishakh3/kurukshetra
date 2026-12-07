@@ -21,6 +21,7 @@ public:
 	FString Advance();
 	FString Autosave();
 	bool Has(const FString& Fact) const;
+	FString Value(const FString& Key) const;
 	FString Text(const FString& Key) const;
 	FString SpeakerOf(const FString& Key) const;
 	FString SourceOf(const FString& Key) const;

@@ -63,6 +63,15 @@ private:
 	FKuruTask Yard();
 	FKuruTask Board();
 	FKuruTask Alongside();
+	FKuruTask Between();
+	FKuruTask Memory();
+	FKuruTask Crisis();
+	FKuruTask Question();
+	FKuruTask Teaching();
+	FKuruTask Vastness();
+	void Elders();
+	void StageTalk(bool bStanding);
+	void Shot(FVector Pos, FVector Look, float Fov) { CinePos = Pos; CineLook = Look; CineFov = Fov; bCine = true; }
 	FKuruTask DriveTo(TArray<FVector2D> Points, float MaxSpeed);
 	void Mount();
 	void UpdateCar(float Dt);
@@ -101,6 +110,9 @@ private:
 	UPROPERTY() TObjectPtr<AActor> Marker;
 
 	TArray<FVector2D> CarPath; float CarSpeed = 0.f, CarMax = 0.f;
+	FName KrPose = "reins"; float KrYawOff = 0.f, RiderDrop = 0.f, SunBase = 11.f, SkyBase = 0.7f;
+	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> SunLight;
+	UPROPERTY() TObjectPtr<class USkyLightComponent> SkyFill;
 	bool bRiding = false; float ToastUntil = 0.f; int32 ExClean = 0, ExStaggers = 0;
 	bool bControl = false, bCine = false, bAuto = false, bInteract = false;
 	FVector CinePos = FVector::ZeroVector, CineLook = FVector::ZeroVector;

@@ -82,6 +82,7 @@ int32 FKuruStory::Complete(const FString& Id) { return static_cast<int32>(Impl->
 FString FKuruStory::Advance() { std::string E; Impl->Director->Advance(E); return F(E); }
 FString FKuruStory::Autosave() { std::string E; const std::string Slot = Impl->Saves->Autosave(Impl->State, E); return E.empty() ? F(Slot) : FString(TEXT("!")) + F(E); }
 bool FKuruStory::Has(const FString& Fact) const { return Impl->State.Has(S(Fact)); }
+FString FKuruStory::Value(const FString& Key) const { auto It = Impl->State.values.find(S(Key)); return It == Impl->State.values.end() ? FString() : F(It->second); }
 FString FKuruStory::Text(const FString& Key) const { auto It = Impl->Text.find(S(Key)); return It == Impl->Text.end() ? Key : F(It->second); }
 FString FKuruStory::SpeakerOf(const FString& Key) const { auto It = Impl->Speaker.find(S(Key)); return It == Impl->Speaker.end() ? FString() : F(It->second); }
 FString FKuruStory::SourceOf(const FString& Key) const { auto It = Impl->Source.find(S(Key)); return It == Impl->Source.end() ? FString() : F(It->second); }
