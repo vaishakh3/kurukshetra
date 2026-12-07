@@ -85,6 +85,12 @@ private:
 	FKuruTask D06Close();
 	void D06Stage();
 	AKuruFigure* D06Commander(float X, float Z);
+	FKuruTask D07Open();
+	FKuruTask D07Turn();
+	FKuruTask D07Close();
+	void D07Stage();
+	void D07ButtProps();
+	TArray<int32> ExGrades; FName RivalRest = "spear"; bool bD7Butt = false;
 	FKuruTask D05Open();
 	FKuruTask D05Calls();
 	FKuruTask D05Bench();

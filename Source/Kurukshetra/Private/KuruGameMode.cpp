@@ -302,7 +302,7 @@ void AKuruGameMode::Prop(const TCHAR* Shape, FVector M, FVector Scale, FLinearCo
 void AKuruGameMode::ClearDayProps()
 {
 	for (const TWeakObjectPtr<AActor>& A : DayProps) if (A.IsValid()) A->Destroy();
-	DayProps.Reset(); bD4Props = bD4Pot = bD5Bench = bD5Bowls = false;
+	DayProps.Reset(); bD4Props = bD4Pot = bD5Bench = bD5Bowls = bD7Butt = false;
 }
 
 void AKuruGameMode::BuildWorld()
@@ -666,10 +666,13 @@ FKuruTask AKuruGameMode::Run()
 		else if (B == TEXT("D06.Open")) co_await D06Open();
 		else if (B == TEXT("D06.Turn")) co_await D06Turn();
 		else if (B == TEXT("D06.Close")) co_await D06Close();
+		else if (B == TEXT("D07.Open")) co_await D07Open();
+		else if (B == TEXT("D07.Turn")) co_await D07Turn();
+		else if (B == TEXT("D07.Close")) co_await D07Close();
 		else if (B == TEXT("@end"))
 		{
 			// the day is done: on to the next chapter if this build stages it
-			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05")) break;
+			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06")) break;
 			const FString E2 = Story.Advance(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
 			if (Story.Beat() == B) break;
 			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
@@ -787,19 +790,20 @@ void AKuruGameMode::Populate()
 FKuruTask AKuruGameMode::Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival)
 {
 	std::vector<kuru::RivalIntent> Pattern;
-	for (int32 i = 0; i < Cues.Num(); ++i) { kuru::RivalIntent R; R.cue = TCHAR_TO_UTF8(*Cues[i]); R.answer = (Cues[i] == TEXT("draw") || Cues[i] == TEXT("open") || Cues[i] == TEXT("gap")) ? kuru::Answer::Act : (Cues[i] == TEXT("trunk") || Cues[i] == TEXT("step") || Cues[i] == TEXT("archer") || Cues[i] == TEXT("low") || Cues[i] == TEXT("thrust")) ? kuru::Answer::Evade : kuru::Answer::Brace; R.anticipationMs = AnticipationMs[i]; Pattern.push_back(R); }
+	for (int32 i = 0; i < Cues.Num(); ++i) { kuru::RivalIntent R; R.cue = TCHAR_TO_UTF8(*Cues[i]); R.answer = (Cues[i] == TEXT("draw") || Cues[i] == TEXT("open") || Cues[i] == TEXT("gap")) ? kuru::Answer::Act : (Cues[i] == TEXT("trunk") || Cues[i] == TEXT("step") || Cues[i] == TEXT("archer") || Cues[i] == TEXT("low") || Cues[i] == TEXT("thrust") || Cues[i] == TEXT("dhigh")) ? kuru::Answer::Evade : kuru::Answer::Brace; R.anticipationMs = AnticipationMs[i]; Pattern.push_back(R); }
 	kuru::Exchange Ex(Pattern, kuru::ExchangeTuning::For(kuru::Assist::Heroic, true));
 	Ex.Start();
+	ExGrades.Reset();
 	const bool bWas = bControl; bControl = false;
 	float Last = Time, Feedback = 0.f, PoseT = 0.f; FString Grade; bool bAnswered = false;
 	co_await Until([&]
 	{
 		const float Dt = Time - Last; Last = Time;
-		const int32 Beat = FMath::Min(Ex.Beat(), Cues.Num() - 1); const bool bEvade = Cues[Beat] == TEXT("trunk") || Cues[Beat] == TEXT("step") || Cues[Beat] == TEXT("archer") || Cues[Beat] == TEXT("low") || Cues[Beat] == TEXT("thrust"), bAct = Cues[Beat] == TEXT("draw") || Cues[Beat] == TEXT("open") || Cues[Beat] == TEXT("gap");
+		const int32 Beat = FMath::Min(Ex.Beat(), Cues.Num() - 1); const bool bEvade = Cues[Beat] == TEXT("trunk") || Cues[Beat] == TEXT("step") || Cues[Beat] == TEXT("archer") || Cues[Beat] == TEXT("low") || Cues[Beat] == TEXT("thrust") || Cues[Beat] == TEXT("dhigh"), bAct = Cues[Beat] == TEXT("draw") || Cues[Beat] == TEXT("open") || Cues[Beat] == TEXT("gap");
 		bool bBrace = Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Left), bStep = Pressed(EKeys::LeftShift) || Pressed(EKeys::RightShift) || Pressed(EKeys::Gamepad_FaceButton_Right);
 		// the unattended run answers each cue as its window opens
 		bool bLoose = bAct && (Pressed(EKeys::F) || Pressed(EKeys::LeftMouseButton) || Pressed(EKeys::Gamepad_RightTrigger));
-		if (bAuto && Ex.CurrentPhase() == kuru::Phase::Response && !bAnswered) { bAnswered = true; (bAct ? bLoose : bEvade ? bStep : bBrace) = true; }
+		if (bAuto && Ex.CurrentPhase() == kuru::Phase::Response && !bAnswered) { bAnswered = true; int32 Want = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), Want); (bAct ? bLoose : (bEvade || (Want == 1 && Cues[Beat] == TEXT("breath"))) ? bStep : bBrace) = true; }
 		if (bLoose) { Ex.Press(kuru::Answer::Act); Player->SetPose(bMace ? "strike" : "bow"); if (bMace) PoseT = 0.5f; if (OnWindow) OnWindow(TEXT("loosed")); }
 		if (bBrace) { Ex.Press(kuru::Answer::Brace); Player->SetPose("brace"); PoseT = 0.45f; }
 		if (bStep) { Ex.Press(kuru::Answer::Evade); Player->SetPose("evade"); PoseT = 0.45f; }
@@ -808,19 +812,20 @@ FKuruTask AKuruGameMode::Exchange(TArray<FString> Cues, TArray<float> Anticipati
 		{
 			if (E.kind == kuru::ExchangeEvent::CueStarted) { bAnswered = false; if (Rival) Rival->SetPose("windup"); if (bAct) Player->SetPose(bMace ? "windup" : "bow"); }
 			if (E.kind == kuru::ExchangeEvent::WindowOpened) { if (Rival) Rival->SetPose("strike"); if (OnWindow) OnWindow(Cues[FMath::Clamp(E.beat, 0, Cues.Num() - 1)]); }
-			if (E.kind == kuru::ExchangeEvent::Graded) { Grade = E.grade == kuru::Grade::Clean ? TEXT("Clean") : E.grade == kuru::Grade::Imperfect ? TEXT("Held, barely") : TEXT("Struck"); Feedback = 0.9f; if (Rival) Rival->SetPose("spear"); UE_LOG(LogKuru, Display, TEXT("KURU exchange beat %d: %s"), E.beat, *Grade); }
+			if (E.kind == kuru::ExchangeEvent::Graded) { Grade = E.grade == kuru::Grade::Clean ? TEXT("Clean") : E.grade == kuru::Grade::Imperfect ? TEXT("Held, barely") : TEXT("Struck"); Feedback = 0.9f; ExGrades.Add(E.grade == kuru::Grade::Clean ? 0 : E.grade == kuru::Grade::Imperfect ? 1 : 2); if (OnWindow) OnWindow(TEXT("graded")); if (Rival) Rival->SetPose(RivalRest); UE_LOG(LogKuru, Display, TEXT("KURU exchange beat %d: %s"), E.beat, *Grade); }
 			if (E.kind == kuru::ExchangeEvent::Staggered) { Player->SetPose("slump"); PoseT = 1.f; }
 		}
 		if (PoseT > 0.f && (PoseT -= Dt) <= 0.f) Player->SetPose(bRiding ? "rail" : bMace ? "stand" : "bow");
 		Feedback -= Dt;
 		const kuru::Phase Ph = Ex.CurrentPhase();
-		const FString Hint = Cues[Beat] == TEXT("cut") ? TEXT("His blade comes high: brace") : Cues[Beat] == TEXT("thrust") ? TEXT("He lunges: step aside") : Cues[Beat] == TEXT("gap") ? TEXT("He is open: strike") : Cues[Beat] == TEXT("open") ? TEXT("Strike when the head comes down") : Cues[Beat] == TEXT("trunk") ? TEXT("The trunk swings wide: go under it") : bAct ? TEXT("Loose as the string comes to your ear") : Cues[Beat] == TEXT("shaft") ? TEXT("The palm dips before he looses") : Cues[Beat] == TEXT("low") ? TEXT("A low shaft: he drops his left shoulder") : Cues[Beat] == TEXT("tusk") ? TEXT("The ground shakes before the tusks come") : Cues[Beat] == TEXT("archer") ? TEXT("A bow lifts on the left") : Cues[Beat] == TEXT("lurch") ? TEXT("The car lurches") : bEvade ? TEXT("His front foot turns") : TEXT("His shoulder goes first"), Key = bAct ? (bMace ? TEXT("F · Strike") : TEXT("F · Loose")) : bEvade ? (bRiding ? TEXT("Shift · Lean away") : TEXT("Shift · Step aside")) : TEXT("Space · Brace");
+		const FString Hint = Cues[Beat] == TEXT("dlow") ? TEXT("Low: his left shoulder drops") : Cues[Beat] == TEXT("dhigh") ? TEXT("A breath, then high") : Cues[Beat] == TEXT("breath") ? TEXT("He takes the breath") : Cues[Beat] == TEXT("cut") ? TEXT("His blade comes high: brace") : Cues[Beat] == TEXT("thrust") ? TEXT("He lunges: step aside") : Cues[Beat] == TEXT("gap") ? TEXT("He is open: strike") : Cues[Beat] == TEXT("open") ? TEXT("Strike when the head comes down") : Cues[Beat] == TEXT("trunk") ? TEXT("The trunk swings wide: go under it") : bAct ? TEXT("Loose as the string comes to your ear") : Cues[Beat] == TEXT("shaft") ? TEXT("The palm dips before he looses") : Cues[Beat] == TEXT("low") ? TEXT("A low shaft: he drops his left shoulder") : Cues[Beat] == TEXT("tusk") ? TEXT("The ground shakes before the tusks come") : Cues[Beat] == TEXT("archer") ? TEXT("A bow lifts on the left") : Cues[Beat] == TEXT("lurch") ? TEXT("The car lurches") : bEvade ? TEXT("His front foot turns") : TEXT("His shoulder goes first"), Key = bAct ? (bMace ? TEXT("F · Strike") : TEXT("F · Loose")) : bEvade ? (bRiding ? TEXT("Shift · Lean away") : TEXT("Shift · Step aside")) : TEXT("Space · Brace");
 		if (Overlay) Overlay->SetPrompt(Feedback > 0.f ? Grade : Ph == kuru::Phase::Response ? Key : Ph == kuru::Phase::Anticipation ? Hint + TEXT("   ·   ") + Key : Ph == kuru::Phase::Staggered ? TEXT("Breathe") : FString());
 		return Ex.Finished();
 	});
 	ExClean = Ex.CleanCount(); ExStaggers = Ex.Staggers();
 	if (Overlay) Overlay->SetPrompt(TEXT(""));
-	if (Rival) Rival->SetPose("spear");
+	if (Rival) Rival->SetPose(RivalRest);
+	RivalRest = "spear";
 	Player->SetPose(bRiding ? "rail" : bMace ? "stand" : "bow"); bControl = bWas; OnWindow = nullptr;
 }
 
@@ -2601,6 +2606,158 @@ FKuruTask AKuruGameMode::D06Close()
 	const bool bDriver = Story.Value(TEXT("D06.Account")) == TEXT("believed_driver");
 	for (const TCHAR* K : { TEXT("D06.Close.Ila.01"), bDriver ? TEXT("D06.Close.Ila.Driver") : TEXT("D06.Close.Ila.Bhima"), TEXT("D06.Close.Dhrishta.01"), TEXT("D06.Close.Ila.02") }) co_await Say(K);
 	co_await FadeTo(1.f, 1.6f); bCine = false;
+	const int32 R = Story.Complete(TEXT("ended"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
+}
+
+
+// ---- Day 7: "A Teacher's Habit". Drona's count, learned at the butts in the morning (two low, a breath, one high), comes back on the field with one beat changed. ----
+static const float D7Yard[2] = { -13, 232 }, D7Butt[2] = { -16, 225.8f }, D7Stand[2] = { 26, -4 }, D7DCar[2] = { 30, -44 }, D7SCar[2] = { 35.5f, -2 };
+
+// Drona's car brought forward of its line with an escort, and Shankha's car on Arjuna's right hand with the old king driving it
+void AKuruGameMode::D07Stage()
+{
+	if (Figures.Contains(TEXT("d7_dcar"))) return;
+	const FLinearColor Shaft(0.2f, 0.12f, 0.06f), Dark(0.1f, 0.07f, 0.05f), BowC(0.16f, 0.09f, 0.04f);
+	static const float Xs[] = { -1.32f, -0.44f, 0.44f, 1.32f };
+	auto Ride = [this](AKuruFigure* H, float CarX, float CarZ) { H->Dy = Ground(CarX, CarZ) + 0.87f - Ground(H->Pos.X, H->Pos.Y); H->Apply(); };
+	Spawn(TEXT("d7_dcar"), TEXT("chariot"), D7DCar[0], D7DCar[1], 0);
+	for (int32 h = 0; h < 4; ++h) { AKuruFigure* Hs = Spawn(FString::Printf(TEXT("d7_dh%d"), h), TEXT("horse"), D7DCar[0] + Xs[h], D7DCar[1] + 3.f, 0, 0.92f); Hs->bHorse = true; Hs->Off = h * 0.31f; Hs->Sway = h * 1.9f; }
+	AKuruFigure* Dr = Spawn(TEXT("drona"), TEXT("drona"), D7DCar[0] - 0.24f, D7DCar[1] - 0.42f, 0); Ride(Dr, D7DCar[0], D7DCar[1]); Dr->Give(1.5f, 0.016f, BowC); Dr->SetPose("bow");
+	Flags.Add(TEXT("d7_drona"), Standard(D7DCar[0] + 1.6f, D7DCar[1] - 1, false, 6.5f, 2.2f));
+	for (int32 i = 0; i < 8; ++i) { const float X = D7DCar[0] + (i < 4 ? -5 - i * 2.4f : 5 + (i - 4) * 2.4f), Z = D7DCar[1] + 4 + (i % 2) * 1.8f; AKuruFigure* H = Spawn(FString::Printf(TEXT("kuru%d"), i), TEXT("soldier"), X, Z, 0, 1.07f); H->Give(2.3f, 0.02f, Dark); H->SetPose("spear"); }
+	Spawn(TEXT("d7_scar"), TEXT("chariot"), D7SCar[0], D7SCar[1], PI);
+	for (int32 h = 1; h < 3; ++h) { AKuruFigure* Hs = Spawn(FString::Printf(TEXT("d7_sh%d"), h), TEXT("horse"), D7SCar[0] + Xs[h], D7SCar[1] - 3.f, PI, 0.92f); Hs->bHorse = true; Hs->Off = h * 0.31f; Hs->Sway = h * 1.9f; }
+	AKuruFigure* Sh = Spawn(TEXT("shankha"), TEXT("shankha"), D7SCar[0] + 0.24f, D7SCar[1] + 0.42f, PI); Ride(Sh, D7SCar[0], D7SCar[1]); Sh->Give(1.5f, 0.016f, BowC); Sh->SetPose("bow");
+	AKuruFigure* Vi = Spawn(TEXT("virata"), TEXT("virata"), D7SCar[0] - 0.3f, D7SCar[1] - 0.3f, PI); Ride(Vi, D7SCar[0], D7SCar[1]); Vi->SetPose("reins");
+	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("mat%d"), i), TEXT("soldier"), D7SCar[0] + 3 + (i % 3) * 2.2f, D7SCar[1] + 3 + (i > 2 ? 2 : 0), PI); H->Give(2.3f, 0.02f, Shaft); H->SetPose("spear"); }
+}
+
+// the butt: a straw target on a post at the edge of the yard, with shafts in it
+void AKuruGameMode::D07ButtProps()
+{
+	if (bD7Butt) return; bD7Butt = true;
+	const float G = Ground(D7Butt[0], D7Butt[1]);
+	Prop(TEXT("Cylinder"), FVector(D7Butt[0], G + 0.55f, D7Butt[1]), FVector(0.12f, 0.12f, 1.1f), FLinearColor(0.16f, 0.1f, 0.05f));
+	Prop(TEXT("Cylinder"), FVector(D7Butt[0], G + 1.25f, D7Butt[1]), FVector(0.95f, 0.95f, 0.22f), FLinearColor(0.55f, 0.42f, 0.2f));
+	Prop(TEXT("Sphere"), FVector(D7Butt[0], G + 1.37f, D7Butt[1]), FVector(0.3f, 0.3f, 0.03f), FLinearColor(0.42f, 0.06f, 0.04f));
+	for (int32 i = 0; i < 5; ++i) Prop(TEXT("Cylinder"), FVector(D7Butt[0] - 0.3f + i * 0.15f, G + 1.62f, D7Butt[1] + 0.2f - (i % 2) * 0.3f), FVector(0.014f, 0.014f, 0.55f), FLinearColor(0.75f, 0.66f, 0.45f));
+}
+
+FKuruTask AKuruGameMode::D07Open()
+{
+	ResetStage(); Dusk(0.3f); PlaceCar(3, 196, PI); D07ButtProps();
+	AKuruFigure* S = Player; S->Place(D7Yard[0] + 9, D7Yard[1] + 16, PI); CamYaw = FMath::Atan2(D7Yard[0] - S->Pos.X, D7Yard[1] - S->Pos.Y); CamPitch = 0.12f;
+	AKuruFigure* Sh = Spawn(TEXT("shankha"), TEXT("shankha"), D7Yard[0] - 3, D7Yard[1] + 1.5f, 0); Sh->Face(D7Butt[0], D7Butt[1]); Sh->Give(1.5f, 0.016f, FLinearColor(0.16f, 0.09f, 0.04f)); Sh->SetPose("bow");
+	AKuruFigure* Gi = Spawn(TEXT("girika"), TEXT("girika"), D7Butt[0] + 1.6f, D7Butt[1] + 1.2f, 0); Gi->Face(D7Yard[0], D7Yard[1] + 4); Gi->SetPose("work");
+	co_await FadeTo(0.f, 1.4f); bControl = true;
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Open.Obj")));
+	co_await Reach(D7Yard[0] - 1.2f, D7Yard[1] + 3.2f, TEXT("Speak to Shankha"), 2.4f);
+	bControl = false; S->Speed = 0.f; Sh->SetPose("stand"); Sh->Face(S->Pos.X, S->Pos.Y); S->Face(Sh->Pos.X, Sh->Pos.Y); TwoShot(S, Sh, 3.2f, FVector2D(0.3f, 1.f));
+	for (const TCHAR* K : { TEXT("D07.Open.Shankha.01"), TEXT("D07.Open.Arjuna.01"), TEXT("D07.Open.Shankha.02"), TEXT("D07.Open.Arjuna.02"), TEXT("D07.Open.Shankha.03") }) if (!Story.Text(K).IsEmpty()) co_await Say(K);
+	Gi->SetPose("stand"); Gi->Face(Sh->Pos.X, Sh->Pos.Y); TwoShot(Sh, Gi, 3.4f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D07.Open.Girika.01")); bCine = false;
+	// Shankha takes Drona's place at nine paces with wrapped reeds; Arjuna stands where a pupil stood
+	co_await FadeTo(1.f, 0.5f);
+	S->Place(D7Yard[0] + 4.6f, D7Yard[1], 0); Sh->Place(D7Yard[0] - 4.6f, D7Yard[1], 0); S->Face(Sh->Pos.X, Sh->Pos.Y); Sh->Face(S->Pos.X, S->Pos.Y); Sh->SetPose("bow"); S->SetPose("bow");
+	CamYaw = FMath::Atan2(Sh->Pos.X - S->Pos.X, Sh->Pos.Y - S->Pos.Y) + 0.35f; CamPitch = 0.12f;
+	co_await FadeTo(0.f, 0.5f);
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Open.Obj.Drill")));
+	co_await Say(TEXT("D07.Open.Shankha.Count"));
+	USoundWave* Twang = KuruSfx(TEXT("Sfx_Twang")); USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum")); int32 N = 0;
+	RivalRest = "bow";
+	OnWindow = [this, S, Sh, Twang, Drum, N](const FString& Cue) mutable
+	{
+		if (Cue == TEXT("graded") || Cue == TEXT("loosed")) return;
+		if (Twang) UGameplayStatics::PlaySound2D(this, Twang, 0.8f);
+		const bool bHigh = Cue == TEXT("dhigh"); ++N;
+		Loose(Sh->Head() - FVector(0, 0.35f, 0), FVector(S->Pos.X, Ground(S->Pos.X, S->Pos.Y) + (bHigh ? 1.6f : 0.7f), S->Pos.Y));
+	};
+	{ TFunction<void(const FString&)> Keep = OnWindow;
+	  co_await Exchange({ TEXT("dlow"), TEXT("dlow"), TEXT("dhigh") }, { 1100.f, 700.f, 1700.f }, Sh);
+	  OnWindow = Keep; RivalRest = "bow";
+	  co_await Exchange({ TEXT("dlow"), TEXT("dlow"), TEXT("dhigh") }, { 1100.f, 700.f, 1700.f }, Sh); }
+	Sh->SetPose("stand"); S->SetPose("stand"); bControl = false; TwoShot(S, Sh, 5.2f, FVector2D(0.3f, 1.f));
+	for (const TCHAR* K : { TEXT("D07.Open.Shankha.04"), TEXT("D07.Open.Arjuna.03"), TEXT("D07.Open.Shankha.05") }) co_await Say(K);
+	Shot(FVector(D7Butt[0] + 2.6f, Ground(D7Butt[0], D7Butt[1]) + 1.5f, D7Butt[1] + 3.4f), FVector(D7Butt[0], Ground(D7Butt[0], D7Butt[1]) + 1.2f, D7Butt[1]), 34.f);
+	co_await Say(TEXT("D07.Open.Girika.02")); co_await FadeTo(1.f, 1.2f); bCine = false;
+	const int32 R = Story.Complete(TEXT("arrived"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::D07Turn()
+{
+	ResetStage(); Dusk(0.f); D07Stage();
+	AKuruFigure* Dr = Figures[TEXT("drona")]; AKuruFigure* Sh = Figures[TEXT("shankha")]; AKuruFigure* Vi = Figures[TEXT("virata")];
+	PlaceCar(D7Stand[0] - 4, 70, PI); Mount(); CamPitch = 0.1f;
+	co_await FadeTo(0.f, 1.2f);
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Turn.Obj")));
+	{ FKuruTask Line = Say(TEXT("D07.Turn.Krishna.01")); Line.Start();
+	  co_await DriveTo({ FVector2D(D7Stand[0] - 3, 40), FVector2D(D7Stand[0], 12), FVector2D(D7Stand[0], D7Stand[1]) }, 9.f);
+	  co_await Until([&Line] { return Line.Done(); }); }
+	AKuruFigure* Car = Figures[TEXT("chariot")];
+	CamYaw = FMath::Atan2(D7DCar[0] - Car->Pos.X, D7DCar[1] - Car->Pos.Y); CamPitch = 0.04f;
+	co_await Say(TEXT("D07.Turn.Arjuna.01")); co_await Say(TEXT("D07.Turn.Krishna.02"));
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Turn.Obj.Stand")));
+	USoundWave* Twang = KuruSfx(TEXT("Sfx_Twang")); USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum")); USoundWave* Conch = KuruSfx(TEXT("Sfx_Conch"));
+	const FVector CarAt(Car->Pos.X, Ground(Car->Pos.X, Car->Pos.Y) + 1.4f, Car->Pos.Y);
+	RivalRest = "bow"; int32 N = 0;
+	OnWindow = [this, Dr, Twang, Drum, CarAt, N](const FString& Cue) mutable
+	{
+		if (Cue == TEXT("loosed")) return;
+		if (Cue == TEXT("graded"))
+		{
+			// the third answer is the one that matters: read the breath and Arjuna's shaft goes back over Drona's head; answer the old count and the car takes it
+			if (ExGrades.Num() == 3) { if (ExGrades[2] == 0) { if (Twang) UGameplayStatics::PlaySound2D(this, Twang, 1.f, 1.1f); Loose(Player->Head() - FVector(0, 0.3f, 0), Dr->Head() + FVector(0, 1.8f, 0)); } else { Shake = 0.6f; if (Drum) UGameplayStatics::PlaySound2D(this, Drum, 1.f, 0.7f); } }
+			return;
+		}
+		if (Twang) UGameplayStatics::PlaySound2D(this, Twang, 0.9f);
+		Loose(Dr->Head() - FVector(0, 0.35f, 0), CarAt - FVector(0, 0.5f, 0)); if (++N < 3) { Shake = 0.3f; if (Drum) UGameplayStatics::PlaySound2D(this, Drum, 0.7f, 0.8f); }
+	};
+	co_await Exchange({ TEXT("dlow"), TEXT("dlow"), TEXT("breath") }, { 1100.f, 700.f, 1700.f }, Dr);
+	const bool bSeen = ExGrades.Num() >= 3 && ExGrades[2] == 0; bControl = false; Dr->SetPose("windup");
+	if (bSeen) { co_await Say(TEXT("D07.Turn.Arjuna.Seen")); co_await Say(TEXT("D07.Turn.Krishna.Seen")); }
+	else for (const TCHAR* K : { TEXT("D07.Turn.Krishna.Old"), TEXT("D07.Turn.Arjuna.Old"), TEXT("D07.Turn.Krishna.Old2") }) co_await Say(K);
+	// the high one: the fourth shaft of the count goes to the next car
+	{ const FVector H = Sh->Head(); Shot(FVector(Sh->Pos.X + 1.4f, H.Y + 0.1f, Sh->Pos.Y - 4.4f), FVector(Sh->Pos.X - 0.2f, H.Y - 0.4f, Sh->Pos.Y), 40.f); }
+	co_await Wait(0.7f);
+	Dr->SetPose("bow"); if (Twang) UGameplayStatics::PlaySound2D(this, Twang, 1.f); Loose(Dr->Head() - FVector(0, 0.35f, 0), Sh->Head() - FVector(0, 0.3f, 0)); co_await Wait(0.14f);
+	Shake = 0.4f; if (Drum) UGameplayStatics::PlaySound2D(this, Drum, 0.9f, 0.7f); Sh->SetPose("brace"); Vi->SetPose("stand"); Vi->Face(Sh->Pos.X, Sh->Pos.Y); co_await Wait(0.55f);
+	// he goes over the side rail; the old king gets down after him
+	const float Bx = D7SCar[0] - 2.f, Bz = D7SCar[1] + 0.5f, Gy = Ground(Bx, Bz);
+	KuruHeld(Sh, false); Sh->Dy = 0.f; Sh->Place(Bx, Bz, PI * 0.62f); Sh->SetPose("lie"); Vi->Face(Bx, Bz); Vi->SetPose("rail");
+	Shot(FVector(Bx - 3.4f, Gy + 1.f, Bz + 2.4f), FVector(Bx - 0.9f, Gy + 0.55f, Bz - 0.3f), 36.f); co_await Wait(0.6f);
+	if (Conch) UGameplayStatics::PlaySound2D(this, Conch, 0.9f, 0.6f);
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Turn.Obj.Cover")));
+	co_await Say(TEXT("D07.Turn.Arjuna.02"));
+	{ const FVector H = Dr->Head(); Shot(FVector(D7DCar[0] - 2.6f, H.Y + 0.6f, D7DCar[1] + 6.5f), FVector(Dr->Pos.X, H.Y - 0.1f, Dr->Pos.Y), 34.f); }
+	for (const TCHAR* K : { TEXT("D07.Turn.Drona.01"), TEXT("D07.Turn.Arjuna.03"), TEXT("D07.Turn.Drona.02") }) co_await Say(K);
+	Vi->Dy = -0.45f; Vi->Place(Bx - 0.9f, Bz - 0.9f, 0); Vi->Face(Bx, Bz); Vi->SetPose("slump");
+	Shot(FVector(Bx - 3.6f, Gy + 1.f, Bz + 2.6f), FVector(Bx - 0.6f, Gy + 0.5f, Bz - 0.4f), 36.f); co_await Say(TEXT("D07.Turn.Krishna.03")); bCine = false;
+	Player->SetPose("bow");
+	for (int32 i = 0; i < 3; ++i) { if (Twang) UGameplayStatics::PlaySound2D(this, Twang, 0.9f, 1.1f); AKuruFigure* M = Figures[FString::Printf(TEXT("kuru%d"), i + 2)]; Loose(Player->Head() - FVector(0, 0.3f, 0), M->Head() - FVector(0, 0.4f, 0)); M->SetPose("lie"); KuruHeld(M, false); co_await Wait(0.5f); }
+	co_await FadeTo(1.f, 1.6f); OnWindow = nullptr;
+	const FString Picked = bSeen ? TEXT("recognised_change") : TEXT("answered_old_rhythm");
+	const int32 R = Story.Complete(Picked);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::D07Close()
+{
+	ResetStage(); Dusk(1.f); PlaceCar(3, 196, 0); D07ButtProps();
+	AKuruFigure* A = Figures[TEXT("arjuna")]; A->Dy = 0.f; A->SetPose("stand"); A->Place(D7Yard[0] + 9, D7Yard[1] + 14, PI);
+	AKuruFigure* S = Spawn(TEXT("girika"), TEXT("girika"), D7Yard[0] + 5, D7Yard[1] + 9, 0); S->Face(D7Butt[0], D7Butt[1]);
+	Player = S; bRiding = false; bMace = false; CamDist = 4.6f; CamYaw = FMath::Atan2(D7Butt[0] - S->Pos.X, D7Butt[1] - S->Pos.Y); CamPitch = 0.12f;
+	const float G = Ground(D7Butt[0], D7Butt[1]);
+	co_await FadeTo(0.f, 1.6f); bControl = true;
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Close.Obj")));
+	co_await Reach(D7Butt[0] + 0.3f, D7Butt[1] + 1.3f, TEXT("Draw the arrows"), 1.8f);
+	bControl = false; S->Speed = 0.f; S->Face(D7Butt[0], D7Butt[1]); S->SetPose("work");
+	Shot(FVector(D7Butt[0] + 2.2f, G + 1.5f, D7Butt[1] + 3.2f), FVector(D7Butt[0], G + 1.2f, D7Butt[1]), 34.f); co_await Say(TEXT("D07.Close.Girika.01"));
+	A->Place(D7Butt[0] + 2.4f, D7Butt[1] + 3.6f, 0); A->Face(S->Pos.X, S->Pos.Y); S->SetPose("stand"); S->Face(A->Pos.X, A->Pos.Y); TwoShot(S, A, 3.2f, FVector2D(0.3f, 1.f));
+	const bool bSeen = Story.Value(TEXT("D07.Rhythm")) == TEXT("recognised_change");
+	for (const TCHAR* K : { TEXT("D07.Close.Arjuna.01"), TEXT("D07.Close.Girika.02"), bSeen ? TEXT("D07.Close.Arjuna.Seen") : TEXT("D07.Close.Arjuna.Old"), TEXT("D07.Close.Girika.03"), TEXT("D07.Close.Arjuna.02"), TEXT("D07.Close.Girika.04") }) co_await Say(K);
+	Shot(FVector(D7Butt[0] + 1.1f, G + 1.45f, D7Butt[1] + 1.9f), FVector(D7Butt[0] - 0.1f, G + 1.3f, D7Butt[1]), 30.f); co_await Say(TEXT("D07.Close.Arjuna.03")); co_await Wait(1.2f);
+	co_await FadeTo(1.f, 1.8f); bCine = false;
 	const int32 R = Story.Complete(TEXT("ended"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
 }
