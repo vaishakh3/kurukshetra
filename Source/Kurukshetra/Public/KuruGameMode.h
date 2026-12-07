@@ -91,6 +91,13 @@ private:
 	FKuruTask D08Close();
 	AKuruFigure* D08Iravan(float X, float Z);
 	AActor* Reeds(float Cx, float Cz, float R, int32 N, int32 Seed);
+	FKuruTask D09Open();
+	FKuruTask D09Turn();
+	FKuruTask D09Close();
+	FKuruTask D09Abreast(float ToZ, float Dir, const TCHAR* HaltLine);
+	AKuruFigure* D09Field();
+	AKuruFigure* D09Night(bool bBack);
+	TArray<AKuruFigure*> D9Line; TArray<float> D9Off; TWeakObjectPtr<AActor> D9Moon, Ranks; bool bD9Whip = false;
 	FKuruTask D07Open();
 	FKuruTask D07Turn();
 	FKuruTask D07Close();
