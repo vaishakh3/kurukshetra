@@ -13,7 +13,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--bone)
 /* labels: wide, light capitals */
 .banner, .toast, .sub .who span, .sub .src, .sub .adv, .card .a, .ask .k, .objective .h, .menu .note, kbd, .choices button small, .menu button small { font-family: var(--lab); font-stretch: 112%; }
 .banner { top: 12px; right: 16px; font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .2em; text-transform: uppercase; color: var(--bone); opacity: .8; padding: 6px 0 0; border-top: 1px solid var(--bone); text-shadow: var(--shade); }
-.toast { left: 24px; bottom: 22px; font-size: .64em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--bone); padding: 7px 0 0; border-top: 2px solid var(--ver); text-shadow: var(--shade); transition: opacity .6s; }
+.toast { left: 50%; top: 18px; transform: translateX(-50%); font-size: .64em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--bone); padding: 7px 0 0; border-top: 2px solid var(--ver); text-shadow: var(--shade); transition: opacity .6s; }
 
 /* the task hangs from a short vermilion headline at the top left */
 .objective { top: 18px; left: 24px; max-width: 44ch; text-shadow: var(--shade); }
