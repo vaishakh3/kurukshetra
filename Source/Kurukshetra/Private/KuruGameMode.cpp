@@ -103,6 +103,7 @@ void AKuruFigure::Pose(const TMap<FName, FVector>& Offsets)
 void AKuruFigure::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (bHorse) { HorseTick(Dt); return; }
 	if (WalkTo)
 	{
 		FVector2D D = *WalkTo - Pos;
@@ -129,6 +130,53 @@ void AKuruFigure::Tick(float Dt)
 	for (auto& KV : Cur) if (!P.Contains(KV.Key)) P.Add(KV.Key, FVector::ZeroVector);
 	for (const auto& KV : P) { FVector& C = Cur.FindOrAdd(KV.Key); C = FMath::Lerp(C, KV.Value, Cur.Num() && Sway > Dt * 1.5f ? K : 1.f); }
 	Pose(Cur);
+}
+
+void AKuruFigure::HorseTick(float Dt)
+{
+	Sway += Dt; TMap<FName, FVector>& A = Cur; const float S = Speed, C2 = 2.f * PI;
+	auto Set = [&A](const TCHAR* B, float X, float Y = 0.f) { A.Add(FName(B), FVector(X, Y, 0)); };
+	if (S > 0.2f)
+	{
+		const float K = FMath::Min(1.f, S / 9.f), W = FMath::Min(1.f, S / 2.5f); const bool Gal = K > 0.5f;
+		Phase += Dt * (5.f + S * 0.9f); const float Ph = Phase / C2, Duty = Gal ? 0.34f : 0.46f;
+		const float F[3] = { Gal ? -36.f : -20.f, Gal ? 28.f : 17.f, Gal ? 66.f : 58.f }, Hd[3] = { Gal ? -32.f : -17.f, Gal ? 26.f : 16.f, Gal ? 46.f : 40.f };
+		auto Leg = [&](const TCHAR* Side, bool Front, float Offs)
+		{
+			float U = FMath::Fmod(Ph - Offs, 1.f); if (U < 0) U += 1.f;
+			const float* V = Front ? F : Hd; float Sw, Fold = 0.f;
+			if (U < Duty) Sw = V[0] + (V[1] - V[0]) * (U / Duty);
+			else { const float T = (U - Duty) / (1.f - Duty), E = T * T * (3.f - 2.f * T); Sw = V[1] + (V[0] - V[1]) * E; Fold = (Gal ? (T < 0.78f ? FMath::Pow(FMath::Sin(PI * T / 0.78f), 1.4f) : 0.f) : FMath::Sin(PI * FMath::Pow(T, 0.8f))) * V[2]; }
+			Sw *= W; Fold *= W; const FString Sd(Side);
+			if (Front) { Set(*(TEXT("b_fthigh") + Sd), Sw * 0.22f); Set(*(TEXT("b_fknee") + Sd), Sw * 0.8f); Set(*(TEXT("b_ffet") + Sd), Fold); Set(*(TEXT("b_fhoof") + Sd), Fold * 0.45f); }
+			else { Set(*(TEXT("b_hstifle") + Sd), Sw); Set(*(TEXT("b_hhock") + Sd), Fold * 0.5f); Set(*(TEXT("b_hfet") + Sd), -Fold * 0.95f); Set(*(TEXT("b_hhoof") + Sd), Fold * 0.7f); }
+		};
+		Leg(TEXT("L"), true, Gal ? 0.36f : 0.f); Leg(TEXT("R"), true, Gal ? 0.48f : 0.5f); Leg(TEXT("L"), false, Gal ? 0.f : 0.5f); Leg(TEXT("R"), false, Gal ? 0.10f : 0.f);
+		if (Gal)
+		{
+			const float Fx = FMath::Cos(C2 * (Ph - 0.9f));
+			Set(TEXT("b_belly"), 5 * Fx); Set(TEXT("b_chest"), -4 * Fx); Set(TEXT("b_hthighL"), -7 * Fx); Set(TEXT("b_hthighR"), -7 * Fx);
+			Set(TEXT("b_neck1"), 10 + 9 * FMath::Sin(C2 * (Ph - 0.40f))); Set(TEXT("b_neck2"), 4 * FMath::Sin(C2 * (Ph - 0.46f))); Set(TEXT("b_head"), -5 - 6 * FMath::Sin(C2 * (Ph - 0.40f)));
+			Set(TEXT("b_tail1"), 34, FMath::Sin(Sway * 3) * 6); Set(TEXT("b_tail2"), 18 + 6 * FMath::Sin(C2 * Ph));
+			Dy = 0.02f + 0.06f * FMath::Max(0.f, FMath::Sin(C2 * (Ph - 0.66f)));
+		}
+		else
+		{
+			for (const TCHAR* B : { TEXT("b_belly"), TEXT("b_chest"), TEXT("b_hthighL"), TEXT("b_hthighR"), TEXT("b_neck2"), TEXT("b_head") }) Set(B, 0);
+			Set(TEXT("b_neck1"), 3 * W * FMath::Sin(C2 * 2 * Ph)); Set(TEXT("b_tail1"), 12 * W); Set(TEXT("b_tail2"), 6 * W, FMath::Sin(Sway * 3) * 8);
+			Dy = 0.03f * W * FMath::Abs(FMath::Sin(C2 * Ph + 0.6f));
+		}
+	}
+	else
+	{
+		// settle out of the stride; a standing horse nods, shifts and swishes its tail
+		for (auto& KV : A) KV.Value.X *= FMath::Max(0.f, 1.f - Dt * 8.f);
+		const float N = FMath::Sin(Sway * 0.5f + Off * 6);
+		Set(TEXT("b_neck1"), N * 4 + (N > 0.9f ? 14 : 0), FMath::Sin(Sway * 0.31f + Off * 9) * 6); Set(TEXT("b_tail2"), 0, FMath::Sin(Sway * 1.7f + Off * 5) * 14); Set(TEXT("b_head"), FMath::Sin(Sway * 0.9f + Off * 3) * 4);
+		if (Off > 0.6f) Set(TEXT("b_hhockL"), FMath::Max(0.f, FMath::Sin(Sway * 0.4f)) * 10);
+		Dy = 0.f;
+	}
+	Pose(A);
 }
 
 void AKuruFigure::Give(float Length, float Radius, FLinearColor Colour)
@@ -283,6 +331,7 @@ void AKuruGameMode::Tick(float Dt)
 	if (bAuto) { AutoPress += Dt; if (AutoPress > 0.9f) { AutoPress = 0.f; bInteract = true; } }
 	if (Pressed(EKeys::Escape)) FGenericPlatformMisc::RequestExit(false);
 	UpdatePlayer(Dt);
+	UpdateCar(Dt);
 	Scheduler.Tick();
 	UpdateCamera(Dt);
 	if (Overlay) Overlay->SetFade(Fade);
@@ -327,7 +376,7 @@ void AKuruGameMode::UpdateCamera(float Dt)
 	else if (Player)
 	{
 		const FVector H = Player->Head();
-		const float D = 4.4f, C = FMath::Cos(CamPitch);
+		const float D = bRiding ? 7.5f : 4.4f, C = FMath::Cos(CamPitch);
 		Pos = FVector(H.X - FMath::Sin(CamYaw) * D * C + FMath::Cos(CamYaw) * 0.55f, H.Y + 0.35f + FMath::Sin(CamPitch) * D, H.Z - FMath::Cos(CamYaw) * D * C - FMath::Sin(CamYaw) * 0.55f);
 		Look = FVector(H.X + FMath::Sin(CamYaw) * 6.f, H.Y - 0.1f, H.Z + FMath::Cos(CamYaw) * 6.f);
 	}
@@ -433,7 +482,7 @@ FKuruTask AKuruGameMode::Run()
 	{
 		// the team of four, yoked ahead of the car (Web/src/actors.js Chariot)
 		const float Yaw = PI, Xs[] = { -1.32f, -0.44f, 0.44f, 1.32f };
-		for (int32 h = 0; h < 4; ++h) Spawn(FString::Printf(TEXT("horse%d"), h), TEXT("horse"), 3 + Xs[h] * FMath::Cos(Yaw) + 3.0f * FMath::Sin(Yaw), 196 - Xs[h] * FMath::Sin(Yaw) + 3.0f * FMath::Cos(Yaw), Yaw, 0.92f);
+		for (int32 h = 0; h < 4; ++h) { AKuruFigure* Hs = Spawn(FString::Printf(TEXT("horse%d"), h), TEXT("horse"), 3 + Xs[h] * FMath::Cos(Yaw) + 3.0f * FMath::Sin(Yaw), 196 - Xs[h] * FMath::Sin(Yaw) + 3.0f * FMath::Cos(Yaw), Yaw, 0.92f); Hs->bHorse = true; Hs->Off = h * 0.27f; Hs->Phase = h * 0.4f; Hs->Sway = h * 2.3f; }
 	}
 	Populate();
 	{
@@ -460,10 +509,11 @@ FKuruTask AKuruGameMode::Run()
 	if (Story.Beat() == TEXT("D01.Knot")) { co_await Knot(); Save(); }
 	if (Story.Beat() == TEXT("D01.Yard")) { co_await Yard(); Save(); }
 	if (Story.Beat() == TEXT("D01.Board")) { co_await Board(); Save(); }
+	if (Story.Beat() == TEXT("D01.Alongside")) { co_await Alongside(); Save(); }
 	if (Overlay) Overlay->SetObjective(TEXT(""));
 	co_await Wait(1.5f);
 	co_await FadeTo(1.f, 1.2f);
-	if (Overlay) { Overlay->SetToast(TEXT("")); Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("Day 1 from the ride out, and the other days, are playable in the browser build.")); }
+	if (Overlay) { Overlay->SetToast(TEXT("")); Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("Day 1 from the drive out between the armies, and the other days, are playable in the browser build.")); }
 	UE_LOG(LogKuru, Display, TEXT("KURU end of staged content"));
 	co_await Wait(bAuto ? 4.f : 600.f);
 	FGenericPlatformMisc::RequestExit(false);
@@ -657,12 +707,88 @@ FKuruTask AKuruGameMode::Board()
 	Kr->Face(Player->Pos.X, Player->Pos.Y);
 	for (const TCHAR* K : { TEXT("D01.Board.Krishna.01"), TEXT("D01.Board.Arjuna.01"), TEXT("D01.Board.Krishna.02") }) co_await Say(K);
 	co_await Reach(BX, BZ, TEXT("Step up behind the wheel"), 1.8f);
-	// on the car: Arjuna behind, Krishna forward at the reins
-	bRiding = true; Player->Speed = 0.f;
-	Player->Place(Car->Pos.X - FMath::Sin(Yaw) * 0.35f, Car->Pos.Y - FMath::Cos(Yaw) * 0.35f, Yaw); Player->Dy = 0.62f; Player->SetPose("bow"); Player->Apply();
-	Kr->Place(Car->Pos.X + FMath::Sin(Yaw) * 0.45f, Car->Pos.Y + FMath::Cos(Yaw) * 0.45f, Yaw); Kr->Dy = 0.62f; Kr->SetPose("reins"); Kr->Apply();
-	CamYaw = Yaw; CamPitch = 0.16f;
+	Mount();
 	co_await Wait(2.5f);
 	const int32 R = Story.Complete(TEXT("boarded"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete boarded -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+// ---------- the car ----------
+void AKuruGameMode::Mount()
+{
+	bRiding = true; Player->Speed = 0.f; Player->SetPose("rail"); Figures[TEXT("krishna")]->SetPose("reins");
+	CamYaw = Figures[TEXT("chariot")]->YawRad; CamPitch = 0.2f; UpdateCar(0.f);
+}
+
+// Moves the car along its path, and carries the team and the two riders with it (seats as in Web/src/actors.js Chariot).
+void AKuruGameMode::UpdateCar(float Dt)
+{
+	if (!bRiding) return;
+	AKuruFigure* Car = Figures[TEXT("chariot")];
+	if (CarPath.Num())
+	{
+		FVector2D D = CarPath[0] - Car->Pos; const float Dist = D.Size();
+		float Left = Dist; for (int32 i = 1; i < CarPath.Num(); ++i) Left += FVector2D::Distance(CarPath[i - 1], CarPath[i]);
+		const float Want = FMath::Min(CarMax, FMath::Max(1.2f, Left * 0.8f));
+		CarSpeed += FMath::Clamp(Want - CarSpeed, -6.f * Dt, 2.5f * Dt);
+		if (Dist < FMath::Max(0.6f, CarSpeed * 0.5f) && CarPath.Num() > 1) CarPath.RemoveAt(0);
+		else if (Dist < 0.5f) { CarPath.Reset(); }
+		else
+		{
+			D /= Dist; const float Turn = FMath::FindDeltaAngleRadians(Car->YawRad, FMath::Atan2(D.X, D.Y));
+			Car->YawRad += FMath::Clamp(Turn, -1.1f * Dt, 1.1f * Dt);
+			Car->Pos += FVector2D(FMath::Sin(Car->YawRad), FMath::Cos(Car->YawRad)) * CarSpeed * Dt;
+		}
+	}
+	else CarSpeed = FMath::Max(0.f, CarSpeed - 6.f * Dt);
+	Car->Apply();
+	const float Yaw = Car->YawRad, Sn = FMath::Sin(Yaw), Cs = FMath::Cos(Yaw), Y0 = Ground(Car->Pos.X, Car->Pos.Y);
+	auto At = [&](AKuruFigure* F, float Lx, float Lz, float Up)
+	{
+		F->Pos = Car->Pos + FVector2D(Lx * Cs + Lz * Sn, -Lx * Sn + Lz * Cs); F->YawRad = Yaw;
+		if (Up >= 0.f) F->Dy = Y0 + Up - Ground(F->Pos.X, F->Pos.Y);
+		F->Apply();
+	};
+	static const float Xs[] = { -1.32f, -0.44f, 0.44f, 1.32f };
+	for (int32 h = 0; h < 4; ++h) if (AKuruFigure* Hs = Figures[FString::Printf(TEXT("horse%d"), h)]) { Hs->Speed = CarSpeed; At(Hs, Xs[h], 3.0f, -1.f); }
+	At(Figures[TEXT("krishna")], 0.27f, 0.36f, 0.87f);
+	At(Player, -0.24f, -0.42f, 0.87f);
+	// the view swings round behind the car as it turns, unless the player is looking about
+	if (CarSpeed > 0.5f) CamYaw += FMath::FindDeltaAngleRadians(CamYaw, Yaw) * FMath::Min(1.f, Dt * 0.9f);
+}
+
+FKuruTask AKuruGameMode::DriveTo(TArray<FVector2D> Points, float MaxSpeed)
+{
+	CarPath = MoveTemp(Points); CarMax = MaxSpeed;
+	co_await Until([this] { return CarPath.Num() == 0; });
+}
+
+// Day 1, coming alongside a brother's standard. Ported from Web/src/day01.js 'D01.Alongside'; the browser build's look-and-call
+// on a standard and its request ledger are a plain choice here for now.
+FKuruTask AKuruGameMode::Alongside()
+{
+	if (!bRiding) { Figures[TEXT("chariot")]->Place(3, 196, PI); Mount(); }
+	AKuruFigure* Bh = Spawn(TEXT("bhima"), TEXT("bhima"), -46, 121, 0), *Yu = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), 38, 127, 0);
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Alongside.Obj")));
+	co_await DriveTo({ FVector2D(2, 182), FVector2D(0, 170) }, 5.f);
+	FString Chosen;
+	{
+		TArray<FString> Keys = { TEXT("D01.Alongside.Arjuna.Bhima"), TEXT("D01.Alongside.Arjuna.Yudhishthira") };
+		co_await Choose(Story.Text(TEXT("D01.Alongside.Obj")), Keys);
+		Chosen = ChoiceIndex == 0 ? TEXT("bhima") : TEXT("yudhishthira");
+		UE_LOG(LogKuru, Display, TEXT("KURU alongside: %s"), *Chosen);
+	}
+	co_await Say(Chosen == TEXT("bhima") ? TEXT("D01.Alongside.Arjuna.Bhima") : TEXT("D01.Alongside.Arjuna.Yudhishthira"));
+	co_await Say(TEXT("D01.Alongside.Krishna.Defer"));
+	co_await Wait(2.f);
+	co_await Say(TEXT("D01.Alongside.Krishna.Ack"));
+	const FVector2D Tp = Chosen == TEXT("bhima") ? FVector2D(-46, 118) : FVector2D(38, 124); const float Sx = Chosen == TEXT("bhima") ? 1.f : -1.f;
+	co_await DriveTo({ FVector2D(Tp.X * 0.5f, 150), FVector2D(Tp.X + Sx * 5, Tp.Y + 12), FVector2D(Tp.X + Sx * 4.2f, Tp.Y + 3) }, 8.f);
+	AKuruFigure* Who = Chosen == TEXT("bhima") ? Bh : Yu; Who->Face(Player->Pos.X, Player->Pos.Y);
+	{ const FVector A = Player->Head(), B = Who->Head(); const FVector D = (B - A).GetSafeNormal();   // from the car's rail, over to the man on the ground
+	  CinePos = A + D * 1.2f + FVector(0, 0.45f, 0) + FVector(-D.Z, 0, D.X) * 0.9f; CineLook = B + FVector(0, -0.12f, 0); CineFov = 30.f; bCine = true; }
+	co_await Say(Chosen == TEXT("bhima") ? TEXT("D01.Alongside.Bhima.01") : TEXT("D01.Alongside.Yudhishthira.01"));
+	bCine = false;
+	const int32 R = Story.Complete(TEXT("alongside_") + Chosen);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete alongside_%s -> result %d, next beat %s"), *Chosen, R, *Story.Beat());
 }

@@ -32,6 +32,9 @@ public:
 	void SetPose(FName Name) { PoseName = Name; }
 	// A plain pole in the right hand (staff, spear shaft); metres.
 	void Give(float Length, float Radius, FLinearColor Colour);
+	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
+	bool bHorse = false; float Phase = 0.f, Off = 0.f;
+	void HorseTick(float Dt);
 	FName PoseName = "stand";
 	TMap<FName, FVector> Cur;
 	float Dy = 0.f;
@@ -59,6 +62,10 @@ private:
 	FKuruTask Knot();
 	FKuruTask Yard();
 	FKuruTask Board();
+	FKuruTask Alongside();
+	FKuruTask DriveTo(TArray<FVector2D> Points, float MaxSpeed);
+	void Mount();
+	void UpdateCar(float Dt);
 	// The cue-and-answer exchange, run by the shared core's kuru::Exchange. Cues are "shoulder" (brace) or "step" (step aside).
 	FKuruTask Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival);
 	void Populate();
@@ -93,6 +100,7 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
 	UPROPERTY() TObjectPtr<AActor> Marker;
 
+	TArray<FVector2D> CarPath; float CarSpeed = 0.f, CarMax = 0.f;
 	bool bRiding = false; float ToastUntil = 0.f; int32 ExClean = 0, ExStaggers = 0;
 	bool bControl = false, bCine = false, bAuto = false, bInteract = false;
 	FVector CinePos = FVector::ZeroVector, CineLook = FVector::ZeroVector;
