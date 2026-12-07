@@ -42,7 +42,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		// objective, top left
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(28, 26)
 		[
-			SAssignNew(ObjectiveBox, SBox).MaxDesiredWidth(430)
+			SAssignNew(ObjectiveBox, SBox).MinDesiredWidth(260).MaxDesiredWidth(430)
 			[
 				Hung(SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("NOW"))).Font(Label(9, 220)).ColorAndOpacity(Ver)]

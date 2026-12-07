@@ -34,6 +34,10 @@ public:
 	void Give(float Length, float Radius, FLinearColor Colour);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
 	bool bHorse = false; float Phase = 0.f, Off = 0.f;
+	// elephants: rearing, the swing of the head and tusks, and going down
+	bool bElephant = false; float Rear = 0.f, RearK = 0.f, Swing = 0.f, SwingK = 0.f, FallK = 0.f, Side = 1.f; bool bFall = false;
+	UPROPERTY() TObjectPtr<AKuruFigure> Rider;
+	void ElephantTick(float Dt);
 	void HorseTick(float Dt);
 	FName PoseName = "stand";
 	TMap<FName, FVector> Cur;
@@ -76,6 +80,21 @@ private:
 	FKuruTask Reconnect();
 	FKuruTask Roll();
 	void Dusk(float K);
+	FKuruTask D02Open();
+	FKuruTask D02Wind();
+	FKuruTask D02Kalinga();
+	FKuruTask D02Turn();
+	FKuruTask D02Close();
+	FKuruTask BhimaWork(AKuruFigure* Bh);
+	FKuruTask Recognise(TArray<FVector> Targets, FString ReadPrompt, FString CallPrompt);
+	AKuruFigure* Elephant(const FString& Id, float X, float Z, float Yaw, float Scale, const FString& RiderAsset);
+	AActor* Standard(float X, float Z, bool bMend, float High, float Wide);
+	void Company(const FString& Id, float X, float Z, int32 N);
+	void ResetStage();
+	void PlaceCar(float X, float Z, float Yaw);
+	TSet<int32> RecKnown; int32 RecIndex = -1; bool bRecChosen = false;
+	TArray<TPair<AKuruFigure*, bool>> Blows; bool bBlowBusy = false, bBlowStop = false;
+	TMap<FString, TObjectPtr<AActor>> Flags;
 	void Loose(FVector From, FVector To);
 	void Elders();
 	void StageTalk(bool bStanding);
