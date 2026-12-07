@@ -14,8 +14,13 @@ function dress(g, tag, comps, carts, dead) { const keep = [];
   carts.forEach(([x, z, yaw, tip]) => { const c = g.world.cart(x, z, yaw, !!tip); g.scene.add(c); keep.push(c); });
   dead.forEach(([x, z, yaw, role], i) => { const h = g.spawn(tag + 'd' + i, x, z, { role }); h.yaw = yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; keep.push(h); });
   (g.dayProps ||= []).push(() => { for (const o of keep) { if (o.isObject3D) g.scene.remove(o); else { o.pitch = 0; } } }); }
-const field6 = g => dress(g, 'f6', [[14, 30, 8, [20, -60], 'guard'], [40, 26, 8, [40, -60], 'guard'], [2, -30, 8, [30, -20], 'rival'], [58, -14, 8, [30, -20], 'rival'], [4, -76, 8, BHIMA, 'rival'], [56, -70, 8, BHIMA, 'rival'], [28, -108, 12, BHIMA, 'rival']],
+const field6 = g => { dress(g, 'f6', [[14, 30, 8, [20, -60], 'guard'], [40, 26, 8, [40, -60], 'guard'], [2, -30, 8, [30, -20], 'rival'], [58, -14, 8, [30, -20], 'rival'], [4, -76, 8, BHIMA, 'rival'], [56, -70, 8, BHIMA, 'rival'], [28, -108, 12, BHIMA, 'rival']],
       [[12, 8, 1.1, 1], [36, -18, 2.6, 1], [50, -50, 0.4, 1], [18, -52, 4.2]], [[24, 10, 0.5, 'guard'], [30, -12, 2.2, 'rival'], [36, -24, 4.4, 'rival'], [44, -46, 1.0, 'rival'], [33, -56, 3.1, 'rival'], [22, -62, 5.3, 'guard'], [30, -80, 0.9, 'rival'], [38, -84, 2.8, 'rival']]);
+  const W = g.world, sk = (x, z) => Math.hypot(x - CAR[0], z - CAR[1]) < 9 || Math.hypot(x - START[0], z - START[1]) < 7;
+  // the Kaurava host stands the whole depth of the trail, and Bhima's way through it is the gap he left
+  const path = [CAR, T1, T2, T3, BHIMA, [34, -112]], seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - u * dx, z - a[1] - u * dz); };
+  const lane = (x, z) => path.some((p, i) => i && seg(x, z, path[i - 1], p) < 7.5 + Math.sin(x * 0.9 + z * 0.6) * 1.5) || Math.hypot(x - BHIMA[0], z - BHIMA[1]) < 13;
+  const off = [W.dayRanks(W.hostBlock(-40, 110, 46, 7, Math.PI, sk), 0xb0623a, 0xb08a4a), W.dayRanks(W.hostBlock(-14, 84, -8, 38, 0, lane), 0x5a6478, 0x8a8f98)]; (g.dayProps ||= []).push(() => off.forEach(f => f())); };
 function wreckedCar(g, [x, z]) {
   const c = new Chariot({ horses: 0, canopy: false }), y = ground(x, z); const w = new THREE.Group(); w.position.set(x, y + 0.7, z); w.rotation.y = 0.9; c.group.rotation.z = 1.45; if (c.banner) c.banner.visible = false; w.add(c.group); prop(g, w);
   const m = new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.9 }), raw = new THREE.MeshStandardMaterial({ color: 0xc9a878, roughness: 0.95 });

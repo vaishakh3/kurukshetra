@@ -92,6 +92,10 @@ export const beats = {
   async 'D08.Close'(g) {
     const pass = (core.state().values || {})['D08.Message'] === 'message_passed';
     g.resetStage(); g.world.setSky('dusk', 0); g.world.dustAmount = 0.3; g.sound.mood({ wind: 0.2, crowd: 0.04, drone: 0.14 });
+    // the field emptying at dusk: both hosts drawn back, and what the day left on the ground between them
+    { const W = g.world, off = [W.dayRanks(W.hostBlock(-40, 110, 30, 5, Math.PI, (x, z) => Math.hypot(x - 43, z + 8) < 14), 0xb0623a, 0xb08a4a), W.dayRanks(W.hostBlock(-50, 120, -70, 6, 0), 0x5a6478, 0x8a8f98)]; (g.dayProps ||= []).push(() => off.forEach(f => f()));
+      [[40, -14, 0.8, 1], [24, -20, 2.6, 1], [46, -30, 4.1, 0], [30, -6, 1.7, 1]].forEach(([x, z, yaw, tip]) => prop(g, W.cart(x, z, yaw, !!tip)));
+      [[37, -17, 0.5, 'guard'], [29, -27, 2.2, 'rival'], [41, -25, 4.4, 'rival'], [26, -15, 1.0, 'guard'], [36, -33, 3.1, 'rival'], [45, -19, 5.3, 'guard']].forEach(([x, z, yaw, role], i) => { const h = g.spawn('f8d' + i, x, z, { role }); h.yaw = yaw; h.setPose('lie'); h.pitch = -Math.PI / 2; (g.dayProps ||= []).push(() => { h.pitch = 0; }); }); }
     const s = g.playAs('manika', FALL[0] + 10, FALL[1] + 16); s.pos.set(FALL[0] + 10, ground(FALL[0] + 10, FALL[1] + 16), FALL[1] + 16); s.face(...FALL); s.setPose('stand'); g.camYaw = Math.atan2(FALL[0] - s.pos.x, FALL[1] - s.pos.z); g.snapCam = true;
     const tu = g.spawn('tura', FALL[0] + 1.6, FALL[1] + 1.2, { face: FALL, pose: 'slump' }); const cr = pass ? null : cutReed(g, FALL[0] - 0.8, FALL[1] + 0.4);
     await g.ui.fade(0, 1.6); g.objective('D08.Close.Obj', 'D08.Close.Fallback'); g.say('D08.Close.Manika.01').catch(() => { }); await g.reach(FALL[0] + 2.6, FALL[1] + 2.6, { radius: 2.2, prompt: 'Speak to Tura' }); await g.until(() => !g.speaker);
