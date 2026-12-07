@@ -335,7 +335,7 @@ void AKuruGameMode::BuildWorld()
 		ADirectionalLight* Fill = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, (-FillDir).Rotation());
 		Fill->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 		UDirectionalLightComponent* FC = Cast<UDirectionalLightComponent>(Fill->GetLightComponent());
-		FC->SetIntensity(3.2f); FC->SetLightColor(FLinearColor(0.62f, 0.74f, 1.f)); FC->SetCastShadows(false); FC->SetAtmosphereSunLight(false);
+		FillC = FC; FC->SetIntensity(3.2f); FC->SetLightColor(FLinearColor(0.62f, 0.74f, 1.f)); FC->SetCastShadows(false); FC->SetAtmosphereSunLight(false);
 		ADirectionalLight* Eye = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator::ZeroRotator);
 		Eye->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 		EyeLight = Cast<UDirectionalLightComponent>(Eye->GetLightComponent());
@@ -348,7 +348,7 @@ void AKuruGameMode::BuildWorld()
 	SkyLight->GetLightComponent()->bRealTimeCapture = true;
 	SkyLight->GetLightComponent()->SetIntensity(1.2f); SkyFill = SkyLight->GetLightComponent();
 	AExponentialHeightFog* Fog = W->SpawnActor<AExponentialHeightFog>();
-	Fog->GetComponent()->SetFogDensity(0.012f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
+	FogC = Fog->GetComponent(); Fog->GetComponent()->SetFogDensity(0.012f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
 	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.62f, 0.44f, 0.24f));
 
 	// the browser build's Day 1 camp, baked to static meshes by Tools/unreal/export_world.mjs
@@ -705,10 +705,13 @@ FKuruTask AKuruGameMode::Run()
 		else if (B == TEXT("D14.Open")) co_await D14Open();
 		else if (B == TEXT("D14.Turn")) co_await D14Turn();
 		else if (B == TEXT("D14.Close")) co_await D14Close();
+		else if (B == TEXT("D14N.Open")) co_await D14NOpen();
+		else if (B == TEXT("D14N.Turn")) co_await D14NTurn();
+		else if (B == TEXT("D14N.Close")) co_await D14NClose();
 		else if (B == TEXT("@end"))
 		{
 			// the day is done: on to the next chapter if this build stages it
-			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06") && Story.Chapter() != TEXT("D07") && Story.Chapter() != TEXT("D08") && Story.Chapter() != TEXT("D09") && Story.Chapter() != TEXT("D10") && Story.Chapter() != TEXT("D11") && Story.Chapter() != TEXT("D12") && Story.Chapter() != TEXT("D13") && Story.Chapter() != TEXT("D14")) break;
+			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06") && Story.Chapter() != TEXT("D07") && Story.Chapter() != TEXT("D08") && Story.Chapter() != TEXT("D09") && Story.Chapter() != TEXT("D10") && Story.Chapter() != TEXT("D11") && Story.Chapter() != TEXT("D12") && Story.Chapter() != TEXT("D13") && Story.Chapter() != TEXT("D14") && Story.Chapter() != TEXT("D14N")) break;
 			const FString E2 = Story.Advance(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
 			if (Story.Beat() == B) break;
 			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
@@ -1353,6 +1356,13 @@ FKuruTask AKuruGameMode::Reconnect()
 	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), Done, R, *Story.Beat());
 }
 
+void AKuruGameMode::SetNight(float K)
+{
+	// the haze and the cool fill are fixed daylight colours; at night they have to go down with the sun or the dark stays a brown dusk
+	if (FogC) FogC->SetFogInscatteringColor(FMath::Lerp(FLinearColor(0.62f, 0.44f, 0.24f), FLinearColor(0.006f, 0.009f, 0.02f), K));
+	if (FillC) FillC->SetIntensity(FMath::Lerp(3.2f, 0.22f, K));
+}
+
 void AKuruGameMode::Dusk(float K)
 {
 	if (SunLight) { SunLight->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.66f, 0.40f), FLinearColor(1.f, 0.38f, 0.16f), K)); SunBase = FMath::Lerp(11.f, 5.f, K); SunLight->SetIntensity(SunBase); }
@@ -1404,7 +1414,7 @@ void AKuruGameMode::PlaceCar(float X, float Z, float Yaw)
 void AKuruGameMode::ResetStage()
 {
 	if (Figures.Contains(TEXT("arjuna"))) Player = Figures[TEXT("arjuna")];
-	OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
+	SetNight(0.f); OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
 	TArray<FString> Gone;
 	for (const auto& KV : Figures) { const FString& Id = KV.Key; if (Id == TEXT("arjuna") || Id == TEXT("krishna") || Id == TEXT("chariot") || Id == TEXT("ila") || Id.StartsWith(TEXT("horse")) || Id.StartsWith(TEXT("camp")) || Id.StartsWith(TEXT("walker"))) continue; Gone.Add(Id); }
 	for (const FString& Id : Gone) { if (Figures[Id]) { if (Figures[Id]->Rider) Figures[Id]->Rider->Destroy(); Figures[Id]->Destroy(); } Figures.Remove(Id); }
@@ -2978,7 +2988,7 @@ AKuruFigure* AKuruGameMode::D09Field()
 // the night: an unlit path, Bhishma seated by one lamp before his tent, and five who keep abreast
 AKuruFigure* AKuruGameMode::D09Night(bool bBack)
 {
-	ResetStage(); ClearDayProps();
+	ResetStage(); ClearDayProps(); SetNight(1.f);
 	if (SunLight) { SunLight->SetLightColor(FLinearColor(0.45f, 0.56f, 1.f)); SunBase = 0.3f; SunLight->SetIntensity(SunBase); }
 	if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(true);
 	if (SkyFill) { SkyBase = 0.14f; SkyFill->SetIntensity(SkyBase); SkyFill->SetLightColor(FLinearColor(0.55f, 0.68f, 1.f)); }
@@ -3308,7 +3318,7 @@ static const float D11Start[2] = { 4, 46 }, D11KCar[2] = { 4, 4 }, D11DCar[2] = 
 void AKuruGameMode::D11Ring(float Cx, float Cz, int32 N)
 {
 	D11Men.Reset(); D11Slot.Reset();
-	for (int32 i = 0; i < N; ++i) { const float A = i * 6.283f / N; AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Cx + FMath::Sin(A) * D11R, Cz + FMath::Cos(A) * D11R, A); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); D11Men.Add(H); D11Slot.Add(A); }
+	for (int32 i = 0; i < N; ++i) { const float A = i * 6.283f / N; AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Cx + FMath::Sin(A) * D11R, Cz + FMath::Cos(A) * D11R, A); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); D11Men.Add(H); D11Slot.Add(A); }
 }
 // the slots are re-spread evenly over whoever is still standing
 void AKuruGameMode::D11Spread()
@@ -3349,8 +3359,8 @@ void AKuruGameMode::D11Drona(float Z)
 		Spawn(TEXT("d11_dcar"), TEXT("chariot"), X, Z, 0);
 		for (int32 h = 0; h < 4; ++h) { AKuruFigure* Hs = Spawn(FString::Printf(TEXT("d11_dh%d"), h), TEXT("horse"), X + Xs[h], Z + 3.f, 0, 0.92f); Hs->bHorse = true; Hs->Off = h * 0.31f; Hs->Sway = h * 1.9f; }
 		AKuruFigure* Dr = Spawn(TEXT("drona"), TEXT("drona"), X - 0.24f, Z - 0.42f, 0); Dr->Give(1.5f, 0.016f, FLinearColor(0.16f, 0.09f, 0.04f)); Dr->SetPose("bow");
-		for (int32 i = 0; i < 6; ++i) { AKuruFigure* E = Spawn(FString::Printf(TEXT("kuru%d"), i), TEXT("soldier"), X, Z, 0, 1.07f); E->Give(2.3f, 0.02f, D11Dark); E->SetPose("spear"); }
-		for (int32 r = 0; r < 3; ++r) for (int32 i = 0; i < 16; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("d11k%d_%d"), r, i), TEXT("soldier"), -30 + i * 4.f + (r % 2) * 1.6f, D11DCar[1] - 8 - r * 2.6f, 0, 1.07f); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+		for (int32 i = 0; i < 6; ++i) { AKuruFigure* E = Spawn(FString::Printf(TEXT("kuru%d"), i), TEXT("soldier"), X, Z, 0, 1.07f); E->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); E->SetPose("spear"); }
+		for (int32 r = 0; r < 3; ++r) for (int32 i = 0; i < 16; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("d11k%d_%d"), r, i), TEXT("soldier"), -30 + i * 4.f + (r % 2) * 1.6f, D11DCar[1] - 8 - r * 2.6f, 0, 1.07f); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	}
 	D11Z = Z; Figures[TEXT("d11_dcar")]->Place(X, Z, 0);
 	for (int32 h = 0; h < 4; ++h) Figures[FString::Printf(TEXT("d11_dh%d"), h)]->Place(X + Xs[h], Z + 3.f, 0);
@@ -3412,7 +3422,7 @@ FKuruTask AKuruGameMode::D11Turn()
 {
 	ResetStage(); ClearDayProps(); Dusk(0.1f); const float Cx = D11KCar[0], Cz = D11KCar[1], Gy = Ground(Cx, Cz);
 	PlaceCar(60, 10, PI); D11KingCar();
-	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Cx + 0.24f, Cz + 0.42f, PI); KuruHeld(Y, false); Y->Dy = Gy + 0.87f - Ground(Y->Pos.X, Y->Pos.Y); Y->Give(2.3f, 0.02f, D11Dark); Y->SetPose("spear"); Y->Apply(); Player = Y; bRiding = false; bControl = false;
+	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Cx + 0.24f, Cz + 0.42f, PI); KuruHeld(Y, false); Y->Dy = Gy + 0.87f - Ground(Y->Pos.X, Y->Pos.Y); Y->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Y->SetPose("spear"); Y->Apply(); Player = Y; bRiding = false; bControl = false;
 	D11Ring(Cx, Cz, 10); D11Drona(D11DCar[1]); AKuruFigure* Dr = Figures[TEXT("drona")];
 	AKuruFigure* Nk = Spawn(TEXT("nakula"), TEXT("nakula"), Cx + 1.6f, Cz + 0.4f, PI); Nk->SetPose("bow");
 	AKuruFigure* Ha = CastAs(TEXT("harita"), TEXT("harita"), Cx - 1.7f, Cz + 1.2f, PI); AKuruFigure* Ve = CastAs(TEXT("vetra"), TEXT("vetra"), Cx - 1.5f, Cz + 1.9f, PI); Ve->Face(Cx, Cz);
@@ -3437,7 +3447,7 @@ FKuruTask AKuruGameMode::D11Turn()
 	if (bNow)
 	{
 		OnY(); co_await Say(TEXT("D11.Turn.Yudhishthira.Now")); OnVe(); co_await Say(TEXT("D11.Turn.Vetra.Now"));
-		Ve->Give(2.3f, 0.02f, D11Dark); Ve->SetPose("spear"); D11Men.Add(Ve); D11Slot.Add(PI); D11Spread(); Wide(); co_await Settle();
+		Ve->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Ve->SetPose("spear"); D11Men.Add(Ve); D11Slot.Add(PI); D11Spread(); Wide(); co_await Settle();
 	}
 	else
 	{
@@ -3468,7 +3478,7 @@ FKuruTask AKuruGameMode::D11Close()
 	for (int32 i = 0; i < 4; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("dead%d"), i), TEXT("soldier"), Cx - 2.4f + i * 1.5f + (i % 2) * 0.4f, Cz - 4.6f - (i % 2) * 0.9f, 0.6f + i * 1.3f); H->SetPose("lie"); }
 	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Cx - 3.6f, Cz - 0.4f, 0); Y->Face(Cx - 2.4f, Cz - 5); Y->SetPose("stand"); KuruHeld(Y, false);
 	AKuruFigure* Ve;
-	if (bNow) { const float A = 2.5f / 6 * 6.283f; Ve = CastAs(TEXT("vetra"), TEXT("vetra"), Cx + FMath::Sin(A) * D11R, Cz + FMath::Cos(A) * D11R, A); Ve->Give(2.3f, 0.02f, D11Dark); Ve->SetPose("spear"); }
+	if (bNow) { const float A = 2.5f / 6 * 6.283f; Ve = CastAs(TEXT("vetra"), TEXT("vetra"), Cx + FMath::Sin(A) * D11R, Cz + FMath::Cos(A) * D11R, A); Ve->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Ve->SetPose("spear"); }
 	else { Ve = CastAs(TEXT("vetra"), TEXT("vetra"), Cx - 6.f, Cz + 2.4f, 0); Ve->Face(Y->Pos.X, Y->Pos.Y); Ve->SetPose("stand"); }
 	PlaceCar(Cx + 12, Cz + 8, PI); AKuruFigure* P = Figures[TEXT("arjuna")]; Player = P; bRiding = false; P->Dy = 0.f; P->Place(Cx + 9, Cz + 9, PI); P->SetPose("stand");
 	AKuruFigure* Kr = Figures[TEXT("krishna")]; bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(Cx - 4.7f, Cz + 1.3f, 0); Kr->Face(Y->Pos.X, Y->Pos.Y); Kr->SetPose("stand"); KuruHeld(Kr, false);
@@ -3511,8 +3521,8 @@ FKuruTask AKuruGameMode::D12Open()
 	ResetStage(); ClearDayProps(); Dusk(0.f); const float Hx = D12Home[0], Hz = D12Home[1], Gy = Ground(Hx, Hz);
 	PlaceCar(Hx, Hz, PI / 2); AKuruFigure* P = Figures[TEXT("arjuna")]; Player = P; bRiding = false; P->Dy = 0.f; P->Place(Hx + 1.2f, Hz + 3.2f, PI); P->SetPose("stand");
 	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Hx - 0.6f, Hz + 4.6f, 0); KuruHeld(Y, false); Y->Face(P->Pos.X, P->Pos.Y); P->Face(Y->Pos.X, Y->Pos.Y);
-	AKuruFigure* Sj = CastAs(TEXT("satyajit"), TEXT("satyajit"), Hx - 2.2f, Hz + 4.f, 0); Sj->Face(P->Pos.X, P->Pos.Y); Sj->Give(2.3f, 0.02f, D11Dark); Sj->SetPose("spear");
-	for (int32 i = 0; i < 6; ++i) { const float A = i * 1.047f; AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Y->Pos.X - 1 + FMath::Sin(A) * 6.5f, Y->Pos.Y + 1 + FMath::Cos(A) * 6.5f, A); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+	AKuruFigure* Sj = CastAs(TEXT("satyajit"), TEXT("satyajit"), Hx - 2.2f, Hz + 4.f, 0); Sj->Face(P->Pos.X, P->Pos.Y); Sj->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Sj->SetPose("spear");
+	for (int32 i = 0; i < 6; ++i) { const float A = i * 1.047f; AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Y->Pos.X - 1 + FMath::Sin(A) * 6.5f, Y->Pos.Y + 1 + FMath::Cos(A) * 6.5f, A); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	auto Two = [&] { Shot(FVector(P->Pos.X + 2.6f, Gy + 1.6f, P->Pos.Y + 0.2f), FVector((Y->Pos.X + P->Pos.X) / 2, Gy + 1.4f, (Y->Pos.Y + P->Pos.Y) / 2), 34.f); };
 	auto OnY = [&] { const FVector2D D = (P->Pos - Y->Pos).GetSafeNormal(); Shot(FVector(Y->Pos.X + D.X * 2.3f - D.Y * 0.8f, Gy + 1.6f, Y->Pos.Y + D.Y * 2.3f + D.X * 0.8f), FVector(Y->Pos.X, Gy + 1.5f, Y->Pos.Y), 28.f); };
 	auto OnA = [&] { Shot(FVector(Y->Pos.X + 0.9f, Gy + 1.6f, Y->Pos.Y + 0.5f), FVector(P->Pos.X, Gy + 1.5f, P->Pos.Y), 28.f); };
@@ -3531,14 +3541,14 @@ FKuruTask AKuruGameMode::D12Open()
 	  { const FVector2D At = L(K); const float Ox = At.X + (n % 3) * 3, Oz = At.Y + Sd * (8 + (n * 5) % 7); const int32 M = n % 6;
 		if (M == 4) Elephant(FString::Printf(TEXT("d12_el%d"), n), Ox, Oz + Sd * 12, FMath::Atan2(Hx - Ox, Hz - Oz), 1.f, TEXT("soldier"));
 		else if (M == 1) { Prop(TEXT("Cube"), FVector(Ox, Ground(Ox, Oz) + 0.5f, Oz + Sd * 2), FVector(2.2f, 1.2f, 0.5f), FLinearColor(0.2f, 0.12f, 0.07f), n * 37.f); Prop(TEXT("Cylinder"), FVector(Ox + 0.9f, Ground(Ox, Oz) + 0.6f, Oz + Sd * 2 + 0.8f), FVector(1.2f, 1.2f, 0.08f), FLinearColor(0.16f, 0.1f, 0.06f), n * 37.f); }
-		else if (M == 2 || M == 5) for (int32 j = 0; j < 6; ++j) { AKuruFigure* H = Spawn(FString::Printf(TEXT("rd%d_%d"), n, j), TEXT("soldier"), Ox + (j % 3) * 1.5f, Oz + Sd * (1 + (j > 2) * 1.4f), Sd > 0 ? PI : 0, M == 2 ? 1.f : 1.07f); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); } } }
+		else if (M == 2 || M == 5) for (int32 j = 0; j < 6; ++j) { AKuruFigure* H = Spawn(FString::Printf(TEXT("rd%d_%d"), n, j), TEXT("soldier"), Ox + (j % 3) * 1.5f, Oz + Sd * (1 + (j > 2) * 1.4f), Sd > 0 ? PI : 0, M == 2 ? 1.f : 1.07f); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); } } }
 	D12Horn(1.f, TEXT("D12.Open.Obj"), TEXT("D12.Horn.Near")); { FKuruTask S1 = Say(TEXT("D12.Open.Krishna.02")); S1.Start(); co_await DriveTo({ L(0.12f), L(0.26f) }, 10.f); co_await Until([&S1] { return S1.Done(); }); }
 	D12Horn(0.4f, TEXT("D12.Open.Obj"), TEXT("D12.Horn.Thin")); { FKuruTask S1 = Say(TEXT("D12.Open.Arjuna.04")); S1.Start(); co_await DriveTo({ L(0.4f), L(0.52f) }, 10.f); co_await Until([&S1] { return S1.Done(); }); }
 	{ FKuruTask S1 = Say(TEXT("D12.Open.Krishna.03")); S1.Start(); co_await DriveTo({ L(0.62f), L(0.72f) }, 10.f); co_await Until([&S1] { return S1.Done(); }); }
 	D12Horn(0.1f, TEXT("D12.Open.Obj"), TEXT("D12.Horn.Faint"));
 	// the sworn men, waiting in grass cloth
-	const FVector2D End = L(0.9f); AKuruFigure* Su = CastAs(TEXT("susharma"), TEXT("susharma"), D12South[0] + 6, D12South[1] - 2, 0); Su->Face(End.X, End.Y); Su->Give(2.3f, 0.02f, D11Dark); Su->SetPose("spear");
-	for (int32 i = 0; i < 14; ++i) { const float A = (i / 13.f - 0.5f) * 2.2f, R = 10 + (i % 3) * 2.4f; AKuruFigure* H = CastAs(TEXT("sworn"), FString::Printf(TEXT("sw%d"), i), D12South[0] + 9 + FMath::Cos(A) * R * 0.6f, D12South[1] - 2 + FMath::Sin(A) * R, 0); H->Face(End.X, End.Y); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+	const FVector2D End = L(0.9f); AKuruFigure* Su = CastAs(TEXT("susharma"), TEXT("susharma"), D12South[0] + 6, D12South[1] - 2, 0); Su->Face(End.X, End.Y); Su->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Su->SetPose("spear");
+	for (int32 i = 0; i < 14; ++i) { const float A = (i / 13.f - 0.5f) * 2.2f, R = 10 + (i % 3) * 2.4f; AKuruFigure* H = CastAs(TEXT("sworn"), FString::Printf(TEXT("sw%d"), i), D12South[0] + 9 + FMath::Cos(A) * R * 0.6f, D12South[1] - 2 + FMath::Sin(A) * R, 0); H->Face(End.X, End.Y); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	{ FKuruTask S1 = Say(TEXT("D12.Open.Arjuna.05")); S1.Start(); co_await DriveTo({ L(0.86f), L(1.f) }, 8.f); co_await Until([&S1] { return S1.Done(); }); }
 	{ AKuruFigure* C = Figures[TEXT("chariot")]; Shot(FVector(C->Pos.X + 2.5f, Ground(C->Pos.X, C->Pos.Y) + 1.7f, C->Pos.Y + 2.5f), Su->Head() - FVector(0, 0.2f, 0), 30.f); } co_await Say(TEXT("D12.Open.Susharma.01"));
 	co_await FadeTo(1.f, 0.8f); bCine = false;
@@ -3550,9 +3560,9 @@ FKuruTask AKuruGameMode::D12Turn()
 {
 	ResetStage(); ClearDayProps(); Dusk(0.15f); const float Cx = D12South[0] - 14, Cz = D12South[1] + 6, Yaw = PI / 2 + 0.25f, Gy = Ground(Cx, Cz);
 	PlaceCar(Cx, Cz, Yaw); Player = Figures[TEXT("arjuna")]; Mount(); Player->SetPose("bow"); bControl = false; AKuruFigure* A = Player; AKuruFigure* Kr = Figures[TEXT("krishna")];
-	const float Ex = Cx + 11, Ez = Cz - 3; AKuruFigure* Su = CastAs(TEXT("susharma"), TEXT("susharma"), Ex + 3, Ez, 0); Su->Face(Cx, Cz); Su->Give(2.3f, 0.02f, D11Dark); Su->SetPose("spear");
+	const float Ex = Cx + 11, Ez = Cz - 3; AKuruFigure* Su = CastAs(TEXT("susharma"), TEXT("susharma"), Ex + 3, Ez, 0); Su->Face(Cx, Cz); Su->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); Su->SetPose("spear");
 	TArray<AKuruFigure*> Men; TArray<FVector2D> Home;
-	for (int32 i = 0; i < 16; ++i) { const float An = (i / 15.f - 0.5f) * 2.4f, R = 9 + (i % 4) * 2.2f; AKuruFigure* H = CastAs(TEXT("sworn"), FString::Printf(TEXT("sw%d"), i), Ex + 2 + FMath::Cos(An) * R * 0.5f, Ez + FMath::Sin(An) * R, 0); H->Face(Cx, Cz); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); Men.Add(H); Home.Add(H->Pos); }
+	for (int32 i = 0; i < 16; ++i) { const float An = (i / 15.f - 0.5f) * 2.4f, R = 9 + (i % 4) * 2.2f; AKuruFigure* H = CastAs(TEXT("sworn"), FString::Printf(TEXT("sw%d"), i), Ex + 2 + FMath::Cos(An) * R * 0.5f, Ez + FMath::Sin(An) * R, 0); H->Face(Cx, Cz); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); Men.Add(H); Home.Add(H->Pos); }
 	auto Over = [&] { Shot(FVector(Cx - 2.6f, Gy + 2.5f, Cz + 2.6f), FVector(Ex - 5, Gy + 1.f, Ez + 0.5f), 46.f); };
 	auto OnSu = [&] { Shot(FVector(Su->Pos.X - 3.2f, Gy + 1.6f, Su->Pos.Y + 1.4f), Su->Head() - FVector(0, 0.2f, 0), 30.f); };
 	auto OnA = [&] { Shot(FVector(Cx + 2.2f, Gy + 2.f, Cz - 2.2f), A->Head() - FVector(0, 0.2f, 0), 28.f); };
@@ -3589,7 +3599,7 @@ FKuruTask AKuruGameMode::D12Close()
 	const float Ex = Cx - 3, Ez = Cz - 12; AKuruFigure* E = Elephant(TEXT("supratika"), Ex, Ez, FMath::Atan2(Cx - Ex, Cz - Ez), 1.18f, TEXT("virata")); AKuruFigure* Bd = E->Rider; Bd->Dress(TEXT("Cast_Upper"), 0x5a2a5a); Bd->Dress(TEXT("Cast_Wrap"), 0xc9a23a); Bd->Dress(TEXT("Cast_Metal"), 0xc9a23a);
 	// what he has walked through
 	for (int32 i = 0; i < 9; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("dead%d"), i), TEXT("soldier"), Ex + (i % 3 - 1) * 5 + FMath::Fmod(i * 1.7f, 3.f), Ez - 4 - i * 3.4f, i * 1.9f); H->SetPose("lie"); }
-	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Ex + (i < 3 ? -7 - i * 1.8f : 7 + (i - 3) * 1.8f), Ez + 6 + (i % 2) * 2, PI); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); H->WalkTo = H->Pos + FVector2D(i < 3 ? -9 : 9, 12); H->WalkSpeed = 3.4f; }
+	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Ex + (i < 3 ? -7 - i * 1.8f : 7 + (i - 3) * 1.8f), Ez + 6 + (i % 2) * 2, PI); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); H->WalkTo = H->Pos + FVector2D(i < 3 ? -9 : 9, 12); H->WalkSpeed = 3.4f; }
 	auto HeadE = [&] { return FVector(E->Pos.X, Gy + 3.9f * 1.18f, E->Pos.Y); };
 	auto Over = [&] { Shot(FVector(Cx + 1.9f, Gy + 2.6f, Cz + 3.2f), FVector(Ex, Gy + 3.f, Ez), 40.f); }; auto Low = [&] { Shot(FVector(Ex + 8, Gy + 1.f, Ez + 2.5f), FVector(Ex, Gy + 3.2f, Ez), 40.f); };
 	auto OnK = [&] { Shot(FVector(Cx - 1.9f, Gy + 1.9f, Cz - 2.6f), Kr->Head() - FVector(0, 0.2f, 0), 28.f); }; auto OnA = [&] { Shot(FVector(Cx + 1.9f, Gy + 2.f, Cz - 2.4f), A->Head() - FVector(0, 0.2f, 0), 28.f); };
@@ -3712,7 +3722,7 @@ void AKuruGameMode::D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& 
 	for (int32 k = 0; k < Defs.Num(); ++k)
 	{
 		FD13Ring R; R.R = Defs[k].X; R.W = Defs[k].Z; R.Gw = Defs[k].W; R.A = A0[k]; R.To = -1.f;
-		for (int32 i = 0; i < int32(Defs[k].Y); ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("wh%d_%d"), k, i), D13W[0], D13W[1], 0); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); R.Men.Add(H); }
+		for (int32 i = 0; i < int32(Defs[k].Y); ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("wh%d_%d"), k, i), D13W[0], D13W[1], 0); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); R.Men.Add(H); }
 		D13Rings.Add(R);
 	}
 	D13Turn_(0.f);
@@ -3783,7 +3793,7 @@ FKuruTask AKuruGameMode::D13Open()
 	  if (USoundWave* D = KuruSfx(TEXT("Sfx_Drum"))) UGameplayStatics::PlaySound2D(this, D, 0.8f); Shake = 0.2f; co_await Until([&L] { return L.Done(); }); }
 	// behind him: the ring shuts and one car stands in the gap
 	D13Rings[0].bShut = true; D13Rings[0].W = 0.05f; const float Jx = Cx, Jz = D13W[1] + 14.5f; AKuruFigure* Ja = CastAs(TEXT("jayadratha"), TEXT("jayadratha"), Jx, Jz, 0); Ja->SetPose("stand");
-	Bh->Place(Jx - 1.5f, Jz + 9, PI); Y->Place(Jx + 2.5f, Jz + 11, PI); for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Jx - 6 + i * 2.4f, Jz + 12 + (i % 2) * 1.6f, PI); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+	Bh->Place(Jx - 1.5f, Jz + 9, PI); Y->Place(Jx + 2.5f, Jz + 11, PI); for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Jx - 6 + i * 2.4f, Jz + 12 + (i % 2) * 1.6f, PI); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	Shot(FVector(Jx + 3.2f, Cy + 1.7f, Jz + 5.5f), Bh->Head() - FVector(0, 0.2f, 0), 34.f); co_await Say(TEXT("D13.Open.Bhima.03")); Shot(FVector(Jx - 1.2f, Cy + 1.6f, Jz + 3.6f), Ja->Head() - FVector(0, 0.15f, 0), 30.f); co_await Say(TEXT("D13.Open.Jayadratha.01"));
 	Shot(FVector(Cx - 2.2f, Cy + 2.f, Cz - 16), S->Head() - FVector(0, 0.2f, 0), 30.f); co_await Say(TEXT("D13.Open.Sumitra.02"));
 	co_await FadeTo(1.f, 0.9f); bCine = false; OnTick = nullptr; bKrAfoot = false; Kr->SetActorHiddenInGame(false);
@@ -3908,13 +3918,13 @@ void AKuruGameMode::D14Host(const TArray<float>& Zs, FVector2D Face, const TCHAR
 		const float Z = Zs[i], X = Sd * (15.f + (i % 2) * 5); const FString Id = FString::Printf(TEXT("%s%d%s"), Tag, i, Sd > 0 ? TEXT("r") : TEXT("l"));
 		if ((i + (Sd > 0)) % 3 == 0) Elephant(Id + TEXT("e"), X + Sd * 6, Z - 4, FMath::Atan2(Face.X - X, Face.Y - Z), 1.05f, TEXT("soldier"));
 		else D14Car(Id + TEXT("c"), X + Sd * 4, Z - 3, FMath::Atan2(Face.X - X, Face.Y - Z), TEXT("rival"));
-		for (int32 j = 0; j < 7; ++j) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("%s%d"), *Id, j), X + Sd * j * 1.9f, Z + (j % 2) * 1.4f, 0); H->Face(Face.X, Face.Y); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+		for (int32 j = 0; j < 7; ++j) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("%s%d"), *Id, j), X + Sd * j * 1.9f, Z + (j % 2) * 1.4f, 0); H->Face(Face.X, Face.Y); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	}
 }
 TArray<AKuruFigure*> AKuruGameMode::D14Line(const TCHAR* Tag, float X, float Z, int32 N, FVector2D Face)
 {
 	TArray<AKuruFigure*> Men;
-	for (int32 i = 0; i < N; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("%s%d"), Tag, i), X + (i - (N - 1) / 2.f) * 2.1f, Z + (i % 2) * 1.5f, 0); H->Face(Face.X, Face.Y); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); Men.Add(H); }
+	for (int32 i = 0; i < N; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("%s%d"), Tag, i), X + (i - (N - 1) / 2.f) * 2.1f, Z + (i % 2) * 1.5f, 0); H->Face(Face.X, Face.Y); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); Men.Add(H); }
 	return Men;
 }
 FKuruTask AKuruGameMode::D14Loose(TArray<AKuruFigure*> Men, int32 N)
@@ -4021,7 +4031,7 @@ FKuruTask AKuruGameMode::D14Close()
 	D14Host({ Bz - 22, Jz + 34, Jz + 6 }, FVector2D(Bx, Bz), TEXT("hc"));
 	for (int32 i = 0; i < 6; ++i) D14Car(FString::Printf(TEXT("sx%d"), i), Jx + (i - 2.5f) * 5.5f, Jz + 5 + (i % 2) * 2, 0, i == 0 ? TEXT("karna") : i == 1 ? TEXT("kripa") : i == 2 ? TEXT("shalya") : i == 3 ? TEXT("duryodhana") : i == 4 ? TEXT("duhshasana") : TEXT("rival"));
 	TArray<AKuruFigure*> Six = D14Line(TEXT("six"), Jx, Jz + 9.5f, 12, FVector2D(Bx, Bz)); AKuruFigure* Ja = CastAs(TEXT("jayadratha"), TEXT("jayadratha"), Jx, Jz, 0); KuruHeld(Ja, false);
-	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("jg%d"), i), Jx + (i - 2.5f) * 1.6f, Jz + 2.5f, 0); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); }
+	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("jg%d"), i), Jx + (i - 2.5f) * 1.6f, Jz + 2.5f, 0); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	auto Gc = [&] { return Ground(C->Pos.X, C->Pos.Y); };
 	auto OnK = [&] { Shot(FVector(C->Pos.X - 1.9f, Gc() + 1.9f, C->Pos.Y - 2.6f), Kr->Head() - FVector(0, 0.2f, 0), 28.f); }; auto OnA = [&] { Shot(FVector(C->Pos.X + 1.9f, Gc() + 2.f, C->Pos.Y - 2.4f), A->Head() - FVector(0, 0.2f, 0), 28.f); };
 	auto Two = [&] { Shot(FVector(Sx - 2.2f, Gy + 1.5f, Sz + 3.2f), FVector(Sx + 0.6f, Gy + 1.f, Sz), 34.f); };
@@ -4051,6 +4061,148 @@ FKuruTask AKuruGameMode::D14Close()
 	OnA(); co_await Say(TEXT("D14.Close.Arjuna.05")); OnK(); co_await Say(TEXT("D14.Close.Krishna.08")); OnA(); co_await Say(bStay ? TEXT("D14.Close.Arjuna.Stay") : TEXT("D14.Close.Arjuna.Watch"));
 	if (Drum) UGameplayStatics::PlaySound2D(this, Drum, 0.7f, 0.8f); Dusk(1.f); Shot(FVector(Jx + 5, Jy + 3, Jz + 30), FVector(Jx - 30, Jy + 4, Jz - 40), 42.f); co_await Wait(1.2f); co_await Say(TEXT("D14.Close.Krishna.09"));
 	co_await FadeTo(1.f, 1.8f); bCine = false; ClearDayProps();
+	const int32 R = Story.Complete(TEXT("ended"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
+}
+
+// ---- Night of Day 14: "The Night That Continued". Vasu's count comes back; Ghatotkacha answers it until Karna's dart. ----
+static const float DNHome[2] = { 6, 30 }, DNVasu[2] = { 9, 33 }, DNKarna[2] = { 2, -46 }, DNFall[2] = { 2, -30 };
+
+AActor* AKuruGameMode::DNLight(FVector At, float Lumens, FLinearColor C, float Radius)
+{
+	AActor* A = GetWorld()->SpawnActor<AActor>(ToUE(At.X, At.Y, At.Z), FRotator::ZeroRotator); UPointLightComponent* L = NewObject<UPointLightComponent>(A); A->SetRootComponent(L); L->RegisterComponent(); L->SetMobility(EComponentMobility::Movable);
+	L->SetWorldLocation(ToUE(At.X, At.Y, At.Z)); L->SetIntensity(Lumens); L->SetLightColor(C); L->SetAttenuationRadius(Radius); L->SetCastShadows(false); DayProps.Add(A); return A;
+}
+void AKuruGameMode::DNStage(float Night, const TArray<FVector>& Torches, bool bLit)
+{
+	ResetStage(); ClearDayProps(); SetNight(Night); if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(true);
+	if (SunLight) { SunLight->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.62f, 0.5f), FLinearColor(0.45f, 0.56f, 1.f), Night)); SunBase = FMath::Lerp(2.6f, 0.3f, Night); SunLight->SetIntensity(SunBase); }
+	if (SkyFill) { SkyBase = FMath::Lerp(0.55f, 0.16f, Night); SkyFill->SetIntensity(SkyBase); SkyFill->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.85f, 0.8f), FLinearColor(0.55f, 0.68f, 1.f), Night)); }
+	if (AKuruFigure* A = Figures[TEXT("arjuna")]) { bRiding = false; A->Dy = 0.f; A->SetPose("stand"); A->Place(1.5f, 199, 0); }
+	for (const FVector& T : Torches)
+	{
+		const float Y = Ground(T.X, T.Y); Prop(TEXT("Cylinder"), FVector(T.X, Y + 1.15f, T.Y), FVector(0.07f, 0.07f, 2.3f), FLinearColor(0.045f, 0.022f, 0.01f)); Prop(TEXT("Cone"), FVector(T.X, Y + 2.35f, T.Y), FVector(0.2f, 0.2f, -0.3f), FLinearColor(0.01f, 0.007f, 0.005f));
+		if (bLit) { Prop(TEXT("Sphere"), FVector(T.X, Y + 2.6f, T.Y), FVector(0.15f, 0.15f, 0.3f), FLinearColor(140.f, 60.f, 10.f)); DNLight(FVector(T.X, Y + 2.8f, T.Y), T.Z > 0 ? T.Z * 2600.f : 9000.f, FLinearColor(1.f, 0.55f, 0.22f), T.Z > 0 ? 3400.f : 1500.f); }
+	}
+}
+AKuruFigure* AKuruGameMode::DNVasuDrum()
+{
+	const float Y = Ground(DNVasu[0], DNVasu[1]); Prop(TEXT("Cylinder"), FVector(DNVasu[0], Y + 0.31f, DNVasu[1] - 0.7f), FVector(0.64f, 0.64f, 0.62f), FLinearColor(0.14f, 0.045f, 0.012f)); Prop(TEXT("Cylinder"), FVector(DNVasu[0], Y + 0.625f, DNVasu[1] - 0.7f), FVector(0.6f, 0.6f, 0.012f), FLinearColor(0.74f, 0.62f, 0.38f));
+	AKuruFigure* V = CastAs(TEXT("vasu"), TEXT("vasu"), DNVasu[0], DNVasu[1], PI); KuruHeld(V, false); V->SetPose("work"); return V;
+}
+// one bar of the count: three and one
+FKuruTask AKuruGameMode::DNBar(float Vol)
+{
+	static const float W[4] = { 0.f, 0.32f, 0.32f, 0.66f }; USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum"));
+	for (int32 i = 0; i < 4; ++i) { co_await Wait(W[i]); if (Drum) UGameplayStatics::PlaySound2D(this, Drum, Vol, i == 3 ? 0.75f : 1.f); }
+}
+AKuruFigure* AKuruGameMode::DNBody()
+{
+	AKuruFigure* G = D04Ghat(DNFall[0], DNFall[1], 3.4f); G->Face(DNFall[0] - 1, DNFall[1] - 30); G->SetPose("lie"); G->Dy = -0.25f; G->Apply(); KuruHeld(G, false); return G;
+}
+
+FKuruTask AKuruGameMode::D14NOpen()
+{
+	const float Hx = DNHome[0], Hz = DNHome[1], Kx = DNKarna[0], Kz = DNKarna[1], Gy = Ground(Hx, Hz), Ky = Ground(Kx, Kz);
+	DNStage(1.f, { FVector(Hx + 3, Hz + 2.4f, 26), FVector(Hx - 4, Hz - 3, 0), FVector(12, 20, 0), FVector(-8, 16, 0), FVector(4, 6, 22), FVector(-6, -6, 0), FVector(10, -10, 0), FVector(0, -22, 22), FVector(-10, -30, 0), FVector(12, -34, 0), FVector(Kx + 4, Kz + 2, 26), FVector(Kx - 6, Kz - 2, 0), FVector(-16, -44, 0), FVector(18, -48, 0) }, true);
+	AKuruFigure* Gh = D04Ghat(Hx - 1.4f, Hz, 1.f); Player = Gh; bRiding = false; bMace = false; CamDist = 5.6f; bControl = false;
+	AKuruFigure* B = D04Bhima(Hx + 0.6f, Hz + 0.4f, true); Player = Gh; bMace = false; B->Face(Gh->Pos.X, Gh->Pos.Y); Gh->Face(B->Pos.X, B->Pos.Y);
+	AKuruFigure* Kr = Figures[TEXT("krishna")]; bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(Hx + 1.8f, Hz - 1.4f, 0); Kr->Face(Gh->Pos.X, Gh->Pos.Y); Kr->SetPose("stand"); KuruHeld(Kr, false);
+	AKuruFigure* V = DNVasuDrum();
+	AKuruFigure* Ka = CastAs(TEXT("karna"), TEXT("karna"), Kx, Kz, 0); Ka->Give(1.5f, 0.016f, FLinearColor(0.16f, 0.09f, 0.04f)); Ka->SetPose("bow");
+	TArray<AKuruFigure*> Foes; for (int32 r = 0; r < 3; ++r) for (int32 i = 0; i < 9; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("nf%d_%d"), r, i), Kx + (i - 4) * 2.2f + r * 0.6f, Kz + 8 + r * 7 + (i % 2), 0); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); Foes.Add(H); }
+	for (int32 i = 0; i < 8; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("np%d"), i), Hx - 9 + i * 2.6f, Hz - 8 - (i % 2) * 1.5f, PI); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
+	auto Home = [&] { Shot(FVector(Hx - 3.4f, Gy + 1.9f, Hz + 3.2f), FVector(Hx + 0.2f, Gy + 1.7f, Hz), 38.f); };
+	Home(); co_await FadeTo(0.f, 1.6f);
+	co_await Say(TEXT("D14N.Open.Ghat.01")); co_await Say(TEXT("D14N.Open.Bhima.01")); Shot(FVector(Hx - 0.4f, Gy + 1.7f, Hz - 3.6f), Kr->Head() - FVector(0, 0.15f, 0), 30.f); co_await Say(TEXT("D14N.Open.Krishna.01")); Home(); co_await Say(TEXT("D14N.Open.Bhima.02")); co_await Say(TEXT("D14N.Open.Ghat.02"));
+	Shot(FVector(DNVasu[0] - 2.2f, Gy + 1.5f, DNVasu[1] - 2.6f), FVector(V->Pos.X, Gy + 1.2f, V->Pos.Y), 34.f); co_await Say(TEXT("D14N.Open.Vasu.01")); co_await DNBar(0.6f); Home(); co_await Say(TEXT("D14N.Open.Ghat.03")); co_await Say(TEXT("D14N.Open.Bhima.03")); co_await Say(TEXT("D14N.Open.Ghat.04"));
+	// out toward Karna: each answered count is heard at home, and the sky turns a little more his
+	bCine = false; bControl = true; CamYaw = PI; static const float Marks[3][2] = { { 4, 8 }, { 0, -10 }, { DNFall[0], DNFall[1] + 4 } };
+	for (int32 n = 1; n <= 3; ++n)
+	{
+		if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D14N.Open.Obj"))); co_await Reach(Marks[n - 1][0], Marks[n - 1][1], TEXT(""), 3.f);
+		for (bool bGot = false; !bGot;) { co_await DNBar(0.45f); if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("D14N.Count"))); Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(TEXT("D14N.Answer"))); } const float T0 = Time; co_await Until([&] { if (bInteract) bGot = true; return bGot || Time - T0 > 1.5f; }); if (Overlay) Overlay->SetPrompt(TEXT("")); }
+		Gh->SetPose("point"); if (USoundWave* C = KuruSfx(TEXT("Sfx_Conch"))) UGameplayStatics::PlaySound2D(this, C, 0.8f, 0.45f); Shake = 0.35f;
+		{ const float K = 1.f + 0.5f * n; Gh->SetActorScale3D(FVector(1.22f * K)); Gh->Height = 1.7f * 1.22f * K; } CamDist = 5.6f + n * 0.9f; FovWarp = 5.f * n;
+		if (n == 1) { if (SunLight) { SunLight->SetLightColor(FLinearColor(0.42f, 0.5f, 0.95f)); SunBase = 1.6f; SunLight->SetIntensity(SunBase); } if (SkyFill) { SkyBase = 0.3f; SkyFill->SetIntensity(SkyBase); SkyFill->SetLightColor(FLinearColor(0.45f, 0.8f, 0.7f)); } }
+		FKuruTask S1 = Say(n == 1 ? TEXT("D14N.Open.Bhima.04") : TEXT("D14N.Open.Bhima.05")); if (n < 3) S1.Start();
+		for (int32 i = (n - 1) * 9; i < n * 9; ++i) { AKuruFigure* F = Foes[i]; KuruHeld(F, false); F->SetPose("stand"); F->WalkTo = FVector2D(F->Pos.X * 1.8f + (F->Pos.X > Kx ? 9 : -9), Kz - 14); F->WalkSpeed = 3.6f; }
+		co_await Wait(1.2f); Gh->SetPose("stand"); if (n < 3) co_await Until([&S1] { return S1.Done(); });
+	}
+	// Karna and the dart
+	bControl = false; Gh->Speed = 0.f; Gh->Face(Kx, Kz); AKuruFigure* Cry = Foes[20]; Cry->WalkTo.Reset(); Cry->Speed = 0.f; Cry->Place(Kx + 1.8f, Kz + 1.6f, 0); Cry->Face(Kx, Kz); Ka->Face(Cry->Pos.X, Cry->Pos.Y);
+	DNLight(FVector(Kx + 0.6f, Ky + 2.4f, Kz + 2.6f), 30000.f, FLinearColor(1.f, 0.6f, 0.3f), 1200.f);
+	auto OnKa = [&] { Shot(FVector(Kx - 1.f, Ky + 1.7f, Kz + 3.2f), Ka->Head() - FVector(0, 0.15f, 0), 28.f); }; auto OnC = [&] { Shot(FVector(Kx - 1.4f, Ky + 1.7f, Kz - 1.2f), Cry->Head() - FVector(0, 0.15f, 0), 30.f); };
+	OnC(); co_await Say(TEXT("D14N.Open.Kaurava.01")); OnKa(); co_await Say(TEXT("D14N.Open.Karna.01")); OnC(); co_await Say(TEXT("D14N.Open.Kaurava.02")); OnKa(); Ka->Face(Gh->Pos.X, Gh->Pos.Y); co_await Say(TEXT("D14N.Open.Karna.02"));
+	const float Gz = Gh->Pos.Y, Gx = Gh->Pos.X, Gg = Ground(Gx, Gz); Shot(FVector(Gx + 3.5f, Gg + 1.4f, Gz + 7), FVector(Gx, Gg + 2.6f, Gz), 40.f); co_await Say(TEXT("D14N.Open.Ghat.05"));
+	// the dart: one line of light across the dark, and the false sky goes out
+	Shot(FVector(Kx + 17, Ky + 1.6f, (Kz + Gz) / 2), FVector(Kx, Ky + 3.2f, (Kz + Gz) / 2), 58.f); Ka->SetPose("windup"); co_await Wait(0.7f); Ka->SetPose("strike");
+	{ AActor* L = DNLight(FVector(Kx, Ky + 1.8f, Kz), 90000.f, FLinearColor(1.f, 0.9f, 0.6f), 2400.f); const FVector A(Kx, Ky + 1.8f, Kz), C(Gx, Gg + 2.6f, Gz); if (USoundWave* Bell = KuruSfx(TEXT("Sfx_Bell"))) UGameplayStatics::PlaySound2D(this, Bell, 0.7f, 1.8f);
+	  const float T0 = Time; float Last = 0.f; co_await Until([&] { const float U = FMath::Clamp((Time - T0) / 1.4f, 0.f, 1.f); const FVector P = FMath::Lerp(A, C, U); L->SetActorLocation(ToUE(P.X, P.Y, P.Z)); if (U - Last > 0.04f) { Loose(FMath::Lerp(A, C, Last), P); Last = U; } return U >= 1.f; }); L->SetActorLocation(ToUE(0, -500, 0)); }
+	if (USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum"))) UGameplayStatics::PlaySound2D(this, Drum, 1.f, 0.6f); Shake = 0.6f; FovWarp = 0.f; Gh->SetPose("slump");
+	if (SunLight) { SunLight->SetLightColor(FLinearColor(0.45f, 0.56f, 1.f)); SunBase = 0.3f; SunLight->SetIntensity(SunBase); } if (SkyFill) { SkyBase = 0.16f; SkyFill->SetIntensity(SkyBase); SkyFill->SetLightColor(FLinearColor(0.55f, 0.68f, 1.f)); } co_await Wait(1.f);
+	Shot(FVector(Gx + 5, Gg + 1.2f, Gz + 9), FVector(Gx, Gg + 3, Gz), 44.f); co_await Say(TEXT("D14N.Open.Ghat.06"));
+	{ const float T0 = Time; co_await Until([&] { const float U = FMath::Clamp((Time - T0) / 2.2f, 0.f, 1.f); Gh->SetActorScale3D(FVector(1.22f * (2.5f + 0.9f * U))); return U >= 1.f; }); } if (USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum"))) UGameplayStatics::PlaySound2D(this, Drum, 1.f, 0.4f); Shake = 0.9f;
+	co_await FadeTo(1.f, 0.5f); bCine = false; CamDist = 0.f;
+	const int32 R = Story.Complete(TEXT("arrived"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+// the count, and no answer
+FKuruTask AKuruGameMode::D14NTurn()
+{
+	const float Hx = DNHome[0], Hz = DNHome[1], Fx = DNFall[0], Fz = DNFall[1], Gy = Ground(DNVasu[0], DNVasu[1]), Fy = Ground(Fx, Fz);
+	DNStage(1.f, { FVector(Hx + 3, Hz + 2.4f, 20), FVector(4, 6, 0), FVector(0, -22, 0), FVector(DNKarna[0] + 4, DNKarna[1] + 2, 0) }, true);
+	if (Figures.Contains(TEXT("bhima"))) Figures[TEXT("bhima")]->Place(300, 300, 0); if (AKuruFigure* Kr = Figures[TEXT("krishna")]) { bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(302, 300, 0); }
+	AKuruFigure* M = CastAs(TEXT("mitra"), TEXT("mitra"), DNVasu[0] - 2.2f, DNVasu[1] - 0.6f, 0); KuruHeld(M, false); Player = M; bRiding = false; bMace = false; CamDist = 4.4f; bControl = false; AKuruFigure* V = DNVasuDrum(); M->Face(V->Pos.X, V->Pos.Y); M->SetPose("support"); DNBody();
+	// the hand lamp: a small flame and a real light, carried
+	AActor* Lp = DNLight(FVector(M->Pos.X, Gy + 1.3f, M->Pos.Y), 16000.f, FLinearColor(1.f, 0.62f, 0.28f), 1500.f); AActor* Fl = D13Disc(FVector(M->Pos.X, Gy + 1.2f, M->Pos.Y), FVector(0, 1, 0), 0.05f, FLinearColor(140.f, 80.f, 20.f)); Fl->SetActorScale3D(FVector(0.07f, 0.07f, 0.12f));
+	bool bCarry = true, bGoing = true; float BarT = 0.f; int32 Hit = 0; USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum")); FVector Set(Fx + 1.6f, Fy + 0.12f, Fz + 2.6f);
+	OnTick = [this, M, Lp, Fl, Drum, &bCarry, &bGoing, &Set, BarT, Hit](float Dt) mutable
+	{
+		const FVector P = bCarry ? M->Head() + FVector(FMath::Sin(M->YawRad) * 0.35f, -0.45f, FMath::Cos(M->YawRad) * 0.35f) : Set; Fl->SetActorLocation(ToUE(P.X, P.Y, P.Z)); Lp->SetActorLocation(ToUE(P.X, P.Y + 0.2f, P.Z));
+		if (!bGoing) return; static const float Beats[4] = { 0.f, 0.32f, 0.64f, 1.3f }; BarT += Dt; if (BarT > 3.2f) { BarT = 0.f; Hit = 0; }
+		if (Drum && Hit < 4 && BarT >= Beats[Hit]) { const float D = FVector2D::Distance(M->Pos, FVector2D(DNVasu[0], DNVasu[1])); UGameplayStatics::PlaySound2D(this, Drum, FMath::Max(0.08f, 0.6f * 14 / (D + 14)), Hit == 3 ? 0.75f : 1.f); ++Hit; }
+	};
+	bGoing = false; Shot(FVector(DNVasu[0] - 3.6f, Gy + 1.6f, DNVasu[1] - 3.4f), FVector(DNVasu[0] - 0.8f, Gy + 1.2f, DNVasu[1]), 36.f); co_await FadeTo(0.f, 1.6f);
+	co_await DNBar(0.6f); co_await Say(TEXT("D14N.Turn.Vasu.01")); co_await Wait(1.6f); co_await DNBar(0.6f); co_await Wait(1.8f); V->Face(M->Pos.X, M->Pos.Y); co_await Say(TEXT("D14N.Turn.Vasu.02")); co_await Say(TEXT("D14N.Turn.Mitra.01"));
+	bCine = false; bControl = true; CamYaw = PI; bGoing = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D14N.Turn.Obj")));
+	co_await Reach(Fx + 4, Fz + 12, TEXT(""), 3.f); co_await Say(TEXT("D14N.Turn.Mitra.02")); co_await Reach(Fx + 2.2f, Fz + 3.4f, TEXT(""), 2.f); bControl = false; M->Speed = 0.f; M->Face(Fx, Fz);
+	auto Wide = [&] { Shot(FVector(Fx + 6, Fy + 2.4f, Fz + 8), FVector(Fx, Fy + 0.8f, Fz), 44.f); };
+	Wide(); co_await Say(TEXT("D14N.Turn.Vasu.03"));
+	co_await Choose(TEXT("Before it is light"), { TEXT("D14N.Turn.Choice.Carry"), TEXT("D14N.Turn.Choice.Stay") }); const bool bWord = ChoiceIndex == 0;
+	Shot(FVector(Fx + 4.6f, Fy + 1.5f, Fz + 6.4f), M->Head() - FVector(0, 0.2f, 0), 34.f);
+	if (bWord) { co_await Say(TEXT("D14N.Turn.Mitra.Carry")); M->SetPose("work"); co_await Wait(0.8f); bCarry = false; M->SetPose("stand"); M->WalkTo = FVector2D(Hx, Hz); M->WalkSpeed = 1.6f; Wide(); co_await Wait(4.f); }
+	else { co_await Say(TEXT("D14N.Turn.Mitra.Stay")); bCarry = false; M->SetPose("sit"); M->Dy = -0.52f; M->Apply(); Wide(); co_await Wait(4.f); }
+	bGoing = false; co_await FadeTo(1.f, 1.4f); OnTick = nullptr; bCine = false; CamDist = 0.f;
+	const FString Picked = bWord ? TEXT("carried_word_to_bhima") : TEXT("stayed_by_him");
+	const int32 R = Story.Complete(Picked);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());
+}
+
+// dawn: Bhima at the place
+FKuruTask AKuruGameMode::D14NClose()
+{
+	const float Fx = DNFall[0], Fz = DNFall[1], Fy = Ground(Fx, Fz); const bool bStay = Story.Value(TEXT("D14N.Dawn")) == TEXT("stayed_by_him");
+	DNStage(0.f, { FVector(0, -22, 0), FVector(Fx - 9, Fz + 6, 0) }, false);
+	AKuruFigure* B = D04Bhima(Fx + 5, Fz + 22, true); bControl = false; DNBody();
+	Prop(TEXT("Sphere"), FVector(Fx + 1.6f, Fy + 0.06f, Fz + 2.6f), FVector(0.16f, 0.16f, 0.08f), FLinearColor(0.45f, 0.3f, 0.1f)); if (bStay) { Prop(TEXT("Sphere"), FVector(Fx + 1.6f, Fy + 0.14f, Fz + 2.6f), FVector(0.05f, 0.05f, 0.1f), FLinearColor(140.f, 80.f, 20.f)); DNLight(FVector(Fx + 1.6f, Fy + 0.4f, Fz + 2.6f), 9000.f, FLinearColor(1.f, 0.62f, 0.28f), 900.f); }
+	AKuruFigure* M = CastAs(TEXT("mitra"), TEXT("mitra"), Fx + 2.6f, Fz + 3.4f, 0); KuruHeld(M, false); M->Face(Fx, Fz); if (bStay) { M->SetPose("sit"); M->Dy = -0.52f; M->Apply(); }
+	const float Vx = Fx + 7, Vz = Fz + 9, Vy = Ground(Vx, Vz); AKuruFigure* V = CastAs(TEXT("vasu"), TEXT("vasu"), Vx, Vz, 0); KuruHeld(V, false); V->Face(Fx, Fz); V->SetPose("work"); Prop(TEXT("Cylinder"), FVector(Vx, Vy + 0.31f, Vz - 0.7f), FVector(0.64f, 0.64f, 0.62f), FLinearColor(0.14f, 0.045f, 0.012f)); Prop(TEXT("Cylinder"), FVector(Vx, Vy + 0.625f, Vz - 0.7f), FVector(0.6f, 0.6f, 0.012f), FLinearColor(0.74f, 0.62f, 0.38f));
+	AKuruFigure* Kr = Figures[TEXT("krishna")]; bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(Fx + 9.5f, Fz + 20, 0); Kr->SetPose("stand"); KuruHeld(Kr, false);
+	AKuruFigure* Ar = Figures[TEXT("arjuna")]; Ar->Place(Fx + 11, Fz + 20.6f, 0); Ar->Face(Kr->Pos.X, Kr->Pos.Y); Kr->Face(Ar->Pos.X, Ar->Pos.Y); KuruHeld(Ar, false); B->Face(Kr->Pos.X, Kr->Pos.Y);
+	Shot(FVector(Kr->Pos.X - 2.2f, Fy + 1.7f, Kr->Pos.Y + 2.6f), FVector(Kr->Pos.X + 0.7f, Fy + 1.45f, Kr->Pos.Y + 0.3f), 34.f); co_await FadeTo(0.f, 1.8f);
+	co_await Say(TEXT("D14N.Close.Krishna.01")); co_await Say(TEXT("D14N.Close.Arjuna.01")); Kr->Face(B->Pos.X, B->Pos.Y); co_await Say(TEXT("D14N.Close.Krishna.02"));
+	bCine = false; bControl = true; CamYaw = PI; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D14N.Close.Obj")));
+	{ FKuruTask S1 = Say(bStay ? TEXT("D14N.Close.Bhima.Stay") : TEXT("D14N.Close.Bhima.Carry")); S1.Start(); co_await Reach(Fx + 3.2f, Fz + 2.2f, Story.Text(TEXT("D14N.Close.Kneel")), 1.8f); bControl = false; B->Speed = 0.f; co_await Until([&S1] { return S1.Done(); }); }
+	B->Face(Fx, Fz); B->SetPose("sit"); B->Dy = -0.52f; B->Apply(); bMace = false; KuruHeld(B, false);
+	Shot(FVector(Fx + 7, Fy + 1.3f, Fz + 5.5f), FVector(Fx + 1.5f, Fy + 0.9f, Fz + 1), 40.f); if (bStay) { M->Dy = 0.f; M->SetPose("stand"); } co_await Say(bStay ? TEXT("D14N.Close.Mitra.Stay") : TEXT("D14N.Close.Mitra.Carry")); co_await Say(TEXT("D14N.Close.Bhima.01"));
+	co_await Say(TEXT("D14N.Close.Bhima.02")); Shot(FVector(Fx + 5.2f, Fy + 1.5f, Fz + 6.6f), V->Head() - FVector(0, 0.2f, 0), 34.f); co_await Say(TEXT("D14N.Close.Vasu.01")); co_await Say(TEXT("D14N.Close.Bhima.03"));
+	auto Wide = [&] { Shot(FVector(Fx + 9, Fy + 2.6f, Fz + 11), FVector(Fx + 1, Fy + 0.8f, Fz), 44.f); };
+	Wide(); co_await DNBar(0.7f); co_await Wait(2.6f); co_await DNBar(0.7f); co_await Wait(2.6f);
+	Shot(FVector(Fx + 0.6f, Fy + 0.8f, Fz + 4.4f), FVector(B->Pos.X, Fy + 0.95f, B->Pos.Y), 30.f); co_await Say(TEXT("D14N.Close.Bhima.04")); co_await Wait(1.2f); co_await Say(TEXT("D14N.Close.Krishna.03")); co_await Say(TEXT("D14N.Close.Bhima.05"));
+	Wide(); co_await DNBar(0.7f); co_await Wait(1.8f);
+	co_await FadeTo(1.f, 2.f); bCine = false; bKrAfoot = false; CamDist = 0.f; B->Dy = 0.f; if (Figures.Contains(TEXT("ghatotkacha"))) Figures[TEXT("ghatotkacha")]->SetActorHiddenInGame(true); ClearDayProps();
 	const int32 R = Story.Complete(TEXT("ended"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
 }

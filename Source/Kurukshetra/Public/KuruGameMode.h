@@ -135,6 +135,17 @@ private:
 	void D14Host(const TArray<float>& Zs, FVector2D Face, const TCHAR* Tag);
 	TArray<AKuruFigure*> D14Line(const TCHAR* Tag, float X, float Z, int32 N, FVector2D Face);
 	void D14Light(float Sun, float Sky, FLinearColor Col);
+	void SetNight(float K);
+	UPROPERTY() TObjectPtr<class UExponentialHeightFogComponent> FogC;
+	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> FillC;
+	FKuruTask D14NOpen();
+	FKuruTask D14NTurn();
+	FKuruTask D14NClose();
+	FKuruTask DNBar(float Vol);
+	AActor* DNLight(FVector At, float Lumens, FLinearColor C, float Radius);
+	void DNStage(float Night, const TArray<FVector>& Torches, bool bLit);
+	AKuruFigure* DNVasuDrum();
+	AKuruFigure* DNBody();
 	AKuruFigure* D13Abhi(float X, float Z);
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
