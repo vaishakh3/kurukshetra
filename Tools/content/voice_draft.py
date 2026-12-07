@@ -19,8 +19,24 @@ VOICES = {
     "vasu": ("verse", "A boy of sixteen, eager."),
     "dhruva": ("echo", "A veteran soldier, flat and worn."),
     "arjuna_child": ("coral", "A boy of about ten, earnest."),
+    "karna": ("ash", "A proud, generous warrior with an old wound in him; steady, a little bitter."),
+    "ghatotkacha": ("onyx", "A giant young man, rough-voiced, fond of his father."),
+    "abhimanyu": ("verse", "A youth of sixteen, bright and fearless."),
+    "dhritarashtra": ("fable", "A blind old king, hollow with grief."),
+    "satyaki": ("echo", "A loyal fighter, terse."),
+    "dhrishtadyumna": ("ash", "A commander giving orders, brisk."),
+    "iravan": ("verse", "A young stranger from the river people, shy and formal."),
+    "manika": ("shimmer", "An older woman attendant, low and steady."),
+    "kunti": ("shimmer", "An old mother, quiet, carrying a long-kept secret."),
+    "duryodhana": ("onyx", "A defiant king, proud even when beaten."),
+    "drona": ("fable", "An old teacher, exact and dry."),
+    "sanjaya": ("echo", "A narrator-witness, even and sorrowful."),
+    "shikhandi": ("coral", "A resolute warrior, level and cold."),
+    "sahadeva": ("verse", "A younger brother, thoughtful."),
+    "shalya": ("fable", "An older king, sardonic."),
     "kalinga_captain": ("ash", "An enemy captain, hard and clipped."),
 }
+MINOR = ["echo", "fable", "ash", "verse"]
 en = json.load(open(os.path.join(ROOT, "Content", "Kurukshetra", "Localization", "en.json"), encoding="utf-8"))
 lines = json.load(open(os.path.join(ROOT, "Content", "Kurukshetra", "Dialogue", CH + ".json"), encoding="utf-8"))["lines"]
 os.makedirs(OUT, exist_ok=True)
@@ -29,7 +45,7 @@ idx = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
 
 def make(l):
     key, text = l["key"], en.get(l["key"], "")
-    voice, how = VOICES.get(l.get("speaker"), ("echo", ""))
+    voice, how = VOICES.get(l.get("speaker")) or (MINOR[sum(map(ord, l.get("speaker") or "")) % len(MINOR)], "A soldier or camp hand, plain speech.")
     h = hashlib.sha1((voice + how + text).encode()).hexdigest()[:10]
     path = os.path.join(OUT, key + ".mp3")
     if not text or (idx.get(key) == h and os.path.exists(path)): return key, idx.get(key)
