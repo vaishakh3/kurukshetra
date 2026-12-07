@@ -314,7 +314,19 @@ export class Chariot {
     for (const o of this.staff) { if (!o.userData.own) { o.material = o.material.clone(); o.material.alphaHash = true; o.userData.own = true; } o.material.opacity = k; o.visible = k > 0.02; o.castShadow = k > 0.5; }
   }
   seat(name, out = new THREE.Vector3()) { return out.copy(this.seats[name]).applyMatrix4(this.group.matrixWorld); }
+  // dust thrown up behind the hooves and wheels when the car is moving fast
+  kickDust(dt, ground) {
+    const sc = this.group.parent; if (!sc) return;
+    if (!this.dust) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(cv); this.dust = []; this.dustAt = 0; this.dustN = 0;
+      for (let i = 0; i < 60; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xa88660, transparent: true, opacity: 0, depthWrite: false })); p.visible = false; p.userData.life = 0; this.dust.push(p); } }
+    for (const p of this.dust) { if (p.parent !== sc) sc.add(p); if (p.userData.life <= 0) { p.visible = false; continue; } p.userData.life -= dt; const k = 1 - p.userData.life / 1.6; p.position.y += dt * 0.5; const s = 0.9 + k * 3.4; p.scale.set(s, s, s); p.material.opacity = 0.62 * Math.sin(Math.min(1, k * 4) * Math.PI / 2) * (1 - k); }
+    this.dustAt -= dt; if (this.speed < 3.5 || this.dustAt > 0) return; this.dustAt = 0.04;
+    const p = this.dust[this.dustN++ % this.dust.length], side = (this.dustN % 3) - 1, back = this.dustN % 2 ? -0.3 : 2.6 + (this.dustN % 5) * 0.5, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw);
+    const x = this.pos.x + sn * back + cs * side * 0.9, z = this.pos.z + cs * back - sn * side * 0.9; p.position.set(x, ground(x, z) + 0.25, z); p.userData.life = 1.6; p.visible = true;
+  }
   update(dt, ground, cam) {
+    this.kickDust(dt, ground);
     this.t += dt; let target = 0;
     if (this.path?.length) {
       const p = this.path[0], dx = p.x - this.pos.x, dz = p.z - this.pos.z, d = Math.hypot(dx, dz), last = this.path.length === 1;
