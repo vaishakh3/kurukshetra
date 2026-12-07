@@ -20,6 +20,8 @@ public:
 	int32 Complete(const FString& CompletionId);   // kuru::ApplyResult
 	FString Advance();
 	FString Autosave();
+	bool Continue();
+	FString SavedAt() const;   // title of the chapter the latest save is in, or empty
 	bool Has(const FString& Fact) const;
 	FString Value(const FString& Key) const;
 	// 0 None, 1 Accepted, 2 Entrusted, 3 Deferred, 4 Fulfilled, 5 Failed

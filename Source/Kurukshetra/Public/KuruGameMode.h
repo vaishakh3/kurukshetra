@@ -162,6 +162,7 @@ private:
 	FKuruTask A02Close();
 	float A2Hall();
 	TArray<TWeakObjectPtr<AActor>> TentCloth;
+	int32 PauseIndex = 0; bool bPauseTested = false; double PauseUntil = 0.0;
 	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
 	FKuruTask D17Open();
 	FKuruTask D17Turn();

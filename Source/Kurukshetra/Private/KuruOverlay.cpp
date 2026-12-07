@@ -112,11 +112,27 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		[
 			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
+		// the held game: a dark wash, and two lines hung from one rule
+		+ SOverlay::Slot()
+		[
+			SAssignNew(PauseBox, SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(Ink.R, Ink.G, Ink.B, 0.72f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).MinDesiredWidth(420)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("THE TELLING IS HELD"))).Font(Label(11, 320)).ColorAndOpacity(Ver)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 8)[SNew(SBox).HeightOverride(3)[SNew(SColorBlock).Color(Bone)]]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseA, STextBlock).Text(FText::FromString(TEXT("१   Go on"))).Font(Serif(22))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseB, STextBlock).Text(FText::FromString(TEXT("२   Leave. The last scene reached is kept"))).Font(Serif(22))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[SNew(STextBlock).Text(FText::FromString(TEXT("W S · CHOOSE     E · TAKE     ESC · GO ON"))).Font(Label(8, 180)).ColorAndOpacity(Ash)]
+				]
+			]
+		]
 		]
 	];
 	SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));
 	SetChoices(TEXT(""), {}, 0);
-	SetObjective(TEXT("")); SetPrompt(TEXT("")); SetCard(TEXT(""), TEXT(""), TEXT("")); SetToast(TEXT(""));
+	SetObjective(TEXT("")); SetPrompt(TEXT("")); SetCard(TEXT(""), TEXT(""), TEXT("")); SetToast(TEXT("")); SetPause(false, 0);
 }
 
 static EVisibility Shown(bool b) { return b ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }
@@ -130,7 +146,7 @@ void SKuruOverlay::SetSubtitle(const FString& InWho, const FString& InDeva, cons
 
 void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& Options, int32 Selected)
 {
-	static const TCHAR* Num[] = { TEXT("१"), TEXT("२"), TEXT("३"), TEXT("४"), TEXT("५"), TEXT("६") };
+	static const TCHAR* Num[] = { TEXT("१"), TEXT("२"), TEXT("३"), TEXT("४"), TEXT("५"), TEXT("६"), TEXT("७"), TEXT("८") };
 	ChoiceList->ClearChildren();
 	Question->SetText(FText::FromString(InQuestion.ToUpper()));
 	Question->SetVisibility(Shown(!InQuestion.IsEmpty()));
@@ -147,7 +163,7 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bSel ? FLinearColor(Ver.R, Ver.G, Ver.B, 0.16f) : FLinearColor::Transparent).Padding(FMargin(26, 9, 26, 9))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 0, 16, 0)[SNew(STextBlock).Text(FText::FromString(Num[FMath::Min(i, 5)])).Font(Serif(16)).ColorAndOpacity(Ver)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 0, 16, 0)[SNew(STextBlock).Text(FText::FromString(Num[FMath::Min(i, 7)])).Font(Serif(16)).ColorAndOpacity(Ver)]
 					+ SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::FromString(Options[i])).Font(Serif(16)).ColorAndOpacity(bSel ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.78f)).AutoWrapText(true)]
 				]
 			]
@@ -158,6 +174,11 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 
 void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty())); }
 void SKuruOverlay::SetPrompt(const FString& Text) { Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetPause(bool bOn, int32 Selected)
+{
+	PauseBox->SetVisibility(Shown(bOn));
+	PauseA->SetColorAndOpacity(Selected == 0 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f)); PauseB->SetColorAndOpacity(Selected == 1 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f));
+}
 void SKuruOverlay::SetToast(const FString& Text) { Put(Toast, Text.ToUpper()); ToastBox->SetVisibility(Shown(!Text.IsEmpty())); }
 void SKuruOverlay::SetCard(const FString& InLabel, const FString& Title, const FString& Line)
 {

@@ -67,6 +67,18 @@ FString FKuruStory::NewGame(const FString& ChapterId)
 	Impl->Director->StartChapter(S(ChapterId), Err);
 	return F(Err);
 }
+// "Continue": the most recent usable save, manual or automatic
+bool FKuruStory::Continue()
+{
+	kuru::LoadResult R = Impl->Saves->LoadLatest();
+	if (!R.Usable() || !Impl->Content.Find(R.state.chapterId)) return false;
+	Impl->State = R.state; return true;
+}
+FString FKuruStory::SavedAt() const
+{
+	const kuru::LoadResult R = Impl->Saves->LoadLatest(); if (!R.Usable()) return FString();
+	const kuru::ChapterDef* C = Impl->Content.Find(R.state.chapterId); return C ? Text(F(C->titleKey)) : FString();
+}
 FString FKuruStory::Chapter() const { return F(Impl->State.chapterId); }
 FString FKuruStory::Beat() const { return F(Impl->State.beatId); }
 FString FKuruStory::ChapterTitleKey() const { const kuru::ChapterDef* C = Impl->Director->Chapter(); return C ? F(C->titleKey) : FString(); }

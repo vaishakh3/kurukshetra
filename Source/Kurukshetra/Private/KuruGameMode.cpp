@@ -415,6 +415,7 @@ void AKuruGameMode::BeginPlay()
 	// the engine's entry map carries a brush block at the origin, which showed as a grey slab on the field
 	for (TObjectIterator<UModelComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) { It->SetVisibility(false); It->SetCollisionEnabled(ECollisionEnabled::NoCollision); }
 	bAuto = FParse::Param(FCommandLine::Get(), TEXT("KuruAuto"));
+	SetTickableWhenPaused(true); if (APlayerController* P0 = GetWorld()->GetFirstPlayerController()) P0->SetTickableWhenPaused(true);
 	{ float Fast = 1.f; if (FParse::Value(FCommandLine::Get(), TEXT("KuruSpeed="), Fast) && Fast > 0.f) GetWorldSettings()->SetTimeDilation(Fast); }
 	FParse::Value(FCommandLine::Get(), TEXT("KuruShots="), ShotDir);
 	FParse::Value(FCommandLine::Get(), TEXT("KuruShotEvery="), ShotEvery);
@@ -453,11 +454,23 @@ void AKuruGameMode::EndPlay(const EEndPlayReason::Type Reason)
 void AKuruGameMode::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	{ float At = 0.f; if (!bPauseTested && FParse::Value(FCommandLine::Get(), TEXT("KuruPauseAt="), At) && bStaged && Time > At && !UGameplayStatics::IsGamePaused(this)) { bPauseTested = true; PauseUntil = FPlatformTime::Seconds() + 4.0; UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; UE_LOG(LogKuru, Display, TEXT("KURU paused at %s time %.2f"), *Story.Beat(), Time); } }
+	if (UGameplayStatics::IsGamePaused(this))
+	{
+		bool bGo = (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) || Pressed(EKeys::Enter) || Pressed(EKeys::E) || Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
+		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 2; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 1) % 2;
+		if (Pressed(EKeys::Escape)) { PauseIndex = 0; bGo = true; }
+		if (Overlay) Overlay->SetPause(true, PauseIndex);
+		if (bGo) { if (PauseIndex == 1) FGenericPlatformMisc::RequestExit(false); UGameplayStatics::SetGamePaused(this, false); if (Overlay) Overlay->SetPause(false, 0); PauseUntil = 0.0; UE_LOG(LogKuru, Display, TEXT("KURU resumed time %.2f"), Time); }
+		return;
+	}
 	Time += Dt;
 	if (OnTick) OnTick(Dt);
 	bInteract = Pressed(EKeys::E) || Pressed(EKeys::Enter) || Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
 	if (bAuto) { AutoPress += Dt; if (AutoPress > 0.9f) { AutoPress = 0.f; bInteract = true; } }
-	if (Pressed(EKeys::Escape)) FGenericPlatformMisc::RequestExit(false);
+	// Escape holds the game: the world, the voices and the story all stop until it is let go
+	if (bStaged && (Pressed(EKeys::Escape) || Pressed(EKeys::Gamepad_Special_Right)) && !UGameplayStatics::IsGamePaused(this)) { UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; UE_LOG(LogKuru, Display, TEXT("KURU paused at %s"), *Story.Beat()); if (Overlay) Overlay->SetPause(true, PauseIndex); return; }
+	else if (!bStaged && Pressed(EKeys::Escape)) FGenericPlatformMisc::RequestExit(false);
 	UpdatePlayer(Dt);
 	UpdateCar(Dt);
 	Scheduler.Tick();
@@ -645,15 +658,29 @@ FKuruTask AKuruGameMode::Run()
 	}
 	co_await FadeTo(0.f, 1.5f);
 	co_await Wait(bAuto ? 3.f : 0.5f);
-	if (!bAuto) { if (Overlay) Overlay->SetPrompt(TEXT("E · Begin")); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); }
+	// the title menu: continue from the latest save, begin again, or open any chapter
+	FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue"));
+	if (!bAuto || FParse::Param(FCommandLine::Get(), TEXT("KuruMenu")))
+	{
+		for (;;)
+		{
+			const FString At = Story.SavedAt(); TArray<FString> Opts; if (!At.IsEmpty()) Opts.Add(TEXT("Continue  ·  ") + At); Opts.Append({ TEXT("Begin from the first day"), TEXT("Open a chapter"), TEXT("Leave") });
+			co_await Choose(TEXT("Kurukshetra"), Opts); const int32 I = ChoiceIndex + (At.IsEmpty() ? 1 : 0);
+			if (I == 0) { bContinue = true; break; } if (I == 1) break; if (I == 3) { FGenericPlatformMisc::RequestExit(false); co_await Wait(10.f); }
+			static const TCHAR* Ids[] = { TEXT("D01"), TEXT("D02"), TEXT("D03"), TEXT("D04"), TEXT("D05"), TEXT("D06"), TEXT("D07"), TEXT("D08"), TEXT("D09"), TEXT("D10"), TEXT("D11"), TEXT("D12"), TEXT("D13"), TEXT("D14"), TEXT("D14N"), TEXT("D15"), TEXT("D16"), TEXT("D17"), TEXT("D18"), TEXT("A01"), TEXT("A02") };
+			co_await Choose(TEXT("Open a chapter"), { TEXT("Days 1 to 7"), TEXT("Days 8 to 14"), TEXT("The night of Day 14 to the end"), TEXT("Back") }); if (ChoiceIndex == 3) continue;
+			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) Names.Add(Story.Text(FString(Ids[k]) + TEXT(".Title"))); Names.Add(TEXT("Back"));
+			co_await Choose(TEXT("Earlier days take their first answers"), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; break;
+		}
+	}
 	co_await FadeTo(1.f, 0.8f);
 	if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
 
 	bStaged = true;
-	FString First = TEXT("D01"); FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First);
 	// -KuruChapter=D02 (testing): play the story core through the earlier days on first answers, without staging them
 	FString Err = Story.NewGame(TEXT("D01"));
 	TArray<FString> Want; { FString W; if (FParse::Value(FCommandLine::Get(), TEXT("KuruWant="), W)) W.ParseIntoArray(Want, TEXT(",")); }
+	if (bContinue && !bGiven) { const bool bOk = Story.Continue(); UE_LOG(LogKuru, Display, TEXT("KURU continue %d: chapter %s beat %s"), bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
 	for (int32 Guard = 0; Err.IsEmpty() && Story.Chapter() != First && Guard < 4000; ++Guard)
 	{
 		if (Story.Finished()) { Err = Story.Advance(); continue; }

@@ -21,11 +21,12 @@ public:
 	void SetPrompt(const FString& Text);
 	void SetCard(const FString& Label, const FString& Title, const FString& Line);
 	void SetToast(const FString& Text);
+	void SetPause(bool bOn, int32 Selected);
 	void SetFade(float Alpha) { Fade = Alpha; }
 
 private:
-	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question;
-	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox;
+	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB;
+	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox;
 	TSharedPtr<SVerticalBox> ChoiceList;
 	float Fade = 0.f;
 };
