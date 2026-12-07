@@ -16,6 +16,7 @@ function dress(g, tag, comps, carts, dead) { const keep = [];
   (g.dayProps ||= []).push(() => { for (const o of keep) { if (o.isObject3D) g.scene.remove(o); else { o.pitch = 0; } } }); }
 const field6 = g => { dress(g, 'f6', [[14, 30, 8, [20, -60], 'guard'], [40, 26, 8, [40, -60], 'guard'], [2, -30, 8, [30, -20], 'rival'], [58, -14, 8, [30, -20], 'rival'], [4, -76, 8, BHIMA, 'rival'], [56, -70, 8, BHIMA, 'rival'], [28, -108, 12, BHIMA, 'rival']],
       [[12, 8, 1.1, 1], [36, -18, 2.6, 1], [50, -50, 0.4, 1], [18, -52, 4.2]], [[24, 10, 0.5, 'guard'], [30, -12, 2.2, 'rival'], [36, -24, 4.4, 'rival'], [44, -46, 1.0, 'rival'], [33, -56, 3.1, 'rival'], [22, -62, 5.3, 'guard'], [30, -80, 0.9, 'rival'], [38, -84, 2.8, 'rival']]);
+  g.melee('m6', [[10, -2, 0.3], [30, -8, 1.2], [29, -20, 2.2], [45, -30, 0.8], [36, -46, 1.6], [42, -52, 2.7], [20, -62, 0.5], [34, -72, 1.9], [26, -84, 1.0], [42, -86, 2.4]]);
   const W = g.world, sk = (x, z) => Math.hypot(x - CAR[0], z - CAR[1]) < 9 || Math.hypot(x - START[0], z - START[1]) < 7;
   // the Kaurava host stands the whole depth of the trail, and Bhima's way through it is the gap he left
   const path = [CAR, T1, T2, T3, BHIMA, [34, -112]], seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - u * dx, z - a[1] - u * dz); };

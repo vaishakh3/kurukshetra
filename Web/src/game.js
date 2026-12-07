@@ -63,6 +63,12 @@ export class Game {
   // ---------- script plumbing ----------
   cancelAll() { this.runId++; const w = this.waiters; this.waiters = []; w.forEach(r => r.reject(CANCEL)); }
   frame() { return new Promise((resolve, reject) => this.waiters.push({ resolve, reject })); }
+  // pairs of men fighting hand to hand at the given spots, until the day's props are cleared
+  melee(tag, spots) { const tok = this.meleeTok = {};
+    spots.forEach(([x, z, yaw = 0], i) => { const sn = Math.sin(yaw) * 0.8, cs = Math.cos(yaw) * 0.8, m = [this.spawn(tag + 'a' + i, x - sn, z - cs, { role: 'guard' }), this.spawn(tag + 'b' + i, x + sn, z + cs, { role: 'rival' })];
+      m[0].face(m[1].pos.x, m[1].pos.z); m[1].face(m[0].pos.x, m[0].pos.z); for (const h of m) { if (!h.spearProp) h.spearProp = this.give(h, 'spear'); h.setPose('spear'); }
+      (async () => { try { await this.wait((i * 0.47) % 1.6); for (let k = i; this.meleeTok === tok; k++) { const a = m[k % 2], b = m[1 - k % 2]; a.setPose('windup'); await this.wait(0.7); a.setPose('strike'); b.setPose('brace'); await this.wait(0.6); a.setPose('spear'); b.setPose('spear'); await this.wait(0.5 + (i % 3) * 0.3); } } catch { } })(); });
+    (this.dayProps ||= []).push(() => { if (this.meleeTok === tok) this.meleeTok = null; }); }
   async wait(sec) { let e = 0; while (e < sec) e += await this.frame(); }
   async until(pred) { while (!pred()) await this.frame(); }
   // ---------- cast ----------
