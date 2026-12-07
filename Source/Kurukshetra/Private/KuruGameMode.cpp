@@ -663,10 +663,13 @@ FKuruTask AKuruGameMode::Run()
 		else if (B == TEXT("D05.Open")) co_await D05Open();
 		else if (B == TEXT("D05.Calls")) co_await D05Calls();
 		else if (B == TEXT("D05.Bench")) co_await D05Bench();
+		else if (B == TEXT("D06.Open")) co_await D06Open();
+		else if (B == TEXT("D06.Turn")) co_await D06Turn();
+		else if (B == TEXT("D06.Close")) co_await D06Close();
 		else if (B == TEXT("@end"))
 		{
 			// the day is done: on to the next chapter if this build stages it
-			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04")) break;
+			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05")) break;
 			const FString E2 = Story.Advance(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
 			if (Story.Beat() == B) break;
 			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
@@ -2439,4 +2442,165 @@ FKuruTask AKuruGameMode::D05Bench()
 	const FString Picked = bMotherFirst ? TEXT("mother_first") : TEXT("youngest_first");
 	const int32 R = Story.Complete(Picked);
 	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s, finished %d"), *Picked, R, *Story.Beat(), Story.Finished());
+}
+
+
+// ---- Day 6: "Where Bhima Went", played as Dhrishtadyumna. Follow what Bhima broke, and keep his driver Visoka beside you: outpaced, he stops. ----
+static const float D6Start[2] = { 34, 62 }, D6Car[2] = { 30, 36 }, D6T1[2] = { 20, -4 }, D6T2[2] = { 42, -38 }, D6T3[2] = { 26, -68 }, D6Bhima[2] = { 34, -90 };
+
+AKuruFigure* AKuruGameMode::D06Commander(float X, float Z)
+{
+	AKuruFigure* S = Figures.Contains(TEXT("dhrishtadyumna")) ? Figures[TEXT("dhrishtadyumna")].Get() : Spawn(TEXT("dhrishtadyumna"), TEXT("dhrishtadyumna"), X, Z, 0, 1.04f);
+	S->Dy = 0.f; S->Place(X, Z, PI); S->SetPose("stand");
+	if (AKuruFigure* A = Figures[TEXT("arjuna")]) { A->Dy = 0.f; A->SetPose("stand"); A->Place(1.5f, 199, 0); }
+	Player = S; bRiding = false; bMace = false; CamDist = 4.8f;
+	return S;
+}
+
+// the field along Bhima's trail: Kaurava companies standing either side of the lane he broke, men fighting in it, men lying in it
+void AKuruGameMode::D06Stage()
+{
+	if (Figures.Contains(TEXT("f6_0_0"))) return;
+	const FLinearColor Shaft(0.2f, 0.12f, 0.06f), Dark(0.1f, 0.07f, 0.05f);
+	static const float Comp[9][5] = { { 14, 30, 20, -60, 0 }, { 40, 26, 40, -60, 0 }, { 2, -30, 30, -20, 1 }, { 58, -14, 30, -20, 1 }, { 4, -76, 34, -90, 1 }, { 56, -70, 34, -90, 1 }, { 28, -108, 34, -90, 1 }, { 8, -10, 20, -4, 1 }, { 52, -44, 42, -38, 1 } };
+	for (int32 c = 0; c < 9; ++c) for (int32 j = 0; j < 8; ++j)
+	{
+		AKuruFigure* H = Spawn(FString::Printf(TEXT("f6_%d_%d"), c, j), TEXT("soldier"), Comp[c][0] + (j % 4) * 1.7f, Comp[c][1] + (j / 4) * 1.6f + (j % 2) * 0.4f, 0, Comp[c][4] > 0 ? 1.07f : 1.f);
+		H->Face(Comp[c][2], Comp[c][3]); H->Give(2.3f, 0.02f, Comp[c][4] > 0 ? Dark : Shaft); H->SetPose("spear");
+	}
+	static const float Pair[8][3] = { { 10, -2, 0.3f }, { 30, -8, 1.2f }, { 29, -20, 2.2f }, { 45, -30, 0.8f }, { 36, -46, 1.6f }, { 20, -62, 0.5f }, { 34, -72, 1.9f }, { 42, -86, 2.4f } };
+	for (int32 i = 0; i < 8; ++i) for (int32 k = 0; k < 2; ++k)
+	{
+		const float Dx = FMath::Sin(Pair[i][2]) * 0.75f, Dz = FMath::Cos(Pair[i][2]) * 0.75f, Sg = k ? 1.f : -1.f;
+		AKuruFigure* H = Spawn(FString::Printf(TEXT("m6_%d_%d"), i, k), TEXT("soldier"), Pair[i][0] + Dx * Sg, Pair[i][1] + Dz * Sg, 0, k ? 1.07f : 1.f); H->Face(Pair[i][0], Pair[i][1]); H->Give(1.1f, 0.018f, k ? Dark : Shaft); H->SetPose(k ? "windup" : "brace");
+	}
+	static const float Dead[8][3] = { { 24, 10, 0.5f }, { 30, -12, 2.2f }, { 36, -24, 4.4f }, { 44, -46, 1.0f }, { 33, -56, 3.1f }, { 22, -62, 5.3f }, { 30, -80, 0.9f }, { 38, -84, 2.8f } };
+	for (int32 i = 0; i < 8; ++i) Spawn(FString::Printf(TEXT("f6d%d"), i), TEXT("soldier"), Dead[i][0], Dead[i][1], Dead[i][2])->SetPose("lie");
+}
+
+FKuruTask AKuruGameMode::D06Open()
+{
+	ResetStage(); Dusk(0.f); PlaceCar(D6Car[0], D6Car[1], PI); D06Stage();
+	AKuruFigure* S = D06Commander(D6Start[0], D6Start[1]); S->Face(D6Car[0], D6Car[1]); CamYaw = PI; CamPitch = 0.12f;
+	AKuruFigure* V = Spawn(TEXT("visoka"), TEXT("visoka"), D6Car[0] + 2.4f, D6Car[1] + 1.2f, 0, 0.97f); V->Face(D6Car[0], -60);
+	co_await FadeTo(0.f, 1.4f); bControl = true;
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D06.Open.Obj")));
+	co_await Say(TEXT("D06.Open.Dhrishta.01"));
+	co_await Reach(D6Car[0] + 3.4f, D6Car[1] + 3.4f, TEXT("Speak to the driver"), 2.4f);
+	bControl = false; S->Speed = 0.f; V->Face(S->Pos.X, S->Pos.Y); S->Face(V->Pos.X, V->Pos.Y); TwoShot(S, V, 3.4f, FVector2D(0.3f, 1.f));
+	for (const TCHAR* K : { TEXT("D06.Open.Visoka.01"), TEXT("D06.Open.Dhrishta.02"), TEXT("D06.Open.Visoka.02"), TEXT("D06.Open.Visoka.03") }) co_await Say(K);
+	V->Face(D6Car[0], -60);
+	Shot(FVector(D6Car[0] + 6, Ground(D6Car[0], D6Car[1]) + 1.9f, D6Car[1] + 7), FVector(D6T1[0], Ground(D6T1[0], D6T1[1]) + 1, D6T1[1]), 40.f);
+	for (const TCHAR* K : { TEXT("D06.Open.Dhrishta.03"), TEXT("D06.Open.Visoka.04"), TEXT("D06.Open.Dhrishta.04") }) co_await Say(K);
+	bCine = false;
+	const int32 R = Story.Complete(TEXT("arrived"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::D06Turn()
+{
+	const bool bFresh = !Figures.Contains(TEXT("visoka"));
+	if (bFresh) { ResetStage(); Dusk(0.f); PlaceCar(D6Car[0], D6Car[1], PI); D06Stage(); }
+	AKuruFigure* S = bFresh ? D06Commander(D6Car[0] + 3, D6Car[1] - 3) : Figures[TEXT("dhrishtadyumna")].Get(); if (bFresh) { S->Face(D6T1[0], D6T1[1]); CamYaw = PI; CamPitch = 0.12f; }
+	AKuruFigure* V = bFresh ? Spawn(TEXT("visoka"), TEXT("visoka"), D6Car[0] + 4.4f, D6Car[1] - 2.2f, 0, 0.97f) : Figures[TEXT("visoka")].Get();
+	// the three things Bhima left: his car on its side with the pole struck through, an elephant down, a broken spear with his sash on it
+	{
+		const float G = Ground(D6T1[0], D6T1[1]); const FLinearColor Wood(0.2f, 0.12f, 0.06f), Raw(0.6f, 0.45f, 0.26f);
+		Prop(TEXT("Cube"), FVector(D6T1[0], G + 0.75f, D6T1[1]), FVector(1.5f, 0.5f, 1.5f), Wood);
+		Prop(TEXT("Cylinder"), FVector(D6T1[0] - 0.2f, G + 1.6f, D6T1[1]), FVector(1.5f, 1.5f, 0.1f), FLinearColor(0.14f, 0.085f, 0.045f));
+		Prop(TEXT("Cylinder"), FVector(D6T1[0] + 0.2f, G + 0.05f, D6T1[1] + 0.3f), FVector(1.5f, 1.5f, 0.1f), FLinearColor(0.14f, 0.085f, 0.045f));
+		Prop(TEXT("Cube"), FVector(D6T1[0] + 2.2f, G + 0.06f, D6T1[1] + 1.4f), FVector(1.9f, 0.1f, 0.1f), Wood); Prop(TEXT("Cube"), FVector(D6T1[0] + 3.4f, G + 0.06f, D6T1[1] + 2.6f), FVector(0.1f, 1.5f, 0.1f), Wood);
+		Prop(TEXT("Sphere"), FVector(D6T1[0] + 3.2f, G + 0.07f, D6T1[1] + 1.5f), FVector(0.16f, 0.16f, 0.12f), Raw);
+		const float G3 = Ground(D6T3[0], D6T3[1]);
+		Prop(TEXT("Cylinder"), FVector(D6T3[0], G3 + 0.62f, D6T3[1]), FVector(0.04f, 0.04f, 1.25f), FLinearColor(0.3f, 0.2f, 0.11f));
+		Prop(TEXT("Cube"), FVector(D6T3[0] + 0.03f, G3 + 0.82f, D6T3[1] + 0.03f), FVector(0.1f, 0.03f, 0.62f), FLinearColor(0.42f, 0.04f, 0.03f));
+		Prop(TEXT("Sphere"), FVector(D6T3[0], G3 + 1.12f, D6T3[1]), FVector(0.09f, 0.09f, 0.06f), FLinearColor(0.42f, 0.04f, 0.03f));
+	}
+	AKuruFigure* El = Elephant(TEXT("d6_el"), D6T2[0], D6T2[1], -0.6f, 1.05f, TEXT("")); El->bFall = true; El->FallK = 1.f;
+	AKuruFigure* Bh = Spawn(TEXT("bhima"), TEXT("bhima"), D6Bhima[0], D6Bhima[1], 0); Bh->Face(D6T3[0], D6T3[1]);
+	Bh->Give(1.5f, 0.045f, FLinearColor(0.25f, 0.2f, 0.12f)); Bh->Give(0.36f, 0.13f, FLinearColor(0.16f, 0.13f, 0.1f), 0.86f);
+	TArray<AKuruFigure*> Fighters; for (int32 i = 0; i < 8; ++i) for (int32 k = 0; k < 2; ++k) Fighters.Add(Figures[FString::Printf(TEXT("m6_%d_%d"), i, k)]);
+	if (bFresh) co_await FadeTo(0.f, 1.2f);
+	bControl = true;
+	// Visoka keeps to the commander's left shoulder while he is near; left behind, he stops where he is and will not come on alone
+	bool bFollow = true, bStopped = false; float T = 0.f; USoundWave* Bell = KuruSfx(TEXT("Sfx_Bell"));
+	OnTick = [this, S, V, Fighters, T, &bFollow, &bStopped, Bell](float Dt) mutable
+	{
+		T += Dt;
+		for (int32 i = 0; i < Fighters.Num(); ++i) { const bool bHit = FMath::Sin(T * 2.6f + (i / 2) * 1.9f) > 0.f; Fighters[i]->SetPose((i % 2 == 0) == bHit ? (FMath::Sin(T * 5.2f + i) > 0 ? "strike" : "windup") : "brace"); }
+		if (!bFollow || !bControl) return;
+		const float D = FVector2D::Distance(S->Pos, V->Pos);
+		if (!bStopped && D > 12.f) { bStopped = true; V->WalkTo.Reset(); V->Speed = 0.f; V->SetPose("slump"); V->Dy = -0.5f; V->Apply(); if (Bell) UGameplayStatics::PlaySound2D(this, Bell, 0.7f, 0.75f); }
+		else if (bStopped && D < 3.5f) { bStopped = false; V->SetPose("stand"); V->Dy = 0.f; V->Apply(); }
+		if (!bStopped)
+		{
+			const float Y = S->YawRad; const FVector2D Want(S->Pos.X - FMath::Cos(Y) * 1.3f - FMath::Sin(Y) * 0.5f, S->Pos.Y + FMath::Sin(Y) * 1.3f - FMath::Cos(Y) * 0.5f);
+			const float DD = FVector2D::Distance(Want, V->Pos);
+			if (DD > 0.9f) { V->WalkTo = Want; V->WalkSpeed = DD > 5 ? 3.4f : DD > 2 ? 2.6f : 1.4f; }
+		}
+	};
+	// walk to a place with Visoka beside you; if he has stopped, the way back to him is the only way on
+	auto Go = [this, S, V, &bStopped](float X, float Z, FString Prompt) -> FKuruTask
+	{
+		bool bWas = false;
+		for (;;)
+		{
+			if (Overlay) Overlay->SetObjective(Story.Text(bStopped ? TEXT("D06.Turn.Obj.Back") : TEXT("D06.Turn.Obj")));
+			bWas = bStopped; bool bDone = false;
+			co_await Until([&]
+			{
+				if (bStopped != bWas) return true;
+				Nav = bStopped ? V->Pos : FVector2D(X, Z);
+				if (Marker) { Marker->SetActorLocation(ToUE(Nav->X, Ground(Nav->X, Nav->Y) + 0.3f, Nav->Y)); Marker->SetActorHiddenInGame(bStopped); }
+				const bool bNear = !bStopped && FVector2D::Distance(S->Pos, FVector2D(X, Z)) < 2.4f && FVector2D::Distance(S->Pos, V->Pos) < 6.f;
+				if (Overlay) Overlay->SetPrompt(bNear ? TEXT("E · ") + Prompt : FString());
+				bDone = bNear && bInteract; return bDone;
+			});
+			if (bDone) break;
+			UE_LOG(LogKuru, Display, TEXT("KURU visoka %s"), bStopped ? TEXT("stopped") : TEXT("came on"));
+			co_await Say(bStopped ? TEXT("D06.Turn.Visoka.Wait") : TEXT("D06.Turn.Dhrishta.Wait"));
+		}
+		if (Overlay) Overlay->SetPrompt(TEXT("")); if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
+	};
+	auto Look = [this, S, V](const float* P) { bControl = false; S->Speed = 0.f; V->WalkTo.Reset(); S->Face(P[0], P[1]); V->Face(P[0], P[1]); };
+	co_await Go(D6T1[0] + 3.2f, D6T1[1] + 3.6f, TEXT("Ask Visoka to read it")); Look(D6T1);
+	Shot(FVector(D6T1[0] + 6.5f, Ground(D6T1[0], D6T1[1]) + 1.7f, D6T1[1] + 7.5f), FVector(D6T1[0] + 1, Ground(D6T1[0], D6T1[1]) + 0.8f, D6T1[1]), 40.f);
+	co_await Say(TEXT("D06.Turn.Trace1.Dhrishta")); co_await Say(TEXT("D06.Turn.Trace1.Visoka")); bCine = false; bControl = true;
+	co_await Go(D6T2[0] - 3.6f, D6T2[1] + 5.4f, TEXT("Ask Visoka to read it")); Look(D6T2);
+	Shot(FVector(D6T2[0] - 8, Ground(D6T2[0], D6T2[1]) + 2.2f, D6T2[1] + 10.5f), FVector(D6T2[0], Ground(D6T2[0], D6T2[1]) + 1.3f, D6T2[1]), 42.f);
+	co_await Say(TEXT("D06.Turn.Trace2.Dhrishta")); co_await Say(TEXT("D06.Turn.Trace2.Visoka")); bCine = false; bControl = true;
+	co_await Go(D6T3[0] + 1.4f, D6T3[1] + 2.2f, TEXT("Ask Visoka to read it")); Look(D6T3);
+	Shot(FVector(D6T3[0] - 1.3f, Ground(D6T3[0], D6T3[1]) + 1.0f, D6T3[1] - 2.6f), FVector(D6T3[0] + 0.5f, Ground(D6T3[0], D6T3[1]) + 0.95f, D6T3[1] + 1.f), 42.f);
+	co_await Say(TEXT("D06.Turn.Trace3.Dhrishta")); co_await Say(TEXT("D06.Turn.Trace3.Visoka")); co_await Say(TEXT("D06.Turn.Dhrishta.Near")); bCine = false; bControl = true;
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D06.Turn.Obj.Bhima")));
+	co_await Go(D6Bhima[0] - 1.2f, D6Bhima[1] + 3.2f, TEXT("Speak to Bhima"));
+	bFollow = false; bControl = false; S->Speed = 0.f; V->WalkTo.Reset(); V->Dy = 0.f; V->SetPose("stand");
+	V->Place(D6Bhima[0] + 1.8f, D6Bhima[1] + 3.6f, 0); Bh->Face(S->Pos.X, S->Pos.Y); S->Face(D6Bhima[0], D6Bhima[1]); V->Face(D6Bhima[0], D6Bhima[1]);
+	TwoShot(S, Bh, 3.8f, FVector2D(0.3f, 1.f));
+	for (const TCHAR* K : { TEXT("D06.Turn.Bhima.01"), TEXT("D06.Turn.Dhrishta.Found"), TEXT("D06.Turn.Bhima.02") }) co_await Say(K);
+	TwoShot(Bh, V, 3.6f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D06.Turn.Visoka.05")); co_await Say(TEXT("D06.Turn.Bhima.03"));
+	// the three of them, so the choice is made looking at both men
+	{ const float G = Ground(D6Bhima[0], D6Bhima[1]); Shot(FVector(D6Bhima[0] - 3.6f, G + 1.7f, D6Bhima[1] + 7.4f), FVector(D6Bhima[0] + 0.8f, G + 1.1f, D6Bhima[1] + 1.6f), 40.f); }
+	co_await Choose(TEXT("Two men remember one order"), { TEXT("D06.Turn.Choice.Driver"), TEXT("D06.Turn.Choice.Bhima") });
+	const bool bDriver = ChoiceIndex == 0;
+	TwoShot(S, bDriver ? V : Bh, 3.6f, FVector2D(0.3f, 1.f));
+	if (bDriver) for (const TCHAR* K : { TEXT("D06.Turn.Dhrishta.Driver"), TEXT("D06.Turn.Bhima.Driver"), TEXT("D06.Turn.Visoka.Driver") }) co_await Say(K);
+	else for (const TCHAR* K : { TEXT("D06.Turn.Dhrishta.Bhima"), TEXT("D06.Turn.Visoka.Bhima"), TEXT("D06.Turn.Bhima.Bhima") }) co_await Say(K);
+	co_await FadeTo(1.f, 1.4f); bCine = false; OnTick = nullptr;
+	const FString Picked = bDriver ? TEXT("believed_driver") : TEXT("believed_bhima");
+	const int32 R = Story.Complete(Picked);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::D06Close()
+{
+	ResetStage(); ClearDayProps(); Dusk(1.f); PlaceCar(3, 196, 0);
+	D06Commander(12, 271);
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D06.Close.Obj")));
+	co_await IlaTalk(12, 271);
+	const bool bDriver = Story.Value(TEXT("D06.Account")) == TEXT("believed_driver");
+	for (const TCHAR* K : { TEXT("D06.Close.Ila.01"), bDriver ? TEXT("D06.Close.Ila.Driver") : TEXT("D06.Close.Ila.Bhima"), TEXT("D06.Close.Dhrishta.01"), TEXT("D06.Close.Ila.02") }) co_await Say(K);
+	co_await FadeTo(1.f, 1.6f); bCine = false;
+	const int32 R = Story.Complete(TEXT("ended"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
 }

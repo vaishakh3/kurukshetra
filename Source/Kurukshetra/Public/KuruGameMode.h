@@ -80,6 +80,11 @@ private:
 	FKuruTask Reconnect();
 	FKuruTask Roll();
 	void Dusk(float K);
+	FKuruTask D06Open();
+	FKuruTask D06Turn();
+	FKuruTask D06Close();
+	void D06Stage();
+	AKuruFigure* D06Commander(float X, float Z);
 	FKuruTask D05Open();
 	FKuruTask D05Calls();
 	FKuruTask D05Bench();
