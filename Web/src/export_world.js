@@ -25,7 +25,8 @@ export async function exportWorld(scene, { maxInstances = 60000, centre = null, 
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
       g.morphAttributes = {};
-      const mk = Math.max(bs.x, bs.z) >= big && C ? (m.userData.kuruGround = true, m) : key(m); if (!by.has(mk)) by.set(mk, []); by.get(mk).push(g);
+      const tint = o.isInstancedMesh && o.instanceColor ? (o.userData.kuruTint ||= (() => { const c = new THREE.Color(), a = new THREE.Color(0, 0, 0); for (let i = 0; i < o.count; i++) { o.getColorAt(i, c); a.add(c); } a.multiplyScalar(1 / Math.max(1, o.count)); const t = m.clone(); t.color.multiply(a); t.userData = {}; return t; })()) : null;
+      const mk = tint ? key(tint) : Math.max(bs.x, bs.z) >= big && C ? (m.userData.kuruGround = true, m) : key(m); if (!by.has(mk)) by.set(mk, []); by.get(mk).push(g);
     }
   });
   if (dry) { const agg = new Map(); for (const [t, a, b] of stats) agg.set(a + '/' + b, (agg.get(a + '/' + b) || 0) + t); return { stats: [...agg].sort((a, b) => b[1] - a[1]).slice(0, 40), mats: by.size, skipped }; }

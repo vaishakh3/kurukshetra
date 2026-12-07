@@ -28,6 +28,14 @@ public:
 	virtual void Tick(float Dt) override;
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
+	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
+	void SetPose(FName Name) { PoseName = Name; }
+	// A plain pole in the right hand (staff, spear shaft); metres.
+	void Give(float Length, float Radius, FLinearColor Colour);
+	FName PoseName = "stand";
+	TMap<FName, FVector> Cur;
+	float Dy = 0.f;
+	TOptional<FVector2D> WalkTo; float WalkSpeed = 1.4f;
 	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Body;
 	float Speed = 0.f, Stride = 0.f, Sway = 0.f;
 	FVector2D Pos = FVector2D::ZeroVector;
@@ -49,6 +57,11 @@ private:
 	// scene script
 	FKuruTask Run();
 	FKuruTask Knot();
+	FKuruTask Yard();
+	FKuruTask Board();
+	// The cue-and-answer exchange, run by the shared core's kuru::Exchange. Cues are "shoulder" (brace) or "step" (step aside).
+	FKuruTask Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival);
+	void Populate();
 	FKuruTask Say(FString Key);
 	FKuruTask Choose(FString Question, TArray<FString> Keys);
 	FKuruTask Reach(float X, float Z, FString Prompt, float Radius = 2.2f);
@@ -63,6 +76,10 @@ private:
 	void UpdatePlayer(float Dt);
 	void UpdateCamera(float Dt);
 	bool Pressed(const FKey& Key) const;
+public:
+	// Height of the field in metres at browser-build (x, z); the same function as Web/src/world.js ground().
+	static float Ground(float X, float Z);
+private:
 	static FVector ToUE(float X, float Y, float Z) { return FVector(X * 100.f, Z * 100.f, Y * 100.f); }
 
 	FKuruStory Story;
@@ -76,6 +93,7 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
 	UPROPERTY() TObjectPtr<AActor> Marker;
 
+	bool bRiding = false; float ToastUntil = 0.f; int32 ExClean = 0, ExStaggers = 0;
 	bool bControl = false, bCine = false, bAuto = false, bInteract = false;
 	FVector CinePos = FVector::ZeroVector, CineLook = FVector::ZeroVector;
 	float CineFov = 32.f, CamYaw = PI, CamPitch = 0.12f, Time = 0.f, AutoPress = 0.f, ShotEvery = 0.f, ShotAt = 0.f, Fade = 1.f;
