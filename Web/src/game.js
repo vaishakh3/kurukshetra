@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { core, t, lines, Intent } from './core.js';
+import { core, t, lines, Intent, getLang } from './core.js';
+import voiced from '../public/voice/en/index.json';
 import { Human, Chariot, Elephant, asset, POSES } from './actors.js';
 import { World, ground, P } from './world.js';
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -146,9 +147,18 @@ export class Game {
     if (this.ui.titling) await this.ui.titling;   // the chapter title clears before anyone speaks: it lay across the speakers' faces
     const ln = lines[key] || {}, sp = who || ln.speaker, text = t(key), actor = this.cast[sp === 'child' ? 'child' : sp]; this.speaker = actor || null; if (actor) actor.talking = true; if (actor && actor !== this.player) this.convo = actor; this.sayT = 0;
     const src = ln.source ? `${ln.kind === 'paraphrase' ? 'Paraphrase' : 'After'} · ${ln.source.replace(/^BG /, 'Bhagavad Gita ')}` : '';
-    const dur = (1.3 + text.length * 0.058) * this.s.textSpeed + hold; let e = 0; this.input.consume('interact');
+    let dur = (1.3 + text.length * 0.058) * this.s.textSpeed + hold, e = 0;
+    // draft synthetic voice for the line, where one exists; the line holds until it has been spoken
+    let vo = null;
+    if (voiced[key] && getLang() === 'en' && this.s.volVoice > 0 && (this.s.gameSpeed || 1) <= 1.5) {
+      vo = new Audio(`voice/en/${key}.mp3`); vo.volume = Math.min(1, this.s.volMaster * this.s.volVoice); let over = false;
+      const d0 = dur; dur = Math.max(dur, 30);
+      vo.onended = () => { over = true; }; vo.onerror = () => { dur = d0; }; vo.play().catch(() => { dur = d0; });
+      this.voEnd = () => over;
+    } else this.voEnd = null; this.input.consume('interact');
     this.ui.showSub(sp ? t('Speaker.' + sp) : '', text, src, this.s.autoAdvance ? '' : `${this.input.label('interact')} · continue`);
-    while (true) { e += await this.frame(); if (e > 0.35 && this.input.consume('interact')) break; if (this.s.autoAdvance && e > dur) break; }
+    while (true) { e += await this.frame(); if (e > 0.35 && this.input.consume('interact')) break; if (this.s.autoAdvance && (e > dur || (vo && this.voEnd() && e > 0.8))) break; }
+    if (vo) vo.pause();
     this.ui.hideSub(); if (this.speaker) this.speaker.talking = false; this.speaker = null; await this.wait(0.12);
   }
   async sayAll(keys) { for (const k of keys) await this.say(k); }

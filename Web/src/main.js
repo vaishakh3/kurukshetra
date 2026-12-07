@@ -37,7 +37,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const DEFAULTS = { assist: 1, textScale: 1, textSpeed: 1, autoAdvance: true, subtitleBg: true, highContrast: false, reduceMotion: false, navAssist: false, sensitivity: 1, invertY: false, pointerLock: true, rumble: true,
-  volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, quality: 'medium', gameSpeed: 1, language: 'en', binds: {} };
+  volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, volVoice: 0.9, quality: 'medium', gameSpeed: 1, language: 'en', binds: {} };
 const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('kuru.settings') || '{}')); setLang(settings.language);
 const saveSettings = () => localStorage.setItem('kuru.settings', JSON.stringify(settings));
 
@@ -282,7 +282,7 @@ function settingsMenu(back) {
     + row('Navigation help (stronger markers)', 'navAssist', 'bool') + row('Text size', 'textScale', 'sel', [[0.85, 'Small'], [1, 'Normal'], [1.25, 'Large'], [1.5, 'Largest']]) + row('Subtitle background', 'subtitleBg', 'bool') + row('High contrast interface', 'highContrast', 'bool')
     + row('Lines advance by themselves', 'autoAdvance', 'bool') + row('Reading time', 'textSpeed', 'sel', [[0.8, 'Shorter'], [1, 'Normal'], [1.5, 'Longer'], [2.2, 'Longest']]) + row('Reduce camera motion and shake', 'reduceMotion', 'bool')
     + row('Look sensitivity', 'sensitivity', 'range', [0.3, 2.5, 0.1]) + row('Invert vertical look', 'invertY', 'bool') + row('Capture the mouse for looking', 'pointerLock', 'bool') + row('Controller vibration', 'rumble', 'bool')
-    + row('Master volume', 'volMaster', 'range', [0, 1, 0.05]) + row('Effects', 'volSfx', 'range', [0, 1, 0.05]) + row('Ambience', 'volAmb', 'range', [0, 1, 0.05]) + row('Music', 'volMusic', 'range', [0, 1, 0.05])
+    + row('Master volume', 'volMaster', 'range', [0, 1, 0.05]) + row('Effects', 'volSfx', 'range', [0, 1, 0.05]) + row('Ambience', 'volAmb', 'range', [0, 1, 0.05]) + row('Music', 'volMusic', 'range', [0, 1, 0.05]) + row('Voices (draft, synthetic · Day 1 only)', 'volVoice', 'range', [0, 1, 0.05])
     + row('Graphics quality', 'quality', 'sel', [['low', 'Low (no shadows)'], ['medium', 'Medium'], ['high', 'High']]);
   ui.menu('Settings and accessibility', [{ html, bind: d => d.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const el = e.target; settings[k] = el.type === 'checkbox' ? el.checked : (isNaN(+el.value) ? el.value : +el.value); saveSettings(); ui.applySettings(); sound.applyVolumes(); if (k === 'quality') applyQuality(); if (k === 'language') setLang(settings.language); }) }, { text: 'Controls', run: () => controls(() => settingsMenu(back)) }, { text: 'Back', run: back }], { onClose: back, note: 'Every prompt shows its key or button; nothing in Day 1 relies on colour or sound alone.' });
 }

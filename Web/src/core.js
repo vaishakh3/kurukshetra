@@ -17,6 +17,7 @@ const days = import.meta.glob('../../Content/Kurukshetra/Dialogue/*.json', { eag
 export const lines = Object.fromEntries([d01, ...Object.values(days)].flatMap(d => d.lines.map(l => [l.key, l])));
 // Hindi is a machine draft awaiting review by a Hindi writer; any key it lacks falls back to English
 let lang = 'en';
+export const getLang = () => lang;
 export const setLang = l => { lang = l === 'hi' ? 'hi' : 'en'; document.documentElement.lang = lang; };
 export const t = k => (lang === 'hi' ? hi[k] ?? hiUi[k] : undefined) ?? en[k] ?? extra[k] ?? k;
 
