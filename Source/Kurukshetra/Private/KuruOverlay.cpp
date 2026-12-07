@@ -6,6 +6,7 @@
 #include "Widgets/Colors/SColorBlock.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -34,6 +35,9 @@ void SKuruOverlay::Construct(const FArguments& Args)
 	SetVisibility(EVisibility::HitTestInvisible);
 	ChildSlot
 	[
+		// sizes are authored for a 720-line screen
+		SNew(SDPIScaler).DPIScale_Lambda([this] { return FMath::Max(0.5f, GetTickSpaceGeometry().GetLocalSize().Y / 720.f); })
+		[
 		SNew(SOverlay)
 		// objective, top left
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(28, 26)
@@ -64,7 +68,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 			]
 		]
 		// prompt, choices and subtitle stack up from the bottom
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 52)
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 30)
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
@@ -107,6 +111,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		+ SOverlay::Slot()
 		[
 			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		]
 		]
 	];
 	SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));

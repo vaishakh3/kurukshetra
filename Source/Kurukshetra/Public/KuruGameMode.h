@@ -25,8 +25,13 @@ public:
 	void Face(float X, float Z) { YawRad = FMath::Atan2(X - Pos.X, Z - Pos.Y); Apply(); }
 	void Apply();
 	FVector Head() const;
+	virtual void Tick(float Dt) override;
+	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
+	void Pose(const TMap<FName, FVector>& Offsets);
+	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Body;
+	float Speed = 0.f, Stride = 0.f, Sway = 0.f;
 	FVector2D Pos = FVector2D::ZeroVector;
-	float YawRad = 0.f, Height = 1.7f, MeshYaw = 0.f;
+	float YawRad = 0.f, Height = 1.7f, MeshYaw = -90.f;
 	int32 NumMeshes = 0;
 };
 
@@ -52,7 +57,7 @@ private:
 	FKuruUntil Until(TFunction<bool()> Ready) { return FKuruUntil{ &Scheduler, MoveTemp(Ready) }; }
 
 	void BuildWorld();
-	AKuruFigure* Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw = PI);
+	AKuruFigure* Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw = PI, float Scale = 1.f);
 	void Prop(const TCHAR* Shape, FVector Metres, FVector Scale, FLinearColor Colour, float YawDeg = 0.f);
 	void TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward);
 	void UpdatePlayer(float Dt);

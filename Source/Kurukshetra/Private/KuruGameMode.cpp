@@ -8,6 +8,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -34,6 +35,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogKuru, Log, All);
 // ---------- figures ----------
 AKuruFigure::AKuruFigure()
 {
+	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
@@ -42,16 +44,16 @@ void AKuruFigure::Build(const FString& Asset)
 	FAssetRegistryModule& Reg = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 	TArray<FAssetData> Found;
 	Reg.Get().GetAssetsByPath(FName(*(TEXT("/Game/Kuru/") + Asset)), Found, true);
-	USkeletalMeshComponent* Leader = nullptr;
+	TArray<UStaticMeshComponent*> Loose;
 	for (const FAssetData& A : Found)
 	{
 		UObject* Obj = A.GetAsset();
 		if (USkeletalMesh* Sk = Cast<USkeletalMesh>(Obj))
 		{
-			USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
-			C->SetSkeletalMesh(Sk); C->SetupAttachment(RootComponent); C->RegisterComponent();
-			C->SetRelativeRotation(FRotator(0, MeshYaw, 0));
-			if (Leader) C->SetLeaderPoseComponent(Leader); else Leader = C;
+			if (Body) continue;
+			Body = NewObject<UPoseableMeshComponent>(this);
+			Body->SetSkinnedAssetAndUpdate(Sk); Body->SetupAttachment(RootComponent); Body->RegisterComponent();
+			Body->SetRelativeRotation(FRotator(0, MeshYaw, 0));
 			++NumMeshes;
 		}
 		else if (UStaticMesh* St = Cast<UStaticMesh>(Obj))
@@ -59,10 +61,61 @@ void AKuruFigure::Build(const FString& Asset)
 			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 			C->SetStaticMesh(St); C->SetupAttachment(RootComponent); C->RegisterComponent();
 			C->SetRelativeRotation(FRotator(0, MeshYaw, 0));
-			++NumMeshes;
+			Loose.Add(C); ++NumMeshes;
 		}
 	}
-	UE_LOG(LogKuru, Display, TEXT("KURU figure %s: %d assets, %d meshes"), *Asset, Found.Num(), NumMeshes);
+	if (Body)
+	{
+		// eyes, lashes and teeth are exported unskinned; carry them on the head
+		for (UStaticMeshComponent* C : Loose) C->AttachToComponent(Body, FAttachmentTransformRules::KeepWorldTransform, TEXT("head"));
+		Sway = FMath::FRand() * 10.f;
+		Tick(0.f);
+	}
+	UE_LOG(LogKuru, Display, TEXT("KURU figure %s: %d assets, %d meshes, %d bones"), *Asset, Found.Num(), NumMeshes, Body ? Body->GetNumBones() : 0);
+}
+
+void AKuruFigure::Pose(const TMap<FName, FVector>& Offsets)
+{
+	if (!Body) return;
+	const FReferenceSkeleton& Ref = Body->GetSkinnedAsset()->GetRefSkeleton();
+	const int32 N = FMath::Min(Body->BoneSpaceTransforms.Num(), Ref.GetNum());
+	TArray<FQuat> World; World.SetNum(N);
+	// parents come first in the bone list: each offset turns the bone in the figure's own space, after its parents have moved
+	for (int32 i = 0; i < N; ++i)
+	{
+		const int32 Parent = Ref.GetParentIndex(i);
+		const FQuat Up = Parent >= 0 ? World[Parent] : FQuat::Identity;
+		World[i] = Up * Ref.GetRefBonePose()[i].GetRotation();
+		if (const FVector* E = Offsets.Find(Ref.GetBoneName(i)))
+		{
+			// browser axes (x right, y up, z forward) are Unreal's (X, Z, Y) here; the handedness flip negates the angles
+			const FQuat D = FQuat(FVector::XAxisVector, FMath::DegreesToRadians(-E->X)) * FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(-E->Y)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-E->Z));
+			World[i] = D * World[i];
+		}
+		Body->BoneSpaceTransforms[i].SetRotation((Up.Inverse() * World[i]).GetNormalized());
+	}
+	Body->RefreshBoneTransforms();
+	Body->MarkRenderDynamicDataDirty();
+}
+
+void AKuruFigure::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	Sway += Dt; Stride += Dt * Speed * 2.6f;
+	const float ARM = 38.f, Br = FMath::Sin(Sway * 1.3f), Sw = FMath::Sin(Sway * 0.31f);
+	// relaxed stand from the browser build's POSES.stand, with breath and a slow weight shift
+	TMap<FName, FVector> P = {
+		{ "upperarm_l", FVector(8, 0, -ARM + 2) }, { "upperarm_r", FVector(4, 0, ARM) }, { "lowerarm_l", FVector(14, 0, 0) }, { "lowerarm_r", FVector(26, 0, 0) },
+		{ "thigh_l", FVector(-6, 0, -7) }, { "thigh_r", FVector(0, 0, 5) }, { "calf_l", FVector(12, 0, 0) }, { "pelvis", FVector(0, 4, 3 + Sw * 2.2f) },
+		{ "spine_01", FVector(2, -3, -2) }, { "spine_02", FVector(Br * 1.4f, Sw * 1.5f, 0) }, { "spine_03", FVector(1 + Br * 1.2f, -2, -2) }, { "foot_l", FVector(0, 14, 0) }, { "foot_r", FVector(0, -8, 0) } };
+	if (Speed > 0.2f)
+	{
+		const float Sn = FMath::Sin(Stride), Cs = FMath::Cos(Stride), Amp = 24.f + 8.f * FMath::Min(Speed / 4.6f, 1.f);
+		P = { { "upperarm_l", FVector(Sn * Amp * 0.62f, 0, -ARM) }, { "upperarm_r", FVector(-Sn * Amp * 0.62f, 0, ARM) }, { "lowerarm_l", FVector(-14 - FMath::Max(0.f, -Sn) * 24, 0, 0) }, { "lowerarm_r", FVector(-14 - FMath::Max(0.f, Sn) * 24, 0, 0) },
+			{ "thigh_l", FVector(-Sn * Amp, 0, 0) }, { "thigh_r", FVector(Sn * Amp, 0, 0) }, { "calf_l", FVector(FMath::Max(0.f, Cs) * Amp * 1.5f + 4, 0, 0) }, { "calf_r", FVector(FMath::Max(0.f, -Cs) * Amp * 1.5f + 4, 0, 0) },
+			{ "spine_01", FVector(4, Sn * 4, 0) }, { "spine_03", FVector(2, -Sn * 5, 0) } };
+	}
+	Pose(P);
 }
 
 void AKuruFigure::Apply()
@@ -88,11 +141,12 @@ bool AKuruGameMode::Pressed(const FKey& Key) const
 void AKuruGameMode::Prop(const TCHAR* Shape, FVector M, FVector Scale, FLinearColor Colour, float YawDeg)
 {
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Shape, Shape));
-	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat"));
 	AStaticMeshActor* A = GetWorld()->SpawnActor<AStaticMeshActor>(ToUE(M.X, M.Y, M.Z), FRotator(0, YawDeg, 0));
 	A->SetMobility(EComponentMobility::Movable);
 	A->GetStaticMeshComponent()->SetStaticMesh(Mesh);
 	A->SetActorScale3D(Scale);
+	if (!Base) UE_LOG(LogKuru, Warning, TEXT("KURU flat material missing"));
 	if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(Base, A)) { Mat->SetVectorParameterValue(TEXT("Color"), Colour); A->GetStaticMeshComponent()->SetMaterial(0, Mat); }
 }
 
@@ -100,24 +154,24 @@ void AKuruGameMode::BuildWorld()
 {
 	UWorld* W = GetWorld();
 	// dawn: a low warm sun from the browser build's dawn direction (0.75, 0.22, 0.45)
-	const FVector SunDir = ToUE(0.75f, 0.22f, 0.45f).GetSafeNormal();
+	const FVector SunDir = ToUE(0.75f, 0.30f, 0.45f).GetSafeNormal();
 	ADirectionalLight* Sun = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, (-SunDir).Rotation());
 	Sun->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 	UDirectionalLightComponent* SunC = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
-	SunC->SetIntensity(4.5f); SunC->SetLightColor(FLinearColor(1.f, 0.75f, 0.53f)); SunC->SetAtmosphereSunLight(true);
+	SunC->SetIntensity(14.f); SunC->SetLightColor(FLinearColor(1.f, 0.72f, 0.46f)); SunC->SetAtmosphereSunLight(true);
 
 	AActor* Sky = W->SpawnActor<AActor>();
 	USkyAtmosphereComponent* Atmo = NewObject<USkyAtmosphereComponent>(Sky); Sky->SetRootComponent(Atmo); Atmo->RegisterComponent();
 	ASkyLight* SkyLight = W->SpawnActor<ASkyLight>();
 	SkyLight->GetLightComponent()->SetMobility(EComponentMobility::Movable);
 	SkyLight->GetLightComponent()->bRealTimeCapture = true;
-	SkyLight->GetLightComponent()->SetIntensity(1.3f);
+	SkyLight->GetLightComponent()->SetIntensity(0.7f);
 	AExponentialHeightFog* Fog = W->SpawnActor<AExponentialHeightFog>();
-	Fog->GetComponent()->SetFogDensity(0.012f); Fog->GetComponent()->SetFogHeightFalloff(0.08f);
-	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.72f, 0.56f, 0.34f));
+	Fog->GetComponent()->SetFogDensity(0.0025f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
+	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.30f, 0.21f, 0.12f));
 
 	// trampled camp ground
-	Prop(TEXT("Plane"), FVector(0, 0, 0), FVector(200, 200, 1), FLinearColor(0.21f, 0.15f, 0.09f));
+	Prop(TEXT("Plane"), FVector(0, 0, 0), FVector(1400, 1400, 1), FLinearColor(0.30f, 0.19f, 0.10f));
 	// the camp's tents, at the browser build's positions (x, z, scale); placeholder cones until the tent model is imported
 	static const float Tents[][3] = { {-14, 292, 1.7f}, {16, 296, 1.5f}, {-11, 280, 1.1f}, {13, 284, 1.0f}, {-13, 266, 0.9f}, {22, 276, 1.2f}, {-24, 280, 1.0f}, {-10, 250, 1.0f}, {30, 258, 1.1f}, {-26, 258, 1.2f}, {18, 228, 1.0f}, {-28, 222, 1.0f}, {12, 216, 0.9f}, {-14, 204, 1.0f}, {46, 230, 1.0f}, {-36, 244, 1.0f} };
 	for (const float* T : Tents) Prop(TEXT("Cone"), FVector(T[0], 1.5f * T[2], T[1]), FVector(4.4f * T[2], 4.4f * T[2], 3.0f * T[2]), FLinearColor(0.72f, 0.63f, 0.47f));
@@ -132,10 +186,11 @@ void AKuruGameMode::BuildWorld()
 	}
 }
 
-AKuruFigure* AKuruGameMode::Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw)
+AKuruFigure* AKuruGameMode::Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw, float Scale)
 {
 	AKuruFigure* H = GetWorld()->SpawnActor<AKuruFigure>();
-	H->Build(Asset); H->Place(X, Z, Yaw);
+	FParse::Value(FCommandLine::Get(), TEXT("KuruMeshYaw="), H->MeshYaw);
+	H->Build(Asset); H->SetActorScale3D(FVector(Scale)); H->Height = 1.7f * Scale; H->Place(X, Z, Yaw);
 	Figures.Add(Id, H);
 	return H;
 }
@@ -148,11 +203,18 @@ void AKuruGameMode::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("KuruShotEvery="), ShotEvery);
 	if (!ShotDir.IsEmpty() && ShotEvery <= 0.f) ShotEvery = 2.f;
 
-	const FString Err = Story.Init(FPaths::ProjectContentDir() / TEXT("Kurukshetra"), FPaths::ProjectSavedDir() / TEXT("KuruSaves"));
+	const FString Err = Story.Init(FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Kurukshetra")), FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("KuruSaves")));
 	UE_LOG(LogKuru, Display, TEXT("KURU story core: %s; %d chapters, %d dialogue lines"), Err.IsEmpty() ? TEXT("loaded") : *Err, Story.NumChapters(), Story.NumLines());
 
 	Camera = GetWorld()->SpawnActor<ACameraActor>();
 	Camera->GetCameraComponent()->SetConstraintAspectRatio(false);
+	{
+		// fixed exposure: auto exposure lifts the dark trampled ground to a pale grey
+		FPostProcessSettings& PP = Camera->GetCameraComponent()->PostProcessSettings;
+		float Exposure = 3.4f; FParse::Value(FCommandLine::Get(), TEXT("KuruExposure="), Exposure);
+		PP.bOverride_AutoExposureMinBrightness = PP.bOverride_AutoExposureMaxBrightness = true;
+		PP.AutoExposureMinBrightness = PP.AutoExposureMaxBrightness = Exposure;
+	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) { PC->SetViewTarget(Camera); PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 	if (GEngine && GEngine->GameViewport)
 	{
@@ -191,6 +253,7 @@ void AKuruGameMode::Tick(float Dt)
 
 void AKuruGameMode::UpdatePlayer(float Dt)
 {
+	if (Player && !bControl) Player->Speed = 0.f;
 	if (!Player || !bControl) return;
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC) return;
@@ -204,12 +267,13 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	{
 		Dir.Normalize();
 		const float Speed = PC->IsInputKeyDown(EKeys::LeftShift) || bAuto ? 4.6f : 2.2f;
-		Player->Pos += Dir * Speed * Dt;
+		Player->Pos += Dir * Speed * Dt; Player->Speed = Speed;
 		const float Want = FMath::Atan2(Dir.X, Dir.Y);
 		Player->YawRad += FMath::FindDeltaAngleRadians(Player->YawRad, Want) * FMath::Min(1.f, Dt * 10.f);
 		if (bAuto) CamYaw += FMath::FindDeltaAngleRadians(CamYaw, Want) * FMath::Min(1.f, Dt * 2.f);
 		Player->Apply();
 	}
+	else Player->Speed = 0.f;
 }
 
 void AKuruGameMode::UpdateCamera(float Dt)
@@ -320,7 +384,7 @@ FKuruTask AKuruGameMode::Run()
 	Fade = 1.f;
 	// title
 	if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT("Eighteen days. One field."));
-	Spawn(TEXT("ila"), TEXT("girika"), 9, 262, 0);
+	Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
 	Spawn(TEXT("krishna"), TEXT("krishna"), 4.6f, 197, PI);
 	Spawn(TEXT("chariot"), TEXT("chariot"), 3, 196, PI);
 	Spawn(TEXT("nakula"), TEXT("nakula"), -8.5f, 233.5f, PI * 0.5f);
