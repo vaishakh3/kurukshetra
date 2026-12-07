@@ -1,4 +1,5 @@
 #include "KuruGameMode.h"
+#include "Misc/ConfigCacheIni.h"
 #include "KuruOverlay.h"
 #include "kuru/Exchange.h"
 #include "KuruPoses.h"
@@ -593,6 +594,16 @@ FKuruTask AKuruGameMode::Say(FString Key)
 	co_await Wait(0.12f);
 }
 
+// reads the kept language and size (or writes them), and puts them into effect
+void AKuruGameMode::ApplySettings(bool bWrite)
+{
+	if (bWrite) { GConfig->SetString(TEXT("Kuru"), TEXT("Language"), *Lang, GGameUserSettingsIni); GConfig->SetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
+	else { GConfig->GetString(TEXT("Kuru"), TEXT("Language"), Lang, GGameUserSettingsIni); GConfig->GetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); FParse::Value(FCommandLine::Get(), TEXT("KuruLang="), Lang); }
+	if (Lang != TEXT("hi")) Lang = TEXT("en"); UiScale = FMath::Clamp(UiScale, 1.f, 1.25f);
+	const bool bOk = Story.SetLanguage(Lang); if (Overlay) Overlay->SetScale(UiScale);
+	UE_LOG(LogKuru, Display, TEXT("KURU settings: text %s (%d), size %.2f"), *Lang, bOk, UiScale);
+}
+
 FKuruTask AKuruGameMode::Choose(FString Question, TArray<FString> Keys)
 {
 	TArray<FString> Texts; for (const FString& K : Keys) Texts.Add(Story.Text(K));
@@ -637,6 +648,7 @@ FKuruTask AKuruGameMode::Run()
 {
 	Fade = 1.f;
 	// title
+	ApplySettings(false);
 	if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT("Eighteen days. One field."));
 	Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
 	Spawn(TEXT("krishna"), TEXT("krishna"), 4.6f, 197, PI);
@@ -664,9 +676,21 @@ FKuruTask AKuruGameMode::Run()
 	{
 		for (;;)
 		{
-			const FString At = Story.SavedAt(); TArray<FString> Opts; if (!At.IsEmpty()) Opts.Add(TEXT("Continue  ·  ") + At); Opts.Append({ TEXT("Begin from the first day"), TEXT("Open a chapter"), TEXT("Leave") });
-			co_await Choose(TEXT("Kurukshetra"), Opts); const int32 I = ChoiceIndex + (At.IsEmpty() ? 1 : 0);
-			if (I == 0) { bContinue = true; break; } if (I == 1) break; if (I == 3) { FGenericPlatformMisc::RequestExit(false); co_await Wait(10.f); }
+			const FString At = Story.SavedAt(); TArray<FString> Opts; if (!At.IsEmpty()) Opts.Add(TEXT("Continue  ·  ") + At); Opts.Append({ TEXT("Begin from the first day"), TEXT("Open a chapter"), TEXT("Text and size"), TEXT("Leave") });
+			if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT(""));
+			co_await Choose(TEXT(""), Opts); const int32 I = ChoiceIndex + (At.IsEmpty() ? 1 : 0);
+			if (I == 0) { bContinue = true; break; } if (I == 1) break; if (I == 4) { FGenericPlatformMisc::RequestExit(false); co_await Wait(10.f); }
+			if (I == 3)
+			{
+				// text language and interface size, kept between sessions; the voices stay English
+				for (;;)
+				{
+					co_await Choose(TEXT("Text and size"), { FString(TEXT("Text  ·  ")) + (Lang == TEXT("hi") ? TEXT("हिन्दी (draft, not yet reviewed)") : TEXT("English")), FString(TEXT("Size  ·  ")) + (UiScale > 1.f ? TEXT("Large") : TEXT("Standard")), TEXT("Back") });
+					if (ChoiceIndex == 0) Lang = Lang == TEXT("hi") ? TEXT("en") : TEXT("hi"); else if (ChoiceIndex == 1) UiScale = UiScale > 1.f ? 1.f : 1.25f; else break;
+					ApplySettings(true); if (bAuto) break;
+				}
+				continue;
+			}
 			static const TCHAR* Ids[] = { TEXT("D01"), TEXT("D02"), TEXT("D03"), TEXT("D04"), TEXT("D05"), TEXT("D06"), TEXT("D07"), TEXT("D08"), TEXT("D09"), TEXT("D10"), TEXT("D11"), TEXT("D12"), TEXT("D13"), TEXT("D14"), TEXT("D14N"), TEXT("D15"), TEXT("D16"), TEXT("D17"), TEXT("D18"), TEXT("A01"), TEXT("A02") };
 			co_await Choose(TEXT("Open a chapter"), { TEXT("Days 1 to 7"), TEXT("Days 8 to 14"), TEXT("The night of Day 14 to the end"), TEXT("Back") }); if (ChoiceIndex == 3) continue;
 			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) Names.Add(Story.Text(FString(Ids[k]) + TEXT(".Title"))); Names.Add(TEXT("Back"));

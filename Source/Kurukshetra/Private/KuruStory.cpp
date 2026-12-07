@@ -37,9 +37,8 @@ FString FKuruStory::Init(const FString& ContentDir, const FString& SaveDir)
 {
 	std::string Err;
 	if (!Impl->Content.LoadDirectory(S(ContentDir / TEXT("Chapters")), Err)) return F(Err);
-	kuru::Json En;
-	if (!ReadJson(S(ContentDir / TEXT("Localization/en.json")), En)) return TEXT("Localization/en.json could not be read");
-	for (auto It = En.begin(); It != En.end(); ++It) if (It.value().is_string()) Impl->Text[It.key()] = It.value().get<std::string>();
+	Dir = ContentDir;
+	if (!SetLanguage(TEXT("en"))) return TEXT("Localization/en.json could not be read");
 	TArray<FString> Files;
 	IFileManager::Get().FindFiles(Files, *(ContentDir / TEXT("Dialogue/*.json")), true, false);
 	for (const FString& Name : Files)
@@ -66,6 +65,16 @@ FString FKuruStory::NewGame(const FString& ChapterId)
 	std::string Err;
 	Impl->Director->StartChapter(S(ChapterId), Err);
 	return F(Err);
+}
+// English is always loaded first, so a key the other language lacks still reads
+bool FKuruStory::SetLanguage(const FString& Code)
+{
+	kuru::Json En; if (!ReadJson(S(Dir / TEXT("Localization/en.json")), En)) return false;
+	for (auto It = En.begin(); It != En.end(); ++It) if (It.value().is_string()) Impl->Text[It.key()] = It.value().get<std::string>();
+	if (Code == TEXT("en")) return true;
+	kuru::Json Lo; if (!ReadJson(S(Dir / TEXT("Localization") / (Code + TEXT(".json"))), Lo)) return false;
+	for (auto It = Lo.begin(); It != Lo.end(); ++It) if (It.value().is_string()) Impl->Text[It.key()] = It.value().get<std::string>();
+	return true;
 }
 // "Continue": the most recent usable save, manual or automatic
 bool FKuruStory::Continue()

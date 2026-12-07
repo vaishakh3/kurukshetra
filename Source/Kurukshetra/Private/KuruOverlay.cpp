@@ -36,7 +36,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 	ChildSlot
 	[
 		// sizes are authored for a 720-line screen
-		SNew(SDPIScaler).DPIScale_Lambda([this] { return FMath::Max(0.5f, GetTickSpaceGeometry().GetLocalSize().Y / 720.f); })
+		SNew(SDPIScaler).DPIScale_Lambda([this] { return FMath::Max(0.5f, GetTickSpaceGeometry().GetLocalSize().Y / 720.f) * Scale; })
 		[
 		SNew(SOverlay)
 		// objective, top left
@@ -57,6 +57,8 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		]
 		// chapter card and title, centre
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+			// a title with a menu under it moves up so the two never overlap
+			.Padding(TAttribute<FMargin>::CreateLambda([this] { return FMargin(0, 0, 0, ChoiceBox.IsValid() && ChoiceBox->GetVisibility().IsVisible() ? 150.f : 0.f); }))
 		[
 			SAssignNew(CardBox, SBox).MinDesiredWidth(520)
 			[

@@ -20,6 +20,8 @@ public:
 	int32 Complete(const FString& CompletionId);   // kuru::ApplyResult
 	FString Advance();
 	FString Autosave();
+	bool SetLanguage(const FString& Code);   // "en" or "hi"; text only
+	FString Dir;
 	bool Continue();
 	FString SavedAt() const;   // title of the chapter the latest save is in, or empty
 	bool Has(const FString& Fact) const;

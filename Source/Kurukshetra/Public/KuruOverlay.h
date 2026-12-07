@@ -23,10 +23,11 @@ public:
 	void SetToast(const FString& Text);
 	void SetPause(bool bOn, int32 Selected);
 	void SetFade(float Alpha) { Fade = Alpha; }
+	void SetScale(float S) { Scale = S; }   // larger text for the whole interface
 
 private:
 	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB;
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox;
 	TSharedPtr<SVerticalBox> ChoiceList;
-	float Fade = 0.f;
+	float Fade = 0.f, Scale = 1.f;
 };
