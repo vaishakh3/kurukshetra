@@ -1950,7 +1950,7 @@ void AKuruGameMode::D04Stage()
 {
 	if (Figures.Contains(TEXT("vasu"))) return;
 	AKuruFigure* Va = Spawn(TEXT("vasu"), TEXT("man"), D4Vasu[0], D4Vasu[1], 0); Va->Face(D4Foe[0], D4Foe[1]); Va->SetPose("work");
-	AKuruFigure* Mi = Spawn(TEXT("mitra"), TEXT("youth"), D4Mitra[0], D4Mitra[1], 0); Mi->Face(D4Foe[0], D4Foe[1]); Mi->Give(4.2f, 0.03f, FLinearColor(0.29f, 0.19f, 0.12f)); Mi->SetPose("spear");
+	AKuruFigure* Mi = Spawn(TEXT("mitra"), TEXT("man"), D4Mitra[0], D4Mitra[1], 0, 0.97f); Mi->Face(D4Foe[0], D4Foe[1]); Mi->Give(4.2f, 0.03f, FLinearColor(0.29f, 0.19f, 0.12f)); Mi->SetPose("spear");
 	if (!bD4Props)
 	{
 		bD4Props = true;
@@ -1962,9 +1962,9 @@ void AKuruGameMode::D04Stage()
 	{
 		UStaticMeshComponent* L = NewObject<UStaticMeshComponent>(Mi);
 		L->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
-		L->SetupAttachment(Mi->Body, TEXT("hand_r")); L->RegisterComponent(); L->SetRelativeScale3D(FVector(0.2f, 0.2f, 0.3f)); L->SetRelativeLocation(FVector(0, 0, 4.2f * 18.f + 205.f));
-		if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")), L)) { Mat->SetVectorParameterValue(TEXT("Color"), FLinearColor(30.f, 15.f, 3.f)); L->SetMaterial(0, Mat); }
-		UPointLightComponent* Pl = NewObject<UPointLightComponent>(Mi); Pl->SetupAttachment(L); Pl->RegisterComponent(); Pl->SetIntensity(9000.f); Pl->SetLightColor(FLinearColor(1.f, 0.62f, 0.25f)); Pl->SetAttenuationRadius(1800.f); Pl->SetCastShadows(false);
+		L->SetupAttachment(Mi->Body, TEXT("hand_r")); L->RegisterComponent(); L->SetRelativeScale3D(FVector(0.34f, 0.34f, 0.5f)); L->SetRelativeLocation(FVector(0, 0, 4.2f * 18.f + 205.f));
+		if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")), L)) { Mat->SetVectorParameterValue(TEXT("Color"), FLinearColor(120.f, 55.f, 9.f)); L->SetMaterial(0, Mat); }
+		UPointLightComponent* Pl = NewObject<UPointLightComponent>(Mi); Pl->SetupAttachment(L); Pl->RegisterComponent(); Pl->SetIntensity(40000.f); Pl->SetLightColor(FLinearColor(1.f, 0.62f, 0.25f)); Pl->SetAttenuationRadius(3000.f); Pl->SetCastShadows(false);
 	}
 	for (int32 i = 0; i < 7; ++i) { const float X = D4Rise[0] - 9 + i * 3, Z = D4Rise[1] + 5 + (i % 2) * 1.7f; AKuruFigure* H = Spawn(FString::Printf(TEXT("d4_own%d"), i), TEXT("soldier"), X, Z, 0); H->Face(D4Foe[0], D4Foe[1]); H->Give(2.3f, 0.02f, FLinearColor(0.2f, 0.12f, 0.06f)); H->SetPose("spear"); }
 	for (int32 Sd = -1; Sd <= 1; Sd += 2) for (int32 j = 0; j < 9; ++j)
@@ -2074,10 +2074,20 @@ FKuruTask AKuruGameMode::D04Sky()
 	if (SunLight) { SunLight->SetLightColor(FLinearColor(0.42f, 0.5f, 0.95f)); SunBase = 2.4f; SunLight->SetIntensity(SunBase); }
 	if (SkyFill) { SkyBase = 0.35f; SkyFill->SetIntensity(SkyBase); SkyFill->SetLightColor(FLinearColor(0.45f, 0.8f, 0.7f)); }
 	Gh->WalkTo = FVector2D(D4Foe[0], D4Foe[1] + 26); Gh->WalkSpeed = 3.f;
-	float T = 0.f;
-	OnTick = [this, Gh, T](float Dt) mutable
+	float T = 0.f, Bar = 0.f; int32 Hit = 0;
+	USoundWave* Drum = LoadObject<USoundWave>(nullptr, TEXT("/Game/Kuru/Voice/Sfx_Drum.Sfx_Drum"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	OnTick = [this, Gh, T, Bar, Hit, Drum](float Dt) mutable
 	{
-		T += Dt; const float K = FMath::Min(1.f, T / 6.f), S = 1.f + 2.6f * K * K;
+		T += Dt;
+		// Vasu's count, three and one: louder the nearer Bhima is, and panned to the side it comes from
+		static const float Beats[4] = { 0.f, 0.42f, 0.84f, 1.7f };
+		Bar += Dt; if (Bar > 2.9f) { Bar = 0.f; Hit = 0; }
+		if (Drum && Player && Hit < 4 && Bar >= Beats[Hit])
+		{
+			++Hit; const float D = FVector2D::Distance(Player->Pos, FVector2D(D4Vasu[0], D4Vasu[1]));
+			UGameplayStatics::PlaySound2D(this, Drum, FMath::Clamp(1.6f / (1.f + D * 0.09f), 0.12f, 1.4f), Hit == 4 ? 0.82f : 1.f);
+			if (auto* V = Figures.Find(TEXT("vasu"))) (*V)->SetPose(Hit % 2 ? "strike" : "windup");
+		} const float K = FMath::Min(1.f, T / 6.f), S = 1.f + 2.6f * K * K;
 		Gh->SetActorScale3D(FVector(1.22f * S)); Gh->Height = 1.7f * 1.22f * S;
 		FovWarp = FMath::Sin(T * 0.55f) * 12.f * K; MoveScale = 0.72f + 0.2f * FMath::Sin(T * 0.55f);
 		if (bControl) CamDist = 5.2f + FMath::Sin(T * 0.4f + 1.f) * 2.2f * K;
@@ -2136,8 +2146,9 @@ FKuruTask AKuruGameMode::D04Farewell()
 		Gh->WalkTo.Reset(); Gh->Speed = 0.f; Gh->Face(B->Pos.X, B->Pos.Y);
 		co_await Say(TEXT("D04.Farewell.Bhima.Called"));
 		// father and son hold each other
-		B->Place(Gh->Pos.X + 0.34f, Gh->Pos.Y + 0.34f, 0); B->Face(Gh->Pos.X, Gh->Pos.Y); Gh->Face(B->Pos.X, B->Pos.Y); B->SetPose("support"); Gh->SetPose("restrain");
-		TwoShot(B, Gh, 5.2f, FVector2D(0.3f, 1.f)); CineFov = 34.f;
+		B->Place(Gh->Pos.X + 0.4f, Gh->Pos.Y + 0.4f, 0); B->Face(Gh->Pos.X, Gh->Pos.Y); Gh->Face(B->Pos.X, B->Pos.Y); B->SetPose("embrace"); Gh->SetPose("embrace_big");
+		{ TArray<UStaticMeshComponent*> Held; B->GetComponents(Held); for (UStaticMeshComponent* C : Held) C->SetVisibility(false); bMace = false; }
+		{ const float G = Ground(B->Pos.X, B->Pos.Y); const FVector2D Mid = (B->Pos + Gh->Pos) * 0.5f, Dn = (Gh->Pos - B->Pos).GetSafeNormal(); Shot(FVector(Mid.X + Dn.Y * 4.2f, G + 1.7f, Mid.Y - Dn.X * 4.2f), FVector(Mid.X, G + 1.55f, Mid.Y), 34.f); }
 		co_await Wait(2.2f); co_await Say(TEXT("D04.Farewell.Ghat.Called"));
 		B->SetPose("stand"); Gh->SetPose("stand"); B->Place(Gh->Pos.X + 0.9f, Gh->Pos.Y + 0.9f, B->YawRad);
 	}
