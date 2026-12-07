@@ -69,6 +69,9 @@ private:
 	FKuruTask Question();
 	FKuruTask Teaching();
 	FKuruTask Vastness();
+	FKuruTask Conches();
+	FKuruTask BrokenLine();
+	void Loose(FVector From, FVector To);
 	void Elders();
 	void StageTalk(bool bStanding);
 	void Shot(FVector Pos, FVector Look, float Fov) { CinePos = Pos; CineLook = Look; CineFov = Fov; bCine = true; }
@@ -120,5 +123,8 @@ private:
 	float CineFov = 32.f, CamYaw = PI, CamPitch = 0.12f, Time = 0.f, AutoPress = 0.f, ShotEvery = 0.f, ShotAt = 0.f, Fade = 1.f;
 	int32 ShotIndex = 0, ChoiceIndex = 0;
 	FString Pick, ShotDir;
+	struct FKuruArrow { TWeakObjectPtr<AActor> Actor; FVector From, To; float T; };
+	TArray<FKuruArrow> Arrows; float Shake = 0.f;
+	TFunction<void(const FString&)> OnWindow;
 	TOptional<FVector2D> Nav;
 };
