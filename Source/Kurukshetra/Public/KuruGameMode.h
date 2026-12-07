@@ -32,6 +32,7 @@ public:
 	void SetPose(FName Name) { const bool bWas = PoseName == FName("lie"); PoseName = Name; if (bWas != (Name == FName("lie"))) Apply(); }
 	// A plain pole in the right hand (staff, spear shaft); metres.
 	void Give(float Length, float Radius, FLinearColor Colour, float At = -1.f);
+	void Dress(const TCHAR* Slot, uint32 Hex, float Glow = 0.f);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
 	bool bHorse = false; float Phase = 0.f, Off = 0.f;
 	// elephants: rearing, the swing of the head and tusks, and going down
@@ -85,6 +86,11 @@ private:
 	FKuruTask D06Close();
 	void D06Stage();
 	AKuruFigure* D06Commander(float X, float Z);
+	FKuruTask D08Open();
+	FKuruTask D08Turn();
+	FKuruTask D08Close();
+	AKuruFigure* D08Iravan(float X, float Z);
+	AActor* Reeds(float Cx, float Cz, float R, int32 N, int32 Seed);
 	FKuruTask D07Open();
 	FKuruTask D07Turn();
 	FKuruTask D07Close();
