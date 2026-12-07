@@ -129,6 +129,7 @@ private:
 	void D13Turn_(float Dt);
 	FVector2D D13Gap(int32 K, float Off) const;
 	bool D13Blocked(FVector2D From, FVector2D To) const;
+	AActor* Hoop(FVector At, FVector Normal, float Rad, float Thick, FLinearColor Col, float ArcDeg = 360.f, int32 Spokes = 0);
 	AActor* D13Disc(FVector At, FVector Normal, float Rad, FLinearColor Col = FLinearColor(0.1f, 0.05f, 0.02f));
 	FKuruTask D14Open();
 	FKuruTask D14Turn();

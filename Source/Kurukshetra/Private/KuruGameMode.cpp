@@ -3861,6 +3861,23 @@ AActor* AKuruGameMode::D13Disc(FVector At, FVector Normal, float Rad, FLinearCol
 	if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")), A)) { M->SetVectorParameterValue(TEXT("Color"), Col); A->GetStaticMeshComponent()->SetMaterial(0, M); }
 	DayProps.Add(A); return A;
 }
+// a hoop, arc or spoked wheel built of short rods in place of a solid disc; it moves with the disc's actor
+AActor* AKuruGameMode::Hoop(FVector At, FVector Normal, float Rad, float Thick, FLinearColor Col, float ArcDeg, int32 Spokes)
+{
+	AStaticMeshActor* A = Cast<AStaticMeshActor>(D13Disc(At, Normal, Rad, Col)); A->SetActorScale3D(FVector(1.f)); A->GetStaticMeshComponent()->SetVisibility(false, false);
+	UStaticMesh* Cyl = A->GetStaticMeshComponent()->GetStaticMesh(); UMaterialInterface* M = A->GetStaticMeshComponent()->GetMaterial(0);
+	auto Rod = [&](FVector C, FVector Dir, float Len, float T)
+	{
+		UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(A); R->SetStaticMesh(Cyl); R->SetMaterial(0, M); R->SetCollisionEnabled(ECollisionEnabled::NoCollision); R->SetupAttachment(A->GetRootComponent());
+		R->SetRelativeLocationAndRotation(C * 100.f, FRotationMatrix::MakeFromZ(Dir).Rotator()); R->SetRelativeScale3D(FVector(T, T, Len)); R->RegisterComponent();
+	};
+	const int32 N = FMath::Max(8, int32(ArcDeg / 15.f)); const float Da = FMath::DegreesToRadians(ArcDeg) / N;
+	for (int32 i = 0; i < N; ++i) { const float a = (i + 0.5f) * Da; Rod(FVector(FMath::Cos(a), FMath::Sin(a), 0) * Rad, FVector(-FMath::Sin(a), FMath::Cos(a), 0), 2.f * Rad * FMath::Sin(Da * 0.5f) * 1.25f, Thick); }
+	for (int32 i = 0; i < Spokes; ++i) { const float a = i * 2.f * PI / Spokes; Rod(FVector(FMath::Cos(a), FMath::Sin(a), 0) * Rad * 0.5f, FVector(FMath::Cos(a), FMath::Sin(a), 0), Rad, Thick * 0.6f); }
+	if (Spokes) Rod(FVector::ZeroVector, FVector(0, 0, 1), Thick * 2.2f, Thick * 2.6f);
+	if (ArcDeg < 359.f) { const float a1 = FMath::DegreesToRadians(ArcDeg); const FVector P0(Rad, 0, 0), P1(FMath::Cos(a1) * Rad, FMath::Sin(a1) * Rad, 0); Rod((P0 + P1) * 0.5f, (P1 - P0).GetSafeNormal(), (P1 - P0).Size(), Thick * 0.25f); }   // the string
+	return A;
+}
 AKuruFigure* AKuruGameMode::D13Abhi(float X, float Z)
 {
 	AKuruFigure* S = Figures.Contains(TEXT("abhimanyu")) ? Figures[TEXT("abhimanyu")].Get() : CastAs(TEXT("abhimanyu"), TEXT("abhimanyu"), X, Z, 0);
@@ -3912,7 +3929,7 @@ FKuruTask AKuruGameMode::D13Turn()
 	PlaceCar(Wx + 60, Wz + 90, PI); D13Wheel({ FVector4(12, 30, 0.1f, 0), FVector4(8.2f, 22, -0.11f, 0), FVector4(4.6f, 13, 0.13f, 0) }, { 2.2f, 4.f, 1.f });
 	AKuruFigure* S = D13Abhi(Wx + 1, Wz + 2); AKuruFigure* Ro = CastAs(TEXT("roha"), TEXT("roha"), Wx + 2.2f, Wz + 2.6f, 0); Ro->Face(S->Pos.X, S->Pos.Y); S->Face(Ro->Pos.X, Ro->Pos.Y);
 	// what is left of the car
-	AActor* Rim = D13Disc(FVector(Wx - 1.6f, Gy + 0.14f, Wz - 0.6f), FVector(0.2f, 1, 0.1f), 0.62f);
+	AActor* Rim = Hoop(FVector(Wx - 1.6f, Gy + 0.14f, Wz - 0.6f), FVector(0.2f, 1, 0.1f), 0.62f, 0.09f, FLinearColor(0.1f, 0.05f, 0.02f), 360.f, 8);
 	Prop(TEXT("Cube"), FVector(Wx - 2.6f, Gy + 0.25f, Wz - 1.4f), FVector(1.6f, 1.f, 0.4f), FLinearColor(0.16f, 0.09f, 0.05f), 24.f);
 	bool bFollow = false, bWalls = false; float Warned = -99.f; FVector2D Last = S->Pos; TOptional<FKuruTask> Bark;
 	OnTick = [&](float Dt)
@@ -3963,7 +3980,7 @@ FKuruTask AKuruGameMode::D13Turn()
 	// he goes back for the wheel; the rings draw in. Nothing after this is shown.
 	S->WalkTo = FVector2D(Wx - 1.2f, Wz + 0.2f); S->WalkSpeed = 3.2f; Shot(FVector(Wx + 4, Gy + 9, Wz + 11), FVector(Wx, Gy + 0.4f, Wz), 46.f); for (FD13Ring& R : D13Rings) { R.Gw = 0.f; R.bShut = true; }
 	co_await Until([&] { return !S->WalkTo.IsSet(); }); S->Speed = 0.f; S->Face(Wx, Wz + 30); if (Rim) Rim->Destroy();
-	D13Disc(S->Head() + FVector(0.5f, -0.95f, 0.25f), FVector(0.3f, 0.1f, 1), 0.62f); S->SetPose("windup");
+	Hoop(S->Head() + FVector(0.5f, -0.95f, 0.25f), FVector(0.3f, 0.1f, 1), 0.62f, 0.09f, FLinearColor(0.1f, 0.05f, 0.02f), 360.f, 8); S->SetPose("windup");
 	Shot(FVector(S->Pos.X + 0.6f, Gy + 1.5f, S->Pos.Y + 2.6f), FVector(S->Pos.X, Gy + 1.4f, S->Pos.Y), 32.f); co_await Say(TEXT("D13.Turn.Abhimanyu.09"));
 	Shot(FVector(Wx + 2, Gy + 13, Wz + 8), FVector(Wx, Gy, Wz), 44.f); D13Rings[0].To = 5.4f; D13Rings[1].To = 3.9f; D13Rings[2].To = 2.4f; co_await FadeTo(1.f, 4.5f); co_await Wait(1.5f);
 	bCine = false; OnTick = nullptr; D13Rings.Reset(); CamDist = 4.8f; CamPitch = 0.2f;
@@ -4493,7 +4510,7 @@ FKuruTask AKuruGameMode::D16Open()
 	TArray<AKuruFigure*> L4; for (int32 i = 0; i < 7; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("kl%d"), i), Ax + 3.2f + (i % 2) * 1.6f, Az - 6 + i * 2, 0); H->Face(0, Az - 6 + i * 2); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); L4.Add(H); }
 	AKuruFigure* C = D16Car(TEXT("kcar"), Cx, Cz, 0); AKuruFigure* Dv = CastAs(TEXT("kdriver"), TEXT("kdriver"), Cx, Cz, 0); KuruHeld(Dv, false); D16Seat(Dv, C, true); Dv->SetPose("reins");
 	// the ring: a plain gold band on his left arm until it is given
-	AActor* Ring = D13Disc(K->Head(), FVector(0, 1, 0), 0.06f, FLinearColor(0.9f, 0.6f, 0.12f)); Ring->SetActorScale3D(FVector(0.11f, 0.11f, 0.03f)); AKuruFigure* RingOn = K; FVector RingAt(0, -50, 0);
+	AActor* Ring = Hoop(K->Head(), FVector(0, 1, 0), 0.065f, 0.028f, FLinearColor(1.6f, 0.95f, 0.16f)); AKuruFigure* RingOn = K; FVector RingAt(0, -50, 0);
 	OnTick = [this, Ring, K, &RingOn, &RingAt](float) { FVector P = RingAt; if (RingOn) { const float Yw = RingOn->YawRad, Sd = RingOn == K ? -0.22f : 0.2f; P = RingOn->Head() + FVector(Sd * FMath::Cos(Yw) + (RingOn == K ? 0.f : 0.3f) * FMath::Sin(Yw), RingOn == K ? -0.42f : -0.35f, -Sd * FMath::Sin(Yw) + (RingOn == K ? 0.f : 0.3f) * FMath::Cos(Yw)); } Ring->SetActorLocation(ToUE(P.X, P.Y, P.Z)); };
 	auto On = [&](AKuruFigure* H, float Dx, float Dz) { Shot(H->Head() + FVector(Dx, 0.07f, Dz), H->Head() - FVector(0, 0.1f, 0), 30.f); };
 	auto Free = [&] { K->Face(K->Pos.X, 300); bCine = false; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D16.Open.Obj"))); };
@@ -4560,7 +4577,7 @@ FKuruTask AKuruGameMode::D16Turn()
 	if (Overlay) { Overlay->SetPrompt(TEXT("")); Overlay->SetObjective(TEXT("")); } K->SetPose("stand"); UE_LOG(LogKuru, Display, TEXT("KURU wind hold broke %d"), Broke); co_await Wait(1.2f);
 	// the bow about his neck
 	K->Dy = 0.f; K->Place(Nx - 0.9f, Nz - 0.5f, 0); K->Face(Nx, Nz); N->SetPose("stand"); N->Face(K->Pos.X, K->Pos.Y); KuruHeld(K, false); K->SetPose("point");
-	AActor* Bow = D13Disc(FVector(Nx, Gn + 1.3f, Nz), FVector(0.25f, 1, 0.1f), 0.3f, FLinearColor(0.1f, 0.05f, 0.02f)); Bow->SetActorScale3D(FVector(0.62f, 0.5f, 0.015f));
+	AActor* Bow = Hoop(FVector(Nx, Gn + 1.3f, Nz), FVector(0.25f, 1, 0.1f), 0.34f, 0.035f, FLinearColor(0.16f, 0.08f, 0.03f), 250.f);
 	auto TwoS = [&] { Shot(FVector(Nx + 0.6f, Gn + 1.6f, Nz + 3.4f), FVector(Nx - 0.45f, Gn + 1.35f, Nz - 0.2f), 32.f); }; auto ToK = [&] { Shot(FVector(Nx + 0.5f, Gn + 1.7f, Nz + 1.6f), K->Head() - FVector(0, 0.1f, 0), 28.f); };
 	TwoS(); co_await Say(TEXT("D16.Turn.Karna.02")); K->SetPose("stand"); ToK(); co_await Say(TEXT("D16.Turn.Karna.03")); Shot(FVector(Nx + 1.3f, N->Eye().Y + 0.04f, Nz - 2.4f), N->Eye() - FVector(0, 0.06f, 0), 30.f); co_await Say(TEXT("D16.Turn.Nakula.02")); ToK(); co_await Say(TEXT("D16.Turn.Karna.04"));
 	Bow->SetActorHiddenInGame(true); KuruHeld(K, true); N->Face(Nx, Nz + 30); N->WalkTo = FVector2D(Nx + 1, Nz + 22); N->WalkSpeed = 1.5f; Shot(FVector(Nx + 2.4f, Gn + 1.5f, Nz + 9), FVector(Nx + 0.4f, Gn + 1.2f, Nz), 36.f); co_await Wait(3.f);
