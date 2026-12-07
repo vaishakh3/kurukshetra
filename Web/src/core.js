@@ -2,6 +2,7 @@
 import createModule from './wasm/kuru.js';
 import en from '../../Content/Kurukshetra/Localization/en.json';
 import hi from '../../Content/Kurukshetra/Localization/hi.json';
+import hiUi from './hi_ui.json';
 import d01 from '../../Content/Kurukshetra/Dialogue/D01.json';
 
 const extra = {
@@ -17,7 +18,7 @@ export const lines = Object.fromEntries([d01, ...Object.values(days)].flatMap(d 
 // Hindi is a machine draft awaiting review by a Hindi writer; any key it lacks falls back to English
 let lang = 'en';
 export const setLang = l => { lang = l === 'hi' ? 'hi' : 'en'; document.documentElement.lang = lang; };
-export const t = k => (lang === 'hi' ? hi[k] : undefined) ?? en[k] ?? extra[k] ?? k;
+export const t = k => (lang === 'hi' ? hi[k] ?? hiUi[k] : undefined) ?? en[k] ?? extra[k] ?? k;
 
 let M = null;
 const J = s => JSON.parse(s);

@@ -20,7 +20,7 @@ export class UI {
   setObjective(o, h) { this.objective.innerHTML = (o ? `<div class="o">${o}</div>` : '') + (h ? `<div class="h">${h}</div>` : ''); }
   setPrompt(action, text) { if (!text) { this.prompt.style.display = 'none'; return; } this.prompt.style.display = ''; const h = `<kbd>${this.input.label(action)}</kbd>${text}`; if (this.prompt.innerHTML !== h) this.prompt.innerHTML = h; }
   showSub(who, text, src, adv) {
-    this.sub.style.display = ''; this.sub.innerHTML = (who ? `<div class="who">${DEVA[who] ? `<b lang="sa">${DEVA[who]}</b>` : ''}<span>${who}</span></div>` : '') + `<div class="txt">${text}</div>` + (src ? `<div class="src">${src}</div>` : '') + (adv ? `<div class="adv">${adv}</div>` : '');
+    this.sub.style.display = ''; this.sub.innerHTML = (who ? `<div class="who">${/[\u0900-\u097F]/.test(who) ? `<b lang="sa">${who}</b>` : `${DEVA[who] ? `<b lang="sa">${DEVA[who]}</b>` : ''}<span>${who}</span>`}</div>` : '') + `<div class="txt">${text}</div>` + (src ? `<div class="src">${src}</div>` : '') + (adv ? `<div class="adv">${adv}</div>` : '');
   }
   hideSub() { this.sub.style.display = 'none'; }
   setReticle(on, label = '', dwell = 0, known = false) {
