@@ -80,6 +80,15 @@ private:
 	FKuruTask Reconnect();
 	FKuruTask Roll();
 	void Dusk(float K);
+	FKuruTask D03Open();
+	FKuruTask D03Palm();
+	FKuruTask D03Down();
+	FKuruTask D03Return();
+	FKuruTask D03Close();
+	void D03Stage();
+	FKuruTask IlaTalk(float FromX, float FromZ);
+	bool bKrAfoot = false; float CamDist = 0.f;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Discus;
 	FKuruTask D02Open();
 	FKuruTask D02Wind();
 	FKuruTask D02Kalinga();
