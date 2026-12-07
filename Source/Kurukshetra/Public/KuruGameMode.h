@@ -110,8 +110,9 @@ private:
 	UPROPERTY() TObjectPtr<AActor> Marker;
 
 	TArray<FVector2D> CarPath; float CarSpeed = 0.f, CarMax = 0.f;
-	FName KrPose = "reins"; float KrYawOff = 0.f, RiderDrop = 0.f, SunBase = 11.f, SkyBase = 0.7f;
+	FName KrPose = "reins"; float KrYawOff = 0.f, RiderDrop = 0.f, SunBase = 11.f, SkyBase = 1.2f;
 	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> SunLight;
+	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> EyeLight;
 	UPROPERTY() TObjectPtr<class USkyLightComponent> SkyFill;
 	bool bRiding = false; float ToastUntil = 0.f; int32 ExClean = 0, ExStaggers = 0;
 	bool bControl = false, bCine = false, bAuto = false, bInteract = false;

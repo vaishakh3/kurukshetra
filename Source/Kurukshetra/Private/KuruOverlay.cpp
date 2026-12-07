@@ -87,7 +87,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
-				SAssignNew(SubBox, SBox).MinDesiredWidth(380).MaxDesiredWidth(860)
+				SAssignNew(SubBox, SBox).MinDesiredWidth(680).MaxDesiredWidth(860)
 				[
 					Hung(SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()

@@ -243,12 +243,23 @@ void AKuruGameMode::BuildWorld()
 	UDirectionalLightComponent* SunC = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
 	SunLight = SunC; SunC->SetIntensity(11.f); SunC->SetLightColor(FLinearColor(1.f, 0.66f, 0.40f)); SunC->SetAtmosphereSunLight(true);
 
+	{
+		const FVector FillDir = ToUE(-0.75f, 0.5f, -0.45f).GetSafeNormal();
+		ADirectionalLight* Fill = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, (-FillDir).Rotation());
+		Fill->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+		UDirectionalLightComponent* FC = Cast<UDirectionalLightComponent>(Fill->GetLightComponent());
+		FC->SetIntensity(3.2f); FC->SetLightColor(FLinearColor(0.62f, 0.74f, 1.f)); FC->SetCastShadows(false); FC->SetAtmosphereSunLight(false);
+		ADirectionalLight* Eye = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator::ZeroRotator);
+		Eye->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+		EyeLight = Cast<UDirectionalLightComponent>(Eye->GetLightComponent());
+		EyeLight->SetIntensity(0.f); EyeLight->SetLightColor(FLinearColor(1.f, 0.9f, 0.78f)); EyeLight->SetCastShadows(false); EyeLight->SetAtmosphereSunLight(false);
+	}
 	AActor* Sky = W->SpawnActor<AActor>();
 	USkyAtmosphereComponent* Atmo = NewObject<USkyAtmosphereComponent>(Sky); Sky->SetRootComponent(Atmo); Atmo->RegisterComponent();
 	ASkyLight* SkyLight = W->SpawnActor<ASkyLight>();
 	SkyLight->GetLightComponent()->SetMobility(EComponentMobility::Movable);
 	SkyLight->GetLightComponent()->bRealTimeCapture = true;
-	SkyLight->GetLightComponent()->SetIntensity(0.7f); SkyFill = SkyLight->GetLightComponent();
+	SkyLight->GetLightComponent()->SetIntensity(1.2f); SkyFill = SkyLight->GetLightComponent();
 	AExponentialHeightFog* Fog = W->SpawnActor<AExponentialHeightFog>();
 	Fog->GetComponent()->SetFogDensity(0.012f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
 	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.62f, 0.44f, 0.24f));
@@ -383,6 +394,13 @@ void AKuruGameMode::UpdateCamera(float Dt)
 	else { Pos = FVector(2, 3.2f, 296); Look = FVector(4, 1.6f, 262); Fov = 40.f; }
 	const FVector P = ToUE(Pos.X, Pos.Y, Pos.Z), L = ToUE(Look.X, Look.Y, Look.Z);
 	Camera->SetActorLocationAndRotation(P, (L - P).Rotation());
+	// close shots get a soft light from beside the lens, so a face turned from the sun still reads
+	if (EyeLight)
+	{
+		const float Want = bCine && Fov <= 34.f ? 4.5f : 0.f;
+		EyeLight->SetIntensity(FMath::FInterpTo(EyeLight->Intensity, Want, Dt, 4.f));
+		FRotator R = (L - P).Rotation(); R.Yaw += 22.f; R.Pitch -= 14.f; EyeLight->SetWorldRotation(R);
+	}
 	// the browser build's fov is vertical; Unreal's is horizontal
 	const float Aspect = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->GetSizeXY().Y > 0 ? float(GEngine->GameViewport->Viewport->GetSizeXY().X) / GEngine->GameViewport->Viewport->GetSizeXY().Y : 16.f / 9.f;
 	Camera->GetCameraComponent()->SetFieldOfView(FMath::RadiansToDegrees(2.f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov) * 0.5f) * Aspect)));
@@ -478,7 +496,11 @@ FKuruTask AKuruGameMode::Run()
 	if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT("Eighteen days. One field."));
 	Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
 	Spawn(TEXT("krishna"), TEXT("krishna"), 4.6f, 197, PI);
-	Spawn(TEXT("chariot"), TEXT("chariot"), 3, 196, PI);
+	{
+		AKuruFigure* Own = Spawn(TEXT("chariot"), TEXT("chariot"), 3, 196, PI);
+		TArray<UStaticMeshComponent*> Parts; Own->GetComponents(Parts);
+		for (UStaticMeshComponent* C : Parts) if (C->GetStaticMesh()) { const FString N = C->GetStaticMesh()->GetName(); if (N.StartsWith(TEXT("Chariot_Canopy")) || N.StartsWith(TEXT("Chariot_Post"))) C->SetVisibility(false); }
+	}
 	{
 		// the team of four, yoked ahead of the car (Web/src/actors.js Chariot)
 		const float Yaw = PI, Xs[] = { -1.32f, -0.44f, 0.44f, 1.32f };
@@ -942,7 +964,7 @@ FKuruTask AKuruGameMode::Teaching()
 	const float Yaw = Car->YawRad, Sn = FMath::Sin(Yaw), Cs = FMath::Cos(Yaw); const FVector2D Left(Cs, -Sn); const FVector L3(Cs, 0, -Sn);
 	const FVector C(Car->Pos.X, Ground(Car->Pos.X, Car->Pos.Y), Car->Pos.Y);
 	auto Two = [&] { TwoShot(A, K, 3.6f, Left); CineFov = 30.f; };
-	auto OnK = [&] { const FVector H = K->Head(); Shot(FVector(Car->Pos.X + 0.85f * Cs - 1.55f * Sn, H.Y + 0.12f, Car->Pos.Y - 0.85f * Sn - 1.55f * Cs), H + FVector(0, -0.08f, 0), 30.f); };
+	auto OnK = [&] { const FVector H = K->Head(); Shot(FVector(Car->Pos.X + 0.7f * Cs - 1.1f * Sn, H.Y + 0.02f, Car->Pos.Y - 0.7f * Sn - 1.1f * Cs), H + FVector(0, -0.24f, 0), 30.f); };
 	auto OnA = [&] { const FVector HK = K->Head(), HA = A->Head(); FVector D = HA - HK; D.Y = 0; D.Normalize(); Shot(HK - D * 1.4f + L3 * 0.8f + FVector(0, 0.45f, 0), HA, 32.f); };
 	auto Wide = [&] { Shot(C + FVector(-9, 3.2f, 13), C + FVector(0, 1.8f, -4), 40.f); };
 	co_await Wait(0.6f);
