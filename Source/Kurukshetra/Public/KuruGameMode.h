@@ -29,7 +29,7 @@ public:
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
 	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
-	void SetPose(FName Name) { PoseName = Name; }
+	void SetPose(FName Name) { const bool bWas = PoseName == FName("lie"); PoseName = Name; if (bWas != (Name == FName("lie"))) Apply(); }
 	// A plain pole in the right hand (staff, spear shaft); metres.
 	void Give(float Length, float Radius, FLinearColor Colour, float At = -1.f);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
@@ -80,6 +80,14 @@ private:
 	FKuruTask Reconnect();
 	FKuruTask Roll();
 	void Dusk(float K);
+	FKuruTask D05Open();
+	FKuruTask D05Calls();
+	FKuruTask D05Bench();
+	void D05Stage();
+	void D05BenchProps(bool bBowls);
+	AKuruFigure* D05Satyaki(float X, float Z, bool bSpear);
+	void ClearDayProps();
+	TArray<TWeakObjectPtr<AActor>> DayProps; bool bStaged = false, bD5Bench = false, bD5Bowls = false;
 	FKuruTask D04Open();
 	FKuruTask D04Rise();
 	FKuruTask D04Sky();
