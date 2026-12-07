@@ -154,11 +154,11 @@ void AKuruGameMode::BuildWorld()
 {
 	UWorld* W = GetWorld();
 	// dawn: a low warm sun from the browser build's dawn direction (0.75, 0.22, 0.45)
-	const FVector SunDir = ToUE(0.75f, 0.30f, 0.45f).GetSafeNormal();
+	const FVector SunDir = ToUE(0.75f, 0.24f, 0.45f).GetSafeNormal();
 	ADirectionalLight* Sun = W->SpawnActor<ADirectionalLight>(FVector::ZeroVector, (-SunDir).Rotation());
 	Sun->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 	UDirectionalLightComponent* SunC = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
-	SunC->SetIntensity(14.f); SunC->SetLightColor(FLinearColor(1.f, 0.72f, 0.46f)); SunC->SetAtmosphereSunLight(true);
+	SunC->SetIntensity(11.f); SunC->SetLightColor(FLinearColor(1.f, 0.66f, 0.40f)); SunC->SetAtmosphereSunLight(true);
 
 	AActor* Sky = W->SpawnActor<AActor>();
 	USkyAtmosphereComponent* Atmo = NewObject<USkyAtmosphereComponent>(Sky); Sky->SetRootComponent(Atmo); Atmo->RegisterComponent();
@@ -167,14 +167,22 @@ void AKuruGameMode::BuildWorld()
 	SkyLight->GetLightComponent()->bRealTimeCapture = true;
 	SkyLight->GetLightComponent()->SetIntensity(0.7f);
 	AExponentialHeightFog* Fog = W->SpawnActor<AExponentialHeightFog>();
-	Fog->GetComponent()->SetFogDensity(0.0025f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
-	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.30f, 0.21f, 0.12f));
+	Fog->GetComponent()->SetFogDensity(0.012f); Fog->GetComponent()->SetFogHeightFalloff(0.12f);
+	Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(0.62f, 0.44f, 0.24f));
 
-	// trampled camp ground
-	Prop(TEXT("Plane"), FVector(0, 0, 0), FVector(1400, 1400, 1), FLinearColor(0.30f, 0.19f, 0.10f));
-	// the camp's tents, at the browser build's positions (x, z, scale); placeholder cones until the tent model is imported
-	static const float Tents[][3] = { {-14, 292, 1.7f}, {16, 296, 1.5f}, {-11, 280, 1.1f}, {13, 284, 1.0f}, {-13, 266, 0.9f}, {22, 276, 1.2f}, {-24, 280, 1.0f}, {-10, 250, 1.0f}, {30, 258, 1.1f}, {-26, 258, 1.2f}, {18, 228, 1.0f}, {-28, 222, 1.0f}, {12, 216, 0.9f}, {-14, 204, 1.0f}, {46, 230, 1.0f}, {-36, 244, 1.0f} };
-	for (const float* T : Tents) Prop(TEXT("Cone"), FVector(T[0], 1.5f * T[2], T[1]), FVector(4.4f * T[2], 4.4f * T[2], 3.0f * T[2]), FLinearColor(0.72f, 0.63f, 0.47f));
+	// the browser build's Day 1 camp, baked to static meshes by Tools/unreal/export_world.mjs
+	FAssetRegistryModule& Reg = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+	TArray<FAssetData> Found; Reg.Get().GetAssetsByPath(TEXT("/Game/Kuru/world_d01"), Found, true);
+	float WorldYaw = 0.f; FParse::Value(FCommandLine::Get(), TEXT("KuruWorldYaw="), WorldYaw);
+	int32 Parts = 0;
+	for (const FAssetData& D : Found)
+		if (UStaticMesh* St = Cast<UStaticMesh>(D.GetAsset()))
+		{
+			AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(FVector::ZeroVector, FRotator(0, WorldYaw, 0));
+			A->SetMobility(EComponentMobility::Movable); A->GetStaticMeshComponent()->SetStaticMesh(St); ++Parts;
+		}
+	UE_LOG(LogKuru, Display, TEXT("KURU world: %d scenery meshes"), Parts);
+	if (!Parts) Prop(TEXT("Plane"), FVector(0, 0, 0), FVector(1400, 1400, 1), FLinearColor(0.30f, 0.19f, 0.10f));
 	// cook fires
 	static const float Fires[][2] = { {36.9f, 250.6f}, {-24.8f, 262.6f}, {9.6f, 259.4f} };
 	for (const float* F : Fires)
@@ -182,7 +190,6 @@ void AKuruGameMode::BuildWorld()
 		AActor* A = W->SpawnActor<AActor>(ToUE(F[0], 0.5f, F[1]), FRotator::ZeroRotator);
 		UPointLightComponent* L = NewObject<UPointLightComponent>(A); A->SetRootComponent(L); L->RegisterComponent();
 		L->SetWorldLocation(ToUE(F[0], 0.5f, F[1])); L->SetIntensity(9000.f); L->SetLightColor(FLinearColor(1.f, 0.5f, 0.2f)); L->SetAttenuationRadius(1200.f);
-		Prop(TEXT("Cylinder"), FVector(F[0], 0.08f, F[1]), FVector(0.9f, 0.9f, 0.16f), FLinearColor(0.05f, 0.04f, 0.03f));
 	}
 }
 
@@ -211,7 +218,7 @@ void AKuruGameMode::BeginPlay()
 	{
 		// fixed exposure: auto exposure lifts the dark trampled ground to a pale grey
 		FPostProcessSettings& PP = Camera->GetCameraComponent()->PostProcessSettings;
-		float Exposure = 3.4f; FParse::Value(FCommandLine::Get(), TEXT("KuruExposure="), Exposure);
+		float Exposure = 2.4f; FParse::Value(FCommandLine::Get(), TEXT("KuruExposure="), Exposure);
 		PP.bOverride_AutoExposureMinBrightness = PP.bOverride_AutoExposureMaxBrightness = true;
 		PP.AutoExposureMinBrightness = PP.AutoExposureMaxBrightness = Exposure;
 	}

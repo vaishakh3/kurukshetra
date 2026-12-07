@@ -68,7 +68,7 @@ async function boot() {
   try {
     await core.boot(); await loadAssets(['arjuna', 'krishna', 'gandiva', 'chariot', 'chariot_far', 'horse', 'elephant', 'man', 'fallen_a', 'fallen_b', 'fallen_c', 'fallen_d', 'soldier', 'elder', 'youth', 'boy', 'bhima', 'ghatotkacha', 'satyaki', 'dhrishtadyumna', 'visoka', 'shankha', 'girika', 'virata', 'iravan', 'shikhandi', 'vetra', 'abhimanyu', 'jayadratha', 'karna', 'harita', 'kuvala', 'manika', 'alambusha', 'yudhishthira', 'drona', 'nakula', 'kripa', 'shalya', 'rank', 'rank_near', 'rank_b', 'rank_near_b'], p => { document.getElementById('ld').textContent = `Loading… ${Math.round(p * 100)}%`; });
   } catch (e) { ui.card.innerHTML = `<div class="a">Could not start</div><div class="c">${e.message}</div>`; throw e; }
-  game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, POSES, settings, start, title, jump, look, get composer() { return composer; } };
+  game = new Game({ renderer, scene, camera, input, ui, sound, settings }); window.__kuru = { game, core, POSES, settings, start, title, jump, look, get composer() { return composer; }, exportWorld: async o => (await import('./export_world.js')).exportWorld(scene, o) };
   renderer.compile(scene, camera); ui.card.style.opacity = 0; ui.card.style.display = 'none'; requestAnimationFrame(loop); title();
 }
 let last = performance.now(), lookCam = null;
