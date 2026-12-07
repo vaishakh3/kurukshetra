@@ -3834,6 +3834,8 @@ void AKuruGameMode::D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& 
 }
 void AKuruGameMode::D13Turn_(float Dt)
 {
+	// a ring man standing right at the lens is taken out of a close shot
+	for (FD13Ring& R : D13Rings) for (AKuruFigure* M : R.Men) if (M) M->SetActorHiddenInGame(bCine && CineFov < 40.f && FVector2D::Distance(M->Pos, FVector2D(CinePos.X, CinePos.Z)) < 2.4f);
 	for (FD13Ring& R : D13Rings)
 	{
 		R.A += R.W * Dt; if (R.bShut) R.Gw = FMath::Max(0.f, R.Gw - Dt * 0.5f); if (R.To > 0.f) R.R += (R.To - R.R) * FMath::Min(1.f, Dt * 0.35f);
@@ -4578,7 +4580,7 @@ FKuruTask AKuruGameMode::D16Turn()
 	// the bow about his neck
 	K->Dy = 0.f; K->Place(Nx - 0.9f, Nz - 0.5f, 0); K->Face(Nx, Nz); N->SetPose("stand"); N->Face(K->Pos.X, K->Pos.Y); KuruHeld(K, false); K->SetPose("point");
 	AActor* Bow = Hoop(FVector(Nx, Gn + 1.3f, Nz), FVector(0.25f, 1, 0.1f), 0.34f, 0.035f, FLinearColor(0.16f, 0.08f, 0.03f), 250.f);
-	auto TwoS = [&] { Shot(FVector(Nx + 0.6f, Gn + 1.6f, Nz + 3.4f), FVector(Nx - 0.45f, Gn + 1.35f, Nz - 0.2f), 32.f); }; auto ToK = [&] { Shot(FVector(Nx + 0.5f, Gn + 1.7f, Nz + 1.6f), K->Head() - FVector(0, 0.1f, 0), 28.f); };
+	auto TwoS = [&] { Shot(FVector(Nx - 0.2f, Gn + 1.75f, Nz + 2.1f), FVector(Nx - 0.45f, Gn + 1.4f, Nz - 0.2f), 40.f); }; auto ToK = [&] { Shot(FVector(Nx + 0.5f, Gn + 1.7f, Nz + 1.6f), K->Head() - FVector(0, 0.1f, 0), 28.f); };
 	TwoS(); co_await Say(TEXT("D16.Turn.Karna.02")); K->SetPose("stand"); ToK(); co_await Say(TEXT("D16.Turn.Karna.03")); Shot(FVector(Nx + 1.3f, N->Eye().Y + 0.04f, Nz - 2.4f), N->Eye() - FVector(0, 0.06f, 0), 30.f); co_await Say(TEXT("D16.Turn.Nakula.02")); ToK(); co_await Say(TEXT("D16.Turn.Karna.04"));
 	Bow->SetActorHiddenInGame(true); KuruHeld(K, true); N->Face(Nx, Nz + 30); N->WalkTo = FVector2D(Nx + 1, Nz + 22); N->WalkSpeed = 1.5f; Shot(FVector(Nx + 2.4f, Gn + 1.5f, Nz + 9), FVector(Nx + 0.4f, Gn + 1.2f, Nz), 36.f); co_await Wait(3.f);
 	D16Seat(K, C, false); Shot(FVector(K->Pos.X + 2.0f, S2y + 1.6f, K->Pos.Y + 2.8f), FVector(K->Pos.X, S2y + 1.45f, K->Pos.Y + 0.3f), 32.f); co_await Say(TEXT("D16.Turn.Driver.04")); co_await Say(TEXT("D16.Turn.Karna.05"));
