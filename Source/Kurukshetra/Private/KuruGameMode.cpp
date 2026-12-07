@@ -2873,11 +2873,16 @@ AActor* AKuruGameMode::Reeds(float Cx, float Cz, float R, int32 N, int32 Seed)
 	A->SetRootComponent(I); I->RegisterComponent(); A->SetActorLocation(ToUE(Cx, Cy, Cz));
 	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")))
 		if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(Base, A)) { Mat->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.15f + Rs.FRand() * 0.06f, 0.2f + Rs.FRand() * 0.06f, 0.06f)); I->SetMaterial(0, Mat); }
+	UInstancedStaticMeshComponent* Heads = NewObject<UInstancedStaticMeshComponent>(A); Heads->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"))); Heads->SetMobility(EComponentMobility::Movable); Heads->SetCollisionEnabled(ECollisionEnabled::NoCollision); Heads->SetupAttachment(I); Heads->RegisterComponent();
+	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")))
+		if (UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(Base, A)) { Mat->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.16f, 0.09f, 0.04f)); Heads->SetMaterial(0, Mat); }
 	for (int32 i = 0; i < N; ++i)
 	{
 		const float An = Rs.FRand() * 6.283f, D = FMath::Sqrt(Rs.FRand()) * R, X = FMath::Cos(An) * D, Z = FMath::Sin(An) * D, H = 1.5f + Rs.FRand() * 1.3f, Y = Ground(Cx + X, Cz + Z) - Cy;
 		const FRotator Lean((Rs.FRand() - 0.5f) * 14.f, Rs.FRand() * 360.f, (Rs.FRand() - 0.5f) * 14.f);
 		I->AddInstance(FTransform(Lean, FVector(X * 100.f, Z * 100.f, (Y + H * 0.5f) * 100.f), FVector(0.025f + Rs.FRand() * 0.02f, 0.025f + Rs.FRand() * 0.02f, H)));
+		// one stem in three carries a brown seed head near its tip
+		if (Heads && i % 3 == 0) Heads->AddInstance(FTransform(Lean, FVector(X * 100.f, Z * 100.f, (Y + H * 0.5f) * 100.f) + Lean.RotateVector(FVector(0, 0, H * 34.f)), FVector(0.05f, 0.05f, 0.3f + (i % 5) * 0.04f)));
 	}
 	if (bStaged) DayProps.Add(A);
 	return A;
@@ -4662,7 +4667,8 @@ static const float D18Sh[2] = { 0, -10 }, D18Sp[2] = { -38, 26 }, D18Hu[2] = { -
 // one flat sheet at a fixed level, so the low ground west of the shore is under it
 void AKuruGameMode::D18Lake()
 {
-	const float Sx = D18Shore[0], Sz = D18Shore[1]; D13Disc(FVector(Sx - 118, D18Level, Sz - 20), FVector(0, 1, 0), 120.f, FLinearColor(0.012f, 0.022f, 0.02f));
+	const float Sx = D18Shore[0], Sz = D18Shore[1]; if (AStaticMeshActor* L = Cast<AStaticMeshActor>(D13Disc(FVector(Sx - 118, D18Level, Sz - 20), FVector(0, 1, 0), 120.f, FLinearColor(0.012f, 0.022f, 0.02f))))
+		if (UMaterialInterface* Wm = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Water.M_Water"))) L->GetStaticMeshComponent()->SetMaterial(0, Wm);   // still water that takes the sky
 	const float Rd[5][5] = { { -3, -9, 5, 420, 2 }, { -2, 10, 6, 520, 5 }, { -7, 22, 7, 600, 7 }, { -6, -24, 7, 600, 11 }, { 3, 17, 3, 160, 13 } };
 	for (const auto& R : Rd) DayProps.Add(Reeds(Sx + R[0], Sz + R[1], R[2], int32(R[3]), int32(R[4])));
 }
