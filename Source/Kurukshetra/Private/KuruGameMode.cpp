@@ -482,6 +482,7 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 		const float Want = FMath::Atan2(Dir.X, Dir.Y);
 		Player->YawRad += FMath::FindDeltaAngleRadians(Player->YawRad, Want) * FMath::Min(1.f, Dt * 10.f);
 		if (bAuto) CamYaw += FMath::FindDeltaAngleRadians(CamYaw, Want) * FMath::Min(1.f, Dt * 2.f);
+		if (MoveDy > -1e8f) Player->Dy = MoveDy - Ground(Player->Pos.X, Player->Pos.Y);   // a built floor above the ground
 		Player->Apply();
 	}
 	else Player->Speed = 0.f;
@@ -652,7 +653,7 @@ FKuruTask AKuruGameMode::Run()
 	UE_LOG(LogKuru, Display, TEXT("KURU new game: chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *Err);
 	Player = Spawn(TEXT("arjuna"), TEXT("arjuna"), 2, 286, PI);
 	CamYaw = PI;
-	if (Overlay) Overlay->SetCard(FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT(""));
+	if (Overlay) Overlay->SetCard(Story.Day() > 18 ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT(""));
 	co_await FadeTo(0.f, 1.2f);
 	co_await Wait(2.6f);
 	if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
@@ -737,13 +738,19 @@ FKuruTask AKuruGameMode::Run()
 		else if (B == TEXT("D18.Open")) co_await D18Open();
 		else if (B == TEXT("D18.Turn")) co_await D18Turn();
 		else if (B == TEXT("D18.Close")) co_await D18Close();
+		else if (B == TEXT("A01.Open")) co_await A01Open();
+		else if (B == TEXT("A01.Turn")) co_await A01Turn();
+		else if (B == TEXT("A01.Close")) co_await A01Close();
+		else if (B == TEXT("A02.Open")) co_await A02Open();
+		else if (B == TEXT("A02.Turn")) co_await A02Turn();
+		else if (B == TEXT("A02.Close")) co_await A02Close();
 		else if (B == TEXT("@end"))
 		{
 			// the day is done: on to the next chapter if this build stages it
-			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06") && Story.Chapter() != TEXT("D07") && Story.Chapter() != TEXT("D08") && Story.Chapter() != TEXT("D09") && Story.Chapter() != TEXT("D10") && Story.Chapter() != TEXT("D11") && Story.Chapter() != TEXT("D12") && Story.Chapter() != TEXT("D13") && Story.Chapter() != TEXT("D14") && Story.Chapter() != TEXT("D14N") && Story.Chapter() != TEXT("D15") && Story.Chapter() != TEXT("D16") && Story.Chapter() != TEXT("D17") && Story.Chapter() != TEXT("D18")) break;
+			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06") && Story.Chapter() != TEXT("D07") && Story.Chapter() != TEXT("D08") && Story.Chapter() != TEXT("D09") && Story.Chapter() != TEXT("D10") && Story.Chapter() != TEXT("D11") && Story.Chapter() != TEXT("D12") && Story.Chapter() != TEXT("D13") && Story.Chapter() != TEXT("D14") && Story.Chapter() != TEXT("D14N") && Story.Chapter() != TEXT("D15") && Story.Chapter() != TEXT("D16") && Story.Chapter() != TEXT("D17") && Story.Chapter() != TEXT("D18") && Story.Chapter() != TEXT("A01")) break;
 			const FString E2 = Story.Advance(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
 			if (Story.Beat() == B) break;
-			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
+			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(Story.Day() > 18 ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
 			co_await Wait(3.f); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
 			Save(); continue;
 		}
@@ -754,7 +761,7 @@ FKuruTask AKuruGameMode::Run()
 	if (Overlay) Overlay->SetObjective(TEXT(""));
 	co_await Wait(1.5f);
 	co_await FadeTo(1.f, 1.2f);
-	if (Overlay) { Overlay->SetToast(TEXT("")); Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), Story.Finished() ? TEXT("Day 4 ends here. Days 5 to 18 are playable in the browser build.") : TEXT("The rest of Day 1, and the other days, are playable in the browser build.")); }
+	if (Overlay) { Overlay->SetToast(TEXT("")); if (Story.Chapter() == TEXT("A02") && Story.Finished()) Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("A02.Title")), TEXT("The telling ends here.")); else Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("")); }
 	UE_LOG(LogKuru, Display, TEXT("KURU end of staged content"));
 	co_await Wait(bAuto ? 4.f : 600.f);
 	FGenericPlatformMisc::RequestExit(false);
@@ -1443,7 +1450,7 @@ void AKuruGameMode::PlaceCar(float X, float Z, float Yaw)
 void AKuruGameMode::ResetStage()
 {
 	if (Figures.Contains(TEXT("arjuna"))) Player = Figures[TEXT("arjuna")];
-	SetNight(0.f); OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
+	SetNight(0.f); MoveDy = -1e9f; OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
 	TArray<FString> Gone;
 	for (const auto& KV : Figures) { const FString& Id = KV.Key; if (Id == TEXT("arjuna") || Id == TEXT("krishna") || Id == TEXT("chariot") || Id == TEXT("ila") || Id.StartsWith(TEXT("horse")) || Id.StartsWith(TEXT("camp")) || Id.StartsWith(TEXT("walker"))) continue; Gone.Add(Id); }
 	for (const FString& Id : Gone) { if (Figures[Id]) { if (Figures[Id]->Rider) Figures[Id]->Rider->Destroy(); Figures[Id]->Destroy(); } Figures.Remove(Id); }
@@ -4762,6 +4769,217 @@ FKuruTask AKuruGameMode::D18Close()
 	Shot(FVector(Ax - 3.5f, Cy + 1.9f, Az - 4.2f), FVector(Ax + 1.6f, Cy + 1.35f, Az + 0.6f), 42.f); co_await FadeTo(0.f, 1.2f); To(A, B, 28.f); co_await Say(bStay ? TEXT("D18.Close.Bhima.Stay") : TEXT("D18.Close.Bhima.Away")); To(A, Y, 28.f); co_await Say(TEXT("D18.Close.Yudh.01"));
 	Kr->Face(Y->Pos.X, Y->Pos.Y); To(A, Kr, 28.f); co_await Say(TEXT("D18.Close.Krishna.05")); To(Kr, A, 28.f); co_await Say(TEXT("D18.Close.Arjuna.05")); To(A, Kr, 24.f); co_await Say(TEXT("D18.Close.Krishna.06"));
 	Shot(FVector(Ax + 7, Cy + 2.6f, Az - 7), FVector(Cx, Cy + 0.6f, Cz + 2), 44.f); co_await Wait(3.0f); co_await FadeTo(1.f, 2.2f); bCine = false; C->Dy = 0.f; C->SetActorRotation(FRotator(0, C->GetActorRotation().Yaw, 0)); ClearDayProps();
+	const int32 R = Story.Complete(TEXT("ended"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
+}
+
+
+// ---- Aftermath 1: "Who Is Left to Tell It". The night raid is not shown. Ila walks the burnt camp at dawn with the one
+// man who got out, and enters the dead by testimony and by objects. One line has no witness. At the water Kunti names Karna. ----
+static const float A1Rope[2] = { 9, 263.4f }, A1T1[2] = { 13, 284 }, A1Helm[2] = { 3, 276 }, A1T2[2] = { -13, 266 }, A1Lines[2] = { -19, 251 };
+
+// what is left of a tent: a black ring, a charred lean of poles and a low fire
+void AKuruGameMode::A1Burnt(float X, float Z, float S, bool bLit)
+{
+	const float Y = Ground(X, Z); const FLinearColor Char(0.012f, 0.009f, 0.007f);
+	D13Disc(FVector(X, Y + 0.04f, Z), FVector(0, 1, 0), 2.6f * S, FLinearColor(0.008f, 0.006f, 0.005f));
+	for (int32 i = 0; i < 5; ++i)
+	{
+		const float L = (1.6f + (i % 3) * 0.6f) * S; const FVector At(X + FMath::Sin(i * 1.9f) * 0.9f * S, Y + L * 0.36f, Z + FMath::Cos(i * 1.9f) * 0.9f * S);
+		Prop(TEXT("Cylinder"), At, FVector(0.06f, 0.06f, L), Char); if (DayProps.Num() && DayProps.Last().IsValid()) DayProps.Last()->SetActorRotation(FRotator(28.f + (i % 2) * 26.f, i * 74.f, 16.f));
+	}
+	Prop(TEXT("Cube"), FVector(X + 0.3f, Y + 0.3f * S, Z - 0.4f), FVector(1.8f * S, 1.1f * S, 0.03f), FLinearColor(0.03f, 0.022f, 0.016f)); if (DayProps.Num() && DayProps.Last().IsValid()) DayProps.Last()->SetActorRotation(FRotator(24.f, 34.f, 38.f));
+	if (bLit) { Prop(TEXT("Sphere"), FVector(X + 0.8f * S, Y + 0.16f, Z + 0.5f * S), FVector(0.16f, 0.16f, 0.4f), FLinearColor(5.f, 0.9f, 0.05f)); DNLight(FVector(X + 0.8f * S, Y + 0.7f, Z + 0.5f * S), 2400.f, FLinearColor(1.f, 0.45f, 0.14f), 900.f); }
+}
+
+void AKuruGameMode::A1Setup(float DuskK, bool bCamp)
+{
+	ResetStage(); ClearDayProps(); Dusk(DuskK); if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(true); PlaceCar(160, 150, PI); bRiding = false; bMace = false; bControl = false; CamDist = 4.4f;
+	for (const TCHAR* Id : { TEXT("arjuna"), TEXT("krishna") }) { AKuruFigure* H = Figures[Id]; H->Dy = 0.f; H->SetPose("stand"); KuruHeld(H, false); H->Place(150, 150, 0); }
+	// nobody is left in the lanes
+	for (const auto& KV : Figures) if (KV.Key.StartsWith(TEXT("camp")) || KV.Key.StartsWith(TEXT("walker"))) KV.Value->SetActorHiddenInGame(true);
+	if (bCamp) { const float B[7][3] = { { A1T1[0], A1T1[1], 1.2f }, { A1T2[0], A1T2[1], 1 }, { -11, 280, 1 }, { 22, 276, 1.1f }, { -24, 280, 0.9f }, { -10, 250, 1 }, { 18, 228, 0.9f } }; for (const auto& T : B) A1Burnt(T[0], T[1], T[2], DuskK > 0.5f); }
+}
+
+FKuruTask AKuruGameMode::A01Open()
+{
+	A1Setup(0.9f, true); SetNight(0.35f);
+	AKuruFigure* Ila = Figures[TEXT("ila")]; Ila->SetActorHiddenInGame(false); Ila->Dy = 0.f; Ila->Place(A1Rope[0], A1Rope[1], 0); Ila->SetPose("stand"); Ila->Face(A1Rope[0], A1Rope[1] + 20); Player = Ila;
+	AKuruFigure* Dr = CastAs(TEXT("driver"), TEXT("driver"), A1Rope[0] - 1.2f, A1Rope[1] + 2.6f, 0); KuruHeld(Dr, false); Dr->Face(A1Rope[0], A1Rope[1]);
+	// the things that were left: a gilt helmet in the lane, five small bows, a red thread of bells at the horse lines
+	{ const float Y = Ground(A1Helm[0], A1Helm[1]); Prop(TEXT("Sphere"), FVector(A1Helm[0], Y + 0.13f, A1Helm[1]), FVector(0.3f, 0.3f, 0.26f), FLinearColor(0.75f, 0.52f, 0.12f)); Prop(TEXT("Cone"), FVector(A1Helm[0] + 0.05f, Y + 0.3f, A1Helm[1]), FVector(0.06f, 0.06f, 0.12f), FLinearColor(0.75f, 0.52f, 0.12f)); }
+	{ const float X = A1T2[0] + 2.6f, Z = A1T2[1] + 1.6f, Y = Ground(X, Z); for (int32 i = 0; i < 5; ++i) { Prop(TEXT("Cylinder"), FVector(X + (i - 2) * 0.36f, Y + 0.03f, Z + (i % 2) * 0.08f), FVector(0.028f, 0.028f, 0.8f), FLinearColor(0.16f, 0.09f, 0.04f)); if (DayProps.Last().IsValid()) DayProps.Last()->SetActorRotation(FRotator(88.f, 80.f + i * 6.f, 0)); } }
+	{ const float X = A1Lines[0], Z = A1Lines[1], Y = Ground(X, Z); Prop(TEXT("Cylinder"), FVector(X, Y + 0.02f, Z), FVector(0.014f, 0.014f, 0.8f), FLinearColor(0.5f, 0.03f, 0.03f)); if (DayProps.Last().IsValid()) DayProps.Last()->SetActorRotation(FRotator(90.f, 0, 0));
+	  for (int32 i = 0; i < 9; ++i) Prop(TEXT("Cone"), FVector(X + FMath::Sin(i * 0.8f) * 0.14f + i * 0.07f - 0.3f, Y + 0.04f, Z + FMath::Cos(i * 1.7f) * 0.1f), FVector(0.07f, 0.07f, 0.07f), FLinearColor(0.75f, 0.55f, 0.16f));
+	  for (float Dx : { -1.6f, 1.6f }) Prop(TEXT("Cylinder"), FVector(X + Dx, Y + 0.65f, Z - 0.9f), FVector(0.1f, 0.1f, 1.3f), FLinearColor(0.1f, 0.065f, 0.035f)); Prop(TEXT("Cube"), FVector(X, Y + 1.1f, Z - 0.9f), FVector(3.2f, 0.07f, 0.07f), FLinearColor(0.1f, 0.065f, 0.035f)); }
+	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.2f - Dz / L * 0.7f, From->Eye().Y + 0.1f, From->Pos.Y - Dz / L * 1.2f + Dx / L * 0.7f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
+	auto Press = [&](const TCHAR* Key) -> FKuruTask { co_await Wait(0.25f); if (Overlay) Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(Key)); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); };
+	auto Sub = [&](const TCHAR* K) { if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A01.Open.Obj")) + (K ? TEXT("  ·  ") + Story.Text(K) : FString())); };
+	// the driver keeps a pace behind the keeper of the roll
+	auto Walk = [&](float X, float Z, const TCHAR* Prompt, const TCHAR* K) -> FKuruTask { bCine = false; bControl = true; Sub(K); OnTick = [this, Dr, Ila](float Dt) { const FVector2D D = Ila->Pos - Dr->Pos; const float L = D.Size(); if (L > 2.f) { const float V = FMath::Min(3.4f, 1.4f + L * 0.4f); Dr->Pos += D / L * V * Dt; Dr->Speed = V; Dr->Face(Ila->Pos.X, Ila->Pos.Y); Dr->Apply(); } else Dr->Speed = 0.f; };
+		co_await Reach(X, Z, Story.Text(Prompt), 2.f); OnTick = nullptr; bControl = false; Ila->Speed = 0.f; Dr->Speed = 0.f; Dr->Place(X - 1.3f, Z + 0.9f, 0); Dr->Face(Ila->Pos.X, Ila->Pos.Y); };
+	auto Entered = [&](bool bOk) -> FKuruTask { if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) UGameplayStatics::PlaySound2D(this, Bl, 0.6f, bOk ? 1.f : 0.67f); if (Overlay) Overlay->SetToast(Story.Text(bOk ? TEXT("A01.Open.Entered") : TEXT("A01.Open.NotEntered"))); ToastUntil = Time + 2.6f; co_await Wait(1.2f); };
+	const float Iy = Ground(A1Rope[0], A1Rope[1]); Shot(FVector(A1Rope[0] + 3.2f, Iy + 1.7f, A1Rope[1] - 2.4f), FVector(A1Rope[0] - 0.6f, Iy + 1.3f, A1Rope[1] + 1.6f), 36.f); co_await FadeTo(0.f, 2.f); co_await Say(TEXT("A01.Open.Ila.01"));
+	Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.01")); co_await Say(TEXT("A01.Open.Driver.02")); To(Dr, Ila, 28.f); co_await Say(TEXT("A01.Open.Ila.02")); CamYaw = 0;
+	// the commander's tent: a name, on testimony
+	co_await Walk(A1T1[0] - 2.4f, A1T1[1] - 2.6f, TEXT("A01.Open.Hear"), TEXT("A01.Open.Sub.1")); Ila->Face(A1T1[0], A1T1[1]); Dr->Face(A1T1[0], A1T1[1]); Shot(FVector(A1T1[0] - 6, Iy + 1.7f, A1T1[1] - 5.4f), FVector(A1T1[0], Iy + 0.8f, A1T1[1]), 40.f); co_await Say(TEXT("A01.Open.Driver.03"));
+	Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Dr, Ila, 28.f); co_await Press(TEXT("A01.Open.Enter")); co_await Entered(true); co_await Say(TEXT("A01.Open.Ila.03"));
+	// the helmet in the lane: an object, then testimony
+	co_await Walk(A1Helm[0] + 1.0f, A1Helm[1] + 1.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.2")); Ila->Face(A1Helm[0], A1Helm[1]); { const float Y = Ground(A1Helm[0], A1Helm[1]); Shot(FVector(A1Helm[0] + 1.3f, Y + 0.7f, A1Helm[1] - 1.5f), FVector(A1Helm[0], Y + 0.12f, A1Helm[1]), 30.f); }
+	co_await Say(TEXT("A01.Open.Ila.04")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.04")); co_await Press(TEXT("A01.Open.Enter")); co_await Entered(true);
+	// the boys' tent: objects alone
+	co_await Walk(A1T2[0] + 3.4f, A1T2[1] + 3.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.3")); Ila->Face(A1T2[0] + 2.6f, A1T2[1] + 1.6f); { const float Y = Ground(A1T2[0] + 2.6f, A1T2[1] + 1.6f); Shot(FVector(A1T2[0] + 4.4f, Y + 1.0f, A1T2[1] + 3.0f), FVector(A1T2[0] + 2.6f, Y + 0.05f, A1T2[1] + 1.6f), 34.f); }
+	co_await Wait(1.6f); co_await Say(TEXT("A01.Open.Ila.05")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.05")); To(Dr, Ila, 28.f);
+	for (int32 i = 0; i < 5; ++i) { co_await Press(TEXT("A01.Open.Enter")); if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) UGameplayStatics::PlaySound2D(this, Bl, 0.5f, 1.f - i * 0.035f); co_await Wait(0.5f); } co_await Say(TEXT("A01.Open.Ila.06"));
+	// the horse lines: an object and no witness
+	co_await Walk(A1Lines[0] + 1.2f, A1Lines[1] + 1.4f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.4")); Ila->Face(A1Lines[0], A1Lines[1]); { const float Y = Ground(A1Lines[0], A1Lines[1]); Shot(FVector(A1Lines[0] + 1.6f, Y + 0.9f, A1Lines[1] + 2.4f), FVector(A1Lines[0], Y + 0.1f, A1Lines[1]), 32.f); }
+	co_await Say(TEXT("A01.Open.Ila.07")); Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.06")); To(Dr, Ila, 24.f); co_await Entered(false); co_await Say(TEXT("A01.Open.Ila.08"));
+	co_await FadeTo(1.f, 1.6f); bCine = false;
+	const int32 R = Story.Complete(TEXT("arrived"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+// morning: the one line with no witness
+FKuruTask AKuruGameMode::A01Turn()
+{
+	A1Setup(0.15f, true); AKuruFigure* Ila = Figures[TEXT("ila")]; Ila->SetActorHiddenInGame(false); Ila->Dy = 0.f; Ila->Place(A1Rope[0] - 0.4f, A1Rope[1] - 1.2f, 0); Ila->SetPose("stand"); Ila->Face(A1Rope[0], 180); Player = Ila; const float Iy = Ground(Ila->Pos.X, Ila->Pos.Y);
+	// the women, far out on the field, walking among the fallen
+	for (int32 i = 0; i < 9; ++i) { const float X = -34 + i * 8 + (i % 3) * 2, Z = 236 - (i % 4) * 7; AKuruFigure* W = CastAs(i % 3 ? TEXT("kunti") : TEXT("manika"), FString::Printf(TEXT("aw%d"), i), X, Z, 0); KuruHeld(W, false); W->Face(X + 3, Z - 20); }
+	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.2f - Dz / L * 0.7f, From->Eye().Y + 0.1f, From->Pos.Y - Dz / L * 1.2f + Dx / L * 0.7f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
+	Shot(FVector(A1Rope[0] + 2.4f, Iy + 1.8f, A1Rope[1] + 1.4f), FVector(A1Rope[0] - 6, Iy + 1.2f, A1Rope[1] - 30), 40.f); co_await FadeTo(0.f, 1.8f); if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A01.Turn.Obj"))); co_await Say(TEXT("A01.Turn.Ila.01"));
+	AKuruFigure* Ar = Figures[TEXT("arjuna")]; Ar->Place(A1Rope[0] - 9, A1Rope[1] - 12, 0); Ar->Face(Ila->Pos.X, Ila->Pos.Y);
+	{ const FVector2D Goal(Ila->Pos.X - 1.2f, Ila->Pos.Y - 1.9f); co_await Until([&] { const FVector2D D = Goal - Ar->Pos; const float L = D.Size(); if (L < 0.15f) return true; Ar->Pos += D / L * FMath::Min(L, 1.5f * GetWorld()->GetDeltaSeconds()); Ar->Speed = 1.5f; Ar->Face(Goal.X, Goal.Y); Ar->Apply(); return false; }); Ar->Speed = 0.f; }
+	Ar->Face(Ila->Pos.X, Ila->Pos.Y); Ila->Face(Ar->Pos.X, Ar->Pos.Y);
+	To(Ila, Ar, 28.f); co_await Say(TEXT("A01.Turn.Arjuna.01")); To(Ar, Ila, 28.f); co_await Say(TEXT("A01.Turn.Ila.02")); To(Ila, Ar, 28.f); co_await Say(TEXT("A01.Turn.Arjuna.02")); co_await Say(TEXT("A01.Turn.Arjuna.03"));
+	const bool bCan = Story.Available().Contains(TEXT("closed_on_testimony")); To(Ar, Ila, 24.f); co_await Say(bCan ? TEXT("A01.Turn.Ila.Kept") : TEXT("A01.Turn.Ila.NotKept"));
+	FString Picked = TEXT("left_open");
+	if (bCan) { co_await Choose(Story.Text(TEXT("A01.Turn.Choice")), { TEXT("A01.Turn.Choice.Close"), TEXT("A01.Turn.Choice.Open") }); if (ChoiceIndex == 0) Picked = TEXT("closed_on_testimony"); }
+	if (Picked == TEXT("closed_on_testimony")) { if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) UGameplayStatics::PlaySound2D(this, Bl, 0.6f); co_await Say(TEXT("A01.Turn.Closed.Ila.01")); To(Ila, Ar, 28.f); co_await Wait(0.8f); To(Ar, Ila, 24.f); co_await Say(TEXT("A01.Turn.Closed.Ila.02")); }
+	else { if (bCan) co_await Say(TEXT("A01.Turn.Open.Ila.01")); Shot(FVector(A1Rope[0] - 3, Iy + 1.5f, A1Rope[1] + 2.6f), FVector(A1Rope[0] + 2, Iy + 1.3f, A1Rope[1]), 34.f); co_await Say(TEXT("A01.Turn.Open.Ila.02")); }
+	To(Ila, Ar, 28.f); co_await Say(TEXT("A01.Turn.Arjuna.04")); co_await FadeTo(1.f, 1.4f); bCine = false;
+	const int32 R = Story.Complete(Picked);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());
+}
+
+// noon, at the water: four names poured for, then a fifth
+FKuruTask AKuruGameMode::A01Close()
+{
+	A1Setup(0.f, false); D18Lake(); const bool bClosed = Story.Value(TEXT("A01.OpenEntry")) == TEXT("closed_on_testimony");
+	const float Ex = D18Shore[0] + 0.4f, Ez = D18Shore[1], Gy = Ground(Ex, Ez), Wx = D18Shore[0] - 30, Wz = D18Shore[1];
+	AKuruFigure* A = Figures[TEXT("arjuna")]; A->Place(D18Shore[0] + 15, D18Shore[1] + 3, 0); A->Face(Ex, Ez); Player = A;
+	auto At = [&](const TCHAR* Role, const FString& Id, float Dx, float Dz) { AKuruFigure* H = CastAs(Role, Id, Ex + Dx, Ez + Dz, 0); KuruHeld(H, false); H->Face(Wx, Wz); return H; };
+	AKuruFigure* Y = At(TEXT("yudhishthira"), TEXT("yudhishthira"), 0.3f, -2.2f); At(TEXT("bhima"), TEXT("bhima"), 0.9f, -4.4f); At(TEXT("nakula"), TEXT("nakula"), 0.8f, 2.4f); At(TEXT("sahadeva"), TEXT("sahadeva"), 1.3f, 4.4f);
+	AKuruFigure* Kr = Figures[TEXT("krishna")]; Kr->Place(Ex + 3.2f, Ez + 1.4f, 0); Kr->Face(Wx, Wz); AKuruFigure* Ku = At(TEXT("kunti"), TEXT("kunti"), 3.4f, -1.4f);
+	AKuruFigure* Ila = Figures[TEXT("ila")]; Ila->SetActorHiddenInGame(false); Ila->Dy = 0.f; Ila->SetPose("stand"); Ila->Place(Ex + 6.2f, Ez + 3.6f, 0); Ila->Face(Wx, Wz);
+	for (int32 i = 0; i < 7; ++i) At(i % 2 ? TEXT("kunti") : TEXT("manika"), FString::Printf(TEXT("aw%d"), i), 6 + (i % 3) * 1.4f, -9 - i * 1.7f);
+	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.2f - Dz / L * 0.7f, From->Eye().Y + 0.1f, From->Pos.Y - Dz / L * 1.2f + Dx / L * 0.7f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
+	// from the water side, looking back at a face
+	auto Front = [&](AKuruFigure* H, float Fov) { const FVector E = H->Eye(); Shot(FVector(H->Pos.X - 2.3f, E.Y + 0.05f, H->Pos.Y + 0.9f), E - FVector(0, 0.04f, 0), Fov); }; auto Row = [&] { Shot(FVector(Ex - 3.4f, Gy + 1.5f, Ez + 3.4f), FVector(Ex + 0.9f, Gy + 1.15f, Ez - 1.6f), 40.f); };
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A01.Close.Obj"))); CamYaw = PI / 2; bCine = false; bControl = true; co_await FadeTo(0.f, 1.8f); co_await Reach(Ex, Ez, TEXT(""), 1.6f); bControl = false; A->Speed = 0.f; A->Face(Wx, Wz);
+	auto Pour = [&](const TCHAR* Key) -> FKuruTask { Row(); co_await Wait(0.3f); if (Overlay) Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(Key)); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); A->SetPose("work");
+		const float By = Ground(A->Pos.X - 0.45f, A->Pos.Y), H = Gy + 0.95f - By; Prop(TEXT("Cylinder"), FVector(A->Pos.X - 0.45f, By + H / 2, A->Pos.Y), FVector(0.03f, 0.03f, H), FLinearColor(0.7f, 0.85f, 0.95f)); TWeakObjectPtr<AActor> S = DayProps.Last();
+		if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) UGameplayStatics::PlaySound2D(this, Bl, 0.18f, 0.5f); co_await Wait(1.3f); if (S.IsValid()) S->Destroy(); A->SetPose("stand"); };
+	Row(); co_await Wait(1.2f); Front(Y, 28.f); co_await Say(TEXT("A01.Close.Yudh.01")); Front(A, 28.f); { FKuruTask L = Say(TEXT("A01.Close.Arjuna.01")); L.Start(); co_await Wait(1.5f); co_await Until([&] { return L.Done(); }); } for (int32 i = 0; i < 4; ++i) co_await Pour(TEXT("A01.Close.Pour"));
+	Ku->Face(A->Pos.X, A->Pos.Y); Front(Ku, 26.f); co_await Say(TEXT("A01.Close.Kunti.01")); Y->Face(Ku->Pos.X, Ku->Pos.Y); Front(Y, 28.f); co_await Say(TEXT("A01.Close.Yudh.02")); A->Face(Ku->Pos.X, Ku->Pos.Y); Front(Ku, 22.f); co_await Say(TEXT("A01.Close.Kunti.02"));
+	Row(); co_await Wait(2.4f); Front(A, 24.f); co_await Say(TEXT("A01.Close.Arjuna.02")); Front(Y, 24.f); co_await Say(TEXT("A01.Close.Yudh.03")); Front(Ku, 24.f); co_await Say(TEXT("A01.Close.Kunti.03"));
+	Kr->Face(A->Pos.X, A->Pos.Y); A->Face(Kr->Pos.X, Kr->Pos.Y); Front(Kr, 26.f); co_await Say(TEXT("A01.Close.Krishna.01")); A->Face(Wx, Wz); co_await Pour(TEXT("A01.Close.PourKarna")); Front(A, 22.f); co_await Say(TEXT("A01.Close.Arjuna.03"));
+	A->Face(Ila->Pos.X, Ila->Pos.Y); Ila->Face(A->Pos.X, A->Pos.Y); To(A, Ila, 28.f); co_await Say(bClosed ? TEXT("A01.Close.Ila.Closed") : TEXT("A01.Close.Ila.Open")); To(Ila, A, 28.f); co_await Say(TEXT("A01.Close.Arjuna.04")); To(A, Ila, 24.f); co_await Say(TEXT("A01.Close.Ila.Last"));
+	Shot(FVector(Ex + 9, Gy + 3.2f, Ez + 9), FVector(Ex - 6, D18Level, Ez - 2), 44.f); co_await Wait(3.2f); co_await FadeTo(1.f, 2.2f); bCine = false;
+	const int32 R = Story.Complete(TEXT("ended"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
+}
+
+
+// ---- Aftermath 2: "The Question". The blind king's hall, emptied. Sanjaya walks its length past a hundred seats made to
+// one measure. The king asks whether there was a day he could have stopped it. The question is held in real time. ----
+static const float A2X = 210, A2Z = 20, A2Len = 46, A2Hw = 6.5f, A2King[2] = { 210, 20 + 46 - 4 };
+static FVector A2SeatAt(int32 i, float Gy) { const int32 R = i % 2, K = i >> 1; return FVector(A2X - A2Hw + 0.9f + R * 0.95f, Gy + 0.24f + (1 - R) * 0.22f, A2Z + 0.6f + K * 0.84f); }
+
+// the hall is built level on its own floor, so nobody floats or sinks on it; returns the floor height
+float AKuruGameMode::A2Hall()
+{
+	ResetStage(); ClearDayProps(); Dusk(1.f); SetNight(1.f); if (SunLight) { SunBase = 0.02f; SunLight->SetIntensity(SunBase); } if (SkyFill) { SkyBase = 0.03f; SkyFill->SetIntensity(SkyBase); }
+	if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(true); PlaceCar(160, 150, PI); bRiding = false; bMace = false; bControl = false; CamDist = 4.4f;
+	for (const TCHAR* Id : { TEXT("arjuna"), TEXT("krishna") }) { AKuruFigure* H = Figures[Id]; H->Dy = 0.f; H->SetPose("stand"); KuruHeld(H, false); H->Place(150, 150, 0); }
+	for (const auto& KV : Figures) if (KV.Key.StartsWith(TEXT("camp")) || KV.Key.StartsWith(TEXT("walker")) || KV.Key == TEXT("ila")) KV.Value->SetActorHiddenInGame(true);
+	float Top = -1e9f; for (float Z = A2Z - 4; Z <= A2Z + A2Len + 4; Z += 2) for (float X = A2X - A2Hw - 1; X <= A2X + A2Hw + 1; X += 2) Top = FMath::Max(Top, Ground(X, Z)); const float Gy = Top + 0.1f, Zc = A2Z + A2Len / 2;
+	const FLinearColor Stone(0.07f, 0.055f, 0.042f), Floor(0.045f, 0.032f, 0.022f), Dark(0.01f, 0.008f, 0.006f), Wood(0.07f, 0.035f, 0.016f), Gold(0.5f, 0.32f, 0.07f);
+	Prop(TEXT("Cube"), FVector(A2X, Gy - 2.f, Zc), FVector(A2Hw * 2 + 2, A2Len + 8, 4.f), Floor);
+	Prop(TEXT("Cube"), FVector(A2X - A2Hw - 0.4f, Gy + 4, Zc), FVector(0.8f, A2Len + 8, 14), Stone); Prop(TEXT("Cube"), FVector(A2X + A2Hw + 0.4f, Gy + 4, Zc), FVector(0.8f, A2Len + 8, 14), Stone);
+	Prop(TEXT("Cube"), FVector(A2X, Gy + 4, A2Z - 3.6f), FVector(A2Hw * 2 + 2, 0.8f, 14), Stone); Prop(TEXT("Cube"), FVector(A2X, Gy + 4, A2Z + A2Len + 3.6f), FVector(A2Hw * 2 + 2, 0.8f, 14), Stone); Prop(TEXT("Cube"), FVector(A2X, Gy + 8.9f, Zc), FVector(A2Hw * 2 + 2, A2Len + 8, 0.6f), Dark);
+	for (int32 i = 0; i < 8; ++i) for (float Sx : { -1.f, 1.f }) { const float Z = A2Z + 2 + i * 6, X = A2X + Sx * (A2Hw - 1.2f); Prop(TEXT("Cylinder"), FVector(X, Gy + 4.3f, Z), FVector(0.72f, 0.72f, 8.6f), Stone); Prop(TEXT("Cube"), FVector(X, Gy + 8.45f, Z), FVector(1.f, 1.f, 0.3f), Stone); Prop(TEXT("Cube"), FVector(X, Gy + 0.15f, Z), FVector(0.95f, 0.95f, 0.3f), Stone); }
+	// a hundred seats to one measure along the left wall, in two ranks
+	for (int32 i = 0; i < 100; ++i) { const FVector S = A2SeatAt(i, Gy); Prop(TEXT("Cube"), S, FVector(0.62f, 0.62f, 0.42f), Wood); Prop(TEXT("Cube"), S + FVector(-0.3f, 0.44f, 0), FVector(0.08f, 0.62f, 0.5f), Wood); }
+	auto Lamp = [&](FVector At, float Lm) { Prop(TEXT("Cylinder"), At, FVector(0.18f, 0.18f, 0.06f), Gold); Prop(TEXT("Sphere"), At + FVector(0, 0.08f, 0), FVector(0.05f, 0.05f, 0.12f), FLinearColor(60.f, 30.f, 6.f)); return DNLight(At + FVector(0, 0.25f, 0), Lm, FLinearColor(1.f, 0.6f, 0.26f), 3000.f); };
+	// one lamp on a seat near the far end, a folded cloth on another
+	{ const FVector S = A2SeatAt(97, Gy); Lamp(S + FVector(0, 0.25f, 0), 500.f); const FVector C = A2SeatAt(60, Gy); Prop(TEXT("Cube"), C + FVector(0, 0.24f, 0), FVector(0.3f, 0.4f, 0.05f), FLinearColor(0.25f, 0.02f, 0.012f)); }
+	// the king's seat on a low step, under the one standing lamp
+	Prop(TEXT("Cube"), FVector(A2King[0], Gy + 0.15f, A2King[1] + 0.4f), FVector(4.2f, 3.4f, 0.3f), Stone); Prop(TEXT("Cube"), FVector(A2King[0], Gy + 0.55f, A2King[1] + 0.5f), FVector(1.3f, 1.1f, 0.5f), Wood); Prop(TEXT("Cube"), FVector(A2King[0], Gy + 1.4f, A2King[1] + 1.05f), FVector(1.3f, 0.14f, 1.5f), Wood);
+	Prop(TEXT("Cylinder"), FVector(A2King[0] + 1.5f, Gy + 1.05f, A2King[1] + 0.2f), FVector(0.1f, 0.1f, 1.5f), Gold); Lamp(FVector(A2King[0] + 1.5f, Gy + 1.83f, A2King[1] + 0.2f), 2200.f);
+	const int32 Wall[3][2] = { { 1, 1 }, { 3, -1 }, { 5, 1 } }; for (const auto& W : Wall) Lamp(FVector(A2X + W[1] * (A2Hw - 1.75f), Gy + 2.1f, A2Z + 2 + W[0] * 6), 420.f);
+	return Gy;
+}
+
+FKuruTask AKuruGameMode::A02Open()
+{
+	const float Gy = A2Hall(); AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
+	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2X, A2Z + 1.5f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); Player = S; MoveDy = Gy;
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	Shot(FVector(A2X + 1.6f, Gy + 2.0f, A2Z - 1.2f), FVector(A2X - 1.5f, Gy + 1.5f, A2Z + 22), 46.f); co_await FadeTo(0.f, 2.4f); co_await Wait(2.2f);
+	bCine = false; bControl = true; CamYaw = 0; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A02.Open.Obj"))); co_await Reach(A2X, A2Z + A2Len * 0.45f, TEXT(""), 5.f); FKuruTask L = Say(TEXT("A02.Open.King.01")); L.Start();
+	co_await Reach(A2King[0], A2King[1] - 3.2f, TEXT(""), 1.8f); bControl = false; S->Speed = 0.f; S->Face(A2King[0], A2King[1]); co_await Until([&] { return L.Done(); }); OnS(28.f); co_await Say(TEXT("A02.Open.Sanjaya.01"));
+	OnK(26.f); co_await Say(TEXT("A02.Open.King.02")); { const FVector Ds = A2SeatAt(97, Gy); Shot(FVector(Ds.X + 3.4f, Ds.Y + 1.2f, Ds.Z - 7), FVector(Ds.X, Ds.Y + 0.2f, Ds.Z - 1), 34.f); S->Face(Ds.X, Ds.Z); } co_await Say(TEXT("A02.Open.Sanjaya.02")); S->Face(A2King[0], A2King[1]);
+	OnK(26.f); co_await Say(TEXT("A02.Open.King.03")); OnS(28.f); co_await Say(TEXT("A02.Open.Sanjaya.03")); OnK(22.f); co_await Say(TEXT("A02.Open.King.04")); bCine = false;
+	const int32 R = Story.Complete(TEXT("arrived"));
+	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::A02Turn()
+{
+	const float Gy = A2Hall(); AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
+	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2King[0], A2King[1] - 3.2f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); S->Dy = Gy - Ground(S->Pos.X, S->Pos.Y); S->Apply(); Player = S; MoveDy = Gy;
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	auto Down = [&] { Shot(FVector(A2X + 2.2f, Gy + 2.3f, A2King[1] - 9.5f), FVector(A2X - 0.8f, Gy + 1.2f, A2King[1]), 40.f); };
+	Down(); co_await FadeTo(0.f, 1.2f); OnK(26.f); co_await Say(TEXT("A02.Turn.King.01")); OnK(20.f); co_await Say(TEXT("A02.Turn.King.02"));
+	// the held silence: the clock runs and the prompt stays up the whole time; answering and waiting are both recorded
+	if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("A02.Turn.Obj"))); Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(TEXT("A02.Turn.Answer"))); } OnS(24.f);
+	int32 Want = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), Want); const TCHAR* Cues[3] = { TEXT("A02.Turn.King.Wait.01"), TEXT("A02.Turn.King.Wait.02"), TEXT("A02.Turn.King.Wait.03") }; const float When[3] = { 7, 15, 24 };
+	FString Picked; const float T0 = Time;
+	for (int32 Said = 0; Picked.IsEmpty();)
+	{
+		bool bHit = false; const float Next = Said < 3 ? When[Said] : 1e9f;
+		co_await Until([&] { bHit = bInteract && Time - T0 > 0.6f && !(bAuto && Want != 0) && !(bAuto && Time - T0 < 3.f); return bHit || Time - T0 > Next; });
+		if (bHit) { Picked = TEXT("answered"); break; }
+		OnK(22.f - Said); FKuruTask L = Say(Cues[Said]); L.Start(); ++Said; co_await Until([&] { bHit = bInteract && !(bAuto && Want != 0) && !bAuto; return bHit || L.Done(); });
+		if (Said >= 3) { co_await Until([&] { return L.Done(); }); if (!bHit) Picked = TEXT("waited"); else Picked = TEXT("answered"); } else if (bHit) { co_await Until([&] { return L.Done(); }); Picked = TEXT("answered"); } else OnS(24.f - Said * 2);
+	}
+	if (Overlay) Overlay->SetPrompt(TEXT(""));
+	if (Picked == TEXT("answered")) { OnS(24.f); co_await Say(TEXT("A02.Turn.Sanjaya.Answer.01")); co_await Say(TEXT("A02.Turn.Sanjaya.Answer.02")); OnK(22.f); co_await Say(TEXT("A02.Turn.King.Answer.01")); }
+	else { if (Overlay) Overlay->SetToast(Story.Text(TEXT("A02.Turn.Silence"))); ToastUntil = Time + 3.f; Down(); co_await Wait(3.f); }
+	bCine = false;
+	const int32 R = Story.Complete(Picked);
+	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());
+}
+
+FKuruTask AKuruGameMode::A02Close()
+{
+	const float Gy = A2Hall(); const bool bAnswered = Story.Value(TEXT("A02.Answer")) == TEXT("answered");
+	AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
+	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2King[0], A2King[1] - 3.2f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); S->Dy = Gy - Ground(S->Pos.X, S->Pos.Y); S->Apply(); Player = S; MoveDy = Gy;
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	auto Down = [&] { Shot(FVector(A2X + 2.2f, Gy + 2.3f, A2King[1] - 9.5f), FVector(A2X - 0.8f, Gy + 1.2f, A2King[1]), 40.f); };
+	OnK(22.f); co_await FadeTo(0.f, 1.f); co_await Say(bAnswered ? TEXT("A02.Close.King.Answered") : TEXT("A02.Close.King.Waited")); OnS(28.f); co_await Say(TEXT("A02.Close.Sanjaya.01")); OnK(26.f); co_await Say(TEXT("A02.Close.King.01"));
+	Down(); if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("A02.Close.Obj"))); Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(TEXT("A02.Close.Lead"))); } co_await Wait(0.25f); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); co_await FadeTo(1.f, 0.6f);
+	// he stands, and they go down the hall along the seats; Sanjaya carries the lamp
+	const float Sx = A2SeatAt(99, Gy).X + 1.5f, Kz0 = A2King[1] - 5; K->SetPose("stand"); K->Place(Sx, Kz0, 0); K->Face(Sx, A2Z); K->Dy = Gy - Ground(Sx, Kz0); K->Apply(); S->Place(Sx + 0.9f, Kz0 - 0.4f, 0); S->Face(Sx, A2Z);
+	AActor* Carry = DNLight(FVector(S->Pos.X, Gy + 1.2f, S->Pos.Y), 700.f, FLinearColor(1.f, 0.6f, 0.26f), 2000.f); TWeakObjectPtr<AActor> CarryW = Carry;
+	OnTick = [this, K, S, Sx, Gy, CarryW](float Dt) { if (CarryW.IsValid()) CarryW->SetActorLocation(ToUE(S->Pos.X + 0.3f, Gy + 1.15f, S->Pos.Y - 0.3f)); const float Tz = S->Pos.Y + 0.5f; if (K->Pos.Y - Tz > 0.4f) { K->Pos.Y -= 0.8f * Dt; K->Speed = 0.8f; } else K->Speed = 0.f; K->Dy = Gy - Ground(K->Pos.X, K->Pos.Y); K->Apply(); };
+	bCine = false; bControl = true; CamYaw = PI; co_await FadeTo(0.f, 0.8f); const float Mid = A2Z + A2Len * 0.5f; co_await Reach(Sx + 0.9f, Mid + 5, TEXT(""), 2.2f); bControl = false; S->Speed = 0.f;
+	if (K->Pos.Y - S->Pos.Y > 2) { K->Pos.Y = S->Pos.Y + 0.6f; K->Apply(); }
+	Shot(FVector(Sx + 3.2f, Gy + 1.7f, K->Pos.Y - 4.6f), FVector(Sx - 0.4f, Gy + 1.2f, K->Pos.Y + 1), 34.f); co_await Say(TEXT("A02.Close.Sanjaya.02")); co_await Say(TEXT("A02.Close.King.02"));
+	Shot(FVector(A2X + 2.4f, Gy + 1.9f, K->Pos.Y - 10), FVector(Sx + 0.4f, Gy + 1.0f, K->Pos.Y), 38.f);
+	OnTick = [this, K, S, Gy, CarryW](float Dt) { for (AKuruFigure* H : { K, S }) if (H->Pos.Y > A2Z + 6) { H->Pos.Y -= 0.55f * Dt; H->Speed = 0.55f; H->Dy = Gy - Ground(H->Pos.X, H->Pos.Y); H->Apply(); } if (CarryW.IsValid()) CarryW->SetActorLocation(ToUE(S->Pos.X + 0.3f, Gy + 1.15f, S->Pos.Y - 0.3f)); };
+	co_await Wait(6.5f); co_await FadeTo(1.f, 3.f); OnTick = nullptr; bCine = false; MoveDy = -1e9f;
 	const int32 R = Story.Complete(TEXT("ended"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
 }

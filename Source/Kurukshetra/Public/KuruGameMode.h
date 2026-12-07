@@ -151,6 +151,16 @@ private:
 	FKuruTask D18Close();
 	void D18Lake();
 	void D18Setup(float DuskK);
+	FKuruTask A01Open();
+	FKuruTask A01Turn();
+	FKuruTask A01Close();
+	void A1Burnt(float X, float Z, float S, bool bLit);
+	void A1Setup(float DuskK, bool bCamp);
+	FKuruTask A02Open();
+	FKuruTask A02Turn();
+	FKuruTask A02Close();
+	float A2Hall();
+	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
 	FKuruTask D17Open();
 	FKuruTask D17Turn();
 	FKuruTask D17Close();
