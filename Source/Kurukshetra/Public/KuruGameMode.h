@@ -31,7 +31,7 @@ public:
 	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
 	void SetPose(FName Name) { PoseName = Name; }
 	// A plain pole in the right hand (staff, spear shaft); metres.
-	void Give(float Length, float Radius, FLinearColor Colour);
+	void Give(float Length, float Radius, FLinearColor Colour, float At = -1.f);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
 	bool bHorse = false; float Phase = 0.f, Off = 0.f;
 	// elephants: rearing, the swing of the head and tusks, and going down
@@ -80,6 +80,16 @@ private:
 	FKuruTask Reconnect();
 	FKuruTask Roll();
 	void Dusk(float K);
+	FKuruTask D04Open();
+	FKuruTask D04Rise();
+	FKuruTask D04Sky();
+	FKuruTask D04Farewell();
+	FKuruTask D04Close();
+	void D04Stage();
+	AKuruFigure* D04Bhima(float X, float Z, bool bPlace);
+	AKuruFigure* D04Ghat(float X, float Z, float K);
+	bool bMace = false, bD4Props = false, bD4Pot = false; float FovWarp = 0.f, MoveScale = 1.f;
+	TFunction<void(float)> OnTick;
 	FKuruTask D03Open();
 	FKuruTask D03Palm();
 	FKuruTask D03Down();
