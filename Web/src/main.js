@@ -1,6 +1,6 @@
 import '@fontsource/eczar/400.css'; import '@fontsource/eczar/500.css'; import '@fontsource/eczar/600.css'; import '@fontsource/rozha-one/400.css'; import '@fontsource/tiro-devanagari-sanskrit/400.css'; import '@fontsource/yatra-one/400.css'; import '@fontsource/martel/400.css'; import '@fontsource/martel/600.css'; import '@fontsource/martel/700.css'; import '@fontsource/mukta/500.css'; import '@fontsource/mukta/600.css';
 import * as THREE from 'three';
-import { core, t } from './core.js';
+import { core, t, setLang } from './core.js';
 import { Input, defaultBinds, keyName } from './input.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
@@ -37,8 +37,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const DEFAULTS = { assist: 1, textScale: 1, textSpeed: 1, autoAdvance: true, subtitleBg: true, highContrast: false, reduceMotion: false, navAssist: false, sensitivity: 1, invertY: false, pointerLock: true, rumble: true,
-  volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, quality: 'medium', gameSpeed: 1, binds: {} };
-const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('kuru.settings') || '{}'));
+  volMaster: 0.8, volSfx: 0.8, volAmb: 0.7, volMusic: 0.6, quality: 'medium', gameSpeed: 1, language: 'en', binds: {} };
+const settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('kuru.settings') || '{}')); setLang(settings.language);
 const saveSettings = () => localStorage.setItem('kuru.settings', JSON.stringify(settings));
 
 const canvas = document.getElementById('view'), uiRoot = document.getElementById('ui');
@@ -278,12 +278,13 @@ function settingsMenu(back) {
     else ctl = `<input type="range" data-k="${key}" min="${opts[0]}" max="${opts[1]}" step="${opts[2]}" value="${v}">`; return `<label class="row"><span>${label}</span>${ctl}</label>`;
   };
   const html = row('Encounter assist', 'assist', 'sel', [[0, 'Story — wide timing, recovers by itself'], [1, 'Heroic — as designed'], [2, 'Challenge — narrow timing, no key hints']]) + row('Game speed', 'gameSpeed', 'sel', [[1, '100%'], [0.8, '80%'], [0.6, '60%']])
+    + row('Story language · कथा की भाषा (Hindi is a draft)', 'language', 'sel', [['en', 'English'], ['hi', 'हिन्दी']])
     + row('Navigation help (stronger markers)', 'navAssist', 'bool') + row('Text size', 'textScale', 'sel', [[0.85, 'Small'], [1, 'Normal'], [1.25, 'Large'], [1.5, 'Largest']]) + row('Subtitle background', 'subtitleBg', 'bool') + row('High contrast interface', 'highContrast', 'bool')
     + row('Lines advance by themselves', 'autoAdvance', 'bool') + row('Reading time', 'textSpeed', 'sel', [[0.8, 'Shorter'], [1, 'Normal'], [1.5, 'Longer'], [2.2, 'Longest']]) + row('Reduce camera motion and shake', 'reduceMotion', 'bool')
     + row('Look sensitivity', 'sensitivity', 'range', [0.3, 2.5, 0.1]) + row('Invert vertical look', 'invertY', 'bool') + row('Capture the mouse for looking', 'pointerLock', 'bool') + row('Controller vibration', 'rumble', 'bool')
     + row('Master volume', 'volMaster', 'range', [0, 1, 0.05]) + row('Effects', 'volSfx', 'range', [0, 1, 0.05]) + row('Ambience', 'volAmb', 'range', [0, 1, 0.05]) + row('Music', 'volMusic', 'range', [0, 1, 0.05])
     + row('Graphics quality', 'quality', 'sel', [['low', 'Low (no shadows)'], ['medium', 'Medium'], ['high', 'High']]);
-  ui.menu('Settings and accessibility', [{ html, bind: d => d.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const el = e.target; settings[k] = el.type === 'checkbox' ? el.checked : (isNaN(+el.value) ? el.value : +el.value); saveSettings(); ui.applySettings(); sound.applyVolumes(); if (k === 'quality') applyQuality(); }) }, { text: 'Controls', run: () => controls(() => settingsMenu(back)) }, { text: 'Back', run: back }], { onClose: back, note: 'Every prompt shows its key or button; nothing in Day 1 relies on colour or sound alone.' });
+  ui.menu('Settings and accessibility', [{ html, bind: d => d.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const el = e.target; settings[k] = el.type === 'checkbox' ? el.checked : (isNaN(+el.value) ? el.value : +el.value); saveSettings(); ui.applySettings(); sound.applyVolumes(); if (k === 'quality') applyQuality(); if (k === 'language') setLang(settings.language); }) }, { text: 'Controls', run: () => controls(() => settingsMenu(back)) }, { text: 'Back', run: back }], { onClose: back, note: 'Every prompt shows its key or button; nothing in Day 1 relies on colour or sound alone.' });
 }
 function controls(back) {
   const names = { forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', interact: 'Speak / act / continue', call: 'Call Krishna', brace: 'Brace', evade: 'Step aside', stillness: 'Stillness', cycle: 'Next person in view', skip: 'Skip scene', hint: 'Show a hint', pause: 'Pause' };

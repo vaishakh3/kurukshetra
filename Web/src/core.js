@@ -1,6 +1,7 @@
 // Story authority: the same C++ core as the tests, compiled to WebAssembly. JS never decides story state.
 import createModule from './wasm/kuru.js';
 import en from '../../Content/Kurukshetra/Localization/en.json';
+import hi from '../../Content/Kurukshetra/Localization/hi.json';
 import d01 from '../../Content/Kurukshetra/Dialogue/D01.json';
 
 const extra = {
@@ -13,7 +14,10 @@ const extra = {
 // every authored day's lines: without the later days, nobody after Day 1 had a name on the subtitle or moved when speaking
 const days = import.meta.glob('../../Content/Kurukshetra/Dialogue/*.json', { eager: true, import: 'default' });
 export const lines = Object.fromEntries([d01, ...Object.values(days)].flatMap(d => d.lines.map(l => [l.key, l])));
-export const t = k => en[k] ?? extra[k] ?? k;
+// Hindi is a machine draft awaiting review by a Hindi writer; any key it lacks falls back to English
+let lang = 'en';
+export const setLang = l => { lang = l === 'hi' ? 'hi' : 'en'; document.documentElement.lang = lang; };
+export const t = k => (lang === 'hi' ? hi[k] : undefined) ?? en[k] ?? extra[k] ?? k;
 
 let M = null;
 const J = s => JSON.parse(s);
