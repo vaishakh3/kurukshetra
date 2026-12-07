@@ -91,6 +91,14 @@ private:
 	FKuruTask D08Close();
 	AKuruFigure* D08Iravan(float X, float Z);
 	AActor* Reeds(float Cx, float Cz, float R, int32 N, int32 Seed);
+	FKuruTask D10Open();
+	FKuruTask D10Turn();
+	FKuruTask D10Close();
+	AActor* D10Arrow(FVector At, FVector Dir, float Len);
+	void D10Stick(AKuruFigure* Bh, int32 N);
+	void D10Bedded(AKuruFigure* Bh);
+	AKuruFigure* D10Shikhandi(float X, float Z);
+	TArray<TWeakObjectPtr<AActor>> D10Stuck; FRandomStream D10Rand; bool bD10Bow = false;
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
 	FKuruTask D09Close();
