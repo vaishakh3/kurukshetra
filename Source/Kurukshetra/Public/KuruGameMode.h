@@ -160,6 +160,7 @@ private:
 	FKuruTask A02Turn();
 	FKuruTask A02Close();
 	float A2Hall();
+	TArray<TWeakObjectPtr<AActor>> TentCloth;
 	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
 	FKuruTask D17Open();
 	FKuruTask D17Turn();
