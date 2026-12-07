@@ -105,7 +105,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		// build notice, bottom right
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18, 12)
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("UNREAL BUILD · DAYS 1 TO 11 · IN PROGRESS"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
+			SNew(STextBlock).Text(FText::FromString(TEXT("UNREAL BUILD · DAYS 1 TO 12 · IN PROGRESS"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
 		]
 		// fade
 		+ SOverlay::Slot()

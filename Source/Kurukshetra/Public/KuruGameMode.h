@@ -110,6 +110,11 @@ private:
 	AKuruFigure* D11KingCar();
 	void D11Drona(float Z);
 	TArray<AKuruFigure*> D11Men; TArray<float> D11Slot; float D11Z = 0.f;
+	FKuruTask D12Open();
+	FKuruTask D12Turn();
+	FKuruTask D12Close();
+	FKuruTask D12Loose();
+	void D12Horn(float Vol, const TCHAR* Obj, const TCHAR* Key);
 	FKuruTask D09Open();
 	FKuruTask D09Turn();
 	FKuruTask D09Close();
