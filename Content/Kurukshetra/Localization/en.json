@@ -1345,7 +1345,7 @@
   "Menu.Night14": "Night of Day 14",
   "Menu.After": "After",
   "Menu.Day": "Day",
-  "Menu.Earlier": "Earlier days take their first answers",
+  "Menu.Earlier": "A day you have played opens with your answers. The rest take the first answers",
   "Menu.Place": "Place",
   "Menu.Empty": "empty",
   "Menu.Keep": "Keep this scene",
@@ -1367,5 +1367,9 @@
   "Menu.KeyLoose": "Loose the arrow",
   "Menu.KeyView": "Change the view from the car",
   "Menu.KeysReset": "Put every key back",
-  "Menu.KeyPress": "press the key to use  ·  Esc leaves it"
+  "Menu.KeyPress": "press the key to use  ·  Esc leaves it",
+  "Menu.Yours": "with your answers",
+  "Menu.AgainHead": "Told again",
+  "Menu.AgainEnd": "Your place in the telling is where you left it.",
+  "Menu.TellingEnds": "The telling ends here."
 }

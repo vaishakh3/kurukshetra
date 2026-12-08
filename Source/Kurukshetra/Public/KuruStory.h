@@ -23,6 +23,9 @@ public:
 	bool SetLanguage(const FString& Code);   // "en" or "hi"; text only
 	FString Dir;
 	bool Continue();
+	// a day played again: the player's own state as they entered it; saves go to a slot Continue never reads
+	bool bReplay = false;
+	bool Mark(); bool OpenMark(const FString& ChapterId); bool HasMark(const FString& ChapterId) const;
 	bool Keep(int32 Slot);            // manual place 0..2, at the start of the current scene
 	bool OpenKept(int32 Slot);
 	FString KeptAt(int32 Slot) const; // chapter title in that place, or empty

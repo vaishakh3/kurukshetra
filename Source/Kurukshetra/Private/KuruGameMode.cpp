@@ -739,7 +739,7 @@ FKuruTask AKuruGameMode::Run()
 	co_await FadeTo(0.f, 1.5f);
 	co_await Wait(bAuto ? 3.f : 0.5f);
 	// the title menu: continue from the latest save, begin again, or open any chapter
-	int32 KeptPick = -1; FParse::Value(FCommandLine::Get(), TEXT("KuruKept="), KeptPick); FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue"));
+	int32 KeptPick = -1; FParse::Value(FCommandLine::Get(), TEXT("KuruKept="), KeptPick); FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue")); FString ReplayId;
 	{ FString Mp; if (FParse::Value(FCommandLine::Get(), TEXT("KuruMenuPicks="), Mp)) { TArray<FString> Ps; Mp.ParseIntoArray(Ps, TEXT("-")); for (const FString& P : Ps) MenuPicks.Add(FCString::Atoi(*P)); } }
 	if (!bAuto || FParse::Param(FCommandLine::Get(), TEXT("KuruMenu")))
 	{
@@ -790,8 +790,8 @@ FKuruTask AKuruGameMode::Run()
 			}
 			static const TCHAR* Ids[] = { TEXT("D01"), TEXT("D02"), TEXT("D03"), TEXT("D04"), TEXT("D05"), TEXT("D06"), TEXT("D07"), TEXT("D08"), TEXT("D09"), TEXT("D10"), TEXT("D11"), TEXT("D12"), TEXT("D13"), TEXT("D14"), TEXT("D14N"), TEXT("D15"), TEXT("D16"), TEXT("D17"), TEXT("D18"), TEXT("A01"), TEXT("A02") };
 			co_await Choose(Story.Text(TEXT("Menu.Open")), { TEXT("Menu.Days1"), TEXT("Menu.Days8"), TEXT("Menu.DaysN"), TEXT("Menu.Back") }); if (ChoiceIndex == 3) continue;
-			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) { const FString Id = Ids[k]; Names.Add((Id == TEXT("D14N") ? Story.Text(TEXT("Menu.Night14")) : Id[0] == TEXT('A') ? Story.Text(TEXT("Menu.After")) : FString::Printf(TEXT("%s %d"), *Story.Text(TEXT("Menu.Day")), FCString::Atoi(*Id.Mid(1)))) + TEXT("  ·  ") + Story.Text(Id + TEXT(".Title"))); } Names.Add(TEXT("Menu.Back")); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
-			co_await Choose(Story.Text(TEXT("Menu.Earlier")), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; break;
+			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) { const FString Id = Ids[k]; Names.Add((Id == TEXT("D14N") ? Story.Text(TEXT("Menu.Night14")) : Id[0] == TEXT('A') ? Story.Text(TEXT("Menu.After")) : FString::Printf(TEXT("%s %d"), *Story.Text(TEXT("Menu.Day")), FCString::Atoi(*Id.Mid(1)))) + TEXT("  ·  ") + Story.Text(Id + TEXT(".Title")) + (Story.HasMark(Id) ? TEXT("  ·  ") + Story.Text(TEXT("Menu.Yours")) : FString())); } Names.Add(TEXT("Menu.Back")); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
+			co_await Choose(Story.Text(TEXT("Menu.Earlier")), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; ReplayId = First; break;
 		}
 	}
 	co_await FadeTo(1.f, 0.8f);
@@ -802,6 +802,7 @@ FKuruTask AKuruGameMode::Run()
 	FString Err = Story.NewGame(TEXT("D01"));
 	TArray<FString> Want; { FString W; if (FParse::Value(FCommandLine::Get(), TEXT("KuruWant="), W)) W.ParseIntoArray(Want, TEXT(",")); }
 	if (KeptPick >= 0) { const bool bOk = Story.OpenKept(KeptPick); UE_LOG(LogKuru, Display, TEXT("KURU kept place %d opened %d: chapter %s beat %s"), KeptPick + 1, bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
+	else if (!ReplayId.IsEmpty()) { const bool bOk = Story.OpenMark(ReplayId); Story.bReplay = true; UE_LOG(LogKuru, Display, TEXT("KURU again %s, own answers %d"), *ReplayId, bOk); }
 	else if (bContinue && !bGiven) { const bool bOk = Story.Continue(); UE_LOG(LogKuru, Display, TEXT("KURU continue %d: chapter %s beat %s"), bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
 	for (int32 Guard = 0; Err.IsEmpty() && Story.Chapter() != First && Guard < 4000; ++Guard)
 	{
@@ -812,9 +813,10 @@ FKuruTask AKuruGameMode::Run()
 		Story.Complete(Take);
 	}
 	UE_LOG(LogKuru, Display, TEXT("KURU new game: chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *Err);
+	if (KeptPick < 0 && !bContinue && !bGiven) Story.Mark();
 	Player = Spawn(TEXT("arjuna"), TEXT("arjuna"), 2, 286, PI);
 	CamYaw = PI;
-	if (Overlay) Overlay->SetCard(Story.Day() > 18 ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT(""));
+	if (Overlay) Overlay->SetCard(Story.Day() > 18 ? Story.Text(TEXT("Menu.After")) : FString::Printf(TEXT("%s %d"), *Story.Text(TEXT("Menu.Day")), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT(""));
 	co_await FadeTo(0.f, 1.2f);
 	co_await Wait(2.6f);
 	if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
@@ -909,9 +911,10 @@ FKuruTask AKuruGameMode::Run()
 		{
 			// the day is done: on to the next chapter if this build stages it
 			if (Story.Chapter() != TEXT("D01") && Story.Chapter() != TEXT("D02") && Story.Chapter() != TEXT("D03") && Story.Chapter() != TEXT("D04") && Story.Chapter() != TEXT("D05") && Story.Chapter() != TEXT("D06") && Story.Chapter() != TEXT("D07") && Story.Chapter() != TEXT("D08") && Story.Chapter() != TEXT("D09") && Story.Chapter() != TEXT("D10") && Story.Chapter() != TEXT("D11") && Story.Chapter() != TEXT("D12") && Story.Chapter() != TEXT("D13") && Story.Chapter() != TEXT("D14") && Story.Chapter() != TEXT("D14N") && Story.Chapter() != TEXT("D15") && Story.Chapter() != TEXT("D16") && Story.Chapter() != TEXT("D17") && Story.Chapter() != TEXT("D18") && Story.Chapter() != TEXT("A01")) break;
-			const FString E2 = Story.Advance(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
+			if (Story.bReplay) { bAgainDone = true; break; }
+			const FString E2 = Story.Advance(); Story.Mark(); UE_LOG(LogKuru, Display, TEXT("KURU advance -> chapter %s beat %s %s"), *Story.Chapter(), *Story.Beat(), *E2);
 			if (Story.Beat() == B) break;
-			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(Story.Day() > 18 ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
+			co_await FadeTo(1.f, 0.6f); ResetStage(); ClearDayProps(); if (Overlay) { Overlay->SetObjective(TEXT("")); Overlay->SetCard(Story.Day() > 18 ? Story.Text(TEXT("Menu.After")) : FString::Printf(TEXT("%s %d"), *Story.Text(TEXT("Menu.Day")), Story.Day()), Story.Text(Story.ChapterTitleKey()), TEXT("")); }
 			co_await Wait(3.f); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
 			Save(); continue;
 		}
@@ -922,7 +925,7 @@ FKuruTask AKuruGameMode::Run()
 	if (Overlay) Overlay->SetObjective(TEXT(""));
 	co_await Wait(1.5f);
 	co_await FadeTo(1.f, 1.2f);
-	if (Overlay) { Overlay->SetToast(TEXT("")); if (Story.Chapter() == TEXT("A02") && Story.Finished()) Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("A02.Title")), TEXT("The telling ends here.")); else Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("")); }
+	if (Overlay) { Overlay->SetToast(TEXT("")); if (bAgainDone) Overlay->SetCard(Story.Text(TEXT("Menu.AgainHead")), Story.Text(Story.ChapterTitleKey()), Story.Text(TEXT("Menu.AgainEnd"))); else if (Story.Chapter() == TEXT("A02") && Story.Finished()) Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("A02.Title")), Story.Text(TEXT("Menu.TellingEnds"))); else Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("")); }
 	UE_LOG(LogKuru, Display, TEXT("KURU end of staged content"));
 	co_await Wait(bAuto ? 4.f : 600.f);
 	FGenericPlatformMisc::RequestExit(false);

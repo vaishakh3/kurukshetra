@@ -83,16 +83,16 @@ bool FKuruStory::Continue()
 	if (!R.Usable() || !Impl->Content.Find(R.state.chapterId)) return false;
 	Impl->State = R.state; return true;
 }
-bool FKuruStory::Keep(int32 Slot) { std::string E; return Impl->Saves->Save(kuru::SaveStore::ManualSlot(Slot), Impl->State, E); }
+bool FKuruStory::Keep(int32 Slot) { std::string E; return Impl->Saves->Save(kuru::SaveStore::ManualSlot(Slot + 1), Impl->State, E); }
 bool FKuruStory::OpenKept(int32 Slot)
 {
-	kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot));
+	kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot + 1));
 	if (!R.Usable() || !Impl->Content.Find(R.state.chapterId)) return false;
 	Impl->State = R.state; return true;
 }
 FString FKuruStory::KeptAt(int32 Slot) const
 {
-	const kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot)); if (!R.Usable()) return FString();
+	const kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot + 1)); if (!R.Usable()) return FString();
 	const kuru::ChapterDef* C = Impl->Content.Find(R.state.chapterId); return C ? Text(F(C->titleKey)) : FString();
 }
 FString FKuruStory::SavedAt() const
@@ -113,7 +113,15 @@ TArray<FString> FKuruStory::Available() const
 }
 int32 FKuruStory::Complete(const FString& Id) { return static_cast<int32>(Impl->Director->Complete(S(Id))); }
 FString FKuruStory::Advance() { std::string E; Impl->Director->Advance(E); return F(E); }
-FString FKuruStory::Autosave() { std::string E; const std::string Slot = Impl->Saves->Autosave(Impl->State, E); return E.empty() ? F(Slot) : FString(TEXT("!")) + F(E); }
+bool FKuruStory::Mark() { std::string E; return !bReplay && Impl->Saves->Save("start_" + Impl->State.chapterId, Impl->State, E); }
+bool FKuruStory::HasMark(const FString& Id) const { const kuru::LoadResult R = Impl->Saves->Load("start_" + S(Id)); return R.Usable() && R.state.chapterId == S(Id); }
+bool FKuruStory::OpenMark(const FString& Id)
+{
+	kuru::LoadResult R = Impl->Saves->Load("start_" + S(Id));
+	if (!R.Usable() || R.state.chapterId != S(Id) || !Impl->Content.Find(R.state.chapterId)) return false;
+	Impl->State = R.state; return true;
+}
+FString FKuruStory::Autosave() { std::string E; if (bReplay) { Impl->Saves->SaveReplaySnapshot(Impl->State, E); return E.empty() ? FString(TEXT("replay")) : FString(TEXT("!")) + F(E); } const std::string Slot = Impl->Saves->Autosave(Impl->State, E); return E.empty() ? F(Slot) : FString(TEXT("!")) + F(E); }
 bool FKuruStory::Has(const FString& Fact) const { return Impl->State.Has(S(Fact)); }
 int32 FKuruStory::PromiseState(const FString& Id) const { auto It = Impl->State.promises.find(S(Id)); return It == Impl->State.promises.end() ? 0 : int32(It->second.state); }
 FString FKuruStory::Value(const FString& Key) const { auto It = Impl->State.values.find(S(Key)); return It == Impl->State.values.end() ? FString() : F(It->second); }
