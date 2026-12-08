@@ -25,7 +25,7 @@ public:
 	void Face(float X, float Z) { YawRad = FMath::Atan2(X - Pos.X, Z - Pos.Y); Apply(); }
 	void Apply();
 	FVector Head() const;
-	FVector Eye() const; float EyeZ = 0.f;   // eye level measured from the model, for close shots
+	FVector Eye() const; float EyeZ = 0.f; float RestHead = 0.f;   // eye level measured from the model, for close shots
 	virtual void Tick(float Dt) override;
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);

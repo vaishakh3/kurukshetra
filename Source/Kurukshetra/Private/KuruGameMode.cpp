@@ -81,6 +81,7 @@ void AKuruFigure::Build(const FString& Asset)
 		FTransform Head = FTransform::Identity;
 		for (int32 i = Ref.FindBoneIndex(TEXT("head")); i >= 0; i = Ref.GetParentIndex(i)) Head = Head * Ref.GetRefBonePose()[i];
 		const int32 HeadAt = Ref.FindBoneIndex(TEXT("head"));
+		RestHead = Head.GetLocation().Z * 0.01f;
 		const TArray<FMatrix44f>& Inv = Body->GetSkinnedAsset()->GetRefBasesInvMatrix();
 		const FTransform Bind = Inv.IsValidIndex(HeadAt) ? FTransform(FMatrix(Inv[HeadAt])) : Head.Inverse();
 		for (UStaticMeshComponent* C : Loose)
@@ -459,7 +460,9 @@ AKuruFigure* AKuruGameMode::Spawn(const FString& Id, const FString& Asset, float
 	AKuruFigure* H = GetWorld()->SpawnActor<AKuruFigure>();
 	FParse::Value(FCommandLine::Get(), TEXT("KuruMeshYaw="), H->MeshYaw);
 	H->Build(Asset);
-	H->SetActorScale3D(FVector(Scale)); H->Height = 1.7f * Scale; H->Place(X, Z, Yaw);
+	// height from the model's own head, so a youth or a big man is framed at his own eye line
+	H->SetActorScale3D(FVector(Scale)); H->Height = (H->RestHead > 0.9f && H->RestHead < 2.2f ? (H->RestHead + 0.08f) / 0.93f : 1.7f) * Scale; H->Place(X, Z, Yaw);
+	UE_LOG(LogKuru, Display, TEXT("KURU height %s %s head bone %.2f height %.2f"), *Id, *Asset, H->RestHead, H->Height);
 	Figures.Add(Id, H);
 	return H;
 }
@@ -4030,7 +4033,7 @@ FKuruTask AKuruGameMode::D13Open()
 	PlaceCar(Hx + 30, Hz + 30, PI); AKuruFigure* S = D13Abhi(Hx, Hz); S->Give(1.4f, 0.016f, FLinearColor(0.16f, 0.09f, 0.04f)); S->Face(Hx - 1.4f, Hz - 1.2f);
 	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Hx - 1.5f, Hz - 1.3f, 0); KuruHeld(Y, false); Y->Face(Hx, Hz); AKuruFigure* Bh = Spawn(TEXT("bhima"), TEXT("bhima"), Hx + 1.6f, Hz - 1.5f, 0); Bh->Face(Hx, Hz);
 	AKuruFigure* Su = CastAs(TEXT("sumitra"), TEXT("sumitra"), Hx + 1.8f, Hz + 1.6f, 0); Su->Face(Hx, Hz);
-	auto At = [&](AKuruFigure* H, float Dx, float Dz, float Fov = 28.f) { Shot(FVector(H->Pos.X + Dx, Gy + 1.6f, H->Pos.Y + Dz), H->Head() - FVector(0, 0.12f, 0), Fov); };
+	auto At = [&](AKuruFigure* H, float Dx, float Dz, float Fov = 28.f) { const float Hy = H->Head().Y; Shot(FVector(H->Pos.X + Dx * 1.6f, Hy - 0.05f, H->Pos.Y + Dz * 1.6f), H->Head() - FVector(0, 0.1f, 0), Fov + 4.f); };
 	auto Three = [&] { Shot(FVector(Hx + 0.6f, Gy + 1.7f, Hz + 4.2f), FVector(Hx, Gy + 1.35f, Hz - 1), 36.f); };
 	bControl = false; Three(); co_await FadeTo(0.f, 1.2f);
 	At(Y, 0.9f, 1.3f); co_await Say(TEXT("D13.Open.Yudhishthira.01")); At(Bh, -1.f, 1.4f); co_await Say(TEXT("D13.Open.Bhima.01")); At(Y, 0.9f, 1.3f); co_await Say(TEXT("D13.Open.Yudhishthira.02"));
@@ -4141,8 +4144,8 @@ FKuruTask AKuruGameMode::D13Close()
 	bRiding = false; A->Dy = 0.f; A->Place(Kx - 1.6f, Kz + 1.5f, 0); A->SetPose("stand"); CamYaw = 0; CamPitch = 0.2f; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D13.Close.Obj")));
 	MoveScale = 0.6f; co_await Reach(Sx, Sz - 2.4f, Story.Text(TEXT("D13.Close.Prompt")), 2.2f); MoveScale = 1.f; bControl = false; A->Speed = 0.f; A->Face(Y->Pos.X, Y->Pos.Y);
 	auto OnA = [&] { Shot(FVector(Sx - 1.6f, Gy + 1.5f, Sz - 0.4f), FVector(A->Pos.X, Gy + 1.5f, A->Pos.Y), 30.f); };
-	auto Sat = [&](AKuruFigure* H, float Dx) { Shot(FVector(H->Pos.X + Dx, Gy + 1.15f, H->Pos.Y - 1.9f), FVector(H->Pos.X, Gy + 0.95f, H->Pos.Y), 30.f); };
-	auto OnR = [&] { Shot(FVector(Ro->Pos.X - 1.f, Gy + 1.6f, Ro->Pos.Y - 1.6f), FVector(Ro->Pos.X, Gy + 1.45f, Ro->Pos.Y), 30.f); };
+	auto Sat = [&](AKuruFigure* H, float Dx) { Shot(FVector(H->Pos.X + Dx * 1.5f, Gy + H->Height * 0.6f, H->Pos.Y - 2.9f), FVector(H->Pos.X, Gy + H->Height * 0.56f, H->Pos.Y), 32.f); };
+	auto OnR = [&] { Shot(FVector(Ro->Pos.X - 1.4f, Ro->Head().Y, Ro->Pos.Y - 2.3f), Ro->Head() - FVector(0, 0.1f, 0), 32.f); };
 	OnA(); co_await Say(TEXT("D13.Close.Arjuna.02")); Sat(Y, 0.8f); co_await Say(TEXT("D13.Close.Yudhishthira.01")); Sat(Bh, -0.8f); co_await Say(TEXT("D13.Close.Bhima.01")); Sat(Y, 0.8f); co_await Say(TEXT("D13.Close.Yudhishthira.02")); OnA(); co_await Wait(2.2f);
 	Ro->Face(A->Pos.X, A->Pos.Y);
 	if (bName) { OnR(); co_await Say(TEXT("D13.Close.Roha.Name")); OnA(); co_await Say(TEXT("D13.Close.Arjuna.Name")); }
