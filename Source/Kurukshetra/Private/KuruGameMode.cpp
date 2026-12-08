@@ -3037,10 +3037,11 @@ FKuruTask AKuruGameMode::D07Close()
 	co_await Reach(D7Butt[0] + 0.3f, D7Butt[1] + 1.3f, TEXT("Draw the arrows"), 1.8f);
 	bControl = false; S->Speed = 0.f; S->Face(D7Butt[0], D7Butt[1]); S->SetPose("work");
 	Shot(FVector(D7Butt[0] + 2.2f, G + 1.5f, D7Butt[1] + 3.2f), FVector(D7Butt[0], G + 1.2f, D7Butt[1]), 34.f); co_await Say(TEXT("D07.Close.Girika.01"));
-	A->Place(D7Butt[0] + 2.4f, D7Butt[1] + 3.6f, 0); A->Face(S->Pos.X, S->Pos.Y); S->SetPose("stand"); S->Face(A->Pos.X, A->Pos.Y); TwoShot(S, A, 3.2f, FVector2D(0.3f, 1.f));
+	A->Place(D7Butt[0] + 2.4f, D7Butt[1] + 3.6f, 0); A->Face(S->Pos.X, S->Pos.Y); S->SetPose("stand"); S->Face(A->Pos.X, A->Pos.Y);
+	{ const FVector2D M = (S->Pos + A->Pos) * 0.5f; FVector2D D = A->Pos - S->Pos; D.Normalize(); Shot(FVector(M.X - D.Y * 3.3f, G + 1.4f, M.Y + D.X * 3.3f), FVector(M.X, G + 0.95f, M.Y), 44.f); }
 	const bool bSeen = Story.Value(TEXT("D07.Rhythm")) == TEXT("recognised_change");
 	for (const TCHAR* K : { TEXT("D07.Close.Arjuna.01"), TEXT("D07.Close.Girika.02"), bSeen ? TEXT("D07.Close.Arjuna.Seen") : TEXT("D07.Close.Arjuna.Old"), TEXT("D07.Close.Girika.03"), TEXT("D07.Close.Arjuna.02"), TEXT("D07.Close.Girika.04") }) co_await Say(K);
-	Shot(FVector(D7Butt[0] + 1.1f, G + 1.45f, D7Butt[1] + 1.9f), FVector(D7Butt[0] - 0.1f, G + 1.3f, D7Butt[1]), 30.f); co_await Say(TEXT("D07.Close.Arjuna.03")); co_await Wait(1.2f);
+	{ const FVector2D C((S->Pos.X + D7Butt[0]) * 0.5f, (S->Pos.Y + D7Butt[1]) * 0.5f); FVector2D D(S->Pos.X - D7Butt[0], S->Pos.Y - D7Butt[1]); D.Normalize(); Shot(FVector(C.X + D.X * 2.6f + D.Y * 2.2f, G + 1.4f, C.Y + D.Y * 2.6f - D.X * 2.2f), FVector(C.X, G + 0.95f, C.Y), 36.f); } co_await Say(TEXT("D07.Close.Arjuna.03")); co_await Wait(1.2f);
 	co_await FadeTo(1.f, 1.8f); bCine = false;
 	const int32 R = Story.Complete(TEXT("ended"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete ended -> result %d, next beat %s, finished %d"), R, *Story.Beat(), Story.Finished());
