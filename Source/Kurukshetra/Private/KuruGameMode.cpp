@@ -2713,7 +2713,7 @@ FKuruTask AKuruGameMode::D05Bench()
 		else
 		{
 			co_await Reach(CH[0] + 0.9f, CH[1] + 1.2f, TEXT("Speak to Chitra"), 1.8f);
-			bControl = false; S->Speed = 0.f; Ch->Face(S->Pos.X, S->Pos.Y); S->Face(CH[0], CH[1]); TwoShot(S, Ch, 3.2f, FVector2D(0.3f, 1.f));
+			bControl = false; S->Speed = 0.f; S->Place(CH[0] + 0.7f, CH[1] + 1.f, 0); Ch->Face(S->Pos.X, S->Pos.Y); S->Face(CH[0], CH[1]); TwoShot(S, Ch, 2.7f, FVector2D(0.3f, 1.f));
 			if (bFirst) { co_await Say(TEXT("D05.Bench.Chitra.01")); co_await Say(TEXT("D05.Bench.Satyaki.Chitra")); co_await Say(TEXT("D05.Bench.Chitra.02")); } else co_await Say(TEXT("D05.Bench.Chitra.Second"));
 			co_await Say(TEXT("D05.Bench.Chitra.Horses")); co_await Say(bPromised ? TEXT("D05.Bench.Satyaki.Horses") : TEXT("D05.Bench.Satyaki.NoHorses"));
 			bCine = false;
@@ -3007,7 +3007,7 @@ FKuruTask AKuruGameMode::D07Turn()
 	if (Conch) Sfx(Conch, 0.9f, 0.6f);
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Turn.Obj.Cover")));
 	co_await Say(TEXT("D07.Turn.Arjuna.02"));
-	{ const FVector H = Dr->Head(); Shot(FVector(D7DCar[0] - 2.6f, H.Y + 0.6f, D7DCar[1] + 6.5f), FVector(Dr->Pos.X, H.Y - 0.1f, Dr->Pos.Y), 34.f); }
+	{ const FVector H = Dr->Head(); Shot(FVector(D7DCar[0] - 1.9f, H.Y + 0.35f, D7DCar[1] + 4.4f), FVector(Dr->Pos.X, H.Y - 0.05f, Dr->Pos.Y), 34.f); }
 	for (const TCHAR* K : { TEXT("D07.Turn.Drona.01"), TEXT("D07.Turn.Arjuna.03"), TEXT("D07.Turn.Drona.02") }) co_await Say(K);
 	Vi->Dy = -0.45f; Vi->Place(Bx - 0.9f, Bz - 0.9f, 0); Vi->Face(Bx, Bz); Vi->SetPose("slump");
 	Shot(FVector(Bx - 3.6f, Gy + 1.f, Bz + 2.6f), FVector(Bx - 0.6f, Gy + 0.5f, Bz - 0.4f), 36.f); co_await Say(TEXT("D07.Turn.Krishna.03")); bCine = false;
@@ -3084,20 +3084,20 @@ FKuruTask AKuruGameMode::D08Open()
 {
 	ResetStage(); Dusk(0.35f); PlaceCar(3, 196, PI);
 	Prop(TEXT("Cylinder"), FVector(D8Margin[0] + 3, Ground(D8Margin[0] + 3, D8Margin[1] + 2) + 0.04f, D8Margin[1] + 2), FVector(18.f, 11.f, 0.02f), FLinearColor(0.03f, 0.055f, 0.05f));
-	Reeds(D8Margin[0] + 3, D8Margin[1] + 2, 12, 1500, 3); Reeds(D8Margin[0] - 6, D8Margin[1] - 3, 5, 260, 9);
+	Reeds(D8Margin[0] + 3, D8Margin[1] + 2, 12, 1500, 3); Reeds(D8Margin[0] - 9, D8Margin[1] + 4, 5, 260, 9);
 	AKuruFigure* S = D08Iravan(D8Margin[0] - 1, D8Margin[1] + 1); S->Face(D8Out[0], D8Out[1]); CamYaw = FMath::Atan2(D8Out[0] - S->Pos.X, D8Out[1] - S->Pos.Y); CamPitch = 0.12f;
-	AKuruFigure* M = Spawn(TEXT("manika"), TEXT("manika"), D8Out[0] + 1.5f, D8Out[1] + 1.2f, 0); M->Dress(TEXT("Cast_Upper"), 0x3a5a4a); M->Dress(TEXT("Cast_Lower"), 0x8a9a80); M->Dress(TEXT("Cast_Wrap"), 0x2a3a34); M->Face(D8Margin[0], D8Margin[1]);
+	AKuruFigure* M = Spawn(TEXT("manika"), TEXT("manika"), D8Out[0] - 2.f, D8Out[1] - 2.5f, 0); M->Dress(TEXT("Cast_Upper"), 0x3a5a4a); M->Dress(TEXT("Cast_Lower"), 0x8a9a80); M->Dress(TEXT("Cast_Wrap"), 0x2a3a34); M->Face(D8Margin[0], D8Margin[1]);
 	AKuruFigure* Tu = Spawn(TEXT("tura"), TEXT("man"), D8Out[0] - 14, D8Out[1] - 10, 0); Tu->Dress(TEXT("Cast_Upper"), 0x1f5a52); Tu->Dress(TEXT("Cast_Lower"), 0xcbb890); Tu->Dress(TEXT("Cast_Wrap"), 0x2a3a34); Tu->Face(D8Out[0], D8Out[1]);
 	co_await FadeTo(0.f, 1.6f); bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D08.Open.Obj")));
-	co_await Reach(D8Out[0] + 2.4f, D8Out[1] + 2.4f, TEXT("Speak to Manika"));
-	bControl = false; S->Speed = 0.f; S->Face(M->Pos.X, M->Pos.Y); M->Face(S->Pos.X, S->Pos.Y); TwoShot(S, M, 3.2f, FVector2D(0.3f, 1.f));
+	co_await Reach(D8Out[0] - 1.1f, D8Out[1] - 1.3f, TEXT("Speak to Manika"));
+	bControl = false; S->Speed = 0.f; S->Face(M->Pos.X, M->Pos.Y); M->Face(S->Pos.X, S->Pos.Y); TwoShot(S, M, 3.2f, FVector2D(-0.3f, -1.f));
 	for (const TCHAR* K : { TEXT("D08.Open.Manika.01"), TEXT("D08.Open.Iravan.01"), TEXT("D08.Open.Manika.02"), TEXT("D08.Open.Iravan.02"), TEXT("D08.Open.Manika.03"), TEXT("D08.Open.Iravan.03"), TEXT("D08.Open.Manika.04") }) co_await Say(K);
 	bCine = false; Tu->WalkTo = FVector2D(D8Out[0] - 1.6f, D8Out[1] - 0.6f); Tu->WalkSpeed = 3.2f;
 	co_await Until([Tu] { return !Tu->WalkTo.IsSet(); });
 	Tu->Face(S->Pos.X, S->Pos.Y); S->Face(Tu->Pos.X, Tu->Pos.Y); TwoShot(S, Tu, 3.4f, FVector2D(0.3f, 1.f));
 	co_await Say(TEXT("D08.Open.Tura.01")); co_await Say(TEXT("D08.Open.Iravan.04"));
-	M->Face(S->Pos.X, S->Pos.Y); TwoShot(M, S, 3.2f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D08.Open.Manika.05"));
+	M->Face(S->Pos.X, S->Pos.Y); TwoShot(M, S, 3.2f, FVector2D(-0.3f, -1.f)); co_await Say(TEXT("D08.Open.Manika.05"));
 	co_await FadeTo(1.f, 1.2f); bCine = false;
 	const int32 R = Story.Complete(TEXT("arrived"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
@@ -3237,7 +3237,7 @@ AKuruFigure* AKuruGameMode::D09Night(bool bBack)
 	Prop(TEXT("Cylinder"), FVector(Lx + 1.3f, Ly + 0.62f, Lz - 0.6f), FVector(0.07f, 0.07f, 1.25f), Brass); Prop(TEXT("Cone"), FVector(Lx + 1.3f, Ly + 0.08f, Lz - 0.6f), FVector(0.4f, 0.4f, 0.16f), Brass); Prop(TEXT("Sphere"), FVector(Lx + 1.3f, Ly + 1.3f, Lz - 0.6f), FVector(0.28f, 0.28f, 0.12f), Brass);
 	Prop(TEXT("Sphere"), FVector(Lx + 1.3f, Ly + 1.42f, Lz - 0.6f), FVector(0.06f, 0.06f, 0.13f), FLinearColor(140.f, 70.f, 14.f));
 	auto Light = [this](FVector At, float Lumens, FLinearColor C, float Radius) { AActor* A = GetWorld()->SpawnActor<AActor>(ToUE(At.X, At.Y, At.Z), FRotator::ZeroRotator); UPointLightComponent* L = NewObject<UPointLightComponent>(A); A->SetRootComponent(L); L->RegisterComponent(); L->SetMobility(EComponentMobility::Movable); L->SetWorldLocation(ToUE(At.X, At.Y, At.Z)); L->SetIntensity(Lumens); L->SetLightColor(C); L->SetAttenuationRadius(Radius); DayProps.Add(A); return A; };
-	Light(FVector(Lx + 1.3f, Ly + 1.6f, Lz - 0.6f), 26000.f, FLinearColor(1.f, 0.6f, 0.26f), 3200.f);
+	Light(FVector(Lx + 1.3f, Ly + 1.6f, Lz - 0.6f), 11000.f, FLinearColor(1.f, 0.6f, 0.26f), 3200.f);
 	// moonlight on the walkers: the path has no lamp, but five men under a moon are not black shapes
 	D9Moon = Light(FVector(D9PathA[0], Ly + 6.5f, D9PathA[1]), 60000.f, FLinearColor(0.6f, 0.7f, 1.f), 2600.f); if (UPointLightComponent* L = Cast<UPointLightComponent>(D9Moon->GetRootComponent())) L->SetCastShadows(false);
 	AKuruFigure* Bh = Spawn(TEXT("bhishma"), TEXT("elder"), Lx, Lz - 1.05f, 0); Bh->SetPose("sit"); Bh->Dy = -0.08f; Bh->Apply();
@@ -3281,9 +3281,11 @@ FKuruTask AKuruGameMode::D09Open()
 	co_await FadeTo(0.f, 1.2f);
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D09.Open.Obj")));
 	bControl = false;
+	// the two of them on the car, from ahead of the team
+	{ const float G = Ground(D9Stand[0], D9Stand[1]); Shot(FVector(D9Stand[0] + 3.6f, G + 2.4f, D9Stand[1] - 3.2f), FVector(D9Stand[0], G + 2.0f, D9Stand[1] + 0.6f), 34.f); }
 	for (const TCHAR* K : { TEXT("D09.Open.Krishna.01"), TEXT("D09.Open.Arjuna.01"), TEXT("D09.Open.Krishna.02"), TEXT("D09.Open.Arjuna.02"), TEXT("D09.Open.Krishna.03") }) co_await Say(K);
 	// he is down, with the whip, and already walking
-	co_await FadeTo(1.f, 0.25f);
+	co_await FadeTo(1.f, 0.25f); bCine = false;
 	bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(D9Stand[0] + 1.7f, D9Stand[1] - 5, PI); Kr->Face(D9Car[0], D9Car[1]); Kr->SetPose("stand");
 	if (!bD9Whip) { bD9Whip = true; Kr->Give(0.62f, 0.014f, FLinearColor(0.045f, 0.02f, 0.01f), 0.2f); } KuruHeld(Kr, true); if (Discus) Discus->SetVisibility(false);
 	Kr->WalkTo = FVector2D(D9Car[0] + 0.4f, D9Car[1] + 17); Kr->WalkSpeed = 1.25f;
