@@ -610,7 +610,7 @@ FKuruTask AKuruGameMode::Choose(FString Question, TArray<FString> Keys)
 	const bool bWas = bControl; bControl = false; ChoiceIndex = 0;
 	if (Overlay) Overlay->SetChoices(Question, Texts, 0);
 	const float T0 = Time; int32 Done = -1;
-	if (bAuto) { int32 Want = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), Want); ChoiceIndex = FMath::Clamp(Want, 0, Texts.Num() - 1); if (Overlay) Overlay->SetChoices(Question, Texts, ChoiceIndex); }
+	if (bAuto) { int32 Want = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), Want); if (MenuPicks.Num()) { Want = MenuPicks[0]; MenuPicks.RemoveAt(0); } ChoiceIndex = FMath::Clamp(Want, 0, Texts.Num() - 1); if (Overlay) Overlay->SetChoices(Question, Texts, ChoiceIndex); }
 	co_await Until([this, &Done, &Texts, &Question, T0]
 	{
 		const int32 N = Texts.Num(); int32 Was = ChoiceIndex;
@@ -672,6 +672,7 @@ FKuruTask AKuruGameMode::Run()
 	co_await Wait(bAuto ? 3.f : 0.5f);
 	// the title menu: continue from the latest save, begin again, or open any chapter
 	FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue"));
+	{ FString Mp; if (FParse::Value(FCommandLine::Get(), TEXT("KuruMenuPicks="), Mp)) { TArray<FString> Ps; Mp.ParseIntoArray(Ps, TEXT("-")); for (const FString& P : Ps) MenuPicks.Add(FCString::Atoi(*P)); } }
 	if (!bAuto || FParse::Param(FCommandLine::Get(), TEXT("KuruMenu")))
 	{
 		for (;;)
@@ -693,7 +694,7 @@ FKuruTask AKuruGameMode::Run()
 			}
 			static const TCHAR* Ids[] = { TEXT("D01"), TEXT("D02"), TEXT("D03"), TEXT("D04"), TEXT("D05"), TEXT("D06"), TEXT("D07"), TEXT("D08"), TEXT("D09"), TEXT("D10"), TEXT("D11"), TEXT("D12"), TEXT("D13"), TEXT("D14"), TEXT("D14N"), TEXT("D15"), TEXT("D16"), TEXT("D17"), TEXT("D18"), TEXT("A01"), TEXT("A02") };
 			co_await Choose(TEXT("Open a chapter"), { TEXT("Days 1 to 7"), TEXT("Days 8 to 14"), TEXT("The night of Day 14 to the end"), TEXT("Back") }); if (ChoiceIndex == 3) continue;
-			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) Names.Add(Story.Text(FString(Ids[k]) + TEXT(".Title"))); Names.Add(TEXT("Back"));
+			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) { const FString Id = Ids[k]; Names.Add((Id == TEXT("D14N") ? FString(TEXT("Night of Day 14")) : Id[0] == TEXT('A') ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), FCString::Atoi(*Id.Mid(1)))) + TEXT("  ·  ") + Story.Text(Id + TEXT(".Title"))); } Names.Add(TEXT("Back")); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
 			co_await Choose(TEXT("Earlier days take their first answers"), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; break;
 		}
 	}
@@ -4579,7 +4580,7 @@ FKuruTask AKuruGameMode::D16Turn()
 	if (Overlay) { Overlay->SetPrompt(TEXT("")); Overlay->SetObjective(TEXT("")); } K->SetPose("stand"); UE_LOG(LogKuru, Display, TEXT("KURU wind hold broke %d"), Broke); co_await Wait(1.2f);
 	// the bow about his neck
 	K->Dy = 0.f; K->Place(Nx - 0.9f, Nz - 0.5f, 0); K->Face(Nx, Nz); N->SetPose("stand"); N->Face(K->Pos.X, K->Pos.Y); KuruHeld(K, false); K->SetPose("point");
-	AActor* Bow = Hoop(FVector(Nx, Gn + 1.3f, Nz), FVector(0.25f, 1, 0.1f), 0.34f, 0.035f, FLinearColor(0.16f, 0.08f, 0.03f), 250.f);
+	AActor* Bow = Hoop(FVector(Nx - 0.1f, Gn + 1.32f, Nz - 0.06f), FVector(0.5f, 1, 0.28f), 0.3f, 0.026f, FLinearColor(0.34f, 0.2f, 0.08f), 250.f);
 	auto TwoS = [&] { Shot(FVector(Nx - 0.2f, Gn + 1.75f, Nz + 2.1f), FVector(Nx - 0.45f, Gn + 1.4f, Nz - 0.2f), 40.f); }; auto ToK = [&] { Shot(FVector(Nx + 0.5f, Gn + 1.7f, Nz + 1.6f), K->Head() - FVector(0, 0.1f, 0), 28.f); };
 	TwoS(); co_await Say(TEXT("D16.Turn.Karna.02")); K->SetPose("stand"); ToK(); co_await Say(TEXT("D16.Turn.Karna.03")); Shot(FVector(Nx + 1.3f, N->Eye().Y + 0.04f, Nz - 2.4f), N->Eye() - FVector(0, 0.06f, 0), 30.f); co_await Say(TEXT("D16.Turn.Nakula.02")); ToK(); co_await Say(TEXT("D16.Turn.Karna.04"));
 	Bow->SetActorHiddenInGame(true); KuruHeld(K, true); N->Face(Nx, Nz + 30); N->WalkTo = FVector2D(Nx + 1, Nz + 22); N->WalkSpeed = 1.5f; Shot(FVector(Nx + 2.4f, Gn + 1.5f, Nz + 9), FVector(Nx + 0.4f, Gn + 1.2f, Nz), 36.f); co_await Wait(3.f);
