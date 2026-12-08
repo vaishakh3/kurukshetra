@@ -143,7 +143,7 @@ static void Put(const TSharedPtr<STextBlock>& T, const FString& S) { T->SetText(
 
 void SKuruOverlay::SetSubtitle(const FString& InWho, const FString& InDeva, const FString& Text, const FString& Source, const FString& Advance)
 {
-	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, Advance.ToUpper());
+	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, (Advance.StartsWith(TEXT("E · ")) ? ActKey + Advance.Mid(1) : Advance).ToUpper());
 	SubBox->SetVisibility(Shown(!Text.IsEmpty()));
 }
 
@@ -176,7 +176,7 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 }
 
 void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty())); }
-void SKuruOverlay::SetPrompt(const FString& Text) { Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetPrompt(const FString& In) { const FString Text = In.StartsWith(TEXT("E · ")) ? ActKey + In.Mid(1) : In; Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
 void SKuruOverlay::SetPause(bool bOn, int32 Selected, const FString& A, const FString& K, const FString& B, const FString& Head, const FString& Keys)
 {
 	if (!A.IsEmpty()) PauseA->SetText(FText::FromString(TEXT("१   ") + A)); if (!K.IsEmpty()) PauseK->SetText(FText::FromString(TEXT("२   ") + K)); if (!B.IsEmpty()) PauseB->SetText(FText::FromString(TEXT("३   ") + B)); if (!Head.IsEmpty()) PauseHead->SetText(FText::FromString(Head)); if (!Keys.IsEmpty()) PauseKeys->SetText(FText::FromString(Keys));

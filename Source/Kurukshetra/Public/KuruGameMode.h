@@ -267,6 +267,8 @@ private:
 	void UpdatePlayer(float Dt);
 	void UpdateCamera(float Dt);
 	bool Pressed(const FKey& Key) const;
+	TMap<FName, FKey> Binds; FKey Bound(const FKey& K) const { const FKey* B = Binds.Find(K.GetFName()); return B ? *B : K; }
+	void SaveBinds(bool bWrite);
 public:
 	// Height of the field in metres at browser-build (x, z); the same function as Web/src/world.js ground().
 	static float Ground(float X, float Z);

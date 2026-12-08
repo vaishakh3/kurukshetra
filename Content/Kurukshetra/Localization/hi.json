@@ -1354,5 +1354,17 @@
   "Menu.GoOn": "आगे चलें",
   "Menu.LeaveKept": "बाहर जाएँ। अंतिम दृश्य सुरक्षित है",
   "Menu.Held": "कथा रुकी है",
-  "Menu.PauseKeys": "W S · चुनें     A D · स्थान     E · लें     ESC · आगे चलें"
+  "Menu.PauseKeys": "W S · चुनें     A D · स्थान     E · लें     ESC · आगे चलें",
+  "Menu.Keys": "कुंजियाँ",
+  "Menu.KeyFwd": "आगे चलें",
+  "Menu.KeyBack": "पीछे चलें",
+  "Menu.KeyLeft": "बाएँ चलें",
+  "Menu.KeyRight": "दाएँ चलें",
+  "Menu.KeyAct": "करें, बोलें, आगे बढ़ें",
+  "Menu.KeyBrace": "सँभलें",
+  "Menu.KeyStep": "हट जाएँ, जल्दी चलें",
+  "Menu.KeyLoose": "बाण छोड़ें",
+  "Menu.KeyView": "रथ से दृश्य बदलें",
+  "Menu.KeysReset": "सब कुंजियाँ पहले जैसी करें",
+  "Menu.KeyPress": "जो कुंजी चाहिए वह दबाएँ  ·  Esc से वैसी ही रहेगी"
 }

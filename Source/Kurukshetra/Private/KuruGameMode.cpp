@@ -315,7 +315,22 @@ AKuruGameMode::AKuruGameMode()
 bool AKuruGameMode::Pressed(const FKey& Key) const
 {
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	return PC && PC->WasInputKeyJustPressed(Key);
+	return PC && PC->WasInputKeyJustPressed(Bound(Key));
+}
+
+// the keys a player may move: each is known by its default, and kept between sessions
+static const FKey* KuruBindable(int32& N) { static const FKey Ks[] = { EKeys::W, EKeys::S, EKeys::A, EKeys::D, EKeys::E, EKeys::SpaceBar, EKeys::LeftShift, EKeys::F, EKeys::Tab }; N = UE_ARRAY_COUNT(Ks); return Ks; }
+void AKuruGameMode::SaveBinds(bool bWrite)
+{
+	int32 N = 0; const FKey* Ks = KuruBindable(N);
+	for (int32 i = 0; i < N; ++i)
+	{
+		const FString Name = TEXT("Bind_") + Ks[i].GetFName().ToString();
+		if (bWrite) GConfig->SetString(TEXT("Kuru"), *Name, *Bound(Ks[i]).GetFName().ToString(), GGameUserSettingsIni);
+		else { FString V; if (GConfig->GetString(TEXT("Kuru"), *Name, V, GGameUserSettingsIni)) { const FKey K{ FName(*V) }; if (K.IsValid() && K != Ks[i]) Binds.Add(Ks[i].GetFName(), K); } }
+	}
+	if (bWrite) GConfig->Flush(false, GGameUserSettingsIni);
+	if (Overlay) Overlay->ActKey = Bound(EKeys::E).GetDisplayName(false).ToString();
 }
 
 // A sound effect kept loaded for the session (scene scripts hold it across frames, outside the collector's sight).
@@ -497,14 +512,14 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	if (!PC) return;
 	float MX = 0, MY = 0; PC->GetInputMouseDelta(MX, MY);
 	CamYaw -= MX * 0.004f; CamPitch = FMath::Clamp(CamPitch + MY * 0.003f, -0.2f, 0.6f);
-	float F = (PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
-	float R = (PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
+	float F = (PC->IsInputKeyDown(Bound(EKeys::W)) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::S)) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
+	float R = (PC->IsInputKeyDown(Bound(EKeys::D)) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::A)) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
 	FVector2D Dir(FMath::Sin(CamYaw) * F - FMath::Cos(CamYaw) * R, FMath::Cos(CamYaw) * F + FMath::Sin(CamYaw) * R);
 	if (bAuto && Nav) { Dir = *Nav - Player->Pos; if (Dir.Size() < 0.6f) Dir = FVector2D::ZeroVector; }
 	if (Dir.SizeSquared() > 0.01f)
 	{
 		Dir.Normalize();
-		const float Speed = (PC->IsInputKeyDown(EKeys::LeftShift) || bAuto ? 4.6f : 2.2f) * MoveScale;
+		const float Speed = (PC->IsInputKeyDown(Bound(EKeys::LeftShift)) || bAuto ? 4.6f : 2.2f) * MoveScale;
 		Player->Pos += Dir * Speed * Dt; Player->Speed = Speed;
 		const float Want = FMath::Atan2(Dir.X, Dir.Y);
 		Player->YawRad += FMath::FindDeltaAngleRadians(Player->YawRad, Want) * FMath::Min(1.f, Dt * 10.f);
@@ -659,7 +674,7 @@ FKuruTask AKuruGameMode::Run()
 {
 	Fade = 1.f;
 	// title
-	ApplySettings(false);
+	ApplySettings(false); SaveBinds(false);
 	if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT("Eighteen days. One field."));
 	Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
 	Spawn(TEXT("krishna"), TEXT("krishna"), 4.6f, 197, PI);
@@ -688,9 +703,36 @@ FKuruTask AKuruGameMode::Run()
 	{
 		for (;;)
 		{
-			const FString At = Story.SavedAt(); TArray<FString> Opts; TArray<int32> Act; if (!At.IsEmpty()) { Opts.Add(Story.Text(TEXT("Menu.Continue")) + TEXT("  ·  ") + At); Act.Add(0); } Opts.Add(TEXT("Menu.Begin")); Act.Add(1); if (!Story.KeptAt(0).IsEmpty() || !Story.KeptAt(1).IsEmpty() || !Story.KeptAt(2).IsEmpty()) { Opts.Add(TEXT("Menu.Kept")); Act.Add(5); } Opts.Append({ TEXT("Menu.Open"), TEXT("Menu.Text"), TEXT("Menu.Leave") }); Act.Append({ 2, 3, 4 });
+			const FString At = Story.SavedAt(); TArray<FString> Opts; TArray<int32> Act; if (!At.IsEmpty()) { Opts.Add(Story.Text(TEXT("Menu.Continue")) + TEXT("  ·  ") + At); Act.Add(0); } Opts.Add(TEXT("Menu.Begin")); Act.Add(1); if (!Story.KeptAt(0).IsEmpty() || !Story.KeptAt(1).IsEmpty() || !Story.KeptAt(2).IsEmpty()) { Opts.Add(TEXT("Menu.Kept")); Act.Add(5); } Opts.Append({ TEXT("Menu.Open"), TEXT("Menu.Text"), TEXT("Menu.Keys"), TEXT("Menu.Leave") }); Act.Append({ 2, 3, 6, 4 });
 			if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT(""));
 			co_await Choose(TEXT(""), Opts); const int32 I = Act[ChoiceIndex];
+			if (I == 6)
+			{
+				// keys: pick an action, then press the key it should have; a key already in use changes places with it
+				static const TCHAR* Names[] = { TEXT("Menu.KeyFwd"), TEXT("Menu.KeyBack"), TEXT("Menu.KeyLeft"), TEXT("Menu.KeyRight"), TEXT("Menu.KeyAct"), TEXT("Menu.KeyBrace"), TEXT("Menu.KeyStep"), TEXT("Menu.KeyLoose"), TEXT("Menu.KeyView") };
+				int32 N = 0; const FKey* Ks = KuruBindable(N); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
+				for (;;)
+				{
+					TArray<FString> Rows; for (int32 k = 0; k < N; ++k) Rows.Add(Story.Text(Names[k]) + TEXT("  ·  ") + Bound(Ks[k]).GetDisplayName(false).ToString()); Rows.Add(Story.Text(TEXT("Menu.KeysReset"))); Rows.Add(Story.Text(TEXT("Menu.Back")));
+					co_await Choose(Story.Text(TEXT("Menu.Keys")), Rows); const int32 Row = ChoiceIndex; if (Row == N + 1) break;
+					if (Row == N) { Binds.Empty(); SaveBinds(true); if (bAuto) break; continue; }
+					Rows[Row] = Story.Text(Names[Row]) + TEXT("  ·  ") + Story.Text(TEXT("Menu.KeyPress")); if (Overlay) Overlay->SetChoices(Story.Text(TEXT("Menu.Keys")), Rows, Row);
+					co_await Wait(0.25f); FKey Got; bool bCancel = false;
+					co_await Until([&] {
+						if (bAuto) { Got = EKeys::G; return true; }
+						const APlayerController* PC = GetWorld()->GetFirstPlayerController(); if (!PC) return false; if (PC->WasInputKeyJustPressed(EKeys::Escape)) { bCancel = true; return true; }
+						TArray<FKey> All; EKeys::GetAllKeys(All);
+						for (const FKey& K : All) if (!K.IsGamepadKey() && !K.IsMouseButton() && !K.IsAxis1D() && K != EKeys::AnyKey && K != EKeys::Enter && K != EKeys::Up && K != EKeys::Down && K != EKeys::Left && K != EKeys::Right && PC->WasInputKeyJustPressed(K)) { Got = K; return true; }
+						return false; });
+					if (!bCancel && Got.IsValid())
+					{
+						const FKey Old = Bound(Ks[Row]); for (int32 k = 0; k < N; ++k) if (k != Row && Bound(Ks[k]) == Got) Binds.Add(Ks[k].GetFName(), Old);
+						Binds.Add(Ks[Row].GetFName(), Got); SaveBinds(true); UE_LOG(LogKuru, Display, TEXT("KURU key %s is now %s"), *Ks[Row].GetFName().ToString(), *Got.GetFName().ToString());
+					}
+					co_await Wait(0.25f); if (bAuto) { co_await Wait(2.f); break; }
+				}
+				continue;
+			}
 			if (I == 5) { TArray<FString> Ks; for (int32 k = 0; k < 3; ++k) { const FString T = Story.KeptAt(k); Ks.Add(FString::Printf(TEXT("%s %d  ·  "), *Story.Text(TEXT("Menu.Place")), k + 1) + (T.IsEmpty() ? Story.Text(TEXT("Menu.Empty")) : T)); } Ks.Add(TEXT("Menu.Back")); co_await Choose(Story.Text(TEXT("Menu.Kept")), Ks); if (ChoiceIndex == 3 || Story.KeptAt(ChoiceIndex).IsEmpty()) continue; KeptPick = ChoiceIndex; break; }
 			if (I == 0) { bContinue = true; break; } if (I == 1) break; if (I == 4) { FGenericPlatformMisc::RequestExit(false); co_await Wait(10.f); }
 			if (I == 3)

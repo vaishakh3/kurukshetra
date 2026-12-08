@@ -1354,5 +1354,17 @@
   "Menu.GoOn": "Go on",
   "Menu.LeaveKept": "Leave. The last scene reached is kept",
   "Menu.Held": "THE TELLING IS HELD",
-  "Menu.PauseKeys": "W S · CHOOSE     A D · PLACE     E · TAKE     ESC · GO ON"
+  "Menu.PauseKeys": "W S · CHOOSE     A D · PLACE     E · TAKE     ESC · GO ON",
+  "Menu.Keys": "Keys",
+  "Menu.KeyFwd": "Walk forward",
+  "Menu.KeyBack": "Walk back",
+  "Menu.KeyLeft": "Walk left",
+  "Menu.KeyRight": "Walk right",
+  "Menu.KeyAct": "Act, speak, go on",
+  "Menu.KeyBrace": "Brace",
+  "Menu.KeyStep": "Step aside, hurry",
+  "Menu.KeyLoose": "Loose the arrow",
+  "Menu.KeyView": "Change the view from the car",
+  "Menu.KeysReset": "Put every key back",
+  "Menu.KeyPress": "press the key to use  ·  Esc leaves it"
 }

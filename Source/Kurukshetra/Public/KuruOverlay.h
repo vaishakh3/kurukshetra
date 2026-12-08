@@ -30,4 +30,7 @@ private:
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox;
 	TSharedPtr<SVerticalBox> ChoiceList;
 	float Fade = 0.f, Scale = 1.f;
+public:
+	FString ActKey = TEXT("E");
+private:
 };
