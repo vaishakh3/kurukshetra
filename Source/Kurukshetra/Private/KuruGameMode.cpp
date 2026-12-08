@@ -3129,7 +3129,9 @@ FKuruTask AKuruGameMode::D08Turn()
 	AKuruFigure* Al = Spawn(TEXT("alambusha"), TEXT("alambusha"), D8Field[0] - 3, D8Field[1] - 11, 0, 1.22f); Al->Face(S->Pos.X, S->Pos.Y); Al->Give(1.35f, 0.04f, FLinearColor(0.05f, 0.04f, 0.035f)); Al->Dress(TEXT("Cast_Lower"), 0x2a2228); Al->Dress(TEXT("Cast_Wrap"), 0x4a1a4a); Al->Dress(TEXT("Cast_Leather"), 0x1a1414); Al->Dress(TEXT("Eye"), 0xff5a1a, 6.f);
 	// two echoes of him that stand where he is not
 	AKuruFigure* Echo[2]; for (int32 i = 0; i < 2; ++i) { Echo[i] = Spawn(FString::Printf(TEXT("alam_echo%d"), i), TEXT("alambusha"), D8Field[0], D8Field[1] - 30, 0, 1.22f); Echo[i]->Give(1.35f, 0.04f, FLinearColor(0.05f, 0.04f, 0.035f)); Echo[i]->Dress(TEXT("Cast_Lower"), 0x2a2228); Echo[i]->Dress(TEXT("Cast_Wrap"), 0x4a1a4a); Echo[i]->Dress(TEXT("Cast_Leather"), 0x1a1414); Echo[i]->Dress(TEXT("Eye"), 0xff5a1a, 6.f); Echo[i]->SetActorHiddenInGame(true); }
-	S->Face(Al->Pos.X, Al->Pos.Y); TwoShot(S, Al, 5.5f, FVector2D(0.3f, 1.f)); CineFov = 36.f;
+	// seen from above the reed tops, so the stems do not stand between the lens and the two of them
+	auto Over = [&](AKuruFigure* P, AKuruFigure* Q) { const FVector2D M = (P->Pos + Q->Pos) * 0.5f; FVector2D D = Q->Pos - P->Pos; D.Normalize(); const FVector2D Sd(-D.Y, D.X); const float Gm = Ground(M.X, M.Y); Shot(FVector(M.X + Sd.X * 5.2f, Gm + 3.3f, M.Y + Sd.Y * 5.2f), FVector(M.X, Gm + 1.25f, M.Y), 44.f); };
+	Al->Place(S->Pos.X - 2.f, S->Pos.Y - 4.f, 0); Al->Face(S->Pos.X, S->Pos.Y); S->Face(Al->Pos.X, Al->Pos.Y); Over(S, Al);
 	for (const TCHAR* K : { TEXT("D08.Turn.Alambusha.01"), TEXT("D08.Turn.Iravan.03"), TEXT("D08.Turn.Alambusha.02") }) co_await Say(K);
 	bCine = false; Al->SetActorHiddenInGame(true); co_await Say(TEXT("D08.Turn.Iravan.04"));
 	// Tura is on dry ground, but each time the edge is nearly reached it is somewhere else
@@ -3153,7 +3155,7 @@ FKuruTask AKuruGameMode::D08Turn()
 		S->SetPose("stand"); Shot(FVector(Rx + 1.6f, Ry + 1.1f, Rz + 1.9f), FVector(Rx, Ry + 0.9f, Rz), 34.f); co_await Say(TEXT("D08.Turn.Iravan.Sign2")); bCine = false;
 	}
 	// Alambusha: the fight cannot be won; the source fixes how it ends
-	Al->SetActorHiddenInGame(false); Al->Place(S->Pos.X - 2.5f, S->Pos.Y - 4.5f, 0); Al->Face(S->Pos.X, S->Pos.Y); S->Face(Al->Pos.X, Al->Pos.Y); TwoShot(S, Al, 4.6f, FVector2D(0.3f, 1.f)); CineFov = 36.f;
+	Al->SetActorHiddenInGame(false); Al->Place(S->Pos.X - 2.5f, S->Pos.Y - 4.5f, 0); Al->Face(S->Pos.X, S->Pos.Y); S->Face(Al->Pos.X, Al->Pos.Y); Over(S, Al);
 	for (const TCHAR* K : { TEXT("D08.Turn.Alambusha.03"), TEXT("D08.Turn.Iravan.05"), TEXT("D08.Turn.Alambusha.04") }) co_await Say(K);
 	bCine = false; for (AKuruFigure* H : Echo) H->SetActorHiddenInGame(false);
 	{ AKuruFigure* E0 = Echo[0]; AKuruFigure* E1 = Echo[1]; float T = 0.f;
@@ -3546,7 +3548,7 @@ FKuruTask AKuruGameMode::D10Close()
 	co_await Choose(TEXT("He can see the sky"), { TEXT("D10.Close.Choice.Sit"), TEXT("D10.Close.Choice.Stand") });
 	const bool bSat = ChoiceIndex == 0; const FVector2D T = bSat ? FVector2D(Bx + 0.1f, Bz + 1.25f) : FVector2D(Hx - 3.4f, Bz - 0.6f);
 	Player->WalkTo = T; Player->WalkSpeed = 1.2f; co_await Until([this] { return !Player->WalkTo.IsSet(); }); Player->Face(Bx, Bz);
-	if (bSat) { Player->SetPose("sit"); Player->Dy = -0.42f; Player->Apply(); KuruHeld(Player, false); } else Player->SetPose("stand");
+	if (bSat) { Player->SetPose("sit"); Player->Dy = -0.42f; Player->Apply(); KuruHeld(Player, false); /* an upturned arrow chest under him, so he is not sitting on air */ const float Sx = Player->Pos.X + FMath::Sin(Player->YawRad) * 0.4f, Sz = Player->Pos.Y + FMath::Cos(Player->YawRad) * 0.4f, Sy = Ground(Sx, Sz); Prop(TEXT("Cube"), FVector(Sx, Sy + 0.22f, Sz), FVector(0.46f, 0.46f, 0.44f), FLinearColor(0.11f, 0.07f, 0.04f), FMath::RadiansToDegrees(Player->YawRad)); Prop(TEXT("Cube"), FVector(Sx, Sy + 0.445f, Sz), FVector(0.5f, 0.5f, 0.03f), FLinearColor(0.06f, 0.04f, 0.025f), FMath::RadiansToDegrees(Player->YawRad)); } else Player->SetPose("stand");
 	if (bSat) Shot(FVector(Bx - 2.4f, By + 0.9f, Bz + 3.4f), FVector((Bx + Player->Pos.X) / 2, By + 0.6f, (Bz + Player->Pos.Y) / 2), 38.f); else Shot(FVector(Bx + 2.2f, By + 2.4f, Bz + 6.2f), FVector((Bx + Player->Pos.X) / 2, By + 0.6f, (Bz + Player->Pos.Y) / 2), 38.f);
 	co_await Say(bSat ? TEXT("D10.Close.Arjuna.Sat") : TEXT("D10.Close.Arjuna.Stood")); co_await Say(bSat ? TEXT("D10.Close.Bhishma.Sat") : TEXT("D10.Close.Bhishma.Stood"));
 	Shot(FVector(Bx + 1, By + 9, Bz + 13), FVector(Bx, By + 0.4f, Bz), 38.f); co_await Say(TEXT("D10.Close.Krishna.02")); co_await Wait(2.f);
