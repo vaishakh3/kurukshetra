@@ -3534,7 +3534,7 @@ FKuruTask AKuruGameMode::D10Close()
 	bCine = false; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D10.Close.Obj.Pillow")));
 	co_await Reach(Hx - 0.5f, Bz + 1.5f, TEXT(""), 1.5f); bControl = false; Player->Speed = 0.f; Player->Face(Hx, Bz);
 	{ FKuruTask L = Say(TEXT("D10.Close.Arjuna.01")); L.Start();
-		Shot(FVector(Hx - 1.8f, By + 1.1f, Bz + 2.4f), FVector(Hx, By + 0.4f, Bz), 32.f);
+		Shot(FVector(Hx - 1.7f, By + 1.5f, Bz - 2.6f), FVector(Hx, By + 0.6f, Bz + 0.2f), 36.f);
 		for (int32 n = 0; n < 3; ++n)
 		{
 			if (Overlay) Overlay->SetPrompt(TEXT("E · Set an arrow")); co_await Wait(0.2f); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT(""));
@@ -3543,7 +3543,7 @@ FKuruTask AKuruGameMode::D10Close()
 		}
 		Player->SetPose("stand"); co_await Until([&L] { return L.Done(); }); }
 	co_await Say(TEXT("D10.Close.Bhishma.04"));
-	Shot(FVector(Bx + 7.2f, By + 1.6f, Bz + 6.6f), FVector(Bx + 4.8f, By + 1.35f, Bz + 5), 30.f); co_await Say(TEXT("D10.Close.Shikhandi.01")); co_await Say(TEXT("D10.Close.Krishna.01")); BedShot(); co_await Say(TEXT("D10.Close.Bhishma.05"));
+	Shot(FVector(Bx + 3.1f, By + 1.6f, Bz + 2.9f), FVector(Bx + 4.8f, By + 1.45f, Bz + 5), 36.f); co_await Say(TEXT("D10.Close.Shikhandi.01")); co_await Say(TEXT("D10.Close.Krishna.01")); BedShot(); co_await Say(TEXT("D10.Close.Bhishma.05"));
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D10.Close.Obj.Choose"))); Shot(FVector(Bx - 1.0f, By + 2.6f, Bz + 6.5f), FVector(Bx, By + 0.6f, Bz), 40.f);
 	co_await Choose(TEXT("He can see the sky"), { TEXT("D10.Close.Choice.Sit"), TEXT("D10.Close.Choice.Stand") });
 	const bool bSat = ChoiceIndex == 0; const FVector2D T = bSat ? FVector2D(Bx + 0.1f, Bz + 1.25f) : FVector2D(Hx - 3.4f, Bz - 0.6f);
