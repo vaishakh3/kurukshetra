@@ -1962,7 +1962,7 @@ FKuruTask AKuruGameMode::IlaTalk(float FromX, float FromZ)
 	co_await Reach(8.6f, 263.3f, TEXT("Speak to Ila"));
 	bControl = false; Player->Speed = 0.f; Player->Place(8.6f, 263.5f, PI); Ila->SetPose("stand"); Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); co_await Wait(0.5f);
 	// past Arjuna's shoulder onto her face: she is the one speaking
-	{ const FVector HI = Ila->Head(); Shot(FVector(9.5f, HI.Y + 0.05f, 265.3f), FVector(8.65f, HI.Y - 0.12f, 262.f), 34.f); }
+	{ const FVector HI = Ila->Head(); Shot(FVector(10.5f, HI.Y + 0.08f, 265.1f), FVector(8.85f, HI.Y - 0.14f, 262.f), 34.f); }
 }
 
 // Bhishma's car brought forward of its line for the day, with an escort and two elephants; the left company under Kanu.
@@ -2858,14 +2858,15 @@ FKuruTask AKuruGameMode::D06Turn()
 	co_await Go(D6Bhima[0] - 1.2f, D6Bhima[1] + 3.2f, TEXT("Speak to Bhima"));
 	bFollow = false; bControl = false; S->Speed = 0.f; V->WalkTo.Reset(); V->Dy = 0.f; V->SetPose("stand");
 	V->Place(D6Bhima[0] + 1.8f, D6Bhima[1] + 3.6f, 0); Bh->Face(S->Pos.X, S->Pos.Y); S->Face(D6Bhima[0], D6Bhima[1]); V->Face(D6Bhima[0], D6Bhima[1]);
-	TwoShot(S, Bh, 3.8f, FVector2D(0.3f, 1.f));
+	if (Overlay) Overlay->SetObjective(TEXT(""));
+	TwoShot(S, Bh, 3.8f, FVector2D(-1.f, -0.3f));
 	for (const TCHAR* K : { TEXT("D06.Turn.Bhima.01"), TEXT("D06.Turn.Dhrishta.Found"), TEXT("D06.Turn.Bhima.02") }) co_await Say(K);
 	TwoShot(Bh, V, 3.6f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D06.Turn.Visoka.05")); co_await Say(TEXT("D06.Turn.Bhima.03"));
 	// the three of them, so the choice is made looking at both men
 	{ const float G = Ground(D6Bhima[0], D6Bhima[1]); Shot(FVector(D6Bhima[0] - 3.6f, G + 1.7f, D6Bhima[1] + 7.4f), FVector(D6Bhima[0] + 0.8f, G + 1.1f, D6Bhima[1] + 1.6f), 40.f); }
 	co_await Choose(TEXT("Two men remember one order"), { TEXT("D06.Turn.Choice.Driver"), TEXT("D06.Turn.Choice.Bhima") });
 	const bool bDriver = ChoiceIndex == 0;
-	TwoShot(S, bDriver ? V : Bh, 3.6f, FVector2D(0.3f, 1.f));
+	TwoShot(S, bDriver ? V : Bh, 3.6f, bDriver ? FVector2D(0.3f, 1.f) : FVector2D(-1.f, -0.3f));
 	if (bDriver) for (const TCHAR* K : { TEXT("D06.Turn.Dhrishta.Driver"), TEXT("D06.Turn.Bhima.Driver"), TEXT("D06.Turn.Visoka.Driver") }) co_await Say(K);
 	else for (const TCHAR* K : { TEXT("D06.Turn.Dhrishta.Bhima"), TEXT("D06.Turn.Visoka.Bhima"), TEXT("D06.Turn.Bhima.Bhima") }) co_await Say(K);
 	co_await FadeTo(1.f, 1.4f); bCine = false; OnTick = nullptr;
