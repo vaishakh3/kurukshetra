@@ -4388,7 +4388,7 @@ FKuruTask AKuruGameMode::D14NOpen()
 	AKuruFigure* Ka = CastAs(TEXT("karna"), TEXT("karna"), Kx, Kz, 0); Ka->Give(1.5f, 0.016f, FLinearColor(0.16f, 0.09f, 0.04f)); Ka->SetPose("bow");
 	TArray<AKuruFigure*> Foes; for (int32 r = 0; r < 3; ++r) for (int32 i = 0; i < 9; ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("nf%d_%d"), r, i), Kx + (i - 4) * 2.2f + r * 0.6f, Kz + 8 + r * 7 + (i % 2), 0); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); Foes.Add(H); }
 	for (int32 i = 0; i < 8; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("np%d"), i), Hx - 9 + i * 2.6f, Hz - 8 - (i % 2) * 1.5f, PI); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
-	auto Home = [&] { Shot(FVector(Hx - 3.4f, Gy + 1.9f, Hz + 3.2f), FVector(Hx + 0.2f, Gy + 1.7f, Hz), 38.f); };
+	auto Home = [&] { Shot(FVector(Hx - 0.1f, Gy + 1.8f, Hz + 4.8f), FVector(Hx - 0.2f, Gy + 1.55f, Hz), 40.f); };
 	Home(); co_await FadeTo(0.f, 1.6f);
 	co_await Say(TEXT("D14N.Open.Ghat.01")); co_await Say(TEXT("D14N.Open.Bhima.01")); Shot(FVector(Hx - 0.4f, Gy + 1.7f, Hz - 3.6f), Kr->Head() - FVector(0, 0.15f, 0), 30.f); co_await Say(TEXT("D14N.Open.Krishna.01")); Home(); co_await Say(TEXT("D14N.Open.Bhima.02")); co_await Say(TEXT("D14N.Open.Ghat.02"));
 	Shot(FVector(DNVasu[0] - 2.2f, Gy + 1.5f, DNVasu[1] - 2.6f), FVector(V->Pos.X, Gy + 1.2f, V->Pos.Y), 34.f); co_await Say(TEXT("D14N.Open.Vasu.01")); co_await DNBar(0.6f); Home(); co_await Say(TEXT("D14N.Open.Ghat.03")); co_await Say(TEXT("D14N.Open.Bhima.03")); co_await Say(TEXT("D14N.Open.Ghat.04"));
