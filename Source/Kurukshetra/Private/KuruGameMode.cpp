@@ -587,6 +587,8 @@ void AKuruGameMode::UpdateCamera(float Dt)
 	}
 	else { Pos = FVector(2, 3.2f, 296); Look = FVector(4, 1.6f, 262); Fov = 40.f; }
 	Fov += FovWarp;
+	// a guard of the king's ring standing right at the lens is taken out of the shot
+	if (Story.Chapter() == TEXT("D11")) for (auto& P : Figures) if (P.Key.StartsWith(TEXT("own")) && P.Value) P.Value->SetActorHiddenInGame(bCine && FVector2D::Distance(P.Value->Pos, FVector2D(CinePos.X, CinePos.Z)) < 1.7f);
 	if (Shake > 0.f) { Shake = FMath::Max(0.f, Shake - Dt * 1.2f); Pos += FVector(FMath::Sin(Time * 61.f), FMath::Sin(Time * 47.f + 1.f), 0) * Shake * (bSteady ? 0.f : 0.22f); }
 	for (int32 i = Arrows.Num() - 1; i >= 0; --i)
 	{
@@ -3620,13 +3622,13 @@ FKuruTask AKuruGameMode::D11Open()
 	AKuruFigure* Y = Spawn(TEXT("yudhishthira"), TEXT("yudhishthira"), Sx, Sz, PI); Y->SetPose("stand"); KuruHeld(Y, false); Player = Y; bRiding = false; CamDist = 5.6f;
 	D11Ring(Sx, Sz, 10);
 	AKuruFigure* A = Figures[TEXT("arjuna")]; A->Dy = 0.f; A->Place(Sx - 1.6f, Sz - 1.2f, 0); A->Face(Sx, Sz); A->SetPose("stand");
-	AKuruFigure* Kr = Figures[TEXT("krishna")]; bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(Sx + 1.7f, Sz - 1.f, 0); Kr->Face(Sx, Sz); Kr->SetPose("stand"); KuruHeld(Kr, false);
-	AKuruFigure* Ha = CastAs(TEXT("harita"), TEXT("harita"), Sx - 0.3f, Sz - 1.9f, 0); AKuruFigure* Nk = Spawn(TEXT("nakula"), TEXT("nakula"), Sx + 0.9f, Sz + 1.6f, PI); KuruHeld(Nk, false);
+	AKuruFigure* Kr = Figures[TEXT("krishna")]; bKrAfoot = true; Kr->Dy = 0.f; Kr->Place(Sx + 1.9f, Sz - 2.3f, 0); Kr->Face(Sx, Sz); Kr->SetPose("stand"); KuruHeld(Kr, false);
+	AKuruFigure* Ha = CastAs(TEXT("harita"), TEXT("harita"), Sx - 0.3f, Sz - 1.9f, 0); AKuruFigure* Nk = Spawn(TEXT("nakula"), TEXT("nakula"), Sx - 2.5f, Sz + 0.5f, PI); Nk->Face(Sx, Sz); KuruHeld(Nk, false);
 	Y->Face(Ha->Pos.X, Ha->Pos.Y); bControl = false; const float Gy = Ground(Sx, Sz);
-	auto Group = [&] { Shot(FVector(Sx + 2.4f, Gy + 1.6f, Sz + 2.6f), FVector(Sx - 0.4f, Gy + 1.35f, Sz - 1.2f), 42.f); };
+	auto Group = [&] { Shot(FVector(Sx + 3.6f, Gy + 1.65f, Sz + 1.f), FVector(Sx - 0.2f, Gy + 1.35f, Sz - 1.f), 42.f); };
 	Group(); co_await FadeTo(0.f, 1.2f);
 	for (const TCHAR* K : { TEXT("D11.Open.Harita.01"), TEXT("D11.Open.Yudhishthira.01"), TEXT("D11.Open.Harita.02"), TEXT("D11.Open.Arjuna.01"), TEXT("D11.Open.Harita.03") }) co_await Say(K);
-	Shot(FVector(Sx + 0.6f, Gy + 1.55f, Sz + 1.4f), FVector(A->Pos.X, Gy + 1.45f, A->Pos.Y), 30.f); co_await Say(TEXT("D11.Open.Arjuna.02"));
+	Shot(FVector(Sx - 0.2f, Gy + 1.55f, Sz + 1.6f), FVector(A->Pos.X, Gy + 1.45f, A->Pos.Y), 30.f); co_await Say(TEXT("D11.Open.Arjuna.02"));
 	Shot(FVector(Sx - 1.6f, Gy + 1.55f, Sz - 2.2f), FVector(Sx, Gy + 1.45f, Sz), 30.f); co_await Say(TEXT("D11.Open.Yudhishthira.02"));
 	Group(); co_await Say(TEXT("D11.Open.Krishna.01")); bCine = false;
 	// the walk: the ring keeps its place round him; if he outpaces it he has to stand until it closes
@@ -3643,9 +3645,9 @@ FKuruTask AKuruGameMode::D11Open()
 	};
 	auto Leg = [&](float X, float Z, float Rad) -> FKuruTask { bWalk = true; co_await Reach(X, Z, TEXT(""), Rad); bWalk = false; bHeld = false; bControl = false; Y->Speed = 0.f; co_await Until([&] { return (!Warn || Warn->Done()) && D11Keep(Y->Pos.X, Y->Pos.Y, true) < 1.f; }); };
 	co_await Leg(Sx, 33.4f, 1.6f); Y->Face(Ku->Pos.X, Ku->Pos.Y); { const float G = Ground(Y->Pos.X, Y->Pos.Y);
-		Shot(FVector(Y->Pos.X - 2.f, G + 1.6f, Y->Pos.Y + 1.8f), FVector(Ku->Pos.X, G + 1.4f, Ku->Pos.Y), 36.f); } co_await Say(TEXT("D11.Open.Kuvala.01")); co_await Say(TEXT("D11.Open.Yudhishthira.03")); bCine = false; bControl = true;
+		Ku->Face(Y->Pos.X, Y->Pos.Y); TwoShot(Y, Ku, 3.4f, FVector2D(-1.f, 0.3f)); } co_await Say(TEXT("D11.Open.Kuvala.01")); co_await Say(TEXT("D11.Open.Yudhishthira.03")); bCine = false; bControl = true;
 	co_await Leg(Sx, 19.2f, 1.6f); Y->Face(Ha->Pos.X, Ha->Pos.Y); { const float G = Ground(Y->Pos.X, Y->Pos.Y);
-		auto Both = [&] { Shot(FVector(Y->Pos.X + 2.2f, G + 1.6f, Y->Pos.Y + 1.6f), FVector((Ha->Pos.X + Ve->Pos.X) / 2, G + 1.4f, Ha->Pos.Y), 36.f); };
+		auto Both = [&] { TwoShot(Y, Ha, 3.8f, FVector2D(1.f, 0.3f)); CineFov = 38.f; };
 		Both(); co_await Say(TEXT("D11.Open.Harita.04"));
 		Shot(FVector(Ve->Pos.X + 0.9f, G + 1.55f, Ve->Pos.Y + 1.9f), FVector(Ve->Pos.X, G + 1.5f, Ve->Pos.Y), 28.f); co_await Say(TEXT("D11.Open.Vetra.01"));
 		Both(); co_await Say(TEXT("D11.Open.Yudhishthira.04")); } bCine = false; bControl = true;
