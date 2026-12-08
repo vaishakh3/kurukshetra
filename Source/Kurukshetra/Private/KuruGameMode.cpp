@@ -617,6 +617,11 @@ void AKuruGameMode::UpdateCamera(float Dt)
 }
 
 // Two people in profile; `Toward` picks the side the camera stands on (ported from the browser build's twoShot).
+void AKuruGameMode::FrontShot(AKuruFigure* H, float Dist, float Side, float Fov)
+{
+	const FVector Hd = H->Head(); const float Fx = FMath::Sin(H->YawRad), Fz = FMath::Cos(H->YawRad);
+	Shot(FVector(Hd.X + Fx * Dist + Fz * Side, Hd.Y + 0.1f, Hd.Z + Fz * Dist - Fx * Side), Hd - FVector(0, 0.22f, 0), Fov);
+}
 void AKuruGameMode::TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward)
 {
 	const FVector HA = A->Head(), HB = B->Head();
@@ -4957,7 +4962,7 @@ FKuruTask AKuruGameMode::D18Turn()
 	AKuruFigure* Na = CastAs(TEXT("nakula"), TEXT("nakula"), X0 + 7.4f, Z0 + 4.8f, 0); AKuruFigure* Sa = CastAs(TEXT("sahadeva"), TEXT("sahadeva"), X0 + 6.2f, Z0 + 7.6f, 0); TArray<AKuruFigure*> W = { Y, Kr, Ar, Na, Sa }; for (AKuruFigure* H : W) { KuruHeld(H, false); H->Face(X0, Z0); }
 	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 0.9f - Dz / L * 1.7f, From->Eye().Y + 0.18f, From->Pos.Y - Dz / L * 0.9f + Dx / L * 1.7f), H->Eye() - FVector(0, 0.06f, 0), Fov + 4.f); };
 	auto Wide = [&] { Shot(FVector(X0 + 0.8f, Gy + 1.35f, Z0 - 6.6f), FVector(X0, Gy + 1.2f, Z0), 30.f); }; auto OnD = [&](float Fov) { Shot(FVector(B->Pos.X + 0.3f, B->Eye().Y + 0.1f, B->Pos.Y - 1.0f), Du->Eye(), Fov); }; auto OnB = [&](float Fov) { Shot(FVector(Du->Pos.X - 0.3f, Du->Eye().Y + 0.1f, Du->Pos.Y - 1.0f), B->Eye(), Fov); };
-	auto Low = [&] { Shot(FVector(Du->Pos.X - 1.6f, Gy + 1.5f, Du->Pos.Y - 4.6f), FVector(Du->Pos.X, Gy - 0.5f, Du->Pos.Y), 34.f); };
+	auto Low = [&] { Shot(FVector(Du->Pos.X - 2.2f, Gy + 0.9f, Du->Pos.Y - 2.6f), FVector(Du->Pos.X + 0.5f, Gy + 0.25f, Du->Pos.Y), 40.f); };
 	auto Press = [&](const TCHAR* Key) -> FKuruTask { co_await Wait(0.25f); if (Overlay) Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(Key)); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); };
 	auto Thud = [&](float V, float P) { if (USoundWave* Dm = KuruSfx(TEXT("Sfx_Drum"))) Sfx(Dm, V, P); };
 	Wide(); co_await FadeTo(0.f, 1.6f); OnD(28.f); co_await Say(TEXT("D18.Turn.Dur.01")); if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D18.Turn.Obj")));
@@ -4966,13 +4971,13 @@ FKuruTask AKuruGameMode::D18Turn()
 	co_await Exchange(0); co_await Exchange(1); OnB(28.f); co_await Say(TEXT("D18.Turn.Bhima.01")); co_await Exchange(2);
 	To(Ar, Kr, 28.f); co_await Say(TEXT("D18.Turn.Krishna.01")); To(Kr, Ar, 28.f); Ar->Face(B->Pos.X, B->Pos.Y); Ar->SetPose("point"); co_await Say(TEXT("D18.Turn.Arjuna.01")); OnB(24.f); co_await Say(TEXT("D18.Turn.Bhima.02")); Ar->SetPose("stand");
 	Wide(); co_await Press(TEXT("D18.Turn.Low")); B->SetPose("windup"); co_await Wait(0.4f); B->SetPose("strike"); Thud(0.9f, 0.6f); Shake = 0.3f; Du->SetPose("slump"); co_await Wait(0.9f); Du->SetPose("lie"); Du->Drop(); B->SetPose("stand"); co_await Wait(1.0f);
-	Low(); co_await Say(TEXT("D18.Turn.Dur.02")); To(Kr, Y, 28.f); Y->SetPose("point"); co_await Say(TEXT("D18.Turn.Yudh.01")); Y->SetPose("stand");
+	Low(); co_await Say(TEXT("D18.Turn.Dur.02")); Y->Face(B->Pos.X, B->Pos.Y); FrontShot(Y, 2.6f, 1.1f, 32.f); Y->SetPose("point"); co_await Say(TEXT("D18.Turn.Yudh.01")); Y->SetPose("stand");
 	B->Place(X0 + 1.9f, Z0 + 1.2f, 0); B->Face(Du->Pos.X, Du->Pos.Y); To(Y, Kr, 28.f); co_await Say(TEXT("D18.Turn.Krishna.02")); Low(); co_await Say(TEXT("D18.Turn.Dur.03"));
 	Shot(FVector(X0 + 1.2f, Gy + 1.3f, Z0 - 6.2f), FVector(X0 + 0.1f, Gy + 0.7f, Z0 + 0.6f), 42.f);
 	co_await Choose(Story.Text(TEXT("D18.Turn.Choice")), { TEXT("D18.Turn.Choice.Stay"), TEXT("D18.Turn.Choice.Away") }); const bool bStay = ChoiceIndex == 0;
 	if (bStay)
 	{
-		co_await FadeTo(1.f, 0.8f); for (AKuruFigure* H : W) H->Place(150, 150, 0); B->Drop(); B->Place(Du->Pos.X + 0.3f, Du->Pos.Y + 1.5f, 0); B->Face(Lx - 30, Lz); B->SetPose("sit"); B->Dy = -0.45f; B->Apply(); Dusk(1.f);
+		co_await FadeTo(1.f, 0.8f); for (AKuruFigure* H : W) H->Place(150, 150, 0); B->Drop(); B->Place(Du->Pos.X + 0.3f, Du->Pos.Y + 1.5f, 0); B->Face(Lx - 30, Lz); B->SetPose("sit"); B->Dy = -0.45f; B->Apply(); Prop(TEXT("Sphere"), FVector(B->Pos.X, Gy + 0.16f, B->Pos.Y), FVector(0.62f, 0.56f, 0.5f), FLinearColor(0.2f, 0.17f, 0.14f)); Dusk(1.f);
 		Shot(FVector(Du->Pos.X + 5.2f, Gy + 1.0f, Du->Pos.Y + 0.75f), FVector(Du->Pos.X + 0.15f, Gy + 0.75f, Du->Pos.Y + 0.75f), 34.f); co_await FadeTo(0.f, 1.6f); co_await Say(TEXT("D18.Turn.Stay.Bhima.01")); Low(); co_await Say(TEXT("D18.Turn.Stay.Dur.01"));
 		Shot(FVector(Du->Pos.X + 4.5f, Gy + 1.3f, Du->Pos.Y + 2.5f), FVector(Lx - 12, D18Level, Lz), 40.f); co_await Wait(1.6f); co_await Say(TEXT("D18.Turn.Stay.Bhima.02")); co_await Wait(1.0f); B->Dy = 0.f;
 	}
@@ -5060,9 +5065,12 @@ FKuruTask AKuruGameMode::A01Open()
 	// the things that were left: a gilt helmet in the lane, five small bows, a red thread of bells at the horse lines
 	{ const float X = A1Helm[0], Z = A1Helm[1], Y = Ground(X, Z); const FLinearColor Gilt(0.42f, 0.27f, 0.07f), Dark(0.2f, 0.12f, 0.04f);
 	  // a bowl with a rolled brim, a knob, a neck plate and one cheek piece, lying where it was set down
-	  Prop(TEXT("Sphere"), FVector(X, Y + 0.1f, Z), FVector(0.24f, 0.27f, 0.2f), Gilt); Prop(TEXT("Cylinder"), FVector(X, Y + 0.025f, Z), FVector(0.27f, 0.3f, 0.022f), Dark);
-	  Prop(TEXT("Cylinder"), FVector(X, Y + 0.115f, Z), FVector(0.245f, 0.275f, 0.012f), Dark); Prop(TEXT("Sphere"), FVector(X, Y + 0.215f, Z), FVector(0.05f, 0.05f, 0.05f), Dark);
-	  Prop(TEXT("Cube"), FVector(X, Y + 0.02f, Z + 0.19f), FVector(0.16f, 0.12f, 0.012f), Gilt, 0.f); Prop(TEXT("Cube"), FVector(X + 0.17f, Y + 0.02f, Z + 0.03f), FVector(0.09f, 0.1f, 0.012f), Gilt, 0.f); }
+	  Prop(TEXT("Sphere"), FVector(X, Y + 0.115f, Z), FVector(0.215f, 0.215f, 0.2f), Gilt); Prop(TEXT("Cylinder"), FVector(X, Y + 0.06f, Z), FVector(0.222f, 0.222f, 0.11f), Gilt);
+	  Hoop(FVector(X, Y + 0.012f, Z), FVector(0, 1, 0), 0.115f, 0.014f, Dark); Hoop(FVector(X, Y + 0.112f, Z), FVector(0, 1, 0), 0.113f, 0.008f, Dark);
+	  for (int32 i = 0; i < 18; ++i) { const float A = i * 2 * PI / 18; Prop(TEXT("Sphere"), FVector(X + FMath::Sin(A) * 0.113f, Y + 0.06f, Z + FMath::Cos(A) * 0.113f), FVector(0.018f, 0.018f, 0.018f), Dark); }
+	  for (int32 i = 0; i < 6; ++i) { const float A = i * PI / 6; Hoop(FVector(X, Y + 0.115f, Z), FVector(FMath::Cos(A), 0, FMath::Sin(A)), 0.105f, 0.006f, Dark, 180.f); }
+	  Prop(TEXT("Cone"), FVector(X, Y + 0.25f, Z), FVector(0.035f, 0.035f, 0.09f), Dark); Prop(TEXT("Sphere"), FVector(X, Y + 0.215f, Z), FVector(0.045f, 0.045f, 0.03f), Dark);
+	  Prop(TEXT("Cube"), FVector(X + 0.02f, Y + 0.01f, Z + 0.2f), FVector(0.1f, 0.13f, 0.01f), Gilt, 0.f); Prop(TEXT("Cube"), FVector(X + 0.17f, Y + 0.02f, Z + 0.03f), FVector(0.09f, 0.1f, 0.012f), Gilt, 0.f); }
 	{ const float X = A1T2[0] + 2.6f, Z = A1T2[1] + 1.6f, Y = Ground(X, Z); for (int32 i = 0; i < 5; ++i) { AActor* Bw = Hoop(FVector(X + (i - 2) * 0.5f, Y + 0.035f, Z + (i % 2) * 0.1f), FVector(0, 1, 0), 0.4f, 0.022f, FLinearColor(0.3f, 0.17f, 0.07f), 150.f); if (Bw) Bw->AddActorWorldRotation(FRotator(0, 70.f + i * 9.f, 0)); } }
 	{ const float X = A1Lines[0], Z = A1Lines[1], Y = Ground(X, Z); Prop(TEXT("Cylinder"), FVector(X, Y + 0.02f, Z), FVector(0.014f, 0.014f, 0.8f), FLinearColor(0.5f, 0.03f, 0.03f)); if (DayProps.Last().IsValid()) DayProps.Last()->SetActorRotation(FRotator(90.f, 0, 0));
 	  for (int32 i = 0; i < 9; ++i) { const FVector At(X + i * 0.085f - 0.34f, Y + 0.03f, Z + FMath::Cos(i * 1.7f) * 0.018f); Prop(TEXT("Sphere"), At, FVector(0.05f, 0.05f, 0.045f), FLinearColor(0.38f, 0.26f, 0.08f)); Prop(TEXT("Cylinder"), At - FVector(0, 0.012f, 0), FVector(0.056f, 0.056f, 0.008f), FLinearColor(0.18f, 0.11f, 0.04f)); }
@@ -5077,17 +5085,17 @@ FKuruTask AKuruGameMode::A01Open()
 	const float Iy = Ground(A1Rope[0], A1Rope[1]); Shot(FVector(A1Rope[0] + 3.2f, Iy + 1.7f, A1Rope[1] - 2.4f), FVector(A1Rope[0] - 0.6f, Iy + 1.3f, A1Rope[1] + 1.6f), 36.f); co_await FadeTo(0.f, 2.f); co_await Say(TEXT("A01.Open.Ila.01"));
 	Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.01")); co_await Say(TEXT("A01.Open.Driver.02")); To(Dr, Ila, 28.f); co_await Say(TEXT("A01.Open.Ila.02")); CamYaw = 0;
 	// the commander's tent: a name, on testimony
-	co_await Walk(A1T1[0] - 2.4f, A1T1[1] - 2.6f, TEXT("A01.Open.Hear"), TEXT("A01.Open.Sub.1")); Ila->Face(A1T1[0], A1T1[1]); Dr->Face(A1T1[0], A1T1[1]); Shot(FVector(A1T1[0] - 6, Iy + 1.7f, A1T1[1] - 5.4f), FVector(A1T1[0], Iy + 0.8f, A1T1[1]), 40.f); co_await Say(TEXT("A01.Open.Driver.03"));
+	co_await Walk(A1T1[0] - 2.4f, A1T1[1] - 2.6f, TEXT("A01.Open.Hear"), TEXT("A01.Open.Sub.1")); Ila->Face(A1T1[0], A1T1[1]); Dr->Face(A1T1[0], A1T1[1]); Shot(FVector(A1T1[0] - 6, Iy + 1.7f, A1T1[1] - 5.4f), FVector(A1T1[0], Iy + 0.8f, A1T1[1]), 40.f); co_await Wait(1.6f); FrontShot(Dr, 2.6f, 1.2f, 32.f); co_await Say(TEXT("A01.Open.Driver.03"));
 	Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Dr, Ila, 28.f); co_await Press(TEXT("A01.Open.Enter")); co_await Entered(true); co_await Say(TEXT("A01.Open.Ila.03"));
 	// the helmet in the lane: an object, then testimony
 	co_await Walk(A1Helm[0] + 1.0f, A1Helm[1] + 1.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.2")); Ila->Face(A1Helm[0], A1Helm[1]); { const float Y = Ground(A1Helm[0], A1Helm[1]); Shot(FVector(A1Helm[0] + 0.8f, Y + 0.5f, A1Helm[1] - 0.9f), FVector(A1Helm[0], Y + 0.14f, A1Helm[1]), 26.f); }
 	co_await Say(TEXT("A01.Open.Ila.04")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.04")); co_await Press(TEXT("A01.Open.Enter")); co_await Entered(true);
 	// the boys' tent: objects alone
-	co_await Walk(A1T2[0] + 3.4f, A1T2[1] + 3.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.3")); Ila->Face(A1T2[0] + 2.6f, A1T2[1] + 1.6f); { const float Y = Ground(A1T2[0] + 2.6f, A1T2[1] + 1.6f); Shot(FVector(A1T2[0] + 3.5f, Y + 1.9f, A1T2[1] + 3.6f), FVector(A1T2[0] + 2.6f, Y + 0.05f, A1T2[1] + 1.6f), 40.f); }
+	co_await Walk(A1T2[0] + 3.4f, A1T2[1] + 3.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.3")); Ila->Face(A1T2[0] + 2.6f, A1T2[1] + 1.6f); { const float Y = Ground(A1T2[0] + 2.6f, A1T2[1] + 1.6f); Shot(FVector(A1T2[0] + 3.4f, Y + 1.3f, A1T2[1] - 0.2f), FVector(A1T2[0] + 2.6f, Y + 0.05f, A1T2[1] + 1.6f), 34.f); }
 	co_await Wait(1.6f); co_await Say(TEXT("A01.Open.Ila.05")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.05")); To(Dr, Ila, 28.f);
 	for (int32 i = 0; i < 5; ++i) { co_await Press(TEXT("A01.Open.Enter")); if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) Sfx(Bl, 0.5f, 1.f - i * 0.035f); co_await Wait(0.5f); } co_await Say(TEXT("A01.Open.Ila.06"));
 	// the horse lines: an object and no witness
-	co_await Walk(A1Lines[0] + 1.2f, A1Lines[1] + 1.4f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.4")); Ila->Face(A1Lines[0], A1Lines[1]); { const float Y = Ground(A1Lines[0], A1Lines[1]); Shot(FVector(A1Lines[0] + 0.9f, Y + 0.6f, A1Lines[1] + 1.3f), FVector(A1Lines[0], Y + 0.06f, A1Lines[1]), 28.f); }
+	co_await Walk(A1Lines[0] + 1.2f, A1Lines[1] + 1.4f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.4")); Ila->Face(A1Lines[0], A1Lines[1]); { const float Y = Ground(A1Lines[0], A1Lines[1]); Shot(FVector(A1Lines[0] - 1.2f, Y + 0.7f, A1Lines[1] + 0.6f), FVector(A1Lines[0], Y + 0.06f, A1Lines[1]), 28.f); }
 	co_await Say(TEXT("A01.Open.Ila.07")); Ila->Face(Dr->Pos.X, Dr->Pos.Y); Dr->Face(Ila->Pos.X, Ila->Pos.Y); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.06")); To(Dr, Ila, 24.f); co_await Entered(false); co_await Say(TEXT("A01.Open.Ila.08"));
 	co_await FadeTo(1.f, 1.6f); bCine = false;
 	const int32 R = Story.Complete(TEXT("arrived"));

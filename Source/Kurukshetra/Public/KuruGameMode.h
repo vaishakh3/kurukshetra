@@ -264,6 +264,7 @@ private:
 	AKuruFigure* Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw = PI, float Scale = 1.f);
 	void Prop(const TCHAR* Shape, FVector Metres, FVector Scale, FLinearColor Colour, float YawDeg = 0.f);
 	void TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward);
+	void FrontShot(AKuruFigure* H, float Dist, float Side, float Fov);
 	void UpdatePlayer(float Dt);
 	void UpdateCamera(float Dt);
 	bool Pressed(const FKey& Key) const;
