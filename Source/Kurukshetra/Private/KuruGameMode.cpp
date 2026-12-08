@@ -589,7 +589,7 @@ void AKuruGameMode::UpdateCamera(float Dt)
 	Fov += FovWarp;
 	// a guard of the king's ring standing right at the lens is taken out of the shot
 	if (Story.Chapter() == TEXT("D11")) for (auto& P : Figures) if (P.Key.StartsWith(TEXT("own")) && P.Value) P.Value->SetActorHiddenInGame(bCine && FVector2D::Distance(P.Value->Pos, FVector2D(CinePos.X, CinePos.Z)) < 1.7f);
-	if (Shake > 0.f) { Shake = FMath::Max(0.f, Shake - Dt * 1.2f); Pos += FVector(FMath::Sin(Time * 61.f), FMath::Sin(Time * 47.f + 1.f), 0) * Shake * (bSteady ? 0.f : 0.22f); }
+	if (Shake > 0.f) { if (Shake > ShakeSeen) UE_LOG(LogKuru, Display, TEXT("KURU shake %.2f moves the view %.3f"), Shake, Shake * (bSteady ? 0.f : 0.22f)); ShakeSeen = Shake; Shake = FMath::Max(0.f, Shake - Dt * 1.2f); Pos += FVector(FMath::Sin(Time * 61.f), FMath::Sin(Time * 47.f + 1.f), 0) * Shake * (bSteady ? 0.f : 0.22f); }
 	for (int32 i = Arrows.Num() - 1; i >= 0; --i)
 	{
 		FKuruArrow& Ar = Arrows[i]; Ar.T += Dt / 0.55f;

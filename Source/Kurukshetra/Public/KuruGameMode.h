@@ -289,6 +289,7 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	UPROPERTY() TObjectPtr<AKuruFigure> Player;
 	UPROPERTY() TMap<FString, TObjectPtr<AKuruFigure>> Figures;
+	float ShakeSeen = 0.f;
 	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
 	UPROPERTY() TObjectPtr<AActor> Marker;
 	UPROPERTY() TObjectPtr<AKuruFigure> Carrying;
