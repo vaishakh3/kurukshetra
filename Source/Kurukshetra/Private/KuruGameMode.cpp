@@ -320,6 +320,45 @@ bool AKuruGameMode::Pressed(const FKey& Key) const
 
 // the keys a player may move: each is known by its default, and kept between sessions
 static const FKey* KuruBindable(int32& N) { static const FKey Ks[] = { EKeys::W, EKeys::S, EKeys::A, EKeys::D, EKeys::E, EKeys::SpaceBar, EKeys::LeftShift, EKeys::F, EKeys::Tab }; N = UE_ARRAY_COUNT(Ks); return Ks; }
+static const TCHAR* KuruBindNames[] = { TEXT("Menu.KeyFwd"), TEXT("Menu.KeyBack"), TEXT("Menu.KeyLeft"), TEXT("Menu.KeyRight"), TEXT("Menu.KeyAct"), TEXT("Menu.KeyBrace"), TEXT("Menu.KeyStep"), TEXT("Menu.KeyLoose"), TEXT("Menu.KeyView") };
+static FKey KuruAnyKey(const APlayerController* PC)
+{
+	TArray<FKey> All; EKeys::GetAllKeys(All);
+	for (const FKey& K : All) if (!K.IsGamepadKey() && !K.IsMouseButton() && !K.IsAxis1D() && K != EKeys::AnyKey && K != EKeys::Escape && K != EKeys::Enter && K != EKeys::Up && K != EKeys::Down && K != EKeys::Left && K != EKeys::Right && PC->WasInputKeyJustPressed(K)) return K;
+	return FKey();
+}
+void AKuruGameMode::Rebind(int32 Row, const FKey& Got)
+{
+	int32 N = 0; const FKey* Ks = KuruBindable(N); const FKey Old = Bound(Ks[Row]);
+	for (int32 k = 0; k < N; ++k) if (k != Row && Bound(Ks[k]) == Got) Binds.Add(Ks[k].GetFName(), Old);
+	Binds.Add(Ks[Row].GetFName(), Got); SaveBinds(true); UE_LOG(LogKuru, Display, TEXT("KURU key %s is now %s"), *Ks[Row].GetFName().ToString(), *Got.GetFName().ToString());
+}
+// the keys list inside the hold screen; true while it is still open
+bool AKuruGameMode::PauseKeysTick()
+{
+	int32 N = 0; const FKey* Ks = KuruBindable(N); const APlayerController* PC = GetWorld()->GetFirstPlayerController(); const bool bTimed = PauseUntil > 0.0;
+	if (KeyMode == 2)
+	{
+		const FKey Got = bTimed ? (FPlatformTime::Seconds() > PauseUntil - 1.0 ? EKeys::G : FKey()) : (PC ? KuruAnyKey(PC) : FKey());
+		if (Got.IsValid()) { Rebind(KeyRow, Got); KeyMode = 1; }
+		else if (PC && PC->WasInputKeyJustPressed(EKeys::Escape)) KeyMode = 1;
+	}
+	else
+	{
+		// read the arrows and Enter directly here: W S E themselves may be mid-change
+		if (PC && PC->WasInputKeyJustPressed(EKeys::Down)) KeyRow = (KeyRow + 1) % (N + 2); if (PC && PC->WasInputKeyJustPressed(EKeys::Up)) KeyRow = (KeyRow + N + 1) % (N + 2);
+		if (Pressed(EKeys::S)) KeyRow = (KeyRow + 1) % (N + 2); if (Pressed(EKeys::W)) KeyRow = (KeyRow + N + 1) % (N + 2);
+		const bool bTake = Pressed(EKeys::Enter) || Pressed(EKeys::E);
+		if (Pressed(EKeys::Escape) || (bTake && KeyRow == N + 1) || (bTimed && FPlatformTime::Seconds() > PauseUntil)) KeyMode = 0;
+		else if (bTake && KeyRow == N) { Binds.Empty(); SaveBinds(true); }
+		else if (bTake) KeyMode = 2;
+	}
+	TArray<FString> Rows;
+	if (KeyMode) { for (int32 k = 0; k < N; ++k) Rows.Add(Story.Text(KuruBindNames[k]) + TEXT("  ·  ") + (KeyMode == 2 && k == KeyRow ? Story.Text(TEXT("Menu.KeyPress")) : KeyName(Ks[k]))); Rows.Add(Story.Text(TEXT("Menu.KeysReset"))); Rows.Add(Story.Text(TEXT("Menu.Back"))); }
+	ShowPause(); if (Overlay) Overlay->SetPauseRows(Rows, KeyRow);
+	if (!KeyMode) { KeyRow = 0; if (bTimed) PauseIndex = 0; }
+	return KeyMode != 0;
+}
 void AKuruGameMode::SaveBinds(bool bWrite)
 {
 	int32 N = 0; const FKey* Ks = KuruBindable(N);
@@ -473,15 +512,18 @@ void AKuruGameMode::Tick(float Dt)
 	{ float At = 0.f; if (!bPauseTested && FParse::Value(FCommandLine::Get(), TEXT("KuruPauseAt="), At) && bStaged && Time > At && !UGameplayStatics::IsGamePaused(this)) { bPauseTested = true; PauseUntil = FPlatformTime::Seconds() + 4.0; UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; UE_LOG(LogKuru, Display, TEXT("KURU paused at %s time %.2f"), *Story.Beat(), Time); } }
 	if (UGameplayStatics::IsGamePaused(this))
 	{
+		if (KeyMode && PauseKeysTick()) return;
 		bool bGo = (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) || Pressed(EKeys::Enter) || Pressed(EKeys::E) || Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
-		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 3; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 2) % 3;
+		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 4; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 3) % 4;
 		if (Pressed(EKeys::Right) || Pressed(EKeys::D)) { KeepSlot = (KeepSlot + 1) % 3; KeptNote.Empty(); } if (Pressed(EKeys::Left) || Pressed(EKeys::A)) { KeepSlot = (KeepSlot + 2) % 3; KeptNote.Empty(); }
 		{ int32 Pp = -1; if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil - 2.0 && FParse::Value(FCommandLine::Get(), TEXT("KuruPausePick="), Pp) && Pp == 1 && KeptNote.IsEmpty()) { PauseIndex = 1; bGo = true; } }
 		if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) PauseIndex = 0;
 		if (bGo && PauseIndex == 1) { const bool bOk = Story.Keep(KeepSlot); KeptNote = Story.Text(bOk ? TEXT("Menu.KeptDone") : TEXT("Menu.KeptFail")); UE_LOG(LogKuru, Display, TEXT("KURU kept %d in place %d at %s"), bOk, KeepSlot + 1, *Story.Beat()); bGo = false; }
+		{ int32 Pp = -1; if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil - 2.0 && !bKeysTested && FParse::Value(FCommandLine::Get(), TEXT("KuruPausePick="), Pp) && Pp == 2) { bKeysTested = true; PauseIndex = 2; bGo = true; KeyRow = 4; } }
+		if (bGo && PauseIndex == 2) { KeyMode = KeyMode ? KeyMode : 1; if (bKeysTested && PauseUntil > 0.0) KeyMode = 2; PauseKeysTick(); return; }
 		if (Pressed(EKeys::Escape)) { PauseIndex = 0; bGo = true; }
 		ShowPause();
-		if (bGo) { if (PauseIndex == 2) FGenericPlatformMisc::RequestExit(false); UGameplayStatics::SetGamePaused(this, false); if (Overlay) Overlay->SetPause(false, 0); PauseUntil = 0.0; UE_LOG(LogKuru, Display, TEXT("KURU resumed time %.2f"), Time); }
+		if (bGo) { if (PauseIndex == 3) FGenericPlatformMisc::RequestExit(false); UGameplayStatics::SetGamePaused(this, false); if (Overlay) Overlay->SetPause(false, 0); PauseUntil = 0.0; UE_LOG(LogKuru, Display, TEXT("KURU resumed time %.2f"), Time); }
 		return;
 	}
 	Time += Dt;
@@ -619,7 +661,7 @@ void AKuruGameMode::ShowPause()
 	if (!Overlay) return;
 	const FString There = Story.KeptAt(KeepSlot);
 	FString K = Story.Text(TEXT("Menu.Keep")) + FString::Printf(TEXT("  ·  %s %d  ·  "), *Story.Text(TEXT("Menu.Place")), KeepSlot + 1) + (!KeptNote.IsEmpty() ? KeptNote : There.IsEmpty() ? Story.Text(TEXT("Menu.Empty")) : There);
-	Overlay->SetPause(true, PauseIndex, Story.Text(TEXT("Menu.GoOn")), K, Story.Text(TEXT("Menu.LeaveKept")), Story.Text(TEXT("Menu.Held")), Story.Text(TEXT("Menu.PauseKeys")));
+	Overlay->SetPause(true, PauseIndex, Story.Text(TEXT("Menu.GoOn")), K, Story.Text(TEXT("Menu.LeaveKept")), Story.Text(TEXT("Menu.Held")), Story.Text(TEXT("Menu.PauseKeys")).Replace(TEXT("{W}"), *KeyName(EKeys::W)).Replace(TEXT("{S}"), *KeyName(EKeys::S)).Replace(TEXT("{A}"), *KeyName(EKeys::A)).Replace(TEXT("{D}"), *KeyName(EKeys::D)).Replace(TEXT("{E}"), *KeyName(EKeys::E)), Story.Text(TEXT("Menu.PauseKeysOpen")));
 }
 void AKuruGameMode::ApplySettings(bool bWrite)
 {

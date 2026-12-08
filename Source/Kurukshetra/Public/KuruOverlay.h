@@ -21,12 +21,13 @@ public:
 	void SetPrompt(const FString& Text);
 	void SetCard(const FString& Label, const FString& Title, const FString& Line);
 	void SetToast(const FString& Text);
-	void SetPause(bool bOn, int32 Selected, const FString& A = FString(), const FString& K = FString(), const FString& B = FString(), const FString& Head = FString(), const FString& Keys = FString());
+	void SetPause(bool bOn, int32 Selected, const FString& A = FString(), const FString& K = FString(), const FString& B = FString(), const FString& Head = FString(), const FString& Keys = FString(), const FString& C = FString());
+	void SetPauseRows(const TArray<FString>& Rows, int32 Selected);
 	void SetFade(float Alpha) { Fade = Alpha; }
 	void SetScale(float S) { Scale = S; }   // larger text for the whole interface
 
 private:
-	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseHead, PauseKeys;
+	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseC, PauseHead, PauseKeys; TArray<TSharedPtr<STextBlock>> PauseRows; TSharedPtr<SVerticalBox> PauseList;
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox;
 	TSharedPtr<SVerticalBox> ChoiceList;
 	float Fade = 0.f, Scale = 1.f;
