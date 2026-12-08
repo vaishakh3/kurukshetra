@@ -1736,7 +1736,7 @@ FKuruTask AKuruGameMode::D02Open()
 	if (Overlay) Overlay->SetPrompt(TEXT("")); if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
 	if (Done == TEXT("heard_mend"))
 	{
-		bControl = false; Player->Speed = 0.f; Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->SetPose("stand"); co_await Wait(0.5f); TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f));
+		bControl = false; Player->Speed = 0.f; Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->SetPose("stand"); co_await Wait(0.5f); TwoShot(Player, Ila, 3.8f, FVector2D(0.75f, 0.45f));
 		const FString Regard = Story.Value(TEXT("Ila.Regard"));
 		co_await Say(Regard == TEXT("trusts") ? TEXT("D02.Open.Ila.Trusts") : Regard == TEXT("waits") ? TEXT("D02.Open.Ila.Waits") : Regard == TEXT("surprised") ? TEXT("D02.Open.Ila.Surprised") : TEXT("D02.Open.Ila.Guarded"));
 		for (const TCHAR* K : { TEXT("D02.Open.Ila.00"), TEXT("D02.Open.Ila.01"), TEXT("D02.Open.Arjuna.01"), TEXT("D02.Open.Ila.02"), TEXT("D02.Open.Ila.03"), TEXT("D02.Open.Ila.04"), TEXT("D02.Open.Arjuna.02"), TEXT("D02.Open.Ila.05") }) co_await Say(K);
@@ -2719,7 +2719,7 @@ FKuruTask AKuruGameMode::D05Bench()
 		else
 		{
 			co_await Reach(CH[0] + 0.9f, CH[1] + 1.2f, TEXT("Speak to Chitra"), 1.8f);
-			bControl = false; S->Speed = 0.f; S->Place(CH[0] + 0.7f, CH[1] + 1.f, 0); Ch->Face(S->Pos.X, S->Pos.Y); S->Face(CH[0], CH[1]); TwoShot(S, Ch, 2.7f, FVector2D(0.3f, 1.f));
+			bControl = false; S->Speed = 0.f; S->Place(CH[0] + 0.7f, CH[1] + 1.f, 0); Ch->Face(S->Pos.X, S->Pos.Y); S->Face(CH[0], CH[1]); TwoShot(S, Ch, 3.7f, FVector2D(0.3f, 1.f));
 			if (bFirst) { co_await Say(TEXT("D05.Bench.Chitra.01")); co_await Say(TEXT("D05.Bench.Satyaki.Chitra")); co_await Say(TEXT("D05.Bench.Chitra.02")); } else co_await Say(TEXT("D05.Bench.Chitra.Second"));
 			co_await Say(TEXT("D05.Bench.Chitra.Horses")); co_await Say(bPromised ? TEXT("D05.Bench.Satyaki.Horses") : TEXT("D05.Bench.Satyaki.NoHorses"));
 			bCine = false;
