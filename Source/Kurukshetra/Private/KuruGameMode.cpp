@@ -4572,11 +4572,11 @@ FKuruTask AKuruGameMode::D15Turn()
 	co_await FadeTo(1.f, 0.5f); Ear(TEXT("D15.Ear.Conch")); Shot(FVector(D15Conch[0] - 1.4f, Cy + 1.7f, D15Conch[1] + 3.4f), FVector(Kx + 2, Cy + 1.6f, Kz), 40.f); co_await FadeTo(0.f, 0.5f);
 	D15Blow(true); co_await Wait(3.2f); D15Blow(false); M1->Face(M0->Pos.X, M0->Pos.Y); M0->Face(M1->Pos.X, M1->Pos.Y); Shot(FVector(D15Conch[0] + 0.4f, Cy + 1.65f, D15Conch[1] - 2.6f), FVector(D15Conch[0] + 0.6f, Cy + 1.5f, D15Conch[1] + 0.3f), 32.f); co_await Say(TEXT("D15.Turn.Conch.03")); co_await Say(TEXT("D15.Turn.Conch.04"));
 	// from the driver's seat: all of it, and the wheels
-	auto Seat = [&] { Shot(FVector(Kx + 1.9f, Sy + 1.6f, Kz - 2.4f), FVector(Kx, Sy + 1.45f, Kz + 0.2f), 34.f); };
+	auto Seat = [&] { Shot(FVector(Kx + 0.25f, Sy + 1.65f, Kz - 3.4f), FVector(Kx, Sy + 1.45f, Kz + 0.2f), 30.f); };
 	co_await FadeTo(1.f, 0.5f); Ear(TEXT("D15.Ear.Indra")); Seat(); co_await FadeTo(0.f, 0.5f);
 	co_await Say(TEXT("D15.Turn.Yudh.Says")); D15Blow(true); co_await Say(TEXT("D15.Turn.Yudh.Rest")); D15Blow(false); Dv->YawRad = PI - 0.9f; Dv->Apply(); co_await Say(TEXT("D15.Turn.Indra.02")); Dv->YawRad = PI; Dv->Apply();
 	Shot(FVector(Kx + 2.3f, Ky + 0.14f, Kz + 1.6f), FVector(Kx + 0.9f, Ky + 0.3f, Kz + 0.2f), 30.f); co_await Wait(2.2f);
-	{ const float T0 = Time, Y0 = Y->Dy, V0 = Dv->Dy; co_await Until([&] { const float U = FMath::Clamp((Time - T0) / 1.1f, 0.f, 1.f), L = 0.16f * (1.f - U * U); Car->Dy = L; Car->Apply(); Y->Dy = Y0 - 0.16f + L; Y->Apply(); Dv->Dy = V0 - 0.16f + L; Dv->Apply(); return U >= 1.f; }); }
+	{ const float T0 = Time, V0 = Dv->Dy; co_await Until([&] { const float U = FMath::Clamp((Time - T0) / 1.1f, 0.f, 1.f), L = 0.16f * (1.f - U * U); Car->Dy = L; Car->Apply(); D15Mount(Y, L); Dv->Dy = V0 - 0.16f + L; Dv->Apply(); return U >= 1.f; }); }
 	if (USoundWave* Dm = KuruSfx(TEXT("Sfx_Drum"))) Sfx(Dm, 0.9f, 0.5f); Shake = 0.25f; co_await Wait(2.2f);
 	Seat(); co_await Say(TEXT("D15.Turn.Indra.03")); co_await Say(TEXT("D15.Turn.Yudh.01"));
 	// Dhrishtadyumna goes; nobody can call him back
