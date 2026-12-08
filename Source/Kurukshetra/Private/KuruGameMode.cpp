@@ -3248,6 +3248,7 @@ AKuruFigure* AKuruGameMode::D09Night(bool bBack)
 	auto Light = [this](FVector At, float Lumens, FLinearColor C, float Radius) { AActor* A = GetWorld()->SpawnActor<AActor>(ToUE(At.X, At.Y, At.Z), FRotator::ZeroRotator); UPointLightComponent* L = NewObject<UPointLightComponent>(A); A->SetRootComponent(L); L->RegisterComponent(); L->SetMobility(EComponentMobility::Movable); L->SetWorldLocation(ToUE(At.X, At.Y, At.Z)); L->SetIntensity(Lumens); L->SetLightColor(C); L->SetAttenuationRadius(Radius); DayProps.Add(A); return A; };
 	Light(FVector(Lx + 1.3f, Ly + 1.6f, Lz - 0.6f), 11000.f, FLinearColor(1.f, 0.6f, 0.26f), 3200.f);
 	// moonlight on the walkers: the path has no lamp, but five men under a moon are not black shapes
+	if (UPointLightComponent* L = Cast<UPointLightComponent>(Light(FVector(Lx + 0.4f, Ly + 2.1f, Lz + 2.4f), 5200.f, FLinearColor(1.f, 0.62f, 0.3f), 1000.f)->GetRootComponent())) L->SetCastShadows(false);
 	D9Moon = Light(FVector(D9PathA[0], Ly + 6.5f, D9PathA[1]), 60000.f, FLinearColor(0.6f, 0.7f, 1.f), 2600.f); if (UPointLightComponent* L = Cast<UPointLightComponent>(D9Moon->GetRootComponent())) L->SetCastShadows(false);
 	AKuruFigure* Bh = Spawn(TEXT("bhishma"), TEXT("elder"), Lx, Lz - 1.05f, 0); Bh->SetPose("sit"); Bh->Dy = -0.08f; Bh->Apply();
 	const float Dir = bBack ? 1.f : -1.f, Z0 = bBack ? D9Lamp[1] + 4.6f : D9PathA[1], X0 = D9PathA[0];
@@ -3449,7 +3450,7 @@ FKuruTask AKuruGameMode::D10Open()
 	bControl = false; Player->Speed = 0.f; S->Face(Bh->Pos.X, Bh->Pos.Y); S->SetPose("stand");
 	const FVector Bp(Bh->Pos.X, Ground(Bh->Pos.X, Bh->Pos.Y) + Bh->Dy, Bh->Pos.Y); const float My = Ground(S->Pos.X, S->Pos.Y);
 	auto OverS = [&] { Shot(FVector(S->Pos.X + 1.6f, My + 1.55f, S->Pos.Y + 2.6f), FVector(Bp.X, Bp.Y + 1.2f, Bp.Z), 34.f); };
-	auto OnBh = [&] { Shot(FVector(Bp.X + 1.8f, Bp.Y + 1.0f, Bp.Z + 4.6f), FVector(Bp.X, Bp.Y + 1.3f, Bp.Z), 30.f); };
+	auto OnBh = [&] { Shot(FVector(Bp.X + 3.7f, Bp.Y + 1.5f, Bp.Z + 3.3f), FVector(Bp.X, Bp.Y + 1.3f, Bp.Z), 30.f); };
 	OverS(); co_await Say(TEXT("D10.Open.Shikhandi.03"));
 	Bh->SetPose("glove"); if (Bell) Sfx(Bell, 0.6f); OnBh(); co_await Say(TEXT("D10.Open.Bhishma.01"));
 	OverS(); co_await Say(TEXT("D10.Open.Shikhandi.04"));
