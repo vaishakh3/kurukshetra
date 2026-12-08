@@ -5114,7 +5114,7 @@ FKuruTask AKuruGameMode::A01Close()
 	for (int32 i = 0; i < 7; ++i) At(i % 2 ? TEXT("kunti") : TEXT("manika"), FString::Printf(TEXT("aw%d"), i), 6 + (i % 3) * 1.4f, -9 - i * 1.7f);
 	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.5f - Dz / L * 1.0f, From->Eye().Y + 0.12f, From->Pos.Y - Dz / L * 1.5f + Dx / L * 1.0f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
 	// from the water side, looking back at a face
-	auto Front = [&](AKuruFigure* H, float Fov) { const FVector E = H->Eye(); Shot(FVector(H->Pos.X - 2.3f, E.Y + 0.05f, H->Pos.Y + 0.9f), E - FVector(0, 0.04f, 0), Fov); }; auto Row = [&] { Shot(FVector(Ex - 3.4f, Gy + 1.5f, Ez + 3.4f), FVector(Ex + 0.9f, Gy + 1.15f, Ez - 1.6f), 40.f); };
+	auto Front = [&](AKuruFigure* H, float Fov) { const FVector E = H->Eye(); const float Yw = H->YawRad + 0.45f; Shot(FVector(H->Pos.X + FMath::Sin(Yw) * 2.5f, E.Y + 0.05f, H->Pos.Y + FMath::Cos(Yw) * 2.5f), E - FVector(0, 0.04f, 0), Fov); }; auto Row = [&] { Shot(FVector(Ex - 3.4f, Gy + 1.5f, Ez + 3.4f), FVector(Ex + 0.9f, Gy + 1.15f, Ez - 1.6f), 40.f); };
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A01.Close.Obj"))); CamYaw = PI / 2; bCine = false; bControl = true; co_await FadeTo(0.f, 1.8f); co_await Reach(Ex, Ez, TEXT(""), 1.6f); bControl = false; A->Speed = 0.f; A->Face(Wx, Wz);
 	auto Pour = [&](const TCHAR* Key) -> FKuruTask { Row(); co_await Wait(0.3f); if (Overlay) Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(Key)); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); A->SetPose("work");
 		const float By = Ground(A->Pos.X - 0.45f, A->Pos.Y), H = Gy + 0.95f - By; Prop(TEXT("Cylinder"), FVector(A->Pos.X - 0.45f, By + H / 2, A->Pos.Y), FVector(0.03f, 0.03f, H), FLinearColor(0.7f, 0.85f, 0.95f)); TWeakObjectPtr<AActor> S = DayProps.Last();
@@ -5164,7 +5164,7 @@ FKuruTask AKuruGameMode::A02Open()
 {
 	const float Gy = A2Hall(); AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
 	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2X, A2Z + 1.5f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); Player = S; MoveDy = Gy;
-	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y - 0.2f, A2King[1] - 2.6f), K->Eye() - FVector(0, 0.36f, 0), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
 	Shot(FVector(A2X + 1.6f, Gy + 2.0f, A2Z - 1.2f), FVector(A2X - 1.5f, Gy + 1.5f, A2Z + 22), 46.f); co_await FadeTo(0.f, 2.4f); co_await Wait(2.2f);
 	bCine = false; bControl = true; CamYaw = 0; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("A02.Open.Obj"))); co_await Reach(A2X, A2Z + A2Len * 0.45f, TEXT(""), 5.f); FKuruTask L = Say(TEXT("A02.Open.King.01")); L.Start();
 	co_await Reach(A2King[0], A2King[1] - 3.2f, TEXT(""), 1.8f); bControl = false; S->Speed = 0.f; S->Face(A2King[0], A2King[1]); co_await Until([&] { return L.Done(); }); OnS(28.f); co_await Say(TEXT("A02.Open.Sanjaya.01"));
@@ -5178,7 +5178,7 @@ FKuruTask AKuruGameMode::A02Turn()
 {
 	const float Gy = A2Hall(); AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
 	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2King[0], A2King[1] - 3.2f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); S->Dy = Gy - Ground(S->Pos.X, S->Pos.Y); S->Apply(); Player = S; MoveDy = Gy;
-	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y - 0.2f, A2King[1] - 2.6f), K->Eye() - FVector(0, 0.36f, 0), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
 	auto Down = [&] { Shot(FVector(A2X + 2.2f, Gy + 2.3f, A2King[1] - 9.5f), FVector(A2X - 0.8f, Gy + 1.2f, A2King[1]), 40.f); };
 	Down(); co_await FadeTo(0.f, 1.2f); OnK(26.f); co_await Say(TEXT("A02.Turn.King.01")); OnK(20.f); co_await Say(TEXT("A02.Turn.King.02"));
 	// the held silence: the clock runs and the prompt stays up the whole time; answering and waiting are both recorded
@@ -5206,7 +5206,7 @@ FKuruTask AKuruGameMode::A02Close()
 	const float Gy = A2Hall(); const bool bAnswered = Story.Value(TEXT("A02.Answer")) == TEXT("answered");
 	AKuruFigure* K = CastAs(TEXT("dhritarashtra"), TEXT("dhritarashtra"), A2King[0], A2King[1] + 0.25f, 0); KuruHeld(K, false); K->Face(A2X, A2Z); K->SetPose("sit"); K->Dy = Gy + 0.42f - Ground(K->Pos.X, K->Pos.Y); K->Apply();
 	AKuruFigure* S = CastAs(TEXT("sanjaya"), TEXT("sanjaya"), A2King[0], A2King[1] - 3.2f, 0); KuruHeld(S, false); S->Face(A2King[0], A2King[1]); S->Dy = Gy - Ground(S->Pos.X, S->Pos.Y); S->Apply(); Player = S; MoveDy = Gy;
-	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y + 0.1f, A2King[1] - 2.6f), K->Eye(), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
+	auto OnK = [&](float Fov) { Shot(FVector(A2King[0] - 1.1f, K->Eye().Y - 0.2f, A2King[1] - 2.6f), K->Eye() - FVector(0, 0.36f, 0), Fov); }; auto OnS = [&](float Fov) { Shot(FVector(A2King[0] + 0.9f, S->Eye().Y + 0.1f, A2King[1] - 0.6f), S->Eye(), Fov); };
 	auto Down = [&] { Shot(FVector(A2X + 2.2f, Gy + 2.3f, A2King[1] - 9.5f), FVector(A2X - 0.8f, Gy + 1.2f, A2King[1]), 40.f); };
 	OnK(22.f); co_await FadeTo(0.f, 1.f); co_await Say(bAnswered ? TEXT("A02.Close.King.Answered") : TEXT("A02.Close.King.Waited")); OnS(28.f); co_await Say(TEXT("A02.Close.Sanjaya.01")); OnK(26.f); co_await Say(TEXT("A02.Close.King.01"));
 	Down(); if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("A02.Close.Obj"))); Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(TEXT("A02.Close.Lead"))); } co_await Wait(0.25f); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); co_await FadeTo(1.f, 0.6f);
