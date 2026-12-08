@@ -1370,7 +1370,7 @@ FKuruTask AKuruGameMode::Teaching()
 	const FVector C(Car->Pos.X, Ground(Car->Pos.X, Car->Pos.Y), Car->Pos.Y);
 	auto Two = [&] { TwoShot(A, K, 3.6f, Left); CineFov = 30.f; };
 	auto OnK = [&] { const FVector H = K->Head(); Shot(FVector(Car->Pos.X + 0.7f * Cs - 1.1f * Sn, H.Y + 0.02f, Car->Pos.Y - 0.7f * Sn - 1.1f * Cs), H + FVector(0, -0.24f, 0), 30.f); };
-	auto OnA = [&] { const FVector HK = K->Head(), HA = A->Head(); FVector D = HA - HK; D.Y = 0; D.Normalize(); Shot(HK - D * 1.4f + L3 * 0.8f + FVector(0, 0.45f, 0), HA, 32.f); };
+	auto OnA = [&] { const FVector HK = K->Head(), HA = A->Head(); FVector D = HA - HK; D.Y = 0; D.Normalize(); Shot(HK - D * 0.5f + L3 * 1.7f + FVector(0, 0.3f, 0), HA, 32.f); };
 	auto Wide = [&] { Shot(C + FVector(-9, 3.2f, 13), C + FVector(0, 1.8f, -4), 40.f); };
 	co_await Wait(0.6f);
 	const FString Q = Story.Value(TEXT("D01.Question"));
@@ -2215,7 +2215,8 @@ FKuruTask AKuruGameMode::Vastness()
 	T0 = Time;
 	co_await Until([&] { const float U = FMath::Min(1.f, (Time - T0) / 4.f); Light(FMath::Lerp(0.03f, 1.f, U * U * (3 - 2 * U))); return Time - T0 > 4.f; });
 	Light(1.f);
-	TwoShot(Player, Figures[TEXT("krishna")], 3.6f, FVector2D(FMath::Cos(Car->YawRad), -FMath::Sin(Car->YawRad)));
+	// his face, from over the horses, not his back
+	{ const FVector H = Player->Head(); const float Yw = Car->YawRad + 0.95f; Shot(FVector(H.X + FMath::Sin(Yw) * 2.8f, H.Y + 0.3f, H.Z + FMath::Cos(Yw) * 2.8f), H - FVector(0, 0.08f, 0), 30.f); }
 	co_await Say(TEXT("D01.Vastness.Arjuna.01"));
 	KrPose = "reins"; KrYawOff = 0.f; bCine = false;
 	const int32 R = Story.Complete(TEXT("held"));
@@ -3969,6 +3970,16 @@ void AKuruGameMode::D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& 
 		for (int32 i = 0; i < int32(Defs[k].Y); ++i) { AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("wh%d_%d"), k, i), D13W[0], D13W[1], 0); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); R.Men.Add(H); }
 		D13Rings.Add(R);
 	}
+	// Drona's host stands close round the wheel in blocks, facing in, with the way in left open
+	int32 Hn = 0;
+	for (float Ang : { 1.05f, 2.f, 2.95f, -2.95f, -2.f, -1.05f })
+		for (int32 r = 0; r < 2; ++r) for (int32 c = -1; c <= 1; ++c)
+		{
+			const float Rad = 16.5f + r * 1.7f + ((Hn * 7) % 5) * 0.12f, A = Ang + c * 1.6f / Rad;
+			const float X = D13W[0] + FMath::Sin(A) * Rad, Z = D13W[1] + FMath::Cos(A) * Rad;
+			AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("wo%d"), Hn++), X, Z, 0); H->Face(D13W[0], D13W[1]);
+			H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear");
+		}
 	D13Turn_(0.f);
 }
 void AKuruGameMode::D13Turn_(float Dt)
