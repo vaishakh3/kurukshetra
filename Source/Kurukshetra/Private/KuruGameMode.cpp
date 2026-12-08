@@ -3582,7 +3582,7 @@ float AKuruGameMode::D11Keep(float Cx, float Cz, bool bMoving)
 	for (int32 i = 0; i < D11Men.Num(); ++i)
 	{
 		AKuruFigure* H = D11Men[i]; const FVector2D T(Cx + FMath::Sin(D11Slot[i]) * D11R, Cz + FMath::Cos(D11Slot[i]) * D11R); const float Gap = FVector2D::Distance(T, H->Pos); Worst = FMath::Max(Worst, Gap);
-		if (Gap > 0.3f && (bMoving || Gap > 0.9f)) { H->WalkTo = T; H->WalkSpeed = FMath::Min(4.4f, 1.3f + Gap * 1.4f); }
+		if (Gap > 0.3f && (bMoving || Gap > 0.5f)) { H->WalkTo = T; H->WalkSpeed = FMath::Min(4.4f, 1.3f + Gap * 1.4f); }
 		else if (!H->WalkTo.IsSet()) { H->Speed = 0.f; H->Face(Cx + FMath::Sin(D11Slot[i]) * 40, Cz + FMath::Cos(D11Slot[i]) * 40); }
 	}
 	return Worst;
@@ -3642,16 +3642,16 @@ FKuruTask AKuruGameMode::D11Open()
 	// the walk: the ring keeps its place round him; if he outpaces it he has to stand until it closes
 	AKuruFigure* Ku = CastAs(TEXT("kuvala"), TEXT("kuvala"), Sx + 1.2f, 31, 0); Ha->Place(Sx - 1.4f, 17, 0); AKuruFigure* Ve = CastAs(TEXT("vetra"), TEXT("vetra"), Sx - 2.3f, 16.6f, 0);
 	CamYaw = PI; CamPitch = 0.2f; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D11.Open.Obj")));
-	bool bWalk = false, bHeld = false, bWarned = false; TOptional<FKuruTask> Warn;
+	bool bWalk = false, bHeld = false, bWarned = false; float HeldAt = 0.f; TOptional<FKuruTask> Warn;
 	OnTick = [&](float)
 	{
 		const float W = D11Keep(Y->Pos.X, Y->Pos.Y, Y->Speed > 0.3f);
 		const FVector2D Nt(Y->Pos.X + 0.9f, Y->Pos.Y + 1.6f); if (FVector2D::Distance(Nk->Pos, Nt) > 0.5f) { Nk->WalkTo = Nt; Nk->WalkSpeed = 2.4f; }
 		if (!bWalk) return;
-		if (!bHeld && W > 3.f) { bHeld = true; bControl = false; Y->Speed = 0.f; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D11.Open.Obj.Wait"))); UE_LOG(LogKuru, Display, TEXT("KURU ring left behind, he waits")); if (!bWarned) { bWarned = true; Warn.Emplace(Say(TEXT("D11.Open.Nakula.01"))); Warn->Start(); } }
-		else if (bHeld && W < 0.8f) { bHeld = false; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D11.Open.Obj"))); }
+		if (!bHeld && W > 3.f) { bHeld = true; HeldAt = Time; bControl = false; Y->Speed = 0.f; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D11.Open.Obj.Wait"))); UE_LOG(LogKuru, Display, TEXT("KURU ring left behind, he waits")); if (!bWarned) { bWarned = true; Warn.Emplace(Say(TEXT("D11.Open.Nakula.01"))); Warn->Start(); } }
+		else if (bHeld && (W < 0.8f || Time - HeldAt > 8.f)) { bHeld = false; bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D11.Open.Obj"))); }
 	};
-	auto Leg = [&](float X, float Z, float Rad) -> FKuruTask { bWalk = true; co_await Reach(X, Z, TEXT(""), Rad); bWalk = false; bHeld = false; bControl = false; Y->Speed = 0.f; co_await Until([&] { return (!Warn || Warn->Done()) && D11Keep(Y->Pos.X, Y->Pos.Y, true) < 1.f; }); };
+	auto Leg = [&](float X, float Z, float Rad) -> FKuruTask { bWalk = true; co_await Reach(X, Z, TEXT(""), Rad); bWalk = false; bHeld = false; bControl = false; Y->Speed = 0.f; { const float T0 = Time; co_await Until([&] { return (!Warn || Warn->Done()) && (D11Keep(Y->Pos.X, Y->Pos.Y, true) < 1.f || Time - T0 > 10.f); }); } };
 	co_await Leg(Sx, 33.4f, 1.6f); Y->Face(Ku->Pos.X, Ku->Pos.Y); { const float G = Ground(Y->Pos.X, Y->Pos.Y);
 		Ku->Face(Y->Pos.X, Y->Pos.Y); TwoShot(Y, Ku, 3.4f, FVector2D(-1.f, 0.3f)); } co_await Say(TEXT("D11.Open.Kuvala.01")); co_await Say(TEXT("D11.Open.Yudhishthira.03")); bCine = false; bControl = true;
 	co_await Leg(Sx, 19.2f, 1.6f); Y->Face(Ha->Pos.X, Ha->Pos.Y); { const float G = Ground(Y->Pos.X, Y->Pos.Y);
@@ -3678,8 +3678,8 @@ FKuruTask AKuruGameMode::D11Turn()
 	USoundWave* Twang = KuruSfx(TEXT("Sfx_Twang")); USoundWave* Conch = KuruSfx(TEXT("Sfx_Conch"));
 	auto Wide = [&] { Shot(FVector(Cx + 3.f, Gy + 5.2f, Cz + 9.6f), FVector(Cx - 0.6f, Gy + 0.6f, Cz - 6), 44.f); };
 	auto Over = [&] { Shot(FVector(Cx + 0.5f, Gy + 3.2f, Cz - 1.5f), FVector(D11DCar[0], Gy + 1.2f, D11Z), 44.f); };
-	auto OnVe = [&] { const float G = Ground(Ve->Pos.X, Ve->Pos.Y); Shot(FVector(Ve->Pos.X - 1.6f, G + 1.6f, Ve->Pos.Y + 1.3f), FVector(Ve->Pos.X, G + 1.4f, Ve->Pos.Y), 36.f); };
-	auto OnY = [&] { Shot(FVector(Cx - 2.5f, Gy + 1.9f, Cz + 0.9f), FVector(Y->Pos.X, Gy + 2.3f, Y->Pos.Y), 32.f); };
+	auto OnVe = [&] { const FVector Hd = Ve->Head(); const float Fx = FMath::Sin(Ve->YawRad), Fz = FMath::Cos(Ve->YawRad); Shot(FVector(Hd.X + Fx * 1.3f - Fz * 0.8f, Hd.Y + 0.1f, Hd.Z + Fz * 1.3f + Fx * 0.8f), Hd - FVector(0, 0.1f, 0), 46.f); };
+	auto OnY = [&] { const FVector Hd = Y->Head(); const float Sx = FMath::Sin(Y->YawRad), Sz = FMath::Cos(Y->YawRad); Shot(FVector(Hd.X + Sx * 3.4f + Sz * 1.1f, Hd.Y + 0.1f, Hd.Z + Sz * 3.4f - Sx * 1.1f), Hd - FVector(0, 0.12f, 0), 30.f); };
 	auto Settle = [&]() -> FKuruTask { co_await Until([&] { return D11Keep(Cx, Cz, true) < 0.5f; }); for (AKuruFigure* H : D11Men) H->WalkTo.Reset(); D11Keep(Cx, Cz, false); };
 	// the word that closes the ring over the gap
 	auto Word = [&]() -> FKuruTask { Over(); if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("D11.Turn.Obj"))); Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(TEXT("D11.Turn.Prompt"))); } co_await Wait(0.3f); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); if (Conch) Sfx(Conch, 0.5f, 1.2f); D11Spread(); Wide(); co_await Settle(); };
@@ -3736,7 +3736,7 @@ FKuruTask AKuruGameMode::D11Close()
 	auto Two = [&] { Shot(FVector(Cx - 7.2f, Gy + 1.6f, Cz - 2.6f), FVector((Y->Pos.X + P->Pos.X) / 2, Gy + 1.35f, (Y->Pos.Y + P->Pos.Y) / 2), 36.f); };
 	auto OnY = [&] { Shot(FVector(P->Pos.X - 0.5f, Gy + 1.6f, P->Pos.Y + 0.9f), FVector(Y->Pos.X, Gy + 1.45f, Y->Pos.Y), 28.f); };
 	Shot(FVector(Cx - 5.4f, Gy + 1.0f, Cz - 7.4f), FVector(Cx - 1.2f, Gy + 0.6f, Cz - 3.6f), 38.f); co_await Say(TEXT("D11.Close.Yudhishthira.01")); Two(); co_await Say(TEXT("D11.Close.Arjuna.01")); OnY(); co_await Say(TEXT("D11.Close.Yudhishthira.02"));
-	if (bNow) { co_await Say(TEXT("D11.Close.Yudhishthira.Now")); Ve->Face(Y->Pos.X, Y->Pos.Y); Shot(FVector(Ve->Pos.X + 1.f, Gy + 1.55f, Ve->Pos.Y - 1.9f), FVector(Ve->Pos.X, Gy + 1.45f, Ve->Pos.Y), 30.f); co_await Say(TEXT("D11.Close.Vetra.Now")); }
+	if (bNow) { co_await Say(TEXT("D11.Close.Yudhishthira.Now")); Ve->Face(Y->Pos.X, Y->Pos.Y); { const FVector Hd = Ve->Head(); const float Fx = FMath::Sin(Ve->YawRad), Fz = FMath::Cos(Ve->YawRad); Shot(FVector(Hd.X + Fx * 2.6f + Fz * 0.9f, Hd.Y + 0.15f, Hd.Z + Fz * 2.6f - Fx * 0.9f), Hd - FVector(0, 0.12f, 0), 32.f); } co_await Say(TEXT("D11.Close.Vetra.Now")); }
 	else
 	{
 		Ve->WalkTo = FVector2D(Y->Pos.X - 1.2f, Y->Pos.Y + 0.6f); Ve->WalkSpeed = 1.4f; Shot(FVector(Cx - 7.4f, Gy + 1.5f, Cz - 2.8f), FVector(Y->Pos.X, Gy + 1.3f, Y->Pos.Y), 36.f); co_await Until([Ve] { return !Ve->WalkTo.IsSet(); }); Ve->Face(Y->Pos.X, Y->Pos.Y);
@@ -3852,7 +3852,7 @@ FKuruTask AKuruGameMode::D12Close()
 	auto HeadE = [&] { return FVector(E->Pos.X, Gy + 3.9f * 1.18f, E->Pos.Y); };
 	auto Over = [&] { Shot(FVector(Cx + 1.9f, Gy + 2.6f, Cz + 3.2f), FVector(Ex, Gy + 3.f, Ez), 40.f); }; auto Low = [&] { Shot(FVector(Ex + 8, Gy + 1.f, Ez + 2.5f), FVector(Ex, Gy + 3.2f, Ez), 40.f); };
 	auto OnK = [&] { Shot(FVector(Cx - 1.9f, Gy + 1.9f, Cz - 2.6f), Kr->Head() - FVector(0, 0.2f, 0), 28.f); }; auto OnA = [&] { Shot(FVector(Cx + 1.9f, Gy + 2.f, Cz - 2.4f), A->Head() - FVector(0, 0.2f, 0), 28.f); };
-	auto OnBd = [&] { Shot(FVector(Ex + 1.8f, Gy + 5.6f, Ez + 5.f), FVector(Ex, Gy + 5.3f, Ez), 30.f); };
+	auto OnBd = [&] { const FVector Hd = Bd->Head(); Shot(FVector(Hd.X + 1.7f, Hd.Y + 0.35f, Hd.Z + 4.4f), Hd - FVector(0, 0.2f, 0), 30.f); };
 	USoundWave* Conch = KuruSfx(TEXT("Sfx_Conch")); USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum"));
 	Low(); co_await FadeTo(0.f, 1.f); if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D12.Close.Obj"))); if (Conch) Sfx(Conch, 0.5f, 1.5f); E->Rear = 1.f; co_await Wait(1.2f); E->Rear = 0.f; co_await Say(TEXT("D12.Close.Krishna.01"));
 	OnBd(); co_await Say(TEXT("D12.Close.Bhagadatta.01")); OnA(); co_await Say(TEXT("D12.Close.Arjuna.01"));
