@@ -122,11 +122,12 @@ void SKuruOverlay::Construct(const FArguments& Args)
 				SNew(SBox).MinDesiredWidth(420)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("THE TELLING IS HELD"))).Font(Label(11, 320)).ColorAndOpacity(Ver)]
+					+ SVerticalBox::Slot().AutoHeight()[SAssignNew(PauseHead, STextBlock).Text(FText::FromString(TEXT("THE TELLING IS HELD"))).Font(Label(11, 320)).ColorAndOpacity(Ver)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 8)[SNew(SBox).HeightOverride(3)[SNew(SColorBlock).Color(Bone)]]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseA, STextBlock).Text(FText::FromString(TEXT("१   Go on"))).Font(Serif(22))]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseB, STextBlock).Text(FText::FromString(TEXT("२   Leave. The last scene reached is kept"))).Font(Serif(22))]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[SNew(STextBlock).Text(FText::FromString(TEXT("W S · CHOOSE     E · TAKE     ESC · GO ON"))).Font(Label(8, 180)).ColorAndOpacity(Ash)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseK, STextBlock).Text(FText::FromString(TEXT("२   Keep this scene"))).Font(Serif(22))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseB, STextBlock).Text(FText::FromString(TEXT("३   Leave. The last scene reached is kept"))).Font(Serif(22))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[SAssignNew(PauseKeys, STextBlock).Text(FText::FromString(TEXT("W S · CHOOSE     A D · PLACE     E · TAKE     ESC · GO ON"))).Font(Label(8, 180)).ColorAndOpacity(Ash)]
 				]
 			]
 		]
@@ -176,10 +177,12 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 
 void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty())); }
 void SKuruOverlay::SetPrompt(const FString& Text) { Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
-void SKuruOverlay::SetPause(bool bOn, int32 Selected)
+void SKuruOverlay::SetPause(bool bOn, int32 Selected, const FString& A, const FString& K, const FString& B, const FString& Head, const FString& Keys)
 {
+	if (!A.IsEmpty()) PauseA->SetText(FText::FromString(TEXT("१   ") + A)); if (!K.IsEmpty()) PauseK->SetText(FText::FromString(TEXT("२   ") + K)); if (!B.IsEmpty()) PauseB->SetText(FText::FromString(TEXT("३   ") + B)); if (!Head.IsEmpty()) PauseHead->SetText(FText::FromString(Head)); if (!Keys.IsEmpty()) PauseKeys->SetText(FText::FromString(Keys));
+	PauseK->SetColorAndOpacity(Selected == 1 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f));
 	PauseBox->SetVisibility(Shown(bOn));
-	PauseA->SetColorAndOpacity(Selected == 0 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f)); PauseB->SetColorAndOpacity(Selected == 1 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f));
+	PauseA->SetColorAndOpacity(Selected == 0 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f)); PauseB->SetColorAndOpacity(Selected == 2 ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f));
 }
 void SKuruOverlay::SetToast(const FString& Text) { Put(Toast, Text.ToUpper()); ToastBox->SetVisibility(Shown(!Text.IsEmpty())); }
 void SKuruOverlay::SetCard(const FString& InLabel, const FString& Title, const FString& Line)

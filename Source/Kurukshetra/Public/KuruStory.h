@@ -23,6 +23,9 @@ public:
 	bool SetLanguage(const FString& Code);   // "en" or "hi"; text only
 	FString Dir;
 	bool Continue();
+	bool Keep(int32 Slot);            // manual place 0..2, at the start of the current scene
+	bool OpenKept(int32 Slot);
+	FString KeptAt(int32 Slot) const; // chapter title in that place, or empty
 	FString SavedAt() const;   // title of the chapter the latest save is in, or empty
 	bool Has(const FString& Fact) const;
 	FString Value(const FString& Key) const;

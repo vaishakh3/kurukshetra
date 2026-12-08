@@ -459,10 +459,14 @@ void AKuruGameMode::Tick(float Dt)
 	if (UGameplayStatics::IsGamePaused(this))
 	{
 		bool bGo = (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) || Pressed(EKeys::Enter) || Pressed(EKeys::E) || Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
-		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 2; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 1) % 2;
+		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 3; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 2) % 3;
+		if (Pressed(EKeys::Right) || Pressed(EKeys::D)) { KeepSlot = (KeepSlot + 1) % 3; KeptNote.Empty(); } if (Pressed(EKeys::Left) || Pressed(EKeys::A)) { KeepSlot = (KeepSlot + 2) % 3; KeptNote.Empty(); }
+		{ int32 Pp = -1; if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil - 2.0 && FParse::Value(FCommandLine::Get(), TEXT("KuruPausePick="), Pp) && Pp == 1 && KeptNote.IsEmpty()) { PauseIndex = 1; bGo = true; } }
+		if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) PauseIndex = 0;
+		if (bGo && PauseIndex == 1) { const bool bOk = Story.Keep(KeepSlot); KeptNote = Story.Text(bOk ? TEXT("Menu.KeptDone") : TEXT("Menu.KeptFail")); UE_LOG(LogKuru, Display, TEXT("KURU kept %d in place %d at %s"), bOk, KeepSlot + 1, *Story.Beat()); bGo = false; }
 		if (Pressed(EKeys::Escape)) { PauseIndex = 0; bGo = true; }
-		if (Overlay) Overlay->SetPause(true, PauseIndex);
-		if (bGo) { if (PauseIndex == 1) FGenericPlatformMisc::RequestExit(false); UGameplayStatics::SetGamePaused(this, false); if (Overlay) Overlay->SetPause(false, 0); PauseUntil = 0.0; UE_LOG(LogKuru, Display, TEXT("KURU resumed time %.2f"), Time); }
+		ShowPause();
+		if (bGo) { if (PauseIndex == 2) FGenericPlatformMisc::RequestExit(false); UGameplayStatics::SetGamePaused(this, false); if (Overlay) Overlay->SetPause(false, 0); PauseUntil = 0.0; UE_LOG(LogKuru, Display, TEXT("KURU resumed time %.2f"), Time); }
 		return;
 	}
 	Time += Dt;
@@ -470,7 +474,7 @@ void AKuruGameMode::Tick(float Dt)
 	bInteract = Pressed(EKeys::E) || Pressed(EKeys::Enter) || Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
 	if (bAuto) { AutoPress += Dt; if (AutoPress > 0.9f) { AutoPress = 0.f; bInteract = true; } }
 	// Escape holds the game: the world, the voices and the story all stop until it is let go
-	if (bStaged && (Pressed(EKeys::Escape) || Pressed(EKeys::Gamepad_Special_Right)) && !UGameplayStatics::IsGamePaused(this)) { UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; UE_LOG(LogKuru, Display, TEXT("KURU paused at %s"), *Story.Beat()); if (Overlay) Overlay->SetPause(true, PauseIndex); return; }
+	if (bStaged && (Pressed(EKeys::Escape) || Pressed(EKeys::Gamepad_Special_Right)) && !UGameplayStatics::IsGamePaused(this)) { UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; KeptNote.Empty(); UE_LOG(LogKuru, Display, TEXT("KURU paused at %s"), *Story.Beat()); ShowPause(); return; }
 	else if (!bStaged && Pressed(EKeys::Escape)) FGenericPlatformMisc::RequestExit(false);
 	UpdatePlayer(Dt);
 	UpdateCar(Dt);
@@ -595,6 +599,13 @@ FKuruTask AKuruGameMode::Say(FString Key)
 }
 
 // reads the kept language and size (or writes them), and puts them into effect
+void AKuruGameMode::ShowPause()
+{
+	if (!Overlay) return;
+	const FString There = Story.KeptAt(KeepSlot);
+	FString K = Story.Text(TEXT("Menu.Keep")) + FString::Printf(TEXT("  ·  %s %d  ·  "), *Story.Text(TEXT("Menu.Place")), KeepSlot + 1) + (!KeptNote.IsEmpty() ? KeptNote : There.IsEmpty() ? Story.Text(TEXT("Menu.Empty")) : There);
+	Overlay->SetPause(true, PauseIndex, Story.Text(TEXT("Menu.GoOn")), K, Story.Text(TEXT("Menu.LeaveKept")), Story.Text(TEXT("Menu.Held")), Story.Text(TEXT("Menu.PauseKeys")));
+}
 void AKuruGameMode::ApplySettings(bool bWrite)
 {
 	if (bWrite) { GConfig->SetString(TEXT("Kuru"), TEXT("Language"), *Lang, GGameUserSettingsIni); GConfig->SetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
@@ -671,31 +682,32 @@ FKuruTask AKuruGameMode::Run()
 	co_await FadeTo(0.f, 1.5f);
 	co_await Wait(bAuto ? 3.f : 0.5f);
 	// the title menu: continue from the latest save, begin again, or open any chapter
-	FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue"));
+	int32 KeptPick = -1; FParse::Value(FCommandLine::Get(), TEXT("KuruKept="), KeptPick); FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue"));
 	{ FString Mp; if (FParse::Value(FCommandLine::Get(), TEXT("KuruMenuPicks="), Mp)) { TArray<FString> Ps; Mp.ParseIntoArray(Ps, TEXT("-")); for (const FString& P : Ps) MenuPicks.Add(FCString::Atoi(*P)); } }
 	if (!bAuto || FParse::Param(FCommandLine::Get(), TEXT("KuruMenu")))
 	{
 		for (;;)
 		{
-			const FString At = Story.SavedAt(); TArray<FString> Opts; if (!At.IsEmpty()) Opts.Add(TEXT("Continue  ·  ") + At); Opts.Append({ TEXT("Begin from the first day"), TEXT("Open a chapter"), TEXT("Text and size"), TEXT("Leave") });
+			const FString At = Story.SavedAt(); TArray<FString> Opts; TArray<int32> Act; if (!At.IsEmpty()) { Opts.Add(Story.Text(TEXT("Menu.Continue")) + TEXT("  ·  ") + At); Act.Add(0); } Opts.Add(TEXT("Menu.Begin")); Act.Add(1); if (!Story.KeptAt(0).IsEmpty() || !Story.KeptAt(1).IsEmpty() || !Story.KeptAt(2).IsEmpty()) { Opts.Add(TEXT("Menu.Kept")); Act.Add(5); } Opts.Append({ TEXT("Menu.Open"), TEXT("Menu.Text"), TEXT("Menu.Leave") }); Act.Append({ 2, 3, 4 });
 			if (Overlay) Overlay->SetCard(TEXT("An original retelling"), TEXT("Kurukshetra"), TEXT(""));
-			co_await Choose(TEXT(""), Opts); const int32 I = ChoiceIndex + (At.IsEmpty() ? 1 : 0);
+			co_await Choose(TEXT(""), Opts); const int32 I = Act[ChoiceIndex];
+			if (I == 5) { TArray<FString> Ks; for (int32 k = 0; k < 3; ++k) { const FString T = Story.KeptAt(k); Ks.Add(FString::Printf(TEXT("%s %d  ·  "), *Story.Text(TEXT("Menu.Place")), k + 1) + (T.IsEmpty() ? Story.Text(TEXT("Menu.Empty")) : T)); } Ks.Add(TEXT("Menu.Back")); co_await Choose(Story.Text(TEXT("Menu.Kept")), Ks); if (ChoiceIndex == 3 || Story.KeptAt(ChoiceIndex).IsEmpty()) continue; KeptPick = ChoiceIndex; break; }
 			if (I == 0) { bContinue = true; break; } if (I == 1) break; if (I == 4) { FGenericPlatformMisc::RequestExit(false); co_await Wait(10.f); }
 			if (I == 3)
 			{
 				// text language and interface size, kept between sessions; the voices stay English
 				for (;;)
 				{
-					co_await Choose(TEXT("Text and size"), { FString(TEXT("Text  ·  ")) + (Lang == TEXT("hi") ? TEXT("हिन्दी (draft, not yet reviewed)") : TEXT("English")), FString(TEXT("Size  ·  ")) + (UiScale > 1.f ? TEXT("Large") : TEXT("Standard")), TEXT("Back") });
+					co_await Choose(Story.Text(TEXT("Menu.Text")), { Story.Text(TEXT("Menu.TextIs")) + TEXT("  ·  ") + (Lang == TEXT("hi") ? TEXT("हिन्दी (draft, not yet reviewed)") : TEXT("English")), Story.Text(TEXT("Menu.Size")) + TEXT("  ·  ") + Story.Text(UiScale > 1.f ? TEXT("Menu.Large") : TEXT("Menu.Standard")), TEXT("Menu.Back") });
 					if (ChoiceIndex == 0) Lang = Lang == TEXT("hi") ? TEXT("en") : TEXT("hi"); else if (ChoiceIndex == 1) UiScale = UiScale > 1.f ? 1.f : 1.25f; else break;
 					ApplySettings(true); if (bAuto) break;
 				}
 				continue;
 			}
 			static const TCHAR* Ids[] = { TEXT("D01"), TEXT("D02"), TEXT("D03"), TEXT("D04"), TEXT("D05"), TEXT("D06"), TEXT("D07"), TEXT("D08"), TEXT("D09"), TEXT("D10"), TEXT("D11"), TEXT("D12"), TEXT("D13"), TEXT("D14"), TEXT("D14N"), TEXT("D15"), TEXT("D16"), TEXT("D17"), TEXT("D18"), TEXT("A01"), TEXT("A02") };
-			co_await Choose(TEXT("Open a chapter"), { TEXT("Days 1 to 7"), TEXT("Days 8 to 14"), TEXT("The night of Day 14 to the end"), TEXT("Back") }); if (ChoiceIndex == 3) continue;
-			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) { const FString Id = Ids[k]; Names.Add((Id == TEXT("D14N") ? FString(TEXT("Night of Day 14")) : Id[0] == TEXT('A') ? FString(TEXT("After")) : FString::Printf(TEXT("Day %d"), FCString::Atoi(*Id.Mid(1)))) + TEXT("  ·  ") + Story.Text(Id + TEXT(".Title"))); } Names.Add(TEXT("Back")); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
-			co_await Choose(TEXT("Earlier days take their first answers"), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; break;
+			co_await Choose(Story.Text(TEXT("Menu.Open")), { TEXT("Menu.Days1"), TEXT("Menu.Days8"), TEXT("Menu.DaysN"), TEXT("Menu.Back") }); if (ChoiceIndex == 3) continue;
+			const int32 From = ChoiceIndex * 7; TArray<FString> Names; for (int32 k = From; k < From + 7; ++k) { const FString Id = Ids[k]; Names.Add((Id == TEXT("D14N") ? Story.Text(TEXT("Menu.Night14")) : Id[0] == TEXT('A') ? Story.Text(TEXT("Menu.After")) : FString::Printf(TEXT("%s %d"), *Story.Text(TEXT("Menu.Day")), FCString::Atoi(*Id.Mid(1)))) + TEXT("  ·  ") + Story.Text(Id + TEXT(".Title"))); } Names.Add(TEXT("Menu.Back")); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
+			co_await Choose(Story.Text(TEXT("Menu.Earlier")), Names); if (ChoiceIndex == 7) continue; First = Ids[From + ChoiceIndex]; break;
 		}
 	}
 	co_await FadeTo(1.f, 0.8f);
@@ -705,7 +717,8 @@ FKuruTask AKuruGameMode::Run()
 	// -KuruChapter=D02 (testing): play the story core through the earlier days on first answers, without staging them
 	FString Err = Story.NewGame(TEXT("D01"));
 	TArray<FString> Want; { FString W; if (FParse::Value(FCommandLine::Get(), TEXT("KuruWant="), W)) W.ParseIntoArray(Want, TEXT(",")); }
-	if (bContinue && !bGiven) { const bool bOk = Story.Continue(); UE_LOG(LogKuru, Display, TEXT("KURU continue %d: chapter %s beat %s"), bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
+	if (KeptPick >= 0) { const bool bOk = Story.OpenKept(KeptPick); UE_LOG(LogKuru, Display, TEXT("KURU kept place %d opened %d: chapter %s beat %s"), KeptPick + 1, bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
+	else if (bContinue && !bGiven) { const bool bOk = Story.Continue(); UE_LOG(LogKuru, Display, TEXT("KURU continue %d: chapter %s beat %s"), bOk, *Story.Chapter(), *Story.Beat()); if (bOk) First = Story.Chapter(); }
 	for (int32 Guard = 0; Err.IsEmpty() && Story.Chapter() != First && Guard < 4000; ++Guard)
 	{
 		if (Story.Finished()) { Err = Story.Advance(); continue; }
@@ -4758,7 +4771,7 @@ FKuruTask AKuruGameMode::D18Open()
 	D16Car(TEXT("shcar"), Sx + 3.2f, Sz - 3, 0); AKuruFigure* Sh = CastAs(TEXT("shalya"), TEXT("shalya"), Sx, Sz, 0); Sh->Face(0, 16);
 	TArray<AKuruFigure*> Kl; for (int32 i = 0; i < 9; ++i) { const float X = (i - 4) * 3.4f + 1; if (FMath::Abs(X) < 5) continue; AKuruFigure* H = CastAs(TEXT("rival"), FString::Printf(TEXT("kl%d"), i), X, Sz - 6 - (i % 2) * 2, 0); H->Face(0, 16); H->Give(2.3f, 0.02f, D11Dark); H->SetPose("spear"); Kl.Add(H); }
 	// a camera beside `From`, looking at `H`
-	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.5f - Dz / L * 1.0f, From->Eye().Y + 0.12f, From->Pos.Y - Dz / L * 1.5f + Dx / L * 1.0f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
+	auto To = [&](AKuruFigure* From, AKuruFigure* H, float Fov) { H->Face(From->Pos.X, From->Pos.Y); From->Face(H->Pos.X, H->Pos.Y); const float Dx = H->Pos.X - From->Pos.X, Dz = H->Pos.Y - From->Pos.Y, L = FMath::Max(0.01f, FMath::Sqrt(Dx * Dx + Dz * Dz)); Shot(FVector(From->Pos.X - Dx / L * 1.5f - Dz / L * 1.0f, From->Eye().Y + 0.12f, From->Pos.Y - Dz / L * 1.5f + Dx / L * 1.0f), H->Eye() - FVector(0, 0.06f, 0), Fov); };
 	auto Press = [&](const TCHAR* Key) -> FKuruTask { co_await Wait(0.25f); if (Overlay) Overlay->SetPrompt(FString(TEXT("E · ")) + Story.Text(Key)); co_await Until([this] { return bInteract; }); if (Overlay) Overlay->SetPrompt(TEXT("")); };
 	auto Walk = [&](float X, float Z, const TCHAR* Prompt, float R) -> FKuruTask { bCine = false; bControl = true; co_await Reach(X, Z, Prompt ? Story.Text(Prompt) : FString(), R); bControl = false; Y->Speed = 0.f; };
 	const float Gy = Ground(0, 16); Shot(FVector(2.6f, Gy + 1.8f, 20), FVector(-0.6f, Gy + 1.4f, 12), 36.f); co_await FadeTo(0.f, 1.6f);

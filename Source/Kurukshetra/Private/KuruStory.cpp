@@ -83,6 +83,18 @@ bool FKuruStory::Continue()
 	if (!R.Usable() || !Impl->Content.Find(R.state.chapterId)) return false;
 	Impl->State = R.state; return true;
 }
+bool FKuruStory::Keep(int32 Slot) { std::string E; return Impl->Saves->Save(kuru::SaveStore::ManualSlot(Slot), Impl->State, E); }
+bool FKuruStory::OpenKept(int32 Slot)
+{
+	kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot));
+	if (!R.Usable() || !Impl->Content.Find(R.state.chapterId)) return false;
+	Impl->State = R.state; return true;
+}
+FString FKuruStory::KeptAt(int32 Slot) const
+{
+	const kuru::LoadResult R = Impl->Saves->Load(kuru::SaveStore::ManualSlot(Slot)); if (!R.Usable()) return FString();
+	const kuru::ChapterDef* C = Impl->Content.Find(R.state.chapterId); return C ? Text(F(C->titleKey)) : FString();
+}
 FString FKuruStory::SavedAt() const
 {
 	const kuru::LoadResult R = Impl->Saves->LoadLatest(); if (!R.Usable()) return FString();

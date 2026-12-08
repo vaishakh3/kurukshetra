@@ -165,7 +165,7 @@ private:
 	TArray<TWeakObjectPtr<AActor>> TentCloth;
 	void ApplySettings(bool bWrite);
 	FString Lang = TEXT("en"); float UiScale = 1.f;
-	int32 PauseIndex = 0; TArray<int32> MenuPicks; bool bPauseTested = false; double PauseUntil = 0.0;
+	int32 PauseIndex = 0, KeepSlot = 0; FString KeptNote; void ShowPause(); TArray<int32> MenuPicks; bool bPauseTested = false; double PauseUntil = 0.0;
 	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
 	FKuruTask D17Open();
 	FKuruTask D17Turn();
