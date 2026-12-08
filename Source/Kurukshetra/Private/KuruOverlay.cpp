@@ -55,6 +55,11 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		[
 			SAssignNew(ToastBox, SBox)[Hung(SAssignNew(Toast, STextBlock).Font(Label(10, 200)).ColorAndOpacity(Bone), Ver, FMargin(18, 6, 18, 7))]
 		]
+		// sound captions, top right
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(18, 18)
+		[
+			SAssignNew(CaptionBox, SBox)[Hung(SAssignNew(Caption, STextBlock).Font(Label(10, 120)).ColorAndOpacity(Bone), Ver, FMargin(16, 6, 16, 7))]
+		]
 		// chapter card and title, centre
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 			// a title with a menu under it moves up so the two never overlap
@@ -137,7 +142,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 	];
 	SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));
 	SetChoices(TEXT(""), {}, 0);
-	SetObjective(TEXT("")); SetPrompt(TEXT("")); SetCard(TEXT(""), TEXT(""), TEXT("")); SetToast(TEXT("")); SetPause(false, 0);
+	SetObjective(TEXT("")); SetPrompt(TEXT("")); SetCard(TEXT(""), TEXT(""), TEXT("")); SetToast(TEXT("")); SetCaption(TEXT("")); SetPause(false, 0);
 }
 
 static EVisibility Shown(bool b) { return b ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }
@@ -204,3 +209,4 @@ void SKuruOverlay::SetPauseRows(const TArray<FString>& Rows, int32 Selected)
 		if (i < Rows.Num()) { PauseRows[i]->SetText(FText::FromString(Rows[i])); PauseRows[i]->SetColorAndOpacity(i == Selected ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.45f)); }
 	}
 }
+void SKuruOverlay::SetCaption(const FString& Text) { Put(Caption, Text); CaptionBox->SetVisibility(Shown(!Text.IsEmpty())); }

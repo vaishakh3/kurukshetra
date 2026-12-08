@@ -1371,5 +1371,20 @@
   "Menu.Yours": "with your answers",
   "Menu.AgainHead": "Told again",
   "Menu.AgainEnd": "Your place in the telling is where you left it.",
-  "Menu.TellingEnds": "The telling ends here."
+  "Menu.TellingEnds": "The telling ends here.",
+  "Menu.Captions": "Sounds named in words",
+  "Menu.Steady": "Steady view, no shake",
+  "Menu.On": "on",
+  "Menu.Off": "off",
+  "Cap.Drum": "a drum",
+  "Cap.Conch": "a conch",
+  "Cap.Bell": "a bell",
+  "Cap.Twang": "a bowstring",
+  "Cap.Ahead": "ahead",
+  "Cap.Behind": "behind",
+  "Cap.Left": "to the left",
+  "Cap.Right": "to the right",
+  "Cap.Near": "near",
+  "Cap.Mid": "some way off",
+  "Cap.Far": "far"
 }

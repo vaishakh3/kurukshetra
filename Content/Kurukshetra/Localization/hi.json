@@ -1371,5 +1371,20 @@
   "Menu.Yours": "आपके उत्तरों के साथ",
   "Menu.AgainHead": "फिर से कहा गया",
   "Menu.AgainEnd": "कथा में आपका स्थान वहीं है जहाँ आपने छोड़ा था।",
-  "Menu.TellingEnds": "कथा यहीं समाप्त होती है।"
+  "Menu.TellingEnds": "कथा यहीं समाप्त होती है।",
+  "Menu.Captions": "ध्वनियाँ शब्दों में",
+  "Menu.Steady": "स्थिर दृश्य, बिना कंपन",
+  "Menu.On": "चालू",
+  "Menu.Off": "बंद",
+  "Cap.Drum": "नगाड़ा",
+  "Cap.Conch": "शंख",
+  "Cap.Bell": "घंटी",
+  "Cap.Twang": "धनुष की टंकार",
+  "Cap.Ahead": "आगे",
+  "Cap.Behind": "पीछे",
+  "Cap.Left": "बाईं ओर",
+  "Cap.Right": "दाईं ओर",
+  "Cap.Near": "पास",
+  "Cap.Mid": "कुछ दूर",
+  "Cap.Far": "दूर"
 }

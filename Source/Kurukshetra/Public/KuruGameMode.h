@@ -270,6 +270,9 @@ private:
 	TMap<FName, FKey> Binds; FKey Bound(const FKey& K) const { const FKey* B = Binds.Find(K.GetFName()); return B ? *B : K; }
 	void SaveBinds(bool bWrite); void Rebind(int32 Row, const FKey& Got); bool PauseKeysTick();
 	bool bAgainDone = false;
+	// settings for players who cannot rely on sound or are troubled by a shaking view
+	bool bCaptions = false, bSteady = false; double CaptionUntil = 0.0; TMap<FString, TPair<FString, double>> Caps;
+	void Sfx(class USoundWave* W, float Vol = 1.f, float Pitch = 1.f, const FVector2D* At = nullptr);
 	int32 KeyMode = 0, KeyRow = 0; bool bKeysTested = false;
 	FString KeyName(const FKey& K) const { return Bound(K).GetDisplayName(false).ToString(); }
 public:

@@ -21,6 +21,7 @@ public:
 	void SetPrompt(const FString& Text);
 	void SetCard(const FString& Label, const FString& Title, const FString& Line);
 	void SetToast(const FString& Text);
+	void SetCaption(const FString& Text);   // a sound named in words, top right
 	void SetPause(bool bOn, int32 Selected, const FString& A = FString(), const FString& K = FString(), const FString& B = FString(), const FString& Head = FString(), const FString& Keys = FString(), const FString& C = FString());
 	void SetPauseRows(const TArray<FString>& Rows, int32 Selected);
 	void SetFade(float Alpha) { Fade = Alpha; }
@@ -28,7 +29,7 @@ public:
 
 private:
 	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseC, PauseHead, PauseKeys; TArray<TSharedPtr<STextBlock>> PauseRows; TSharedPtr<SVerticalBox> PauseList;
-	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox;
+	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox, CaptionBox; TSharedPtr<STextBlock> Caption;
 	TSharedPtr<SVerticalBox> ChoiceList;
 	float Fade = 0.f, Scale = 1.f;
 public:
