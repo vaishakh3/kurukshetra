@@ -685,7 +685,7 @@ void AKuruGameMode::Sfx(USoundWave* W, float Vol, float Pitch, const FVector2D* 
 void AKuruGameMode::ApplySettings(bool bWrite)
 {
 	if (bWrite) { GConfig->SetString(TEXT("Kuru"), TEXT("Language"), *Lang, GGameUserSettingsIni); GConfig->SetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); GConfig->SetBool(TEXT("Kuru"), TEXT("Captions"), bCaptions, GGameUserSettingsIni); GConfig->SetBool(TEXT("Kuru"), TEXT("Steady"), bSteady, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
-	else { GConfig->GetString(TEXT("Kuru"), TEXT("Language"), Lang, GGameUserSettingsIni); GConfig->GetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); GConfig->GetBool(TEXT("Kuru"), TEXT("Captions"), bCaptions, GGameUserSettingsIni); GConfig->GetBool(TEXT("Kuru"), TEXT("Steady"), bSteady, GGameUserSettingsIni); if (FParse::Param(FCommandLine::Get(), TEXT("KuruCaptions"))) bCaptions = true; FParse::Value(FCommandLine::Get(), TEXT("KuruLang="), Lang); }
+	else { GConfig->GetString(TEXT("Kuru"), TEXT("Language"), Lang, GGameUserSettingsIni); GConfig->GetFloat(TEXT("Kuru"), TEXT("UiScale"), UiScale, GGameUserSettingsIni); GConfig->GetBool(TEXT("Kuru"), TEXT("Captions"), bCaptions, GGameUserSettingsIni); GConfig->GetBool(TEXT("Kuru"), TEXT("Steady"), bSteady, GGameUserSettingsIni); if (FParse::Param(FCommandLine::Get(), TEXT("KuruCaptions"))) bCaptions = true; if (FParse::Param(FCommandLine::Get(), TEXT("KuruSteady"))) bSteady = true; FParse::Value(FCommandLine::Get(), TEXT("KuruLang="), Lang); }
 	if (Lang != TEXT("hi")) Lang = TEXT("en"); UiScale = FMath::Clamp(UiScale, 1.f, 1.25f);
 	const bool bOk = Story.SetLanguage(Lang); if (Overlay) Overlay->SetScale(UiScale);
 	UE_LOG(LogKuru, Display, TEXT("KURU settings: text %s (%d), size %.2f"), *Lang, bOk, UiScale);
@@ -944,7 +944,7 @@ FKuruTask AKuruGameMode::Run()
 	if (Overlay) Overlay->SetObjective(TEXT(""));
 	co_await Wait(1.5f);
 	co_await FadeTo(1.f, 1.2f);
-	if (Overlay) { Overlay->SetToast(TEXT("")); if (bAgainDone) Overlay->SetCard(Story.Text(TEXT("Menu.AgainHead")), Story.Text(Story.ChapterTitleKey()), Story.Text(TEXT("Menu.AgainEnd"))); else if (Story.Chapter() == TEXT("A02") && Story.Finished()) Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("A02.Title")), Story.Text(TEXT("Menu.TellingEnds"))); else Overlay->SetCard(TEXT("Unreal build"), TEXT("Here this build ends"), TEXT("")); }
+	if (Overlay) { Overlay->SetToast(TEXT("")); if (bAgainDone) Overlay->SetCard(Story.Text(TEXT("Menu.AgainHead")), Story.Text(Story.ChapterTitleKey()), Story.Text(TEXT("Menu.AgainEnd"))); else if (Story.Chapter() == TEXT("A02") && Story.Finished()) Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("A02.Title")), Story.Text(TEXT("Menu.TellingEnds"))); else Overlay->SetCard(TEXT("Kurukshetra"), Story.Text(TEXT("Menu.StopsHere")), TEXT("")); }
 	UE_LOG(LogKuru, Display, TEXT("KURU end of staged content"));
 	co_await Wait(bAuto ? 4.f : 600.f);
 	FGenericPlatformMisc::RequestExit(false);

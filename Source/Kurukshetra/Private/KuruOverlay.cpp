@@ -58,7 +58,12 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		// sound captions, top right
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(18, 18)
 		[
-			SAssignNew(CaptionBox, SBox)[Hung(SAssignNew(Caption, STextBlock).Font(Label(10, 120)).ColorAndOpacity(Bone), Ver, FMargin(16, 6, 16, 7))]
+			SAssignNew(CaptionBox, SBox)[Hung(SAssignNew(Caption, STextBlock).Font(Label(14, 60)).ColorAndOpacity(Bone), Ver, FMargin(16, 6, 16, 7))]
+		]
+		// fade
+		+ SOverlay::Slot()
+		[
+			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
 		// chapter card and title, centre
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -113,11 +118,6 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18, 12)
 		[
 			SNew(STextBlock).Text(FText::FromString(TEXT("UNREAL BUILD · DAYS 1 TO 18 AND AFTER · IN PROGRESS"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
-		]
-		// fade
-		+ SOverlay::Slot()
-		[
-			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
 		// the held game: a dark wash, and two lines hung from one rule
 		+ SOverlay::Slot()
