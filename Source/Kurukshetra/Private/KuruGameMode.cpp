@@ -3959,6 +3959,7 @@ AKuruFigure* AKuruGameMode::CastAs(const TCHAR* Role, const FString& Id, float X
 	{
 		AKuruFigure* H = Spawn(Id, R.Asset, X, Z, Yaw, R.Scale);
 		if (R.Upper) H->Dress(TEXT("Cast_Upper"), R.Upper); if (R.Lower) H->Dress(TEXT("Cast_Lower"), R.Lower); if (R.Wrap) H->Dress(TEXT("Cast_Wrap"), R.Wrap); if (R.Metal) H->Dress(TEXT("Cast_Metal"), R.Metal); if (R.Leather) H->Dress(TEXT("Cast_Leather"), R.Leather);
+		if (FCString::Strcmp(Role, TEXT("dhritarashtra")) == 0) H->ShowSlot(TEXT("Cast_Metal"), false);
 		return H;
 	}
 	return Spawn(Id, Role, X, Z, Yaw);
@@ -5091,7 +5092,7 @@ FKuruTask AKuruGameMode::A01Open()
 	co_await Walk(A1Helm[0] + 1.0f, A1Helm[1] + 1.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.2")); Ila->Face(A1Helm[0], A1Helm[1]); { const float Y = Ground(A1Helm[0], A1Helm[1]); Shot(FVector(A1Helm[0] + 0.8f, Y + 0.5f, A1Helm[1] - 0.9f), FVector(A1Helm[0], Y - 0.06f, A1Helm[1]), 26.f); }
 	co_await Say(TEXT("A01.Open.Ila.04")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.04")); co_await Press(TEXT("A01.Open.Enter")); co_await Entered(true);
 	// the boys' tent: objects alone
-	co_await Walk(A1T2[0] + 3.4f, A1T2[1] + 3.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.3")); Ila->Face(A1T2[0] + 2.6f, A1T2[1] + 1.6f); { const float Y = Ground(A1T2[0] + 2.6f, A1T2[1] + 1.6f); Shot(FVector(A1T2[0] + 3.4f, Y + 1.3f, A1T2[1] - 0.2f), FVector(A1T2[0] + 2.6f, Y + 0.05f, A1T2[1] + 1.6f), 34.f); }
+	co_await Walk(A1T2[0] + 3.4f, A1T2[1] + 3.2f, TEXT("A01.Open.Look"), TEXT("A01.Open.Sub.3")); Ila->Face(A1T2[0] + 2.6f, A1T2[1] + 1.6f); { const float Y = Ground(A1T2[0] + 2.6f, A1T2[1] + 1.6f); Shot(FVector(A1T2[0] + 1.25f, Y + 1.25f, A1T2[1] + 0.75f), FVector(A1T2[0] + 2.6f, Y + 0.0f, A1T2[1] + 1.6f), 44.f); }
 	co_await Wait(1.6f); co_await Say(TEXT("A01.Open.Ila.05")); To(Ila, Dr, 28.f); co_await Say(TEXT("A01.Open.Driver.05")); To(Dr, Ila, 28.f);
 	for (int32 i = 0; i < 5; ++i) { co_await Press(TEXT("A01.Open.Enter")); if (USoundWave* Bl = KuruSfx(TEXT("Sfx_Bell"))) Sfx(Bl, 0.5f, 1.f - i * 0.035f); co_await Wait(0.5f); } co_await Say(TEXT("A01.Open.Ila.06"));
 	// the horse lines: an object and no witness
