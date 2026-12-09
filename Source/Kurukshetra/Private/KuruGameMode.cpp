@@ -651,6 +651,7 @@ FKuruTask AKuruGameMode::Say(FString Key)
 {
 	static const TMap<FString, FString> Deva = { {TEXT("arjuna"), TEXT("अर्जुन")}, {TEXT("krishna"), TEXT("कृष्ण")}, {TEXT("ila"), TEXT("इला")}, {TEXT("nakula"), TEXT("नकुल")}, {TEXT("bhima"), TEXT("भीम")}, {TEXT("yudhishthira"), TEXT("युधिष्ठिर")} };
 	const FString Sp = Story.SpeakerOf(Key), Text = Story.Text(Key);
+	if (TalkA.IsValid() && TalkB.IsValid() && !Sp.IsEmpty()) { AKuruFigure* S = Sp == TalkAName ? TalkA.Get() : TalkB.Get(); AKuruFigure* L = S == TalkA.Get() ? TalkB.Get() : TalkA.Get(); FrontShot(S, FVector2D::Distance(S->Pos, L->Pos) + 0.9f, -1.9f, 30.f); }
 	const FString Who = Sp.IsEmpty() ? FString() : Story.Text(TEXT("Speaker.") + Sp);
 	const FString* Dv = Deva.Find(Sp);
 	if (Overlay) Overlay->SetSubtitle(Who.StartsWith(TEXT("Speaker.")) ? Sp : Who, Dv ? *Dv : FString(), Text, Story.SourceOf(Key), TEXT("E · continue"));
@@ -1181,6 +1182,8 @@ void AKuruGameMode::UpdateCar(float Dt)
 		else
 		{
 			D /= Dist; const float Turn = FMath::FindDeltaAngleRadians(Car->YawRad, FMath::Atan2(D.X, D.Y));
+			// the last mark passed abeam inside the turning circle counts as reached, or the car would ring it for ever
+			if (CarPath.Num() == 1 && Dist < 2.6f && FMath::Abs(Turn) > 1.0f) { CarPath.Reset(); return; }
 			Car->YawRad += FMath::Clamp(Turn, -1.1f * Dt, 1.1f * Dt);
 			Car->Pos += FVector2D(FMath::Sin(Car->YawRad), FMath::Cos(Car->YawRad)) * CarSpeed * Dt;
 		}
@@ -1643,7 +1646,7 @@ void AKuruGameMode::PlaceCar(float X, float Z, float Yaw)
 void AKuruGameMode::ResetStage()
 {
 	if (Figures.Contains(TEXT("arjuna"))) Player = Figures[TEXT("arjuna")];
-	SetNight(0.f); MoveDy = -1e9f; if (Figures.Contains(TEXT("arjuna"))) Figures[TEXT("arjuna")]->ShowSlot(TEXT("Crown"), !(Story.Chapter() == TEXT("D17") && Story.Beat() == TEXT("D17.Close"))); for (auto& T : TentCloth) if (T.IsValid()) T->SetActorHiddenInGame(false); OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
+	Talk(); SetNight(0.f); MoveDy = -1e9f; if (Figures.Contains(TEXT("arjuna"))) Figures[TEXT("arjuna")]->ShowSlot(TEXT("Crown"), !(Story.Chapter() == TEXT("D17") && Story.Beat() == TEXT("D17.Close"))); for (auto& T : TentCloth) if (T.IsValid()) T->SetActorHiddenInGame(false); OnTick = nullptr; FovWarp = 0.f; MoveScale = 1.f; bMace = false; if (Ranks.IsValid()) Ranks->SetActorHiddenInGame(false);
 	TArray<FString> Gone;
 	for (const auto& KV : Figures) { const FString& Id = KV.Key; if (Id == TEXT("arjuna") || Id == TEXT("krishna") || Id == TEXT("chariot") || Id == TEXT("ila") || Id.StartsWith(TEXT("horse")) || Id.StartsWith(TEXT("camp")) || Id.StartsWith(TEXT("walker"))) continue; Gone.Add(Id); }
 	for (const FString& Id : Gone) { if (Figures[Id]) { if (Figures[Id]->Rider) Figures[Id]->Rider->Destroy(); Figures[Id]->Destroy(); } Figures.Remove(Id); }
@@ -1741,11 +1744,11 @@ FKuruTask AKuruGameMode::D02Open()
 	if (Overlay) Overlay->SetPrompt(TEXT("")); if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
 	if (Done == TEXT("heard_mend"))
 	{
-		bControl = false; Player->Speed = 0.f; Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->SetPose("stand"); co_await Wait(0.5f); TwoShot(Player, Ila, 3.8f, FVector2D(0.75f, 0.45f));
+		bControl = false; Player->Speed = 0.f; Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->SetPose("stand"); co_await Wait(0.5f); TwoShot(Player, Ila, 3.8f, FVector2D(0.75f, 0.45f)); Talk(Player, TEXT("arjuna"), Ila);
 		const FString Regard = Story.Value(TEXT("Ila.Regard"));
 		co_await Say(Regard == TEXT("trusts") ? TEXT("D02.Open.Ila.Trusts") : Regard == TEXT("waits") ? TEXT("D02.Open.Ila.Waits") : Regard == TEXT("surprised") ? TEXT("D02.Open.Ila.Surprised") : TEXT("D02.Open.Ila.Guarded"));
 		for (const TCHAR* K : { TEXT("D02.Open.Ila.00"), TEXT("D02.Open.Ila.01"), TEXT("D02.Open.Arjuna.01"), TEXT("D02.Open.Ila.02"), TEXT("D02.Open.Ila.03"), TEXT("D02.Open.Ila.04"), TEXT("D02.Open.Arjuna.02"), TEXT("D02.Open.Ila.05") }) co_await Say(K);
-		bCine = false; bControl = true; Ila->SetPose("work"); Ila->Face(9.3f, 260);
+		Talk(); bCine = false; bControl = true; Ila->SetPose("work"); Ila->Face(9.3f, 260);
 		AKuruFigure* Car = Figures[TEXT("chariot")]; const float Y = Car->YawRad;
 		if (Overlay) Overlay->SetObjective(TEXT("Go to the chariot"));
 		co_await Reach(Car->Pos.X + FMath::Cos(Y) * 1.7f - FMath::Sin(Y) * 1.5f, Car->Pos.Y - FMath::Sin(Y) * 1.7f - FMath::Cos(Y) * 1.5f, TEXT("Step up behind the wheel"), 1.8f);
@@ -1907,8 +1910,8 @@ FKuruTask AKuruGameMode::D02Turn()
 	{ const float Y = Car->YawRad; Player->Place(Car->Pos.X - 1.9f * FMath::Cos(Y) - 0.4f * FMath::Sin(Y), Car->Pos.Y + 1.9f * FMath::Sin(Y) - 0.4f * FMath::Cos(Y), Y); CamYaw = FMath::Atan2(Fx - Player->Pos.X, Fz - Player->Pos.Y); }
 	bControl = true;
 	co_await Reach(Fx + 1.2f, Fz + 2.4f, TEXT("Kneel by the standard"));
-	bControl = false; Player->Speed = 0.f; Kanu->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Kanu->Pos.X, Kanu->Pos.Y); TwoShot(Player, Kanu, 3.2f, FVector2D(1, 0));
-	co_await Say(TEXT("D02.Turn.Kanu.01")); co_await Say(TEXT("D02.Turn.Kanu.02"));
+	bControl = false; Player->Speed = 0.f; Kanu->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Kanu->Pos.X, Kanu->Pos.Y); TwoShot(Player, Kanu, 3.2f, FVector2D(1, 0)); Talk(Player, TEXT("arjuna"), Kanu);
+	co_await Say(TEXT("D02.Turn.Kanu.01")); co_await Say(TEXT("D02.Turn.Kanu.02")); Talk();
 	// the cloth in the dust in front, the pole leading the eye back to the boy and the man who carried it
 	Shot(FVector(Fx + 10.8f, Fy + 2.1f, Fz - 2.3f), FVector(Fx + 2.2f, Fy + 0.1f, Fz + 0.2f), 30.f);
 	co_await Say(TEXT("D02.Turn.Krishna.Choice"));
@@ -1943,7 +1946,7 @@ FKuruTask AKuruGameMode::D02Close()
 	co_await FadeTo(0.f, 1.6f); bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D02.Close.Obj")));
 	co_await Reach(8.6f, 263.3f, TEXT("Speak to Ila"));
-	bControl = false; Player->Speed = 0.f; Player->Place(8.6f, 263.5f, PI); Ila->SetPose("stand"); Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); co_await Wait(0.5f); TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f));
+	bControl = false; Player->Speed = 0.f; Player->Place(8.6f, 263.5f, PI); Ila->SetPose("stand"); Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); co_await Wait(0.5f); TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f)); Talk(Player, TEXT("arjuna"), Ila);
 	co_await Say(TEXT("D02.Close.Ila.01"));
 	if (bHome) Flags.Add(TEXT("cloth"), Standard(11.6f, 260.8f, true, 3.2f, 2.0f));
 	co_await Say(bHome ? TEXT("D02.Close.Ila.Cloth") : TEXT("D02.Close.Ila.NoCloth"));
@@ -1953,7 +1956,7 @@ FKuruTask AKuruGameMode::D02Close()
 	co_await Choose(TEXT(""), Opts); const FString Picked = Ids[FMath::Clamp(ChoiceIndex, 0, Ids.Num() - 1)];
 	if (Picked == TEXT("named_him")) { co_await Say(TEXT("D02.Close.Arjuna.Named")); co_await Say(TEXT("D02.Close.Ila.Named")); }
 	else co_await Say(Picked == TEXT("gave_the_cloth") ? TEXT("D02.Close.Ila.GaveCloth") : TEXT("D02.Close.Ila.Silent"));
-	co_await Say(TEXT("D02.Close.Ila.02")); co_await FadeTo(1.f, 1.4f); bCine = false;
+	co_await Say(TEXT("D02.Close.Ila.02")); Talk(); co_await FadeTo(1.f, 1.4f); bCine = false;
 	const int32 R = Story.Complete(Picked);
 	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s, finished %d"), *Picked, R, *Story.Beat(), Story.Finished() ? 1 : 0);
 }
@@ -2123,8 +2126,9 @@ FKuruTask AKuruGameMode::D03Down()
 	else { Shake = 0.25f; co_await Hold(3.4f); Kr->WalkTo.Reset(); Kr->Speed = 0.f; Behind(0.47f); co_await Say(TEXT("D03.Down.Arjuna.Held")); }
 	// the tenth step: the wheel is gone from his hand
 	Discus->SetVisibility(false, true); Kr->SetPose("stand"); Player->SetPose("stand"); Player->Place(Kr->Pos.X + 0.5f, Kr->Pos.Y + 1.5f, 0); Kr->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Kr->Pos.X, Kr->Pos.Y);
-	co_await Wait(0.5f); TwoShot(Player, Kr, 3.2f, FVector2D(-1, 0));
+	co_await Wait(0.5f); Talk(Player, TEXT("arjuna"), Kr);
 	for (const TCHAR* K : { TEXT("D03.Down.Krishna.Stop"), TEXT("D03.Down.Krishna.Promise"), TEXT("D03.Down.Arjuna.Promise"), TEXT("D03.Down.Krishna.Back") }) co_await Say(K);
+	Talk();
 	bCine = false; bControl = true;
 	const int32 R = Story.Complete(Picked);
 	UE_LOG(LogKuru, Display, TEXT("KURU complete %s -> result %d, next beat %s"), *Picked, R, *Story.Beat());

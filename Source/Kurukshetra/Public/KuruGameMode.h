@@ -265,6 +265,9 @@ private:
 	void Prop(const TCHAR* Shape, FVector Metres, FVector Scale, FLinearColor Colour, float YawDeg = 0.f);
 	void TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward);
 	void FrontShot(AKuruFigure* H, float Dist, float Side, float Fov);
+	// while set, each spoken line is shot on the face of whoever speaks it
+	void Talk(AKuruFigure* A = nullptr, const TCHAR* AName = TEXT(""), AKuruFigure* B = nullptr) { TalkA = A; TalkB = B; TalkAName = AName; }
+	TWeakObjectPtr<AKuruFigure> TalkA, TalkB; FString TalkAName;
 	void UpdatePlayer(float Dt);
 	void UpdateCamera(float Dt);
 	bool Pressed(const FKey& Key) const;
