@@ -561,12 +561,13 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	float F = (PC->IsInputKeyDown(Bound(EKeys::W)) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::S)) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
 	float R = (PC->IsInputKeyDown(Bound(EKeys::D)) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::A)) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
 	FVector2D Dir(FMath::Sin(CamYaw) * F - FMath::Cos(CamYaw) * R, FMath::Cos(CamYaw) * F + FMath::Sin(CamYaw) * R);
-	if (bAuto && Nav) { Dir = *Nav - Player->Pos; if (Dir.Size() < 0.6f) Dir = FVector2D::ZeroVector; }
+	float AutoLeft = 1e9f;
+	if (bAuto && Nav) { Dir = *Nav - Player->Pos; AutoLeft = Dir.Size() - 0.5f; if (AutoLeft < 0.1f) Dir = FVector2D::ZeroVector; }
 	if (Dir.SizeSquared() > 0.01f)
 	{
 		Dir.Normalize();
 		const float Speed = (PC->IsInputKeyDown(Bound(EKeys::LeftShift)) || bAuto ? 4.6f : 2.2f) * MoveScale;
-		Player->Pos += Dir * Speed * Dt; Player->Speed = Speed;
+		Player->Pos += Dir * FMath::Min(Speed * Dt, AutoLeft); Player->Speed = Speed;   // a long frame must not carry the automated walker past its mark
 		const float Want = FMath::Atan2(Dir.X, Dir.Y);
 		Player->YawRad += FMath::FindDeltaAngleRadians(Player->YawRad, Want) * FMath::Min(1.f, Dt * 10.f);
 		if (bAuto) CamYaw += FMath::FindDeltaAngleRadians(CamYaw, Want) * FMath::Min(1.f, Dt * 2.f);
@@ -651,7 +652,7 @@ FKuruTask AKuruGameMode::Say(FString Key)
 {
 	static const TMap<FString, FString> Deva = { {TEXT("arjuna"), TEXT("अर्जुन")}, {TEXT("krishna"), TEXT("कृष्ण")}, {TEXT("ila"), TEXT("इला")}, {TEXT("nakula"), TEXT("नकुल")}, {TEXT("bhima"), TEXT("भीम")}, {TEXT("yudhishthira"), TEXT("युधिष्ठिर")} };
 	const FString Sp = Story.SpeakerOf(Key), Text = Story.Text(Key);
-	if (TalkA.IsValid() && TalkB.IsValid() && !Sp.IsEmpty()) { AKuruFigure* S = Sp == TalkAName ? TalkA.Get() : TalkB.Get(); AKuruFigure* L = S == TalkA.Get() ? TalkB.Get() : TalkA.Get(); FrontShot(S, FVector2D::Distance(S->Pos, L->Pos) + 0.9f, -1.9f, 30.f); }
+	if (TalkA.IsValid() && TalkB.IsValid() && !Sp.IsEmpty()) { AKuruFigure* S = Sp == TalkAName ? TalkA.Get() : TalkB.Get(); AKuruFigure* L = S == TalkA.Get() ? TalkB.Get() : TalkA.Get(); FrontShot(S, FMath::Min(3.8f, FVector2D::Distance(S->Pos, L->Pos) + 0.9f), -1.9f, 30.f); }
 	const FString Who = Sp.IsEmpty() ? FString() : Story.Text(TEXT("Speaker.") + Sp);
 	const FString* Dv = Deva.Find(Sp);
 	if (Overlay) Overlay->SetSubtitle(Who.StartsWith(TEXT("Speaker.")) ? Sp : Who, Dv ? *Dv : FString(), Text, Story.SourceOf(Key), TEXT("E · continue"));
@@ -2879,7 +2880,9 @@ FKuruTask AKuruGameMode::D06Turn()
 	V->Place(D6Bhima[0] + 1.8f, D6Bhima[1] + 3.6f, 0); Bh->Face(S->Pos.X, S->Pos.Y); S->Face(D6Bhima[0], D6Bhima[1]); V->Face(D6Bhima[0], D6Bhima[1]);
 	if (Overlay) Overlay->SetObjective(TEXT(""));
 	TwoShot(S, Bh, 3.8f, FVector2D(-1.f, -0.3f));
+	Talk(S, TEXT("dhrishtadyumna"), Bh);
 	for (const TCHAR* K : { TEXT("D06.Turn.Bhima.01"), TEXT("D06.Turn.Dhrishta.Found"), TEXT("D06.Turn.Bhima.02") }) co_await Say(K);
+	Talk();
 	TwoShot(Bh, V, 3.6f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D06.Turn.Visoka.05")); co_await Say(TEXT("D06.Turn.Bhima.03"));
 	// the three of them, so the choice is made looking at both men
 	{ const float G = Ground(D6Bhima[0], D6Bhima[1]); Shot(FVector(D6Bhima[0] - 3.6f, G + 1.7f, D6Bhima[1] + 7.4f), FVector(D6Bhima[0] + 0.8f, G + 1.1f, D6Bhima[1] + 1.6f), 40.f); }
@@ -2951,8 +2954,9 @@ FKuruTask AKuruGameMode::D07Open()
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D07.Open.Obj")));
 	co_await Reach(D7Yard[0] - 1.2f, D7Yard[1] + 3.2f, TEXT("Speak to Shankha"), 2.4f);
 	bControl = false; S->Speed = 0.f; Sh->SetPose("stand"); Sh->Face(S->Pos.X, S->Pos.Y); S->Face(Sh->Pos.X, Sh->Pos.Y); TwoShot(S, Sh, 3.2f, FVector2D(0.3f, 1.f));
+	Talk(S, TEXT("arjuna"), Sh);
 	for (const TCHAR* K : { TEXT("D07.Open.Shankha.01"), TEXT("D07.Open.Arjuna.01"), TEXT("D07.Open.Shankha.02"), TEXT("D07.Open.Arjuna.02"), TEXT("D07.Open.Shankha.03") }) if (!Story.Text(K).IsEmpty()) co_await Say(K);
-	Gi->SetPose("stand"); Gi->Face(Sh->Pos.X, Sh->Pos.Y); TwoShot(Sh, Gi, 3.4f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D07.Open.Girika.01")); bCine = false;
+	Talk(); Gi->SetPose("stand"); Gi->Face(Sh->Pos.X, Sh->Pos.Y); TwoShot(Sh, Gi, 3.4f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D07.Open.Girika.01")); bCine = false;
 	// Shankha takes Drona's place at nine paces with wrapped reeds; Arjuna stands where a pupil stood
 	co_await FadeTo(1.f, 0.5f);
 	S->Place(D7Yard[0] + 4.6f, D7Yard[1], 0); Sh->Place(D7Yard[0] - 4.6f, D7Yard[1], 0); S->Face(Sh->Pos.X, Sh->Pos.Y); Sh->Face(S->Pos.X, S->Pos.Y); Sh->SetPose("bow"); S->SetPose("bow");
@@ -2974,7 +2978,9 @@ FKuruTask AKuruGameMode::D07Open()
 	  OnWindow = Keep; RivalRest = "bow";
 	  co_await Exchange({ TEXT("dlow"), TEXT("dlow"), TEXT("dhigh") }, { 1100.f, 700.f, 1700.f }, Sh); }
 	Sh->SetPose("stand"); S->SetPose("stand"); bControl = false; TwoShot(S, Sh, 5.2f, FVector2D(0.3f, 1.f));
+	Talk(S, TEXT("arjuna"), Sh);
 	for (const TCHAR* K : { TEXT("D07.Open.Shankha.04"), TEXT("D07.Open.Arjuna.03"), TEXT("D07.Open.Shankha.05") }) co_await Say(K);
+	Talk();
 	Shot(FVector(D7Butt[0] + 2.6f, Ground(D7Butt[0], D7Butt[1]) + 1.5f, D7Butt[1] + 3.4f), FVector(D7Butt[0], Ground(D7Butt[0], D7Butt[1]) + 1.2f, D7Butt[1]), 34.f);
 	co_await Say(TEXT("D07.Open.Girika.02")); co_await FadeTo(1.f, 1.2f); bCine = false;
 	const int32 R = Story.Complete(TEXT("arrived"));
