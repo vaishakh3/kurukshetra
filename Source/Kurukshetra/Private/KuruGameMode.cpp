@@ -2339,7 +2339,7 @@ FKuruTask AKuruGameMode::D04Rise()
 	co_await Reach(D4Rise[0], D4Rise[1] - 4, TEXT(""), 3.f);
 	if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D04.Rise.Obj")));
-	co_await Say(TEXT("D04.Rise.Bhima.02"));
+	FrontShot(B, 3.4f, 1.3f, 36.f); co_await Say(TEXT("D04.Rise.Bhima.02")); bCine = false;
 	co_await Until([&] { return !Els[1]->WalkTo.IsSet(); });
 	int32 Act = 0;
 	auto Meet = [&, this](int32 i)
@@ -2581,14 +2581,17 @@ FKuruTask AKuruGameMode::D05Open()
 	co_await Reach(D5Bench[0] + 0.6f, D5Bench[1] + 3.2f, TEXT("Speak to your sons"), 2.f);
 	bControl = false; S->Speed = 0.f; S->Face(D5Bench[0], D5Bench[1]);
 	Shot(FVector(D5Bench[0] + 5.2f, G + 1.7f, D5Bench[1] + 6.4f), FVector(D5Bench[0] - 0.6f, G + 0.95f, D5Bench[1]), 40.f);
-	for (const TCHAR* K : { TEXT("D05.Open.Son.01"), TEXT("D05.Open.Son.02"), TEXT("D05.Open.Son.03"), TEXT("D05.Open.Satyaki.01") }) co_await Say(K);
+	for (const TCHAR* K : { TEXT("D05.Open.Son.01"), TEXT("D05.Open.Son.02"), TEXT("D05.Open.Son.03") }) co_await Say(K);
+	auto Wide = [&] { Shot(FVector(D5Bench[0] + 5.2f, G + 1.7f, D5Bench[1] + 6.4f), FVector(D5Bench[0] - 0.6f, G + 0.95f, D5Bench[1]), 40.f); };
+	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D05.Open.Satyaki.01")); Wide();
 	Su->SetPose("stand"); Su->Face(S->Pos.X, S->Pos.Y);
-	for (const TCHAR* K : { TEXT("D05.Open.Sudha.01"), TEXT("D05.Open.Son.04"), TEXT("D05.Open.Satyaki.02"), TEXT("D05.Open.Son.05") }) co_await Say(K);
+	for (const TCHAR* K : { TEXT("D05.Open.Sudha.01"), TEXT("D05.Open.Son.04") }) co_await Say(K);
+	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D05.Open.Satyaki.02")); Wide(); co_await Say(TEXT("D05.Open.Son.05"));
 	Ch->Face(S->Pos.X, S->Pos.Y); S->Face(Ch->Pos.X, Ch->Pos.Y); TwoShot(S, Ch, 3.4f, FVector2D(0.3f, 1.f));
 	co_await Say(TEXT("D05.Open.Chitra.01")); co_await Say(TEXT("D05.Open.Chitra.02"));
 	co_await Choose(TEXT(""), { TEXT("D05.Open.Choice.Yes"), TEXT("D05.Open.Choice.No") });
 	const FString Picked = ChoiceIndex == 0 ? TEXT("promised_horses") : TEXT("no_promise");
-	co_await Say(ChoiceIndex == 0 ? TEXT("D05.Open.Satyaki.Yes") : TEXT("D05.Open.Satyaki.No"));
+	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(ChoiceIndex == 0 ? TEXT("D05.Open.Satyaki.Yes") : TEXT("D05.Open.Satyaki.No"));
 	// they get up and go, and the bench is empty with the boy beside it
 	bJostle = false; OnTick = nullptr;
 	for (int32 i = 0; i < Sons.Num(); ++i) { Sons[i]->Dy = 0.f; Sons[i]->SetPose("stand"); Sons[i]->WalkTo = Sons[i]->Pos + FVector2D(-6.f - i, 30.f); Sons[i]->WalkSpeed = 2.f + (i % 3) * 0.2f; }
@@ -2672,7 +2675,7 @@ FKuruTask AKuruGameMode::D05Calls()
 	bControl = false; S->Speed = 0.f; Bh->Face(S->Pos.X, S->Pos.Y); S->Face(Bh->Pos.X, Bh->Pos.Y);
 	{ const float G = Ground(Bh->Pos.X, Bh->Pos.Y), Gs = Ground(S->Pos.X, S->Pos.Y);
 	  Shot(FVector(D5Bhuri[0] + 3.4f, G + 0.8f, D5Bhuri[1] + 2.2f), FVector(S->Pos.X - 1.5f, Gs + 0.9f, S->Pos.Y), 44.f); co_await Say(TEXT("D05.Calls.Bhuri.01"));
-	  Shot(FVector(S->Pos.X + 2.6f, Gs + 1.9f, S->Pos.Y + 4), FVector(Bh->Pos.X, G + 0.4f, Bh->Pos.Y + 5), 42.f); co_await Say(TEXT("D05.Calls.Satyaki.03")); co_await Say(TEXT("D05.Calls.Bhuri.02")); }
+	  Shot(FVector(S->Pos.X + 2.6f, Gs + 1.9f, S->Pos.Y + 4), FVector(Bh->Pos.X, G + 0.4f, Bh->Pos.Y + 5), 42.f); co_await Say(TEXT("D05.Calls.Satyaki.03")); FrontShot(Bh, 3.2f, 1.3f, 34.f); co_await Say(TEXT("D05.Calls.Bhuri.02")); }
 	bCine = false; bControl = true; Bh->WalkTo = FVector2D(S->Pos.X, S->Pos.Y - 2.2f); Bh->WalkSpeed = 2.6f;
 	co_await Until([Bh] { return !Bh->WalkTo.IsSet(); }); Bh->Face(S->Pos.X, S->Pos.Y); S->Face(Bh->Pos.X, Bh->Pos.Y);
 	CamYaw = FMath::Atan2(Bh->Pos.X - S->Pos.X, Bh->Pos.Y - S->Pos.Y) + 0.6f; CamPitch = 0.06f;
@@ -2786,10 +2789,11 @@ FKuruTask AKuruGameMode::D06Open()
 	co_await Say(TEXT("D06.Open.Dhrishta.01"));
 	co_await Reach(D6Car[0] + 3.4f, D6Car[1] + 3.4f, TEXT("Speak to the driver"), 2.4f);
 	bControl = false; S->Speed = 0.f; V->Face(S->Pos.X, S->Pos.Y); S->Face(V->Pos.X, V->Pos.Y); TwoShot(S, V, 3.4f, FVector2D(0.3f, 1.f));
-	for (const TCHAR* K : { TEXT("D06.Open.Visoka.01"), TEXT("D06.Open.Dhrishta.02"), TEXT("D06.Open.Visoka.02"), TEXT("D06.Open.Visoka.03") }) co_await Say(K);
+	for (const TCHAR* K : { TEXT("D06.Open.Visoka.01") }) co_await Say(K);
+	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D06.Open.Dhrishta.02")); TwoShot(S, V, 3.4f, FVector2D(0.3f, 1.f)); co_await Say(TEXT("D06.Open.Visoka.02")); co_await Say(TEXT("D06.Open.Visoka.03"));
 	V->Face(D6Car[0], -60);
 	Shot(FVector(D6Car[0] + 6, Ground(D6Car[0], D6Car[1]) + 1.9f, D6Car[1] + 7), FVector(D6T1[0], Ground(D6T1[0], D6T1[1]) + 1, D6T1[1]), 40.f);
-	for (const TCHAR* K : { TEXT("D06.Open.Dhrishta.03"), TEXT("D06.Open.Visoka.04"), TEXT("D06.Open.Dhrishta.04") }) co_await Say(K);
+	co_await Say(TEXT("D06.Open.Dhrishta.03")); co_await Say(TEXT("D06.Open.Visoka.04")); S->Face(V->Pos.X, V->Pos.Y); FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D06.Open.Dhrishta.04"));
 	bCine = false;
 	const int32 R = Story.Complete(TEXT("arrived"));
 	UE_LOG(LogKuru, Display, TEXT("KURU complete arrived -> result %d, next beat %s"), R, *Story.Beat());
