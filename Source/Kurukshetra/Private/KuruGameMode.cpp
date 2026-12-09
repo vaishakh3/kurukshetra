@@ -5195,8 +5195,8 @@ float AKuruGameMode::A2Hall()
 	Prop(TEXT("Cube"), FVector(A2King[0], Gy + 0.15f, A2King[1] + 0.4f), FVector(4.2f, 3.4f, 0.3f), Stone); Prop(TEXT("Cube"), FVector(A2King[0], Gy + 0.55f, A2King[1] + 0.5f), FVector(1.3f, 1.1f, 0.5f), Wood); Prop(TEXT("Cube"), FVector(A2King[0], Gy + 1.4f, A2King[1] + 1.05f), FVector(1.3f, 0.14f, 1.5f), Wood);
 	for (int32 Sd = -1; Sd <= 1; Sd += 2) { Prop(TEXT("Cylinder"), FVector(A2King[0] + Sd * 0.72f, Gy + 1.35f, A2King[1] + 1.05f), FVector(0.13f, 0.13f, 2.1f), Wood); Prop(TEXT("Sphere"), FVector(A2King[0] + Sd * 0.72f, Gy + 2.48f, A2King[1] + 1.05f), FVector(0.2f, 0.2f, 0.24f), Gold); Prop(TEXT("Cube"), FVector(A2King[0] + Sd * 0.6f, Gy + 1.0f, A2King[1] + 0.5f), FVector(0.12f, 1.0f, 0.1f), Wood); Prop(TEXT("Sphere"), FVector(A2King[0] + Sd * 0.6f, Gy + 1.02f, A2King[1] - 0.02f), FVector(0.16f, 0.16f, 0.16f), Gold); }
 	Prop(TEXT("Cube"), FVector(A2King[0], Gy + 2.18f, A2King[1] + 1.05f), FVector(1.5f, 0.17f, 0.16f), Gold); Prop(TEXT("Cube"), FVector(A2King[0], Gy + 0.83f, A2King[1] + 0.45f), FVector(1.05f, 0.95f, 0.08f), FLinearColor(0.3f, 0.04f, 0.03f));
-	Prop(TEXT("Cylinder"), FVector(A2King[0] + 1.5f, Gy + 1.05f, A2King[1] + 0.2f), FVector(0.1f, 0.1f, 1.5f), Gold); Lamp(FVector(A2King[0] + 1.5f, Gy + 1.83f, A2King[1] + 0.2f), 2200.f);
-	const int32 Wall[3][2] = { { 1, 1 }, { 3, -1 }, { 5, 1 } }; for (const auto& W : Wall) Lamp(FVector(A2X + W[1] * (A2Hw - 1.75f), Gy + 2.1f, A2Z + 2 + W[0] * 6), 420.f);
+	Prop(TEXT("Cylinder"), FVector(A2King[0] + 1.5f, Gy + 1.05f, A2King[1] + 0.2f), FVector(0.1f, 0.1f, 1.5f), Gold); Lamp(FVector(A2King[0] + 1.5f, Gy + 1.83f, A2King[1] + 0.2f), 5200.f);
+	for (int32 i = 0; i < 8; ++i) Lamp(FVector(A2X + (i % 2 ? -1 : 1) * (A2Hw - 1.75f), Gy + 2.1f, A2Z + 2 + i * 6), 2400.f);   // a lamp at every pillar pair, or the hall is only black
 	return Gy;
 }
 
