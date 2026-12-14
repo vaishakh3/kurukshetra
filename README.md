@@ -166,7 +166,11 @@ After reimporting cast meshes, run `Tools/unreal/import.sh dress_skin.py` and th
 
 Day 1's cart rescue uses two native Unreal animation sequences, not captured motion. After changing Arjuna's or the water carrier's skeleton, run `Tools/unreal/import.sh rescue_motion.py` to bake the paired performances again. The key poses and contact targets are in centimetres at 30 fps.
 
-The Interchange import strips facial shapes. After rebuilding the editor and reimporting cast meshes, run `Tools/unreal/import.sh restore_faces.py` to restore the eyelids and jaw from the original GLBs, plus lip and brow shapes for Arjuna and Krishna. Append character names to rebuild only those meshes. Run `Tools/unreal/import.sh restore_faces.py verify` in a fresh editor process before cooking. Speech follows the voice track's amplitude, not individual phonemes.
+The Interchange import strips facial shapes. After rebuilding the editor and reimporting cast meshes, run `Tools/unreal/import.sh restore_faces.py` to restore the eyelids and jaw from the original GLBs, plus lip and brow shapes for Arjuna and Krishna. Append character names to rebuild only those meshes. Run `Tools/unreal/import.sh restore_faces.py verify` in a fresh editor process before cooking.
+
+The game samples `Content/Kurukshetra/Speech.txt` using the voice playback position. Jaw opening depends on both sound and mouth shape; Arjuna and Krishna also round, spread and press their lips. Without timing data the jaw follows amplitude alone. These are estimated cues for the English draft, not facial capture. Hindi changes the text, not the recording.
+
+After changing a voice or its script, run `python3 Tools/content/align_voice.py` with PocketSphinx 5.0.4, SoundFile 0.13.1, NumPy and SciPy installed. The tool aligns English words to each recording, falling back to audio-only phone recognition if alignment fails. Use `--force` after changing the pronunciation list or cue groups. `--verify` checks cue coverage and source hashes with only the Python standard library. Run `Tools/unreal/import.sh import_voice.py verify` to check each imported sound against its track duration. No speech tools are required to play.
 
 Rebuild the field, carts, banks and sky with Blender 4.5 and the Unreal 5.4 editor, then repackage. The earth and cloud bakes use NumPy, SciPy and Pillow. These generators do not need MPFB.
 

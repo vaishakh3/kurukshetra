@@ -13,7 +13,9 @@ root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 folder = root / "Intermediate/KuruGlb"
 folder.mkdir(parents=True, exist_ok=True)
 required = {"eyeBlinkLeft", "eyeBlinkRight", "jawOpen"}
-used = required | {"browInnerUp", "mouthFunnel", "mouthLowerDownLeft", "mouthLowerDownRight"}
+used = required | {"browInnerUp", "mouthFunnel", "mouthPucker", "mouthLowerDownLeft",
+                   "mouthLowerDownRight", "mouthPressLeft", "mouthPressRight",
+                   "mouthSmileLeft", "mouthSmileRight"}
 
 
 def extract(actor):

@@ -134,11 +134,13 @@ def run(case, timeout, render=False):
             if case == "campaign":
                 check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
             if case == "speech":
-                peaks = dict(re.findall(r"KURU speech (\S+) peak jaw ([\d.]+)", text))
+                samples = {key: (float(peak), int(count)) for key, peak, count in re.findall(
+                    r"KURU speech (\S+) peak jaw ([\d.]+) timed samples (\d+)", text)}
                 for line in ("D03.Open.Ila.01", "D03.Down.Bhishma.01",
                              "D03.Down.Krishna.Promise", "D03.Down.Arjuna.Promise"):
-                    if float(peaks.get(line, 0)) < .05:
-                        raise RuntimeError(f"No jaw response for {line}: {peaks}")
+                    peak, count = samples.get(line, (0, 0))
+                    if peak < .05 or count < 5:
+                        raise RuntimeError(f"No timed jaw response for {line}: {samples}")
             if case in {"pad", "titlepad", "reset"}:
                 saved = (config / "GameUserSettings.ini").read_text().splitlines()
                 bindings = (["Pad_E=Gamepad_FaceButton_Bottom", "Pad_Tab=Gamepad_RightShoulder", "Bind_E=E"]

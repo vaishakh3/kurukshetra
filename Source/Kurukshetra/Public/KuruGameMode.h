@@ -37,6 +37,11 @@ public:
 	void EndClip();
 	UPROPERTY() TObjectPtr<class UAnimSequence> Clip;
 	void AnimateFace(float Dt);
+	void BeginSpeech(const FString& Line);
+	void EndSpeech();
+	FString MouthTrack;
+	float VoiceProgress = -1.f, Round = 0.f, Press = 0.f, Spread = 0.f, Brow = 0.f;
+	int32 TimedSamples = 0;
 	float BlinkIn = 0.f, VoiceLevel = 0.f, Jaw = 0.f, PeakJaw = 0.f;
 	void StartGesture(const FString& Line);
 	void EndGesture() { Gesture = nullptr; }

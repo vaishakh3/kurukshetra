@@ -1185,7 +1185,9 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 		Voice = UGameplayStatics::CreateSound2D(this, Wave);
 		if (Voice && Face.IsValid())
 		{
-			Face->PeakJaw = 0.f;
+			Face->BeginSpeech(Key);
+			Voice->OnAudioPlaybackPercentNative.AddWeakLambda(Face.Get(),
+				[Face](const UAudioComponent*, const USoundWave*, float Progress) { Face->VoiceProgress = Progress; });
 			Voice->EnvelopeFollowerAttackTime = 12;
 			Voice->EnvelopeFollowerReleaseTime = 46;
 			Voice->OnAudioSingleEnvelopeValueNative.AddWeakLambda(Face.Get(),
@@ -1204,13 +1206,14 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 	if (Speaker.IsValid()) Speaker->EndGesture();
 	if (Voice)
 	{
+		Voice->OnAudioPlaybackPercentNative.Clear();
 		Voice->OnAudioSingleEnvelopeValueNative.Clear();
 		Voice->Stop();
 	}
 	if (Face.IsValid())
 	{
-		Face->VoiceLevel = 0.f;
-		if (bAuto && Voice) UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f"), *Key, Face->PeakJaw);
+		if (bAuto && Voice) UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f timed samples %d"), *Key, Face->PeakJaw, Face->TimedSamples);
+		Face->EndSpeech();
 	}
 	if (Overlay) Overlay->SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));
 	co_await Wait(0.12f);
@@ -2039,15 +2042,15 @@ FKuruTask AKuruGameMode::Memory()
 	const float Width = FMath::Max(3.05f, float((Ch->Pos - Bh->Pos).Size()) + 1.2f);
 	const float PairFov = 2.f * FMath::RadiansToDegrees(FMath::Atan(Width / 6.6f));
 	Shot(Mid + FVector(3.25f,-.25f,.18f), Mid - FVector(0,.16f,0), PairFov);
-	co_await Say(TEXT("D01.Memory.Child.01")); Bh->SetPose("glove"); co_await Wait(1.2f);
+	co_await Say(TEXT("D01.Memory.Child.01"), Ch); Bh->SetPose("glove"); co_await Wait(1.2f);
 	Bh->HeadOffset = FVector(-3,0,-2);
 	Shot(Bh->Eye()+FVector(.81f,-.43f,1.35f), Bh->Eye()-FVector(0,.15f,0), 30.f);
-	co_await Say(TEXT("D01.Memory.Bhishma.01"));
+	co_await Say(TEXT("D01.Memory.Bhishma.01"), Bh);
 	Shot(Ch->Eye()+FVector(.82f,.39f,-1.06f), Ch->Eye()-FVector(0,.08f,0), 27.f);
-	co_await Say(TEXT("D01.Memory.Child.02"));
+	co_await Say(TEXT("D01.Memory.Child.02"), Ch);
 	Bh->SetPose("stand"); Bh->HeadOffset = FVector(13,0,-3);
 	Shot(Mid + FVector(3.25f,-.28f,.45f), Mid - FVector(0,.15f,0), PairFov);
-	co_await Say(TEXT("D01.Memory.Bhishma.02"));
+	co_await Say(TEXT("D01.Memory.Bhishma.02"), Bh);
 	co_await FadeTo(1.f, 1.4f);
 	OnTick = nullptr; MoveDy = -1e9f;
 	while (DayProps.Num() > CourtStart) if (auto* Part = DayProps.Pop().Get()) Part->Destroy();
@@ -2293,7 +2296,7 @@ FKuruTask AKuruGameMode::Grove()
 	const FVector2D Pp = Player->Pos; const float A = FMath::Atan2(Tx - Pp.X, Tz - Pp.Y); const FVector2D Fw(FMath::Sin(A), FMath::Cos(A));
 	AKuruFigure* Rv = Spawn(TEXT("rival"), TEXT("soldier"), Pp.X + Fw.X * 9, Pp.Y + Fw.Y * 9, 0, 1.07f); Rv->Face(Pp.X, Pp.Y); Rv->SetPose("spear");
 	Player->Face(Rv->Pos.X, Rv->Pos.Y); Rv->WalkTo = Pp + Fw * 2.4f; Rv->WalkSpeed = 1.5f; CamYaw = A + 0.5f;
-	co_await Say(TEXT("D01.Grove.Rival.01")); co_await Say(TEXT("D01.Grove.Arjuna.03"));
+	co_await Say(TEXT("D01.Grove.Rival.01"), Rv); co_await Say(TEXT("D01.Grove.Arjuna.03"));
 	Carrying = nullptr; Mi->SetPose("sit"); Mi->Speed = 0.f; Mi->Pos = Pp - Fw * 1.6f; Mi->Dy = -0.52f; Mi->Apply(); Player->SetPose("bow");
 	co_await Until([Rv] { return !Rv->WalkTo.IsSet(); }); Rv->Face(Pp.X, Pp.Y);
 	co_await Exchange({ TEXT("shoulder"), TEXT("step"), TEXT("shoulder"), TEXT("step"), TEXT("shoulder") }, { 1100.f, 1000.f, 900.f, 1000.f, 800.f }, Rv);
@@ -2340,7 +2343,7 @@ FKuruTask AKuruGameMode::Channel()
 	const FVector2D Pp = Player->Pos; const float Rz = Pp.Y - 8;
 	AKuruFigure* Rv = Spawn(TEXT("rival"), TEXT("soldier"), ChannelX(Rz) + 4.5f, Rz, 0, 1.07f); Rv->Face(Pp.X, Pp.Y); Rv->SetPose("spear");
 	Rv->WalkTo = FVector2D(ChannelX(Pp.Y - 2.4f), Pp.Y - 2.4f); Rv->WalkSpeed = 2.f; Player->Face(Rv->WalkTo->X, Rv->WalkTo->Y); CamYaw = PI + 0.4f;
-	co_await Say(TEXT("D01.Channel.Rival.01")); co_await Until([Rv] { return !Rv->WalkTo.IsSet(); }); Rv->Face(Pp.X, Pp.Y);
+	co_await Say(TEXT("D01.Channel.Rival.01"), Rv); co_await Until([Rv] { return !Rv->WalkTo.IsSet(); }); Rv->Face(Pp.X, Pp.Y);
 	co_await Exchange({ TEXT("step"), TEXT("shoulder"), TEXT("step"), TEXT("shoulder"), TEXT("step") }, { 1100.f, 1000.f, 1000.f, 900.f, 800.f }, Rv);
 	const int32 Stag = ExStaggers;
 	Rv->SetPose("stand"); Rv->WalkTo = Rv->Pos + FVector2D(7, 3); Rv->WalkSpeed = 1.4f; bControl = true;
@@ -5053,10 +5056,10 @@ FKuruTask AKuruGameMode::D12Close()
 	auto OnBd = [&] { const FVector Hd = Bd->Head(); Shot(FVector(Hd.X + 2.2f, Hd.Y - 0.3f, Hd.Z + 3.4f), Hd - FVector(0, 0.5f, 0), 28.f); };
 	USoundWave* Conch = KuruSfx(TEXT("Sfx_Conch")); USoundWave* Drum = KuruSfx(TEXT("Sfx_Drum"));
 	Low(); co_await FadeTo(0.f, 1.f); if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D12.Close.Obj"))); if (Conch) Sfx(Conch, 0.5f, 1.5f); E->Rear = 1.f; co_await Wait(1.2f); E->Rear = 0.f; co_await Say(TEXT("D12.Close.Krishna.01"));
-	OnBd(); co_await Say(TEXT("D12.Close.Bhagadatta.01")); OnA(); co_await Say(TEXT("D12.Close.Arjuna.01"));
+	OnBd(); co_await Say(TEXT("D12.Close.Bhagadatta.01"), Bd); OnA(); co_await Say(TEXT("D12.Close.Arjuna.01"));
 	Over(); co_await D12Loose(); for (int32 i = 0; i < 4; ++i) { Loose(A->Head() - FVector(0, 0.3f, 0), HeadE() + FVector((i - 1.5f) * 0.4f, -1.2f, 0.8f)); co_await Wait(0.08f); } if (Drum) Sfx(Drum, 0.6f); E->Rear = 1.f; co_await Wait(0.9f); E->Rear = 0.f;
 	// the weapon: thrown at Arjuna's chest; the driver stands into it
-	OnBd(); co_await Say(TEXT("D12.Close.Bhagadatta.02"));
+	OnBd(); co_await Say(TEXT("D12.Close.Bhagadatta.02"), Bd);
 	Shot(FVector(Cx + 2.6f, Gy + 2.2f, Cz + 2.4f), FVector(Cx - 0.6f, Gy + 2.f, Cz - 5), 40.f); KrPose = "stand"; UpdateCar(0.f);
 	{ AStaticMeshActor* W = GetWorld()->SpawnActor<AStaticMeshActor>(ToUE(Ex, Gy + 4.6f, Ez), FRotator::ZeroRotator); W->SetMobility(EComponentMobility::Movable); W->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"))); W->SetActorScale3D(FVector(0.3f)); W->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	  UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/EmissiveMeshMaterial.EmissiveMeshMaterial")), W); W->GetStaticMeshComponent()->SetMaterial(0, M); DayProps.Add(W);
@@ -5746,7 +5749,7 @@ FKuruTask AKuruGameMode::D14NOpen()
 	bControl = false; Gh->Speed = 0.f; Gh->Face(Kx, Kz); AKuruFigure* Cry = Foes[20]; Cry->WalkTo.Reset(); Cry->Speed = 0.f; Cry->Place(Kx + 1.8f, Kz + 1.6f, 0); Cry->Face(Kx, Kz); Ka->Face(Cry->Pos.X, Cry->Pos.Y);
 	DNLight(FVector(Kx + 0.6f, Ky + 2.4f, Kz + 2.6f), 30000.f, FLinearColor(1.f, 0.6f, 0.3f), 1200.f);
 	auto OnKa = [&] { Shot(FVector(Kx - 1.f, Ky + 1.7f, Kz + 3.2f), Ka->Head() - FVector(0, 0.15f, 0), 28.f); }; auto OnC = [&] { Shot(FVector(Kx - 1.4f, Ky + 1.7f, Kz - 1.2f), Cry->Head() - FVector(0, 0.15f, 0), 30.f); };
-	OnC(); co_await Say(TEXT("D14N.Open.Kaurava.01")); OnKa(); co_await Say(TEXT("D14N.Open.Karna.01")); OnC(); co_await Say(TEXT("D14N.Open.Kaurava.02")); OnKa(); Ka->Face(Gh->Pos.X, Gh->Pos.Y); co_await Say(TEXT("D14N.Open.Karna.02"));
+	OnC(); co_await Say(TEXT("D14N.Open.Kaurava.01"), Cry); OnKa(); co_await Say(TEXT("D14N.Open.Karna.01")); OnC(); co_await Say(TEXT("D14N.Open.Kaurava.02"), Cry); OnKa(); Ka->Face(Gh->Pos.X, Gh->Pos.Y); co_await Say(TEXT("D14N.Open.Karna.02"));
 	const float Gz = Gh->Pos.Y, Gx = Gh->Pos.X, Gg = Ground(Gx, Gz); Shot(FVector(Gx + 3.5f, Gg + 1.4f, Gz + 7), FVector(Gx, Gg + 2.6f, Gz), 40.f); co_await Say(TEXT("D14N.Open.Ghat.05"));
 	// the dart: one line of light across the dark, and the false sky goes out
 	Shot(FVector((Kx + Gx) / 2 + 9, Ky + 1.5f, (Kz + Gz) / 2 + (Gz > Kz ? -1.f : 1.f) * 3), FVector((Kx + Gx) / 2, Ky + 2.4f, (Kz + Gz) / 2), 62.f); Ka->SetPose("windup"); co_await Wait(0.7f); Ka->SetPose("strike");
@@ -6277,7 +6280,7 @@ FKuruTask AKuruGameMode::D18Open()
 	co_await FadeTo(1.f, 0.6f); Y->Place(Px + 16, Pz - 7, 0); Y->Face(Px, Pz); CamYaw = PI / 2; Voices(TEXT("D18.Open.Voices.3")); bCine = false; co_await FadeTo(0.f, 1.0f); co_await Walk(Px + 1.6f, Pz - 0.6f, TEXT("D18.Open.Ask"), 2.2f);
 	Y->Face(Px, Pz); { const float G2 = Ground(Px, Pz); FVector2D D(Px - Y->Pos.X, Pz - Y->Pos.Y); D.Normalize(); Shot(FVector(Px - D.X * 1.6f - D.Y * 2.4f, G2 + 1.3f, Pz - D.Y * 1.6f + D.X * 2.4f), FVector(Px - D.X * 0.5f, G2 + 0.9f, Pz - D.Y * 0.5f), 34.f); } co_await Say(TEXT("D18.Open.Spear.01")); co_await Say(TEXT("D18.Open.Spear.02"));
 	co_await FadeTo(1.f, 0.6f); Y->Place(Hx + 15, Hz - 8, 0); Y->Face(Hx, Hz); Voices(TEXT("D18.Open.Voices.2")); bCine = false; co_await FadeTo(0.f, 1.0f); co_await Walk(Hx + 1.6f, Hz - 0.8f, TEXT("D18.Open.Ask"), 2.2f);
-	Y->Face(Hx, Hz); H1->Face(Y->Pos.X, Y->Pos.Y); H2->Face(Y->Pos.X, Y->Pos.Y); To(Y, H1, 30.f); co_await Say(TEXT("D18.Open.Hunter.01")); H1->Face(D18Shore[0], D18Shore[1]); H1->SetPose("point"); { const FVector Hd = H1->Head(); const float Fx = FMath::Sin(H1->YawRad), Fz = FMath::Cos(H1->YawRad); Shot(FVector(Hd.X + Fx * 2.4f + Fz * 1.5f, Hd.Y + 0.1f, Hd.Z + Fz * 2.4f - Fx * 1.5f), Hd - FVector(0, 0.25f, 0), 34.f); } co_await Say(TEXT("D18.Open.Hunter.02")); H1->SetPose("stand");
+	Y->Face(Hx, Hz); H1->Face(Y->Pos.X, Y->Pos.Y); H2->Face(Y->Pos.X, Y->Pos.Y); To(Y, H1, 30.f); co_await Say(TEXT("D18.Open.Hunter.01"), H1); H1->Face(D18Shore[0], D18Shore[1]); H1->SetPose("point"); { const FVector Hd = H1->Head(); const float Fx = FMath::Sin(H1->YawRad), Fz = FMath::Cos(H1->YawRad); Shot(FVector(Hd.X + Fx * 2.4f + Fz * 1.5f, Hd.Y + 0.1f, Hd.Z + Fz * 2.4f - Fx * 1.5f), Hd - FVector(0, 0.25f, 0), 34.f); } co_await Say(TEXT("D18.Open.Hunter.02"), H1); H1->SetPose("stand");
 	// the lake: his own face and no wind
 	co_await FadeTo(1.f, 0.8f); auto* Water = D18Lake(); const float Lx = D18Shore[0], Lz = D18Shore[1], Ly = Ground(Lx, Lz); Y->Place(Lx + 17, Lz + 2, 0); Y->Face(Lx, Lz); CamYaw = PI / 2; Kr->Place(Lx + 3.4f, Lz + 2.6f, 0); Kr->Face(Lx - 30, Lz);
 	AKuruFigure* Bh = CastAs(TEXT("bhima"), TEXT("bhima"), Lx + 6, Lz - 3, 0); Bh->Face(Lx - 30, Lz); Bh->Give(1.2f, 0.035f, FLinearColor(0.2f, 0.16f, 0.1f)); AKuruFigure* Ar = Figures[TEXT("arjuna")]; Ar->Place(Lx + 6.5f, Lz + 5.5f, 0); Ar->Face(Lx - 30, Lz);
