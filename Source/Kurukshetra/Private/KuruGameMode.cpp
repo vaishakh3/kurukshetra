@@ -460,24 +460,34 @@ static FVector2D Stick(const APlayerController* PC, const FKey& X, const FKey& Y
 
 static const FKey* KuruBindable(int32& N);
 
-static FKey PadFor(const FKey& Key)
+FKey AKuruGameMode::PadFor(const FKey& Key) const
 {
 	int32 N;
 	const FKey* Keys = KuruBindable(N);
-	for (int32 i = 0; i < N; ++i) if (Key == Keys[i]) return KuruPad[i];
+	for (int32 i = 0; i < N; ++i) if (Key == Keys[i]) return Bound(KuruPad[i]);
 	return FKey();
+}
+
+static const TCHAR* PadLabel(const FKey& Pad)
+{
+	static const TCHAR* Labels[] = { TEXT("D-Up"), TEXT("D-Down"), TEXT("D-Left"), TEXT("D-Right"),
+		TEXT("A"), TEXT("X"), TEXT("B"), TEXT("RT"), TEXT("RB") };
+	static_assert(UE_ARRAY_COUNT(Labels) == UE_ARRAY_COUNT(KuruPad));
+	for (int32 i = 0; i < UE_ARRAY_COUNT(KuruPad); ++i) if (KuruPad[i] == Pad) return Labels[i];
+	if (Pad == EKeys::Gamepad_FaceButton_Top) return TEXT("Y");
+	if (Pad == EKeys::Gamepad_LeftTrigger) return TEXT("LT");
+	if (Pad == EKeys::Gamepad_LeftShoulder) return TEXT("LB");
+	if (Pad == EKeys::Gamepad_LeftThumbstick) return TEXT("L3");
+	if (Pad == EKeys::Gamepad_RightThumbstick) return TEXT("R3");
+	return nullptr;
 }
 
 FString AKuruGameMode::KeyName(const FKey& Key) const
 {
 	if (bPadHints)
 	{
-		static const TCHAR* Labels[] = { TEXT("D-Up"), TEXT("D-Down"), TEXT("D-Left"), TEXT("D-Right"),
-			TEXT("A"), TEXT("X"), TEXT("B"), TEXT("RT"), TEXT("RB") };
-		static_assert(UE_ARRAY_COUNT(Labels) == UE_ARRAY_COUNT(KuruPad));
 		if (Key == EKeys::Escape) return TEXT("Start");
-		const FKey Pad = PadFor(Key);
-		for (int32 i = 0; i < UE_ARRAY_COUNT(KuruPad); ++i) if (KuruPad[i] == Pad) return Labels[i];
+		if (const TCHAR* Label = PadLabel(PadFor(Key))) return Label;
 	}
 	return Bound(Key).GetDisplayName(false).ToString();
 }
@@ -499,7 +509,7 @@ void AKuruGameMode::UpdateInputDevice()
 	if (PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)
 		|| !Stick(PC, EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY).IsNearlyZero()
 		|| !Stick(PC, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY).IsNearlyZero()) Pad = true;
-	for (const FKey& K : KuruPad) if (PC->WasInputKeyJustPressed(K)) Pad = true;
+	for (const FKey& K : KuruPad) if (PC->WasInputKeyJustPressed(Bound(K))) Pad = true;
 	if (Pad == bPadHints) return;
 	bPadHints = Pad;
 	if (Overlay) Overlay->SetActKey(KeyName(EKeys::E));
@@ -528,7 +538,8 @@ static FKey KuruAnyKey(const APlayerController* PC)
 	TArray<FKey> All; EKeys::GetAllKeys(All);
 	for (const FKey& K : All)
 	{
-		if (K.IsGamepadKey() || !K.IsDigital() || K == EKeys::MouseScrollUp || K == EKeys::MouseScrollDown) continue;
+		if (!K.IsDigital() || K == EKeys::MouseScrollUp || K == EKeys::MouseScrollDown) continue;
+		if (K.IsGamepadKey() && !PadLabel(K)) continue;
 		if (K == EKeys::AnyKey || K == EKeys::Escape || K == EKeys::Enter || K == EKeys::Up || K == EKeys::Down || K == EKeys::Left || K == EKeys::Right) continue;
 		if (K == EKeys::One || K == EKeys::Two || K == EKeys::Three || K == EKeys::Four) continue;
 		if (PC->WasInputKeyJustPressed(K)) return K;
@@ -537,17 +548,40 @@ static FKey KuruAnyKey(const APlayerController* PC)
 }
 void AKuruGameMode::Rebind(int32 Row, const FKey& Got)
 {
-	int32 N = 0; const FKey* Ks = KuruBindable(N); const FKey Old = Bound(Ks[Row]);
+	int32 N = 0;
+	const FKey* Ks = KuruBindable(N);
+	if (Got.IsGamepadKey()) Ks = KuruPad;
+	const FKey Old = Bound(Ks[Row]);
 	for (int32 k = 0; k < N; ++k) if (k != Row && Bound(Ks[k]) == Got) Binds.Add(Ks[k].GetFName(), Old);
 	Binds.Add(Ks[Row].GetFName(), Got); SaveBinds(true); UE_LOG(LogKuru, Display, TEXT("KURU key %s is now %s"), *Ks[Row].GetFName().ToString(), *Got.GetFName().ToString());
 }
+
+TArray<FString> AKuruGameMode::BindingRows(int32 CaptureRow) const
+{
+	int32 N;
+	const FKey* Keys = KuruBindable(N);
+	TArray<FString> Rows;
+	for (int32 i = 0; i < N; ++i)
+	{
+		const FString Value = i == CaptureRow ? Story.Text(TEXT("Menu.KeyPress"))
+			: Bound(Keys[i]).GetDisplayName(false).ToString() + TEXT("  /  ") + PadLabel(Bound(KuruPad[i]));
+		Rows.Add(Story.Text(KuruBindNames[i]) + TEXT("  ·  ") + Value);
+	}
+	Rows.Add(Story.Text(TEXT("Menu.KeysReset")));
+	Rows.Add(Story.Text(TEXT("Menu.Back")));
+	return Rows;
+}
+
 // the keys list inside the hold screen; true while it is still open
 bool AKuruGameMode::PauseKeysTick()
 {
-	int32 N = 0; const FKey* Ks = KuruBindable(N); const APlayerController* PC = GetWorld()->GetFirstPlayerController(); const bool bTimed = PauseUntil > 0.0;
+	constexpr int32 N = UE_ARRAY_COUNT(KuruPad);
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const bool bTimed = PauseUntil > 0.0;
 	if (KeyMode == 2)
 	{
-		const FKey Got = bTimed ? (FPlatformTime::Seconds() > PauseUntil - 1.0 ? EKeys::G : FKey()) : (PC ? KuruAnyKey(PC) : FKey());
+		const FKey TestKey = bPadHints ? EKeys::Gamepad_RightShoulder : EKeys::G;
+		const FKey Got = bTimed ? (FPlatformTime::Seconds() > PauseUntil - 1.0 ? TestKey : FKey()) : (PC ? KuruAnyKey(PC) : FKey());
 		if (Got.IsValid()) { Rebind(KeyRow, Got); KeyMode = 1; }
 		else if (Pressed(EKeys::Escape) || Pressed(EKeys::Gamepad_Special_Right)) KeyMode = 1;
 	}
@@ -562,7 +596,7 @@ bool AKuruGameMode::PauseKeysTick()
 		else if (bTake) KeyMode = 2;
 	}
 	TArray<FString> Rows;
-	if (KeyMode) { for (int32 k = 0; k < N; ++k) Rows.Add(Story.Text(KuruBindNames[k]) + TEXT("  ·  ") + (KeyMode == 2 && k == KeyRow ? Story.Text(TEXT("Menu.KeyPress")) : Bound(Ks[k]).GetDisplayName(false).ToString())); Rows.Add(Story.Text(TEXT("Menu.KeysReset"))); Rows.Add(Story.Text(TEXT("Menu.Back"))); }
+	if (KeyMode) Rows = BindingRows(KeyMode == 2 ? KeyRow : INDEX_NONE);
 	ShowPause(); if (Overlay) Overlay->SetPauseRows(Rows, KeyRow);
 	if (!KeyMode) { KeyRow = 0; if (bTimed) PauseIndex = 0; }
 	return KeyMode != 0;
@@ -570,11 +604,20 @@ bool AKuruGameMode::PauseKeysTick()
 void AKuruGameMode::SaveBinds(bool bWrite)
 {
 	int32 N = 0; const FKey* Ks = KuruBindable(N);
+	for (bool Pad : {false, true})
 	for (int32 i = 0; i < N; ++i)
 	{
-		const FString Name = TEXT("Bind_") + Ks[i].GetFName().ToString();
-		if (bWrite) GConfig->SetString(TEXT("Kuru"), *Name, *Bound(Ks[i]).GetFName().ToString(), GGameUserSettingsIni);
-		else { FString V; if (GConfig->GetString(TEXT("Kuru"), *Name, V, GGameUserSettingsIni)) { const FKey K{ FName(*V) }; if (K.IsValid() && K != Ks[i]) Binds.Add(Ks[i].GetFName(), K); } }
+		const FKey& Default = Pad ? KuruPad[i] : Ks[i];
+		const FString Name = (Pad ? TEXT("Pad_") : TEXT("Bind_")) + Ks[i].GetFName().ToString();
+		if (bWrite) GConfig->SetString(TEXT("Kuru"), *Name, *Bound(Default).GetFName().ToString(), GGameUserSettingsIni);
+		else
+		{
+			FString Value;
+			if (!GConfig->GetString(TEXT("Kuru"), *Name, Value, GGameUserSettingsIni)) continue;
+			const FKey K{ FName(*Value) };
+			if (K.IsValid() && K != Default && (Pad ? PadLabel(K) != nullptr : !K.IsGamepadKey()))
+				Binds.Add(Default.GetFName(), K);
+		}
 	}
 	if (bWrite) GConfig->Flush(false, GGameUserSettingsIni);
 	if (Overlay) Overlay->SetActKey(KeyName(EKeys::E));
@@ -761,6 +804,7 @@ void AKuruGameMode::BeginPlay()
 	// the engine's entry map carries a brush block at the origin, which showed as a grey slab on the field
 	for (TObjectIterator<UModelComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) { It->SetVisibility(false); It->SetCollisionEnabled(ECollisionEnabled::NoCollision); }
 	bAuto = FParse::Param(FCommandLine::Get(), TEXT("KuruAuto"));
+	bPadHints = bAuto && FParse::Param(FCommandLine::Get(), TEXT("KuruPad"));
 	SetTickableWhenPaused(true); if (APlayerController* P0 = GetWorld()->GetFirstPlayerController()) P0->SetTickableWhenPaused(true);
 	{ float Fast = 1.f; if (FParse::Value(FCommandLine::Get(), TEXT("KuruSpeed="), Fast) && Fast > 0.f) GetWorldSettings()->SetTimeDilation(Fast); }
 	FParse::Value(FCommandLine::Get(), TEXT("KuruShots="), ShotDir);
@@ -809,7 +853,7 @@ void AKuruGameMode::Tick(float Dt)
 	if (UGameplayStatics::IsGamePaused(this))
 	{
 		if (KeyMode) { PauseKeysTick(); return; }
-		bool bGo = (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) || Pressed(EKeys::Enter) || Pressed(EKeys::E) || Pressed(EKeys::SpaceBar);
+		bool bGo = (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil) || Pressed(EKeys::Enter) || Pressed(EKeys::E);
 		if (Pressed(EKeys::Down) || Pressed(EKeys::S)) PauseIndex = (PauseIndex + 1) % 4; if (Pressed(EKeys::Up) || Pressed(EKeys::W)) PauseIndex = (PauseIndex + 3) % 4;
 		if (Pressed(EKeys::Right) || Pressed(EKeys::D)) { KeepSlot = (KeepSlot + 1) % 3; KeptNote.Empty(); } if (Pressed(EKeys::Left) || Pressed(EKeys::A)) { KeepSlot = (KeepSlot + 2) % 3; KeptNote.Empty(); }
 		{ int32 Pp = -1; if (PauseUntil > 0.0 && FPlatformTime::Seconds() > PauseUntil - 2.0 && FParse::Value(FCommandLine::Get(), TEXT("KuruPausePick="), Pp) && Pp == 1 && KeptNote.IsEmpty()) { PauseIndex = 1; bGo = true; } }
@@ -824,7 +868,7 @@ void AKuruGameMode::Tick(float Dt)
 	}
 	Time += Dt;
 	if (OnTick) OnTick(Dt);
-	bInteract = Pressed(EKeys::E) || Pressed(EKeys::Enter) || Pressed(EKeys::SpaceBar);
+	bInteract = Pressed(EKeys::E) || Pressed(EKeys::Enter);
 	if (bAuto) { AutoPress += Dt; if (AutoPress > 0.9f) { AutoPress = 0.f; bInteract = true; } }
 	// Escape holds the game: the world, the voices and the story all stop until it is let go
 	if (bStaged && (Pressed(EKeys::Escape) || Pressed(EKeys::Gamepad_Special_Right)) && !UGameplayStatics::IsGamePaused(this)) { UGameplayStatics::SetGamePaused(this, true); PauseIndex = 0; KeptNote.Empty(); UE_LOG(LogKuru, Display, TEXT("KURU paused at %s"), *Story.Beat()); ShowPause(); return; }
@@ -855,10 +899,11 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	MX += Look.X * Dt * (bLooking ? 220.f : 600.f);
 	MY -= Look.Y * Dt * 380.f;
 	CamYaw -= MX * 0.004f; CamPitch = FMath::Clamp(CamPitch + MY * 0.003f, bLooking ? -0.5f : -0.2f, 0.6f);
-	if (bRiding && (MX != 0 || MY != 0)) LastLook = Time;
+	if (bRiding && (MX != 0 || MY != 0)) { LastLook = Time; bRoadView = false; }
 	if (bLooking || bRiding) return;
-	float F = (PC->IsInputKeyDown(Bound(EKeys::W)) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::S)) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
-	float R = (PC->IsInputKeyDown(Bound(EKeys::D)) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (PC->IsInputKeyDown(Bound(EKeys::A)) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
+	auto Held = [&](const FKey& Key) { return PC->IsInputKeyDown(Bound(Key)) || PC->IsInputKeyDown(PadFor(Key)); };
+	float F = (Held(EKeys::W) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (Held(EKeys::S) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
+	float R = (Held(EKeys::D) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (Held(EKeys::A) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
 	const FVector2D Move = Stick(PC, EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY);
 	F += Move.Y;
 	R += Move.X;
@@ -869,7 +914,7 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	{
 		const float Amount = bAuto ? 1.f : FMath::Min(1.f, float(Dir.Size()));
 		Dir.Normalize();
-		float Speed = (PC->IsInputKeyDown(Bound(EKeys::LeftShift)) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Right) || bAuto ? 4.6f : 2.2f) * MoveScale * Amount;
+		float Speed = (Held(EKeys::LeftShift) || bAuto ? 4.6f : 2.2f) * MoveScale * Amount;
 		if (WalkPartner.IsValid())
 		{
 			const FVector2D Lead = Player->Pos - WalkPartner->Pos;
@@ -903,6 +948,21 @@ void AKuruGameMode::UpdateCamera(float Dt)
 		const float D = CamDist > 0.f ? CamDist : bRiding ? 7.5f : 4.4f, C = FMath::Cos(CamPitch);
 		Pos = FVector(H.X - FMath::Sin(CamYaw) * D * C + FMath::Cos(CamYaw) * 0.55f, H.Y + 0.35f + FMath::Sin(CamPitch) * D, H.Z - FMath::Cos(CamYaw) * D * C - FMath::Sin(CamYaw) * 0.55f);
 		Look = FVector(H.X + FMath::Sin(CamYaw) * 6.f, H.Y - 0.1f, H.Z + FMath::Cos(CamYaw) * 6.f);
+		if (bRoadView && bRiding && !bSteady)
+		{
+			const AKuruFigure* Car = Figures[TEXT("chariot")];
+			const float X = Car->Pos.X;
+			if (X < -8.f && X > -49.f)
+			{
+				const FVector Forward(FMath::Sin(Car->YawRad), 0, FMath::Cos(Car->YawRad));
+				const FVector Across(-Forward.Z, 0, Forward.X);
+				const FVector Deck(X, Ground(X, Car->Pos.Y) + 1.38f, Car->Pos.Y);
+				Pos = Deck + Across * 9.2f + Forward * (2.4f + (X+8.f)*.12f);
+				Pos.Y += .28f;
+				Look = Deck + Forward * 1.25f;
+				Fov = 50.f;
+			}
+		}
 		if (WalkPartner.IsValid())
 		{
 			const FVector Mid = (H + WalkPartner->Head()) * .5f;
@@ -1143,13 +1203,14 @@ FKuruTask AKuruGameMode::Run()
 			if (I == 6)
 			{
 				// keys: pick an action, then press the key it should have; a key already in use changes places with it
-				int32 N = 0; const FKey* Ks = KuruBindable(N); if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
+				constexpr int32 N = UE_ARRAY_COUNT(KuruPad);
+				if (Overlay) Overlay->SetCard(TEXT(""), TEXT(""), TEXT(""));
 				for (;;)
 				{
-					TArray<FString> Rows; for (int32 k = 0; k < N; ++k) Rows.Add(Story.Text(KuruBindNames[k]) + TEXT("  ·  ") + Bound(Ks[k]).GetDisplayName(false).ToString()); Rows.Add(Story.Text(TEXT("Menu.KeysReset"))); Rows.Add(Story.Text(TEXT("Menu.Back")));
+					const TArray<FString> Rows = BindingRows();
 					co_await Choose(Story.Text(TEXT("Menu.Keys")), Rows); const int32 Row = ChoiceIndex; if (Row == N + 1) break;
 					if (Row == N) { Binds.Empty(); SaveBinds(true); if (bAuto) break; continue; }
-					Rows[Row] = Story.Text(KuruBindNames[Row]) + TEXT("  ·  ") + Story.Text(TEXT("Menu.KeyPress")); if (Overlay) Overlay->SetChoices(Story.Text(TEXT("Menu.Keys")), Rows, Row);
+					if (Overlay) Overlay->SetChoices(Story.Text(TEXT("Menu.Keys")), BindingRows(Row), Row);
 					bCapturingKey = true;
 					FKey Got;
 					co_await Until([&] {
@@ -2348,8 +2409,10 @@ FKuruTask AKuruGameMode::D02Wind()
 	if (Fade > 0.5f) co_await FadeTo(0.f, 1.2f);
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D02.Wind.Obj")));
 	CarPath = { FVector2D(2, 182), FVector2D(0, 170), FVector2D(-30, 140), FVector2D(-70, 128) }; CarMax = 9.f;
+	bRoadView = Time - LastLook > 1.6f;
 	co_await Say(TEXT("D02.Wind.Krishna.01"));
 	co_await Until([this] { return CarPath.Num() == 0; });
+	bRoadView = false;
 	co_await Say(TEXT("D02.Wind.Krishna.02"));
 	Company(TEXT("mat"), -62, 74, 5); Company(TEXT("pan"), -88, 96, 5); Company(TEXT("lef"), -118, 62, 5);
 	const bool bKnowsMend = Story.Has(TEXT("D02.Know.Mend"));
@@ -4819,6 +4882,27 @@ void AKuruGameMode::D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& 
 		}
 		D13Rings.Add(R);
 	}
+	// Leave the southern approach open and break the skyline behind the moving rings.
+	FRandomStream Host(1313);
+	auto* Reserves = RankGroup(TEXT("rank"), FLinearColor(.095f,.15f,.22f));
+	auto* Relief = RankGroup(TEXT("rank_b"), FLinearColor(.21f,.11f,.074f));
+	for (int32 Block = -7; Block <= 7; ++Block)
+	{
+		const float Angle = PI + Block * .34f;
+		const float Front = Host.FRandRange(24.f, 31.f);
+		const int32 Depth = Host.RandRange(4, 8);
+		for (int32 Row = 0; Row < Depth; ++Row)
+		for (int32 Col = -3; Col <= 3; ++Col)
+		{
+			if (Host.FRand() < .16f) continue;
+			const float A = Angle + .037f * Col + Host.FRandRange(-.007f,.007f);
+			const float Rad = Front + Row * 1.85f + Host.FRandRange(-.43f,.43f);
+			const float X = D13W[0] + FMath::Sin(A)*Rad, Z = D13W[1] + FMath::Cos(A)*Rad;
+			const float Yaw = 180.f - FMath::RadiansToDegrees(A) + Host.FRandRange(-16.f,16.f);
+			const float Scale = Host.FRandRange(.92f,1.08f);
+			PlaceScenery(Host.FRand() < .56f ? Reserves : Relief, FVector(X,Ground(X,Z)-.02f,Z), Yaw, FVector(Scale));
+		}
+	}
 	// Drona's host stands close round the wheel in blocks, facing in, with the way in left open
 	int32 Hn = 0;
 	for (float Ang : { 1.05f, 2.f, 2.95f, -2.95f, -2.f, -1.05f })
@@ -4833,8 +4917,7 @@ void AKuruGameMode::D13Wheel(const TArray<FVector4>& Defs, const TArray<float>& 
 }
 void AKuruGameMode::D13Turn_(float Dt)
 {
-	// a ring man standing right at the lens is taken out of a close shot
-	for (FD13Ring& R : D13Rings) for (AKuruFigure* M : R.Men) if (M) M->SetActorHiddenInGame(bCine && CineFov < 40.f && FVector2D::Distance(M->Pos, FVector2D(CinePos.X, CinePos.Z)) < 2.4f);
+	const FVector Lens(CinePos.X, CinePos.Z, 0), Subject(CineLook.X, CineLook.Z, 0);
 	for (FD13Ring& R : D13Rings)
 	{
 		R.A += R.W * Dt; if (R.bShut) R.Gw = FMath::Max(0.f, R.Gw - Dt * 0.5f); if (R.To > 0.f) R.R += (R.To - R.R) * FMath::Min(1.f, Dt * 0.35f);
@@ -4842,6 +4925,8 @@ void AKuruGameMode::D13Turn_(float Dt)
 		for (int32 i = 0; i < R.Men.Num(); ++i)
 		{
 			AKuruFigure* H = R.Men[i]; const float A = R.A + R.Gw / 2 + (i + 0.5f) / R.Men.Num() * (2 * PI - R.Gw);
+			H->SetActorHiddenInGame(bCine && CineFov <= 40.f &&
+				FMath::PointDistToSegment(FVector(H->Pos, 0), Lens, Subject) < 1.95f);
 			H->WalkTo.Reset(); H->Pos = FVector2D(D13W[0] + FMath::Sin(A) * R.R, D13W[1] + FMath::Cos(A) * R.R); H->Speed = V > 0.2f ? V : 0.f;
 			if (V > 0.2f) H->YawRad = A + FMath::Sign(R.W) * PI / 2; else H->Face(D13W[0], D13W[1]); H->Apply();
 		}
@@ -4967,8 +5052,9 @@ FKuruTask AKuruGameMode::D13Open()
 	Bh->Place(Jx - 1.5f, Jz + 9, PI); Y->Place(Jx + 2.5f, Jz + 11, PI); for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = CastAs(TEXT("guard"), FString::Printf(TEXT("own%d"), i), Jx - 6 + i * 2.4f, Jz + 12 + (i % 2) * 1.6f, PI); H->Give(2.3f, 0.02f, FLinearColor(0.1f, 0.07f, 0.05f)); H->SetPose("spear"); }
 	Shot(FVector(Jx + 3.2f, Cy + 1.7f, Jz + 5.5f), Bh->Head() - FVector(0, 0.2f, 0), 34.f); co_await Say(TEXT("D13.Open.Bhima.03")); Shot(FVector(Jx - 1.2f, Cy + 1.6f, Jz + 3.6f), Ja->Head() - FVector(0, 0.15f, 0), 30.f); co_await Say(TEXT("D13.Open.Jayadratha.01"));
 	const FVector Riders = (S->Head() + Su->Head()) * .5;
-	Su->HeadOffset = FVector(1, -19, 0);
-	Shot(Riders + FVector(-3.25, .18, -2.4), Riders - FVector(0, .22, 0), 34.f);
+	Su->Face(Cx + 1.3f, Su->Pos.Y - 1.2f);
+	Su->HeadOffset = FVector(1, 12, 0);
+	Shot(Riders + FVector(2.95, .19, -2.25), Riders - FVector(0, .21, 0), 32.f);
 	co_await Say(TEXT("D13.Open.Sumitra.02"));
 	co_await FadeTo(1.f, 0.9f); bCine = false; OnTick = nullptr; bKrAfoot = false; Kr->SetActorHiddenInGame(false);
 	Father->SetActorHiddenInGame(false);
@@ -5046,8 +5132,9 @@ FKuruTask AKuruGameMode::D13Turn()
 		}
 		Last = S->Pos;
 	};
-	auto Two = [&] { Shot(FVector(S->Pos.X + 2.6f, Gy + 1.6f, S->Pos.Y - 1.6f), FVector((S->Pos.X + Ro->Pos.X) / 2, Gy + 1.35f, (S->Pos.Y + Ro->Pos.Y) / 2), 34.f); };
-	auto OnS = [&] { Shot(FVector(Ro->Pos.X - 0.3f, Gy + 1.6f, Ro->Pos.Y + 0.9f), FVector(S->Pos.X, Gy + 1.45f, S->Pos.Y), 28.f); }; auto OnR = [&] { Shot(FVector(S->Pos.X + 0.9f, Gy + 1.6f, S->Pos.Y - 0.2f), FVector(Ro->Pos.X, Gy + 1.45f, Ro->Pos.Y), 28.f); };
+	auto Two = [&] { TwoShot(S, Ro, 3.9f, FVector2D(1,-2)); };
+	auto OnS = [&] { FrontShot(S, 1.85f, 1.3f, 32.f); };
+	auto OnR = [&] { FrontShot(Ro, 1.65f, -1.25f, 34.f); };
 	bControl = false; Shot(FVector(Wx + 4, Gy + 13, Wz + 15), FVector(Wx, Gy + 0.3f, Wz), 50.f); co_await FadeTo(0.f, 1.2f); co_await Say(TEXT("D13.Turn.Abhimanyu.01"));
 	OnR(); co_await Say(TEXT("D13.Turn.Roha.01")); OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.02")); OnR(); co_await Say(TEXT("D13.Turn.Roha.02")); OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.03")); Two(); co_await Say(TEXT("D13.Turn.Roha.03")); co_await Say(TEXT("D13.Turn.Abhimanyu.04")); bCine = false;
 	// walk: Roha keeps to him at a wounded man's pace
@@ -5839,6 +5926,7 @@ static constexpr float D18Level = -1.f;
 // one flat sheet at a fixed level, so the low ground west of the shore is under it
 UMaterialInstanceDynamic* AKuruGameMode::D18Lake()
 {
+	for (const auto& Cloth : BakedStandards) if (Cloth.IsValid()) Cloth->SetActorHiddenInGame(true);
 	const float Sx = D18Shore[0], Sz = D18Shore[1];
 	UMaterialInstanceDynamic* Water = nullptr;
 	if (AStaticMeshActor* L = Cast<AStaticMeshActor>(D13Disc(FVector(LakeCentre.X, D18Level, LakeCentre.Y), FVector(0, 1, 0), LakeRadius, FLinearColor(0.012f, 0.022f, 0.02f))))

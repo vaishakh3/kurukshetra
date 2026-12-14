@@ -178,6 +178,7 @@ private:
 	float ExteriorExposure = 2.4f;
 	bool bLooking = false;
 	float LastLook = -2.f;
+	bool bRoadView = false;
 	UInstancedStaticMeshComponent* Scenery(const TCHAR* Name, const TCHAR* Folder = TEXT("Hall"));
 	void FieldCompanies(bool bSearch);
 	UInstancedStaticMeshComponent* RankGroup(const TCHAR* Mesh, FLinearColor Cloth);
@@ -304,6 +305,8 @@ private:
 	bool Pressed(const FKey& Key) const;
 	TMap<FName, FKey> Binds; FKey Bound(const FKey& K) const { const FKey* B = Binds.Find(K.GetFName()); return B ? *B : K; }
 	void SaveBinds(bool bWrite); void Rebind(int32 Row, const FKey& Got); bool PauseKeysTick();
+	TArray<FString> BindingRows(int32 CaptureRow = INDEX_NONE) const;
+	FKey PadFor(const FKey& Key) const;
 	bool bAgainDone = false;
 	// settings for players who cannot rely on sound or are troubled by a shaking view
 	bool bCaptions = false, bSteady = false; double CaptionUntil = 0.0; TMap<FString, TPair<FString, double>> Caps;

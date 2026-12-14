@@ -48,7 +48,9 @@ Saved/StagedBuilds/Linux/Kurukshetra.sh
 
 Use WASD and mouse look, Shift to hurry, E to act and Esc to pause. On the chariot, rest your view on a standard to inspect it. A/D cycle and Tab opens a list. In the first day's memory sequence, walk up to Bhishma. Remap keyboard and mouse buttons in **Keys**.
 
-Controller (fixed Xbox layout): left stick moves, right stick looks, D-pad navigates or cycles standards, RB switches view or opens the list. A confirms, B hurries or steps aside, X braces, RT performs the timed action and Start pauses.
+Controller defaults (Xbox labels): left stick moves, right stick looks, D-pad moves or navigates, RB switches view or opens the list. A confirms, B hurries or steps aside, X braces, RT performs the timed action and Start pauses.
+
+In **Keys** on the title or pause screen, each action shows its keyboard / controller binding. Select an action, then press a key, mouse button or controller button. A button already assigned swaps places with the old one on that device only. Esc or Start cancels. Stick axes and Start are fixed. Reset restores both layouts.
 
 ## What Day 1 is
 

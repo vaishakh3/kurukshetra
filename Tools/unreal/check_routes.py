@@ -25,6 +25,9 @@ CASES = {
               ["settings: text hi (1)", "direct action RMB: D03.Action.Left", NEXT + "D04"]),
     "pause": ("D03", ["-KuruPauseAt=3", "-KuruPausePick=2"],
               ["paused at ", "key E is now G", "resumed time ", "direct action G: D03.Action.Left", NEXT + "D04"]),
+    "pad": ("D03", ["-KuruPad", "-KuruPauseAt=3", "-KuruPausePick=2"],
+            ["paused at ", "key Gamepad_FaceButton_Bottom is now Gamepad_RightShoulder",
+             "resumed time ", "direct action RB: D03.Action.Left", NEXT + "D04"]),
     "calls": ("D05", ["-KuruCaptions"], ["support ranks ", "call sons answered 1", "complete sons_first ", NEXT + "D06"]),
     "line": ("D05", ["-KuruPick=1"], ["call line answered 1", "complete line_first ", NEXT + "D06"]),
     "runner": ("D05", ["-KuruPick=2"], ["call runner answered 1", "complete runner_first ", NEXT + "D06"]),
@@ -45,10 +48,10 @@ FAIL = re.compile(r"SIGSEGV|Assertion failed|Fatal error|Error:|Default Material
 def run(case, timeout):
     day, args, expected = CASES[case]
     with tempfile.TemporaryDirectory(prefix="kuru-" + case) as folder:
-        if case in {"company", "mouse"}:
+        if case in {"company", "mouse", "pad"}:
             config = Path(folder) / "Saved/Config/Linux"
             config.mkdir(parents=True)
-            action = "G" if case == "company" else "RightMouseButton"
+            action = "RightMouseButton" if case == "mouse" else "G"
             (config / "GameUserSettings.ini").write_text(f"[Kuru]\nBind_E={action}\n")
         cmd = ["./Kurukshetra/Binaries/Linux/Kurukshetra", "Kurukshetra",
                "-nullrhi", "-nosound", "-unattended", "-stdout",
@@ -75,6 +78,19 @@ def run(case, timeout):
                 at = index + len(event)
             if case in {"list", "mend"} and "KURU gaze " in text:
                 raise RuntimeError("List fallback used gaze")
+            if case == "pad":
+                saved = (config / "GameUserSettings.ini").read_text().splitlines()
+                for entry in ["Pad_E=Gamepad_RightShoulder", "Pad_Tab=Gamepad_FaceButton_Bottom", "Bind_E=G"]:
+                    if entry not in saved:
+                        raise RuntimeError("Missing binding " + entry)
+                base = [arg for arg in cmd if not arg.startswith("-KuruPause") and arg != "-KuruPad"]
+                for flags, label in [(["-KuruPad"], "RB"), ([], "G")]:
+                    reload = subprocess.run(base + flags, cwd=BUILD, timeout=timeout, text=True,
+                                            errors="replace", stdout=subprocess.PIPE,
+                                            stderr=subprocess.STDOUT, check=True)
+                    text = reload.stdout
+                    if FAIL.search(text) or f"direct action {label}: D03.Action.Left" not in text or NEXT + "D04" not in text:
+                        raise RuntimeError("Failed to reload " + label)
             if case == "roha" and (text.count("KURU Roha left behind") != 1 or
                                    text.count("KURU Roha caught up") != 1):
                 raise RuntimeError("Expected one separation and reunion")
