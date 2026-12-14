@@ -15,6 +15,8 @@ if "--verify" in sys.argv:
     invalid = set(todo) | (hi.keys() ^ en.keys()) | (src.keys() ^ en.keys())
     invalid.update(k for k in en.keys() & hi.keys()
                    if not hi[k].strip() or tokens(en[k]) != tokens(hi[k]))
+    invalid.update(k for k in hi if k.startswith("Source.") and
+                   (not re.search(r"[\u0900-\u097f]", hi[k]) or re.search(r"[A-Za-z]", hi[k])))
     if invalid:
         sys.exit("Missing, stale or malformed Hindi entries: " + ", ".join(sorted(invalid)))
     print(f"{len(en)} keys/hashes/tokens match")

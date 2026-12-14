@@ -27,6 +27,11 @@ for day in DAYS:
         entry = {"key": key, "speaker": speaker, "beat": beat, "kind": kind}
         if len(row) > 5: entry["source"] = row[5]
         if len(row) > 6: entry.update(row[6])
+        if "source" in entry:
+            # Keep the full scene description in Dialogue, not above the speaker.
+            ref = entry["source"].partition(":")[0]
+            label = "Paraphrase" if kind == "paraphrase" else "After"
+            strings[f"Source.{kind}.{ref}"] = f"{label} · {ref}"
         dl.append(entry)
         assert key not in strings, key
         strings[key] = text

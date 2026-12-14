@@ -49,7 +49,11 @@ FString FKuruStory::Init(const FString& ContentDir, const FString& SaveDir)
 		{
 			const std::string Key = L.value("key", "");
 			Impl->Speaker[Key] = L.value("speaker", "");
-			if (L.contains("source")) Impl->Source[Key] = (L.value("kind", "") == "paraphrase" ? "Paraphrase · " : "After · ") + L.value("source", "");
+			if (L.contains("source"))
+			{
+				const std::string Ref = L.value("source", "");
+				Impl->Source[Key] = "Source." + L.value("kind", "") + "." + Ref.substr(0, Ref.find(':'));
+			}
 		}
 	}
 	IFileManager::Get().MakeDirectory(*SaveDir, true);
@@ -127,6 +131,6 @@ int32 FKuruStory::PromiseState(const FString& Id) const { auto It = Impl->State.
 FString FKuruStory::Value(const FString& Key) const { auto It = Impl->State.values.find(S(Key)); return It == Impl->State.values.end() ? FString() : F(It->second); }
 FString FKuruStory::Text(const FString& Key) const { auto It = Impl->Text.find(S(Key)); return It == Impl->Text.end() ? Key : F(It->second); }
 FString FKuruStory::SpeakerOf(const FString& Key) const { auto It = Impl->Speaker.find(S(Key)); return It == Impl->Speaker.end() ? FString() : F(It->second); }
-FString FKuruStory::SourceOf(const FString& Key) const { auto It = Impl->Source.find(S(Key)); return It == Impl->Source.end() ? FString() : F(It->second); }
+FString FKuruStory::SourceOf(const FString& Key) const { auto It = Impl->Source.find(S(Key)); return It == Impl->Source.end() ? FString() : Text(F(It->second)); }
 int32 FKuruStory::NumChapters() const { return static_cast<int32>(Impl->Content.Chapters().size()); }
 int32 FKuruStory::NumLines() const { return static_cast<int32>(Impl->Speaker.size()); }

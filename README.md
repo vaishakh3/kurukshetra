@@ -46,6 +46,8 @@ Tools/unreal/pack.sh
 Saved/StagedBuilds/Linux/Kurukshetra.sh
 ```
 
+With GNU binutils installed, packaging strips debug information from staged Vulkan layers only. The game symbols and Unreal installation are unchanged. Set `KURU_KEEP_LAYER_DEBUG=1` to keep the layer debug information in the package too.
+
 Use WASD and mouse look, Shift to hurry, E to act and Esc to pause. On the chariot, rest your view on a standard to inspect it. A/D cycle and Tab opens a list. In the first day's memory sequence, walk up to Bhishma. Remap keyboard and mouse buttons in **Keys**.
 
 Controller defaults (Xbox labels): left stick moves, right stick looks, D-pad moves or navigates, RB switches view or opens the list. A confirms, B hurries or steps aside, X braces, RT performs the timed action and Start pauses.
@@ -169,6 +171,10 @@ Day 1's cart rescue uses two native Unreal animation sequences, not captured mot
 The Interchange import strips facial shapes. After rebuilding the editor and reimporting cast meshes, run `Tools/unreal/import.sh restore_faces.py` to restore the eyelids and jaw from the original GLBs, plus lip and brow shapes for Arjuna and Krishna. The script also splits their unskinned teeth into upper and lower arches, keeping the source intact. Append character names to rebuild only those meshes. Run `Tools/unreal/import.sh restore_faces.py verify` in a fresh editor process before cooking.
 
 Krishna’s collar thread and flower string are fitted to the original bind pose and follow the chest, not the head. Rebuild them with `blender -b -P Tools/blender/mala.py`, `Tools/unreal/import.sh import_assets.py krishna/Adornment` and `Tools/unreal/import.sh dress_mala.py`. Run `Tools/unreal/import.sh dress_mala.py verify` to check the saved materials and scale.
+
+After reimporting Krishna, run `python3 Tools/unreal/pitambara.py` (NumPy, SciPy, Pillow), then `Tools/unreal/import.sh dress_pitambara.py` to restore the woven borders and fold normals on his existing cloth material. The pattern shares the UVs of the shoulder drape, waistband and dhoti.
+
+The tied reins on Day 3 are a separate prop for the stationary chariot. Rebuild with `blender -b -P Tools/blender/tied_reins.py`, `Tools/unreal/import.sh import_assets.py tied_reins` and `Tools/unreal/import.sh dress_reins.py`. Both dressing scripts accept `verify` to check the saved assets without modifying them.
 
 The game samples `Content/Kurukshetra/Speech.txt` using the voice playback position. Jaw opening depends on both sound and mouth shape; Arjuna and Krishna also round, spread and press their lips, and their lower teeth and tongue pivot with the jaw. Selected lines have keyed brow, eye and lip-corner changes in `KuruMotion.cpp`. Without timing data the jaw follows amplitude alone. These are estimated cues for the English draft, not facial capture. Hindi changes the text, not the recording.
 

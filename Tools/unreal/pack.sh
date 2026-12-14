@@ -22,3 +22,12 @@ if [[ -d "$profile/KuruSaves" || -d "$profile/Config" ]]; then
     trap restore_profile EXIT
 fi
 "${UE_ROOT:-$HOME/tools/UE_5.4}/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$here/Kurukshetra.uproject" -platform=Linux -clientconfig=Development -build -cook -stage -pak -nop4 -utf8output -unattended
+
+# UE 5.4 stages nearly 2 GiB of duplicate DWARF in the Vulkan layers.
+if [[ ${KURU_KEEP_LAYER_DEBUG:-0} != 1 ]] && command -v strip >/dev/null; then
+    for layer in "$here"/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/libVkLayer_*.so; do
+        [[ -f "$layer" && ! -L "$layer" ]] || continue
+        strip --strip-debug --preserve-dates -o "$layer.tmp" "$layer"
+        mv -f -- "$layer.tmp" "$layer"
+    done
+fi

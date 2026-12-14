@@ -1193,15 +1193,16 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 				Eye + Forward * .24f - FVector(0, .17f, 0), 30.f);
 		}
 		else FrontShot(Speaker.Get(), FMath::Min(3.8f, Gap + .9f), -1.9f, 30.f);
-		Speaker->StartGesture(Key);
 	}
+	if (Performer) Speaker = Performer;
+	if (Speaker.IsValid()) Speaker->StartGesture(Key);
 	const FString Who = Sp.IsEmpty() ? FString() : Story.Text(TEXT("Speaker.") + Sp);
 	const FString* Dv = Lang == TEXT("hi") ? nullptr : Deva.Find(Sp);
 	if (Overlay) Overlay->SetSubtitle(Who.StartsWith(TEXT("Speaker.")) ? Sp : Who, Dv ? *Dv : FString(), Text, Story.SourceOf(Key), TEXT("E · ") + Story.Text(TEXT("Menu.Continue")));
 	// draft synthetic voice, where one was imported
 	USoundWave* Wave = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Kuru/Voice/%s.%s"), *Key.Replace(TEXT("."), TEXT("_")), *Key.Replace(TEXT("."), TEXT("_"))), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	Voice = nullptr;
-	TWeakObjectPtr<AKuruFigure> Face = Performer ? Performer : Speaker.Get();
+	TWeakObjectPtr<AKuruFigure> Face = Speaker;
 	if (!Face.IsValid()) Face = Figures.FindRef(Sp).Get();
 	if (Wave && !(bAuto && FParse::Param(FCommandLine::Get(),TEXT("KuruSkipVoice"))))
 	{
@@ -3011,12 +3012,25 @@ FKuruTask AKuruGameMode::D03Down()
 	if (Overlay) { Overlay->SetToast(Story.Text(TEXT("Action.Around")) + TEXT(" · ") + Silent); ToastUntil = Time + 3.f; }
 	co_await Wait(1.6f); co_await Say(TEXT("D03.Down.Arjuna.02"));
 	co_await Choose(TEXT(""), { TEXT("D03.Down.Obj") });
-	if (Overlay) { Overlay->SetToast(Story.Text(TEXT("Speaker.krishna")) + TEXT(" · ") + Silent); ToastUntil = Time + 3.f; }
-	co_await Wait(1.2f);
-	// the driver's place, empty
-	{ const float Y = Car->YawRad, Sn = FMath::Sin(Y), Cs = FMath::Cos(Y), Sx = Car->Pos.X + 0.27f * Cs + 0.36f * Sn, Sz = Car->Pos.Y - 0.27f * Sn + 0.36f * Cs, Sy = Ground(Car->Pos.X, Car->Pos.Y) + 0.87f;
-		Shot(FVector(Sx + 1.5f, Sy + 1.5f, Sz + 2.3f), FVector(Sx - 0.1f, Sy + 0.75f, Sz - 0.6f), 34.f); }
-	co_await Say(TEXT("D03.Down.Arjuna.03"));
+	if (Overlay)
+	{
+		Overlay->SetObjective(TEXT(""));
+		Overlay->SetToast(Story.Text(TEXT("Speaker.krishna")) + TEXT(" · ") + Silent);
+		ToastUntil = Time + 2.f;
+	}
+	Spawn(TEXT("tied_reins"), TEXT("tied_reins"), Car->Pos.X, Car->Pos.Y, Car->YawRad);
+	Player->SetPose("stand");
+	co_await Wait(2.f);
+	if (Overlay) Overlay->SetToast(TEXT(""));
+	// From the empty driver's side, across the knot to Arjuna.
+	{
+		const FVector Forward(FMath::Sin(Car->YawRad), 0, FMath::Cos(Car->YawRad));
+		const FVector Side(Forward.Z, 0, -Forward.X);
+		const FVector Axle(Car->Pos.X, Ground(Car->Pos.X, Car->Pos.Y), Car->Pos.Y);
+		Shot(Axle + Side * 2.45 + Forward * 1.14 + FVector(0, 2.48, 0),
+			 Axle + Forward * .18 + FVector(0, 1.95, 0), 39.f);
+	}
+	co_await Say(TEXT("D03.Down.Arjuna.03"), Player);
 	// and where he has gone: small, on foot, under the palm and the elephants
 	Kr->WalkTo = FVector2D(D3Car[0] + 0.6f, D3Car[1] + 10); Kr->WalkSpeed = 0.85f;
 	{ const float Y = Ground(Kr->Pos.X, Kr->Pos.Y); Shot(FVector(Kr->Pos.X + 1.6f, Y + 0.5f, Kr->Pos.Y + 6.5f), FVector(Kr->Pos.X - 0.6f, Y + 2.6f, Kr->Pos.Y - 8), 40.f); }
@@ -3118,6 +3132,7 @@ FKuruTask AKuruGameMode::D03Return()
 		return bAt && bInteract;
 	});
 	if (Overlay) Overlay->SetPrompt(TEXT("")); if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
+	if (AKuruFigure* Reins = Figures.FindRef(TEXT("tied_reins"))) Reins->SetActorHiddenInGame(true);
 	bKrAfoot = false; Mount(); co_await Wait(0.8f);
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D03.Return.Obj.Call")));
 	co_await Say(TEXT("D03.Return.Krishna.01"));
