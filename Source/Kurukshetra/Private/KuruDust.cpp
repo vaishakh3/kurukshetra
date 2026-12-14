@@ -5,6 +5,25 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
+void AKuruGameMode::BuildClouds()
+{
+	if (!FApp::CanEverRender()) return;
+	auto* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	auto* Clouds = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Clouds.M_Clouds"));
+	if (!Plane || !Clouds) return;
+	auto* Actor = GetWorld()->SpawnActor<AActor>();
+	auto* Layer = NewObject<UStaticMeshComponent>(Actor);
+	Actor->SetRootComponent(Layer);
+	Layer->SetStaticMesh(Plane);
+	Layer->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Layer->SetCastShadow(false);
+	Layer->SetTranslucentSortPriority(-10);
+	// The horizon fade completes before the edges of this 60 km sheet.
+	Layer->SetWorldTransform(FTransform(FQuat::Identity, FVector(0, 0, 95000), FVector(60000, 60000, 1)));
+	Layer->RegisterComponent();
+	CloudLayer = Layer->CreateDynamicMaterialInstance(0, Clouds);
+}
+
 void AKuruGameMode::AddDust(FDust& Puff)
 {
 	if (!FApp::CanEverRender()) return;
@@ -31,19 +50,30 @@ void AKuruGameMode::RoadDust(FVector2D Previous, float Speed, float Dt)
 	if (Speed <= 4.5f || SunBase <= 2.f || !FApp::CanEverRender()) return;
 	const AKuruFigure* Car = Figures[TEXT("chariot")];
 	const float Travel = FVector2D::Distance(Previous, Car->Pos);
-	if (Travel <= .001f) return;
+	if (Travel <= .001f || Dt <= 0.f || Travel > Speed * Dt + 1.f) return;
 	const FVector2D Forward(FMath::Sin(Car->YawRad), FMath::Cos(Car->YawRad));
+	const FVector2D Across(Forward.Y, -Forward.X);
+	const float Stride = Dt * (5.f + Speed * .9f) / (2.f * PI);
 	for (int32 h = 0; h < 4; ++h)
 	{
 		const AKuruFigure* Horse = Figures[FString::Printf(TEXT("horse%d"), h)];
-		if (FMath::Fmod(Horse->Phase, 2.f * PI) < Dt * (5.f + Speed * .9f))
-			LiftDust(Horse->Pos - Forward * .93, 1.6f);
+		// Match the two rear contacts in HorseTick, even across a long frame.
+		for (int32 Foot = 0; Foot < 2; ++Foot)
+		{
+			const float Phase = Horse->Phase / (2.f * PI) - Foot * .10f;
+			const float Since = Phase - FMath::FloorToFloat(Phase);
+			if (Since >= Stride) continue;
+			const FVector2D At = Horse->Pos - Forward * .93 + Across * (Foot ? .19 : -.19);
+			LiftDust(At - (Car->Pos - Previous) * (Since / Stride), 1.65f);
+		}
 	}
 	AxleTravel += Travel;
-	if (AxleTravel < 1.15f) return;
-	AxleTravel = FMath::Fmod(AxleTravel, 1.15f);
-	for (float Offset : {-.86f, .86f})
-		LiftDust(Car->Pos + FVector2D(Forward.Y, -Forward.X) * Offset, 1.28f);
+	while (AxleTravel >= 1.15f)
+	{
+		AxleTravel -= 1.15f;
+		const FVector2D At = Car->Pos - (Car->Pos - Previous) * (AxleTravel / Travel);
+		for (float Offset : {-.86f, .86f}) LiftDust(At + Across * Offset, 1.55f);
+	}
 }
 
 void AKuruGameMode::LiftDust(FVector2D At, float Size)
@@ -51,12 +81,12 @@ void AKuruGameMode::LiftDust(FVector2D At, float Size)
 	if (!FApp::CanEverRender()) return;
 	if (NextDust == Trail.Num()) AddDust(Trail.AddDefaulted_GetRef());
 	FDust& Puff = Trail[NextDust];
-	NextDust = (NextDust + 1) % 36;
-	Puff.Origin = ToUE(At.X, Ground(At.X, At.Y) + .08f, At.Y);
+	NextDust = (NextDust + 1) % 64;
+	Puff.Origin = ToUE(At.X, Ground(At.X, At.Y) + .13f, At.Y);
 	Puff.Age = 0.f;
 	Puff.Scale = Size * DustRandom.FRandRange(.79f, 1.31f);
 	if (Puff.Surface.IsValid())
-		Puff.Surface->SetVectorParameterValue(TEXT("Loam"), FLinearColor(.58f,.37f,.19f) * FMath::Clamp(SunBase / 11.f, .2f, 1.f));
+		Puff.Surface->SetVectorParameterValue(TEXT("Loam"), FLinearColor(.86f,.58f,.33f) * FMath::Clamp(SunBase / 11.f, .2f, 1.f));
 }
 
 void AKuruGameMode::UpdateDust(float Dt)
@@ -77,10 +107,10 @@ void AKuruGameMode::UpdateDust(float Dt)
 	for (FDust& Puff : Trail)
 	{
 		if (Puff.Age >= 1.f) continue;
-		Puff.Age = FMath::Min(1.f, Puff.Age + Dt / 1.42f);
-		const float T = Puff.Age, Size = Puff.Scale * (.45f + 2.5f*T);
-		const FVector Drift(86.f*T, 12.f*T, 98.f*T*(1.f-.42f*T));
-		Draw(Puff, Puff.Origin + Drift, Size, Size*.72f, .88f*(1-T)*(1-T), T);
+		Puff.Age = FMath::Min(1.f, Puff.Age + Dt / 1.66f);
+		const float T = Puff.Age, Size = Puff.Scale * (.58f + 2.6f*T);
+		const FVector Drift(110.f*T, 18.f*T, 147.f*T*(1.f-.42f*T));
+		Draw(Puff, Puff.Origin + Drift, Size, Size*.76f, .92f*(1-T), T);
 	}
 	for (FDust& Haze : FieldHaze)
 	{

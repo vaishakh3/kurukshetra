@@ -66,24 +66,31 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		[
 			SNew(SColorBlock).Color_Lambda([this] { return FLinearColor(Ink.R, Ink.G, Ink.B, Fade); }).Visibility_Lambda([this] { return Fade > 0.001f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
-		// chapter card and title, centre
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-			// a title with a menu under it moves up so the two never overlap
-			.Padding(TAttribute<FMargin>::CreateLambda([this] { return FMargin(0, 0, 0, ChoiceBox.IsValid() && ChoiceBox->GetVisibility().IsVisible() ? 150.f : 0.f); }))
+		+ SOverlay::Slot()
 		[
-			SAssignNew(CardBox, SBox).MinDesiredWidth(520)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardLabel, STextBlock).Font(Label(12, 320)).ColorAndOpacity(Ver)]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8)[SNew(SBox).HeightOverride(3)[SNew(SColorBlock).Color(Bone)]]
-				+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardTitle, STextBlock).Font(Serif(46)).ColorAndOpacity(Bone)]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SAssignNew(CardLine, STextBlock).Font(Serif(16)).ColorAndOpacity(Ash)]
-			]
+			SNew(SColorBlock).Color(FLinearColor(Ink.R, Ink.G, Ink.B, .64f))
+			.Visibility_Lambda([this] { return CardBox.IsValid() && CardBox->GetVisibility().IsVisible() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
-		// prompt, choices and subtitle stack up from the bottom
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 30)
+		// Centre the title in the space above the menu, including continued and kept games.
+		+ SOverlay::Slot().Padding(0, 0, 0, 30)
 		[
 			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				// The spacer must still take the free height when the card is collapsed.
+				SNew(SBox)
+				[
+					SAssignNew(CardBox, SBox).MinDesiredWidth(560)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardLabel, STextBlock).Font(Label(12, 320)).ColorAndOpacity(Ver)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 8)[SNew(SBox).HeightOverride(3)[SNew(SColorBlock).Color(Bone)]]
+						+ SVerticalBox::Slot().AutoHeight()[SAssignNew(CardTitle, STextBlock).Font(Serif(46)).ColorAndOpacity(Bone)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)[SAssignNew(CardLine, STextBlock).Font(Serif(16)).ColorAndOpacity(Ash)]
+					]
+				]
+			]
+			// prompt, choices and subtitle stack up from the bottom
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
 			[
 				SAssignNew(PromptBox, SBox)[Hung(SAssignNew(Prompt, STextBlock).WrapTextAt(860).Justification(ETextJustify::Center).ColorAndOpacity(Bone), Ver, FMargin(18, 7, 18, 8))]
@@ -111,7 +118,11 @@ void SKuruOverlay::Construct(const FArguments& Args)
 							+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)[SAssignNew(SubSrc, STextBlock).Font(Label(8, 50)).ColorAndOpacity(Ash).AutoWrapText(true)]
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16,0,0,0)[SAssignNew(SubAdv, STextBlock).Font(Label(9, 100)).ColorAndOpacity(Ash)]
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0,2,0,0)[SAssignNew(SubText, STextBlock).Font(Serif(16)).ColorAndOpacity(Bone).WrapTextAt(794).AutoWrapText(true)],
+						+ SVerticalBox::Slot().AutoHeight().Padding(0,2,0,0)[SAssignNew(SubText, STextBlock).Font(Serif(16)).ColorAndOpacity(Bone)
+							.WrapTextAt_Lambda([this] {
+								const FVector2D Size = GetTickSpaceGeometry().GetLocalSize();
+								return FMath::Clamp(float(Size.X / (FMath::Max(.5, Size.Y / 720.) * Scale)) - 90.f, 360.f, 794.f);
+							})],
 						Ver, FMargin(17,5,17,8))
 				]
 			]
@@ -165,9 +176,9 @@ void SKuruOverlay::SetTypography(float InScale, bool bHindi, const FString& Head
 	CardLabel->SetFont(Face(12, 320));
 	Prompt->SetFont(Face(11, 180));
 	Question->SetFont(Face(10, 220));
-	Who->SetFont(Face(10, 140));
-	SubSrc->SetFont(Face(8, 50));
-	SubAdv->SetFont(Face(9, 100));
+	Who->SetFont(Face(11, 140));
+	SubSrc->SetFont(Face(9, 50));
+	SubAdv->SetFont(Face(10, 100));
 	PauseHead->SetFont(Face(11, 320));
 	PauseKeys->SetFont(Face(8, 180));
 }
@@ -177,12 +188,12 @@ void SKuruOverlay::SetSubtitle(const FString& InWho, const FString& InDeva, cons
 	RawAdvance = Advance;
 	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, ActionLabel(Advance));
 	SubBox->SetVisibility(Shown(!Text.IsEmpty()));
-	ObjectiveBox->SetVisibility(Shown(Text.IsEmpty() && !Objective->GetText().IsEmpty()));
+	RefreshObjective();
 }
 
 void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& Options, int32 Selected)
 {
-	static const TCHAR* Num[] = { TEXT("१"), TEXT("२"), TEXT("३"), TEXT("४"), TEXT("५"), TEXT("६"), TEXT("७"), TEXT("८") };
+	const float RowPad = Options.Num() > 8 ? 1.5f : Options.Num() >= 6 ? 4.f : 9.f;
 	ChoiceList->ClearChildren();
 	Question->SetText(FText::FromString(InQuestion.ToUpper()));
 	Question->SetVisibility(Shown(!InQuestion.IsEmpty()));
@@ -190,25 +201,33 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 	for (int32 i = 0; i < Options.Num(); ++i)
 	{
 		const bool bSel = i == Selected;
+		FString Number = FString::FromInt(i + 1);
+		for (TCHAR& Digit : Number) Digit += TEXT('०') - TEXT('0');
 		ChoiceList->AddSlot().AutoHeight()
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1).Visibility(Shown(i > 0))[SNew(SColorBlock).Color(FLinearColor(Bone.R, Bone.G, Bone.B, 0.22f))]]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bSel ? FLinearColor(Ver.R, Ver.G, Ver.B, 0.16f) : FLinearColor::Transparent).Padding(FMargin(26, 9, 26, 9))
+				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(bSel ? FLinearColor(Ver.R, Ver.G, Ver.B, 0.16f) : FLinearColor::Transparent).Padding(FMargin(26, RowPad))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 0, 16, 0)[SNew(STextBlock).Text(FText::FromString(Num[FMath::Min(i, 7)])).Font(Serif(16)).ColorAndOpacity(Ver)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 0, 16, 0)[SNew(SBox).MinDesiredWidth(Options.Num() > 9 ? 28.f : 14.f)[SNew(STextBlock).Text(FText::FromString(Number)).Font(Serif(16)).ColorAndOpacity(Ver)]]
 					+ SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::FromString(Options[i])).Font(Serif(16)).ColorAndOpacity(bSel ? Bone : FLinearColor(Bone.R, Bone.G, Bone.B, 0.78f)).AutoWrapText(true)]
 				]
 			]
 		];
 	}
 	ChoiceBox->SetVisibility(Shown(Options.Num() > 0));
+	RefreshObjective();
 }
 
-void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty() && !SubBox->GetVisibility().IsVisible())); }
+void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); RefreshObjective(); }
+void SKuruOverlay::RefreshObjective()
+{
+	ObjectiveBox->SetVisibility(Shown(!Objective->GetText().IsEmpty() &&
+		!SubBox->GetVisibility().IsVisible() && !ChoiceBox->GetVisibility().IsVisible()));
+}
 FString SKuruOverlay::ActionLabel(const FString& Text) const
 {
 	return (Text.StartsWith(TEXT("E · ")) ? ActKey + Text.Mid(1) : Text).ToUpper();
@@ -245,7 +264,7 @@ void SKuruOverlay::SetPauseRows(const TArray<FString>& Rows, int32 Selected)
 {
 	const bool bList = Rows.Num() > 0;
 	for (const TSharedPtr<STextBlock>& T : { PauseA, PauseK, PauseC, PauseB }) T->SetVisibility(bList ? EVisibility::Collapsed : EVisibility::HitTestInvisible);
-	while (PauseRows.Num() < Rows.Num()) { TSharedPtr<STextBlock> T; PauseList->AddSlot().AutoHeight().Padding(0, 3)[SAssignNew(T, STextBlock).Font(Serif(17))]; PauseRows.Add(T); }
+	while (PauseRows.Num() < Rows.Num()) { TSharedPtr<STextBlock> T; PauseList->AddSlot().AutoHeight().Padding(0, 1)[SAssignNew(T, STextBlock).Font(Serif(16))]; PauseRows.Add(T); }
 	for (int32 i = 0; i < PauseRows.Num(); ++i)
 	{
 		PauseRows[i]->SetVisibility(i < Rows.Num() ? EVisibility::HitTestInvisible : EVisibility::Collapsed);

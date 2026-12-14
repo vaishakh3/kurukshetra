@@ -1,5 +1,6 @@
 """Run story and movement checks on a staged Linux build, never on campaign saves."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import subprocess
@@ -11,8 +12,9 @@ NEXT = "advance -> chapter "
 CASES = {
     "elders": ("D01", [], ["complete promise_tune ", "alongside: bhima", "gaze -2, read 2",
                            "complete saw_elders ", "next beat D01.Roll", NEXT + "D02"]),
-    "all": ("D01", ["-KuruSeeAll", "-KuruMenuPicks=1-0"],
-            ["complete promise_face ", "gaze 3, read 4", "complete saw_many ", NEXT + "D02"]),
+    "all": ("D01", ["-KuruSeeAll", "-KuruMenuPicks=1-0", "-KuruLang=hi"],
+            ["settings: text hi (1)", "complete promise_face ", "gaze 3, read 4", "complete saw_many ",
+             "choose D01.BrokenLine.Choice.Entrust", "complete carry_entrust ", "complete delegated ", NEXT + "D02"]),
     "list": ("D01", ["-KuruStandardList", "-KuruMenuPicks=0-1"],
              ["complete no_promise ", "complete saw_many ", NEXT + "D02"]),
     "company": ("D02", [], ["called 1", "wind: called the matsya standard",
@@ -22,12 +24,22 @@ CASES = {
              ["say D02.Wind.Arjuna.Whole", "say D02.Wind.Arjuna.Mend",
               "wind: called the hari standard", "complete read_mend ", NEXT + "D03"]),
     "mouse": ("D03", ["-KuruLang=hi"],
-              ["settings: text hi (1)", "direct action RMB: D03.Action.Left", NEXT + "D04"]),
+              ["settings: text hi (1)", "direct action RMB: D03.Action.Left", "complete spoke_first ", NEXT + "D04"]),
+    "held": ("D03", ["-KuruPick=1"],
+             ["say D03.Down.Arjuna.Held", "complete held_him_first ", NEXT + "D04"]),
     "pause": ("D03", ["-KuruPauseAt=3", "-KuruPausePick=2"],
               ["paused at ", "key E is now G", "resumed time ", "direct action G: D03.Action.Left", NEXT + "D04"]),
     "pad": ("D03", ["-KuruPad", "-KuruPauseAt=3", "-KuruPausePick=2"],
             ["paused at ", "key Gamepad_FaceButton_Bottom is now Gamepad_RightShoulder",
              "resumed time ", "direct action RB: D03.Action.Left", NEXT + "D04"]),
+    "titlepad": ("D03", ["-KuruPad", "-KuruMenu", "-KuruLang=hi", "-KuruMenuPicks=3-4-0"],
+                 ["settings: text hi (1)", "key Gamepad_FaceButton_Bottom is now Gamepad_RightShoulder",
+                  "direct action RB: D03.Action.Left", NEXT + "D04"]),
+    "reset": ("D03", ["-KuruPad", "-KuruMenu", "-KuruMenuPicks=3-9-0"],
+              ["direct action A: D03.Action.Left", NEXT + "D04"]),
+    "meal": ("D04", ["-KuruLang=hi"], ["settings: text hi (1)", "choose D04.Open.Choice.Eat",
+                                        "complete ate_with_him ", NEXT + "D05"]),
+    "send": ("D04", ["-KuruPick=1"], ["choose D04.Open.Choice.Send", "complete sent_him_on ", NEXT + "D05"]),
     "calls": ("D05", ["-KuruCaptions"], ["support ranks ", "call sons answered 1", "complete sons_first ", NEXT + "D06"]),
     "line": ("D05", ["-KuruPick=1"], ["call line answered 1", "complete line_first ", NEXT + "D06"]),
     "runner": ("D05", ["-KuruPick=2"], ["call runner answered 1", "complete runner_first ", NEXT + "D06"]),
@@ -39,24 +51,56 @@ CASES = {
     "lake": ("D18", [], ["next beat D18.Turn", "next beat D18.Close", NEXT + "A01"]),
     "roha": ("D13", ["-KuruLagRoha", "-KuruPick=1"],
              ["Roha left behind", "Roha caught up", NEXT + "D14"]),
-    "hall": ("A01", [], [NEXT + "A02", "next beat A02.Close", "end of staged content"]),
+    "hall": ("A01", [], [NEXT + "A02", "complete answered ", "next beat A02.Close", "end of staged content"]),
+    "wait": ("A02", ["-KuruPick=1"], ["complete waited ", "complete ended ", "end of staged content"]),
 }
+SHORT_ROUTES = tuple(CASES)
+CHAPTERS = [f"D{i:02}" for i in range(1, 15)] + ["D14N", "D15", "D16", "D17", "D18", "A01", "A02"]
+CASES["campaign"] = (None, ["-KuruMenu", "-KuruMenuPicks=0"],
+                     ["new game: chapter D01", *(NEXT + day for day in CHAPTERS[1:]),
+                      "complete answered ", "complete ended ", "end of staged content"])
 FAIL = re.compile(r"SIGSEGV|Assertion failed|Fatal error|Error:|Default Material will be used"
+                  r"|Mismatched Primitive transform|Ensure condition failed|; saved !"
                   r"|Failed to compile material|Failed to (?:load|find).*?/Game/Kuru/", re.I)
 
 
-def run(case, timeout):
+def check_replay(base, saves, timeout):
+    def snapshot():
+        return {p.name: p.read_bytes() for p in saves.iterdir()
+                if p.is_file() and not p.name.startswith("replay.kurusave")}
+
+    before = snapshot()
+    for chapter in CHAPTERS:
+        if not before.get(f"start_{chapter}.kurusave"):
+            raise RuntimeError("No replay checkpoint for " + chapter)
+    if not any(name.startswith("auto") for name in before):
+        raise RuntimeError("No campaign autosaves")
+    # With Continue present, choose Open > last group > second aftermath.
+    replay = subprocess.run(base + ["-KuruMenu", "-KuruMenuPicks=2-2-6", "-KuruPick=1"],
+                            cwd=BUILD, timeout=timeout, text=True, errors="replace",
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True).stdout
+    if FAIL.search(replay) or not all(s in replay for s in (
+            "again A02, own answers 1", "complete waited ", "complete ended ", "end of staged content")):
+        raise RuntimeError("Replay failed: " + "\n".join(re.findall(r"KURU .*", replay)[-12:]))
+    if not (saves / "replay.kurusave").is_file() or snapshot() != before:
+        raise RuntimeError("Missing replay snapshot or campaign saves changed")
+
+
+def run(case, timeout, render=False):
     day, args, expected = CASES[case]
     with tempfile.TemporaryDirectory(prefix="kuru-" + case) as folder:
-        if case in {"company", "mouse", "pad"}:
+        if case in {"company", "mouse", "pad", "titlepad", "reset"}:
             config = Path(folder) / "Saved/Config/Linux"
             config.mkdir(parents=True)
             action = "RightMouseButton" if case == "mouse" else "G"
-            (config / "GameUserSettings.ini").write_text(f"[Kuru]\nBind_E={action}\n")
-        cmd = ["./Kurukshetra/Binaries/Linux/Kurukshetra", "Kurukshetra",
-               "-nullrhi", "-nosound", "-unattended", "-stdout",
-               "-UserDir=" + folder, "-KuruAuto", "-KuruSkipVoice", "-KuruSpeed=8",
-               "-KuruChapter=" + day, *args]
+            pad = "Pad_E=Gamepad_RightShoulder\nPad_Tab=Gamepad_FaceButton_Bottom\n" if case == "reset" else ""
+            (config / "GameUserSettings.ini").write_text(f"[Kuru]\nBind_E={action}\n{pad}")
+        graphics = (["-vulkan", "-RenderOffscreen", "-ResX=1280", "-ResY=720", "-KuruSpeed=3"]
+                    if render else ["-nullrhi", "-KuruSpeed=8"])
+        common = ["./Kurukshetra/Binaries/Linux/Kurukshetra", "Kurukshetra",
+                  *graphics, "-nosound", "-unattended", "-stdout",
+                  "-UserDir=" + folder, "-KuruAuto", "-KuruSkipVoice"]
+        cmd = common + (["-KuruChapter=" + day] if day else []) + args
         if expected[-1].startswith(NEXT):
             cmd.append("-KuruStopAt=" + expected[-1][len(NEXT):])
         result = subprocess.run(cmd, cwd=BUILD, timeout=timeout, text=True, errors="replace",
@@ -70,6 +114,9 @@ def run(case, timeout):
             for name in ("Stubble", "Sheaf"):
                 if not re.search(rf"KURU grass {name}: [1-9]\d* clumps", text):
                     raise RuntimeError(f"Missing field mesh or empty set of instances: {name}")
+            for name in ("Banyan", "Neem"):
+                if not re.search(rf"KURU grove {name}: [1-9]\d* trees", text):
+                    raise RuntimeError(f"Missing tree mesh or empty grove: {name}")
             at = 0
             for event in expected:
                 index = text.find(event, at)
@@ -78,11 +125,17 @@ def run(case, timeout):
                 at = index + len(event)
             if case in {"list", "mend"} and "KURU gaze " in text:
                 raise RuntimeError("List fallback used gaze")
-            if case == "pad":
+            if case == "campaign":
+                check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
+            if case in {"pad", "titlepad", "reset"}:
                 saved = (config / "GameUserSettings.ini").read_text().splitlines()
-                for entry in ["Pad_E=Gamepad_RightShoulder", "Pad_Tab=Gamepad_FaceButton_Bottom", "Bind_E=G"]:
+                bindings = (["Pad_E=Gamepad_FaceButton_Bottom", "Pad_Tab=Gamepad_RightShoulder", "Bind_E=E"]
+                            if case == "reset" else
+                            ["Pad_E=Gamepad_RightShoulder", "Pad_Tab=Gamepad_FaceButton_Bottom", "Bind_E=G"])
+                for entry in bindings:
                     if entry not in saved:
                         raise RuntimeError("Missing binding " + entry)
+            if case == "pad":
                 base = [arg for arg in cmd if not arg.startswith("-KuruPause") and arg != "-KuruPad"]
                 for flags, label in [(["-KuruPad"], "RB"), ([], "G")]:
                     reload = subprocess.run(base + flags, cwd=BUILD, timeout=timeout, text=True,
@@ -104,8 +157,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cases", nargs="*", help=", ".join(CASES))
     parser.add_argument("--timeout", type=int, default=240)
+    parser.add_argument("--jobs", type=int, default=1, help="Concurrent isolated game processes")
+    parser.add_argument("--render", action="store_true", help="Exercise Vulkan scene uploads offscreen")
     options = parser.parse_args()
-    for name in options.cases or CASES:
+    if options.jobs < 1:
+        parser.error("--jobs must be positive")
+    for name in options.cases:
         if name not in CASES:
             parser.error(f"unknown route: {name}")
-        run(name, options.timeout)
+    with ThreadPoolExecutor(max_workers=options.jobs) as pool:
+        jobs = [pool.submit(run, name, options.timeout, options.render) for name in options.cases or SHORT_ROUTES]
+        for job in jobs:
+            job.result()

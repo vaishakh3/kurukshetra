@@ -29,6 +29,7 @@ public:
 	void SetTypography(float InScale, bool bHindi, const FString& Heading);
 
 private:
+	void RefreshObjective();
 	TSharedPtr<STextBlock> ObjectiveHeading;
 	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseC, PauseHead, PauseKeys; TArray<TSharedPtr<STextBlock>> PauseRows; TSharedPtr<SVerticalBox> PauseList;
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox, CaptionBox; TSharedPtr<STextBlock> Caption;

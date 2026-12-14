@@ -142,7 +142,9 @@ build/core/kuru_tests && build/core/kuru_audit Content/Kurukshetra
 python3 Tools/content/translate_hi.py --verify
 
 # packaged Linux: isolated profiles, no rendering or human input
-python3 Tools/unreal/check_routes.py
+python3 Tools/unreal/check_routes.py  # optional: --jobs 3 for concurrent isolated profiles
+python3 Tools/unreal/check_routes.py --timeout 900 campaign  # title through ending, then replay with a different answer and compare saves
+python3 Tools/unreal/check_routes.py --render hall wait  # GPU check for the moving lamp in both endings
 
 # browser: drives Days 1 to 9 through to the Day 10 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
@@ -159,10 +161,12 @@ Tools/blender/face_lab.sh ARJUNA      # one head, three views, for working on a 
 
 These need the MPFB extension for Blender and its CC0 skin and hair packs.
 
-Rebuild the field and banks with Blender 4.5 and the Unreal 5.4 editor, then repackage. These generators do not need MPFB.
+After reimporting cast meshes, run `Tools/unreal/import.sh dress_skin.py` and then `Tools/unreal/import.sh dress_skin.py verify` in a fresh editor process. This preserves the individual colour, roughness and normal maps while replacing glTF's generic opaque shading with UE's preintegrated skin lighting. The Day 2 and 3 dialogue gestures are additive keyframes, not motion capture.
+
+Rebuild the field, banks and sky with Blender 4.5 and the Unreal 5.4 editor, then repackage. The earth and cloud bakes use NumPy, SciPy and Pillow. These generators do not need MPFB.
 
 ```bash
-for asset in Reeds Stubble; do
+for asset in Reeds Stubble Groves; do
     blender -b --python "Tools/blender/${asset,,}.py"
     Tools/unreal/import.sh import_assets.py "$asset"
     Tools/unreal/import.sh "dress_${asset,,}.py"
@@ -171,6 +175,8 @@ python3 Tools/unreal/earth_detail.py
 Tools/unreal/import.sh dress_world.py world_d01
 Tools/unreal/import.sh make_water.py
 Tools/unreal/import.sh make_dust.py
+python3 Tools/unreal/cloud_sheet.py
+Tools/unreal/import.sh make_clouds.py
 Tools/unreal/pack.sh
 ```
 

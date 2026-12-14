@@ -32,6 +32,11 @@ public:
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
 	void RefreshPose(float Dt = 0.f);
+	void StartGesture(const FString& Line);
+	void EndGesture() { Gesture = nullptr; }
+	void ApplyGesture(TMap<FName, FVector>& Bones) const;
+	const struct FKuruGesture* Gesture = nullptr;
+	float GestureStart = 0.f;
 	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
 	void SetPose(FName Name) { const bool bWas = PoseName == FName("lie"); PoseName = Name; if (bWas != (Name == FName("lie"))) Apply(); }
 	// A plain pole in the right hand (staff, spear shaft); metres.
@@ -282,6 +287,8 @@ private:
 	void LiftDust(FVector2D At, float Size);
 	void RoadDust(FVector2D Previous, float Speed, float Dt);
 	void UpdateDust(float Dt);
+	void BuildClouds();
+	TWeakObjectPtr<UMaterialInstanceDynamic> CloudLayer;
 	// The cue-and-answer exchange, run by the shared core's kuru::Exchange. Cues are "shoulder" (brace) or "step" (step aside).
 	FKuruTask Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival);
 	void Populate();
