@@ -76,7 +76,7 @@ add('D05.Bench',[
 STRINGS = {
  'D05.Title': 'The Empty Bench', 'D05.Rule': CHAPTER["uniqueRule"],
  'D05.Open.Obj':'Satyaki: go to the bench by the cooking fire','D05.Open.Fallback':'Ten sons on one plank, east of the rope line',
- 'D05.Calls.Obj':'Three calls at once. Answer one','D05.Calls.Fallback':'The horn is on the right, the drum on the left, the runner behind. The order is remembered',
+ 'D05.Calls.Obj':'Three calls. Who will you reach first?','D05.Calls.Fallback':'The horn is on the right, the drum on the left, the runner behind. The order is remembered',
  'D05.Calls.Obj.Next':'Answer the next call','D05.Calls.Obj.Bhuri':'Face Bhurishravas',
  'D05.Bench.Obj':'Go home to the bench','D05.Bench.Obj.Other':'Now tell the other',
  'D05.Open.Choice.Yes':'Promise him the horses at dusk.','D05.Open.Choice.No':'Make no promise this morning.',

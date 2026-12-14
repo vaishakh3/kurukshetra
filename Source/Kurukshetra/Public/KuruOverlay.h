@@ -19,20 +19,21 @@ public:
 	void SetChoices(const FString& Question, const TArray<FString>& Options, int32 Selected);
 	void SetObjective(const FString& Text);
 	void SetPrompt(const FString& Text);
+	void SetActKey(const FString& Key);
 	void SetCard(const FString& Label, const FString& Title, const FString& Line);
 	void SetToast(const FString& Text);
 	void SetCaption(const FString& Text);   // a sound named in words, top right
 	void SetPause(bool bOn, int32 Selected, const FString& A = FString(), const FString& K = FString(), const FString& B = FString(), const FString& Head = FString(), const FString& Keys = FString(), const FString& C = FString());
 	void SetPauseRows(const TArray<FString>& Rows, int32 Selected);
 	void SetFade(float Alpha) { Fade = Alpha; }
-	void SetScale(float S) { Scale = S; }   // larger text for the whole interface
+	void SetTypography(float InScale, bool bHindi, const FString& Heading);
 
 private:
+	TSharedPtr<STextBlock> ObjectiveHeading;
 	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseC, PauseHead, PauseKeys; TArray<TSharedPtr<STextBlock>> PauseRows; TSharedPtr<SVerticalBox> PauseList;
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox, CaptionBox; TSharedPtr<STextBlock> Caption;
 	TSharedPtr<SVerticalBox> ChoiceList;
 	float Fade = 0.f, Scale = 1.f;
-public:
-	FString ActKey = TEXT("E");
-private:
+	FString ActKey = TEXT("E"), RawPrompt, RawAdvance;
+	FString ActionLabel(const FString& Text) const;
 };

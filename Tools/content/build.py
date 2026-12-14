@@ -61,7 +61,13 @@ for i, c in enumerate(outline.CHAPTERS):
         "map": c["place"], "uniqueRule": c["rule"], "startBeat": f"{cid}.Open", "next": nxt,
         "entersWith": c["enters"], "sourceLedger": c["ledger"], "beats": beats})
 
-write("Localization/en.json", dict(sorted(strings.items())))
+interface = json.loads(pathlib.Path(__file__).with_name("interface.json").read_text(encoding="utf-8"))
+overlap = strings.keys() & interface.keys()
+if overlap: sys.exit(f"interface strings shadow chapter text: {sorted(overlap)}")
+strings = {**dict(sorted(strings.items())), **interface}
+missing_speakers = {"Speaker." + line["speaker"] for line in lines} - strings.keys()
+if missing_speakers: sys.exit(f"missing speaker labels: {sorted(missing_speakers)}")
+write("Localization/en.json", strings)
 write("Knowledge/people.json", {"people": outline.PEOPLE})
 write("Knowledge/secrets.json", outline.SECRETS)
 write("Ledger/sources.json", [dict(id=i, status=s, summary=t, source=src, verified=v) for i, s, t, src, v in outline.LEDGER])

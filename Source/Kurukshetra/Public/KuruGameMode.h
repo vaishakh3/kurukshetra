@@ -1,4 +1,4 @@
-// First Unreal runtime: stages the opening of Day 1 on the shared story core.
+// Unreal staging on the shared story core.
 // Positions and angles are kept in the browser build's units (metres, x/z ground plane, yaw about up)
 // and converted at the edge, so scene scripts port across line for line.
 #pragma once
@@ -11,7 +11,9 @@
 class SKuruOverlay;
 class ACameraActor;
 class UAudioComponent;
+class UInstancedStaticMeshComponent;
 class UDirectionalLightComponent;
+class UMaterialInstanceDynamic;
 
 UCLASS()
 class AKuruFigure : public AActor
@@ -29,6 +31,7 @@ public:
 	virtual void Tick(float Dt) override;
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
+	void RefreshPose(float Dt = 0.f);
 	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
 	void SetPose(FName Name) { const bool bWas = PoseName == FName("lie"); PoseName = Name; if (bWas != (Name == FName("lie"))) Apply(); }
 	// A plain pole in the right hand (staff, spear shaft); metres.
@@ -38,6 +41,8 @@ public:
 	void Dress(const TCHAR* Slot, uint32 Hex, float Glow = 0.f);
 	// A horse: the trot and gallop of the browser build's Horse (Web/src/actors.js), on the horse rig's bones.
 	bool bHorse = false; float Phase = 0.f, Off = 0.f;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Wheels;
+	double WheelTravel = 0.;
 	// elephants: rearing, the swing of the head and tusks, and going down
 	bool bElephant = false; float Rear = 0.f, RearK = 0.f, Swing = 0.f, SwingK = 0.f, FallK = 0.f, Side = 1.f; bool bFall = false;
 	UPROPERTY() TObjectPtr<AKuruFigure> Rider;
@@ -50,6 +55,7 @@ public:
 	TOptional<FVector2D> WalkTo; float WalkSpeed = 1.4f;
 	UPROPERTY() TObjectPtr<class UPoseableMeshComponent> Body;
 	float Speed = 0.f, Stride = 0.f, Sway = 0.f;
+	FVector HeadOffset = FVector::ZeroVector;
 	FVector2D Pos = FVector2D::ZeroVector;
 	float YawRad = 0.f, Height = 1.7f, MeshYaw = -90.f;
 	int32 NumMeshes = 0;
@@ -69,6 +75,7 @@ private:
 	// scene script
 	FKuruTask Run();
 	FKuruTask Knot();
+	FKuruTask VasuCall();
 	FKuruTask Yard();
 	FKuruTask Board();
 	FKuruTask Alongside();
@@ -151,7 +158,7 @@ private:
 	FKuruTask D18Open();
 	FKuruTask D18Turn();
 	FKuruTask D18Close();
-	void D18Lake();
+	UMaterialInstanceDynamic* D18Lake();
 	void D18Setup(float DuskK);
 	FKuruTask A01Open();
 	FKuruTask A01Turn();
@@ -163,10 +170,19 @@ private:
 	FKuruTask A02Close();
 	float A2Hall();
 	TArray<TWeakObjectPtr<AActor>> TentCloth;
+	TArray<TWeakObjectPtr<AActor>> BakedStandards;
 	void ApplySettings(bool bWrite);
 	FString Lang = TEXT("en"); float UiScale = 1.f;
 	int32 PauseIndex = 0, KeepSlot = 0; FString KeptNote; void ShowPause(); TArray<int32> MenuPicks; bool bPauseTested = false; double PauseUntil = 0.0;
 	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
+	float ExteriorExposure = 2.4f;
+	bool bLooking = false;
+	float LastLook = -2.f;
+	UInstancedStaticMeshComponent* Scenery(const TCHAR* Name, const TCHAR* Folder = TEXT("Hall"));
+	void FieldCompanies(bool bSearch);
+	UInstancedStaticMeshComponent* RankGroup(const TCHAR* Mesh, FLinearColor Cloth);
+	void ApproachRanks();
+	void PlaceScenery(UInstancedStaticMeshComponent* Mesh, FVector At, float Yaw = 0.f, FVector Scale = FVector::OneVector);
 	FKuruTask D17Open();
 	FKuruTask D17Turn();
 	FKuruTask D17Close();
@@ -234,7 +250,7 @@ private:
 	FKuruTask D02Turn();
 	FKuruTask D02Close();
 	FKuruTask BhimaWork(AKuruFigure* Bh);
-	FKuruTask Recognise(TArray<FVector> Targets, FString ReadPrompt, FString CallPrompt);
+	FKuruTask Recognise(TArray<FVector> Targets, FString ReadPrompt, FString CallPrompt, bool bElders = false, TArray<FString> Names = {});
 	AKuruFigure* Elephant(const FString& Id, float X, float Z, float Yaw, float Scale, const FString& RiderAsset);
 	AActor* Standard(float X, float Z, bool bMend, float High, float Wide);
 	void Company(const FString& Id, float X, float Z, int32 N);
@@ -250,6 +266,21 @@ private:
 	FKuruTask DriveTo(TArray<FVector2D> Points, float MaxSpeed);
 	void Mount();
 	void UpdateCar(float Dt);
+	struct FDust
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Sheet;
+		TWeakObjectPtr<UMaterialInstanceDynamic> Surface;
+		FVector Origin = FVector::ZeroVector;
+		float Age = 1.f, Scale = 1.f, Seed = 0.f;
+	};
+	TArray<FDust> Trail, FieldHaze;
+	FRandomStream DustRandom{8301};
+	int32 NextDust = 0;
+	float AxleTravel = 0.f;
+	void AddDust(FDust& Puff);
+	void LiftDust(FVector2D At, float Size);
+	void RoadDust(FVector2D Previous, float Speed, float Dt);
+	void UpdateDust(float Dt);
 	// The cue-and-answer exchange, run by the shared core's kuru::Exchange. Cues are "shoulder" (brace) or "step" (step aside).
 	FKuruTask Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival);
 	void Populate();
@@ -278,7 +309,9 @@ private:
 	bool bCaptions = false, bSteady = false; double CaptionUntil = 0.0; TMap<FString, TPair<FString, double>> Caps;
 	void Sfx(class USoundWave* W, float Vol = 1.f, float Pitch = 1.f, const FVector2D* At = nullptr);
 	int32 KeyMode = 0, KeyRow = 0; bool bKeysTested = false;
-	FString KeyName(const FKey& K) const { return Bound(K).GetDisplayName(false).ToString(); }
+	bool bPadHints = false, bCapturingKey = false;
+	void UpdateInputDevice();
+	FString KeyName(const FKey& K) const;
 public:
 	// Height of the field in metres at browser-build (x, z); the same function as Web/src/world.js ground().
 	static float Ground(float X, float Z);
@@ -292,6 +325,7 @@ private:
 
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	UPROPERTY() TObjectPtr<AKuruFigure> Player;
+	TWeakObjectPtr<AKuruFigure> WalkPartner;
 	UPROPERTY() TMap<FString, TObjectPtr<AKuruFigure>> Figures;
 	float ShakeSeen = 0.f;
 	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
@@ -301,7 +335,7 @@ private:
 	TArray<FVector2D> CarPath; float CarSpeed = 0.f, CarMax = 0.f;
 	FName KrPose = "reins"; float KrYawOff = 0.f, RiderDrop = 0.f, SunBase = 11.f, SkyBase = 1.2f;
 	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> SunLight;
-	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> EyeLight;
+	UPROPERTY() TObjectPtr<class UDirectionalLightComponent> GroundBounce;
 	UPROPERTY() TObjectPtr<class USkyLightComponent> SkyFill;
 	bool bRiding = false; float ToastUntil = 0.f; int32 ExClean = 0, ExStaggers = 0;
 	bool bControl = false, bCine = false, bAuto = false, bInteract = false;

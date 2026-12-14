@@ -161,7 +161,11 @@ def make(name, macro, targets, skin, tint, hair, hair_tint, armour, long_lower, 
         _arm = [K.along(B["upperarm_" + sd]) for sd in "lr"]; ay = B["spine_02"].head_local.y
         sleeve = lambda co: min(max(0.42 - t(co), r(co) - 0.060 * k) for t, r in _arm)
         neck = lambda co: math.hypot(co.x, (co.z - (zn + 0.012 * k)) * 1.15) - 0.080 * k
-        pre = lambda co, ww: K.is_skin(ww) and zp - 0.2 < co.z < zn + 0.03 and ww.get("lowerarm_l", 0) + ww.get("lowerarm_r", 0) + ww.get("hand_l", 0) + ww.get("hand_r", 0) < 0.01
+        # Exclude the fingers too: their weights belong to individual digits, not hand_l/r.
+        def pre(co, ww):
+            return abs(co.x) < sx + .13*k and K.is_skin(ww) and zp - .2 < co.z < zn + .03 and not any(
+                weight >= .01 and bone.startswith(("lowerarm_", "hand_", "thumb_", "index_", "middle_", "ring_", "pinky_"))
+                for bone, weight in ww.items())
         def hang(ob, iters, push=0.0):
             bm = bmesh.new(); bm.from_mesh(ob.data); vs = [v for v in bm.verts if zp + 0.06 * k < v.co.z < zn - 0.05 * k and v.co.y < ay + 0.02 and abs(v.co.x) < sx - 0.015]
             if not vs: bm.free(); return

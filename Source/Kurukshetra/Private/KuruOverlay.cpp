@@ -1,5 +1,6 @@
 #include "KuruOverlay.h"
 #include "Misc/Paths.h"
+#include "Misc/CommandLine.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -45,7 +46,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 			SAssignNew(ObjectiveBox, SBox).MinDesiredWidth(260).MaxDesiredWidth(430)
 			[
 				Hung(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("NOW"))).Font(Label(9, 220)).ColorAndOpacity(Ver)]
+					+ SVerticalBox::Slot().AutoHeight()[SAssignNew(ObjectiveHeading, STextBlock).ColorAndOpacity(Ver)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[SAssignNew(Objective, STextBlock).Font(Serif(15)).ColorAndOpacity(Bone).AutoWrapText(true)],
 					Bone, FMargin(16, 8, 16, 10))
 			]
@@ -85,7 +86,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
 			[
-				SAssignNew(PromptBox, SBox)[Hung(SAssignNew(Prompt, STextBlock).Font(Label(11, 180)).ColorAndOpacity(Bone), Ver, FMargin(18, 7, 18, 8))]
+				SAssignNew(PromptBox, SBox)[Hung(SAssignNew(Prompt, STextBlock).WrapTextAt(860).Justification(ETextJustify::Center).ColorAndOpacity(Bone), Ver, FMargin(18, 7, 18, 8))]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 14)
 			[
@@ -99,25 +100,26 @@ void SKuruOverlay::Construct(const FArguments& Args)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
-				SAssignNew(SubBox, SBox).MinDesiredWidth(680).MaxDesiredWidth(860)
+				SAssignNew(SubBox, SBox).MinDesiredWidth(525).MaxDesiredWidth(840)
 				[
 					Hung(SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()
 						[
 							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SAssignNew(WhoDeva, STextBlock).Font(Serif(17)).ColorAndOpacity(Bone)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12, 0, 0, 3)[SAssignNew(Who, STextBlock).Font(Label(9, 220)).ColorAndOpacity(Ver)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SAssignNew(WhoDeva, STextBlock).Font(Serif(12)).ColorAndOpacity(Bone)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6,0)[SAssignNew(Who, STextBlock).Font(Label(10, 140)).ColorAndOpacity(Ver)]
+							+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)[SAssignNew(SubSrc, STextBlock).Font(Label(8, 50)).ColorAndOpacity(Ash).AutoWrapText(true)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16,0,0,0)[SAssignNew(SubAdv, STextBlock).Font(Label(9, 100)).ColorAndOpacity(Ash)]
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[SAssignNew(SubText, STextBlock).Font(Serif(16)).ColorAndOpacity(Bone).AutoWrapText(true).LineHeightPercentage(1.15f)]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[SAssignNew(SubSrc, STextBlock).Font(Label(8, 140)).ColorAndOpacity(Ash)]
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SAssignNew(SubAdv, STextBlock).Font(Label(8, 180)).ColorAndOpacity(Ash)])
+						+ SVerticalBox::Slot().AutoHeight().Padding(0,2,0,0)[SAssignNew(SubText, STextBlock).Font(Serif(16)).ColorAndOpacity(Bone).WrapTextAt(794).AutoWrapText(true)],
+						Ver, FMargin(17,5,17,8))
 				]
 			]
 		]
 		// build notice, bottom right
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18, 12)
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("UNREAL BUILD · DAYS 1 TO 18 AND AFTER · IN PROGRESS"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
+			SNew(STextBlock).Visibility(FParse::Param(FCommandLine::Get(), TEXT("KuruBuildLabel")) ? EVisibility::HitTestInvisible : EVisibility::Collapsed).Text(FText::FromString(TEXT("UNREAL BUILD · DAYS 1 TO 18 AND AFTER · IN PROGRESS"))).Font(Label(8, 200)).ColorAndOpacity(FLinearColor(Ash.R, Ash.G, Ash.B, 0.8f))
 		]
 		// the held game: a dark wash, and two lines hung from one rule
 		+ SOverlay::Slot()
@@ -134,7 +136,7 @@ void SKuruOverlay::Construct(const FArguments& Args)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseC, STextBlock).Text(FText::FromString(TEXT("३   Keys"))).Font(Serif(22))]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SAssignNew(PauseB, STextBlock).Text(FText::FromString(TEXT("४   Leave. The last scene reached is kept"))).Font(Serif(22))]
 					+ SVerticalBox::Slot().AutoHeight()[SAssignNew(PauseList, SVerticalBox)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[SAssignNew(PauseKeys, STextBlock).Text(FText::FromString(TEXT("W S · CHOOSE     A D · PLACE     E · TAKE     ESC · GO ON"))).Font(Label(8, 180)).ColorAndOpacity(Ash)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[SAssignNew(PauseKeys, STextBlock).AutoWrapText(true).Font(Label(8, 180)).ColorAndOpacity(Ash)]
 				]
 			]
 		]
@@ -148,10 +150,34 @@ void SKuruOverlay::Construct(const FArguments& Args)
 static EVisibility Shown(bool b) { return b ? EVisibility::HitTestInvisible : EVisibility::Collapsed; }
 static void Put(const TSharedPtr<STextBlock>& T, const FString& S) { T->SetText(FText::FromString(S)); T->SetVisibility(Shown(!S.IsEmpty())); }
 
+void SKuruOverlay::SetTypography(float InScale, bool bHindi, const FString& Heading)
+{
+	Scale = InScale;
+	// Anek Latin has no Devanagari glyphs. Do not track conjuncts apart.
+	auto Face = [bHindi](float Size, int32 Spacing)
+	{
+		return bHindi ? Serif(Size + 2.f) : Label(Size, Spacing);
+	};
+	ObjectiveHeading->SetFont(Face(9, 220));
+	Put(ObjectiveHeading, Heading.ToUpper());
+	Toast->SetFont(Face(10, 200));
+	Caption->SetFont(Face(14, 60));
+	CardLabel->SetFont(Face(12, 320));
+	Prompt->SetFont(Face(11, 180));
+	Question->SetFont(Face(10, 220));
+	Who->SetFont(Face(10, 140));
+	SubSrc->SetFont(Face(8, 50));
+	SubAdv->SetFont(Face(9, 100));
+	PauseHead->SetFont(Face(11, 320));
+	PauseKeys->SetFont(Face(8, 180));
+}
+
 void SKuruOverlay::SetSubtitle(const FString& InWho, const FString& InDeva, const FString& Text, const FString& Source, const FString& Advance)
 {
-	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, (Advance.StartsWith(TEXT("E · ")) ? ActKey + Advance.Mid(1) : Advance).ToUpper());
+	RawAdvance = Advance;
+	Put(Who, InWho.ToUpper()); Put(WhoDeva, InDeva); Put(SubText, Text); Put(SubSrc, Source.ToUpper()); Put(SubAdv, ActionLabel(Advance));
 	SubBox->SetVisibility(Shown(!Text.IsEmpty()));
+	ObjectiveBox->SetVisibility(Shown(Text.IsEmpty() && !Objective->GetText().IsEmpty()));
 }
 
 void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& Options, int32 Selected)
@@ -182,8 +208,25 @@ void SKuruOverlay::SetChoices(const FString& InQuestion, const TArray<FString>& 
 	ChoiceBox->SetVisibility(Shown(Options.Num() > 0));
 }
 
-void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty())); }
-void SKuruOverlay::SetPrompt(const FString& In) { const FString Text = In.StartsWith(TEXT("E · ")) ? ActKey + In.Mid(1) : In; Put(Prompt, Text.ToUpper()); PromptBox->SetVisibility(Shown(!Text.IsEmpty())); }
+void SKuruOverlay::SetObjective(const FString& Text) { Put(Objective, Text); ObjectiveBox->SetVisibility(Shown(!Text.IsEmpty() && !SubBox->GetVisibility().IsVisible())); }
+FString SKuruOverlay::ActionLabel(const FString& Text) const
+{
+	return (Text.StartsWith(TEXT("E · ")) ? ActKey + Text.Mid(1) : Text).ToUpper();
+}
+
+void SKuruOverlay::SetActKey(const FString& Key)
+{
+	ActKey = Key;
+	Put(Prompt, ActionLabel(RawPrompt));
+	Put(SubAdv, ActionLabel(RawAdvance));
+}
+
+void SKuruOverlay::SetPrompt(const FString& In)
+{
+	RawPrompt = In;
+	Put(Prompt, ActionLabel(In));
+	PromptBox->SetVisibility(Shown(!In.IsEmpty()));
+}
 void SKuruOverlay::SetPause(bool bOn, int32 Selected, const FString& A, const FString& K, const FString& B, const FString& Head, const FString& Keys, const FString& C)
 {
 	if (!A.IsEmpty()) PauseA->SetText(FText::FromString(TEXT("१   ") + A)); if (!K.IsEmpty()) PauseK->SetText(FText::FromString(TEXT("२   ") + K)); if (!B.IsEmpty()) PauseB->SetText(FText::FromString(TEXT("४   ") + B)); if (!C.IsEmpty()) PauseC->SetText(FText::FromString(TEXT("३   ") + C)); if (!Head.IsEmpty()) PauseHead->SetText(FText::FromString(Head)); if (!Keys.IsEmpty()) PauseKeys->SetText(FText::FromString(Keys));

@@ -9,7 +9,7 @@
 
 ![Arjuna and Krishna](Docs/media/heroes.jpg)
 
-`INTERIM BROWSER BUILD · NOT THE UNREAL BUILD`
+`UE 5.4 LINUX DEVELOPMENT BUILD · INTERIM BROWSER VERSION`
 
 </div>
 
@@ -17,7 +17,7 @@
 
 ## Where it stands
 
-This repository is a work in progress, and this page says plainly what exists.
+The Linux development build stages all 21 chapters. It is not a release build. Day 1 still shows Arjuna’s reaction in place of a depiction of the cosmic form, pending portrayal review. The browser notes below describe the earlier prototype, not the current Unreal staging.
 
 | | State |
 |---|---|
@@ -30,11 +30,25 @@ This repository is a work in progress, and this page says plainly what exists.
 | **Day 7, "A Teacher's Habit"** | Playable start to finish in the browser (first pass), as Arjuna and then Girika: Drona's count learned at the practice butts with Shankha, the same count met on the field with one beat changed, Shankha's fall, and the arrows left in the straw at dusk. Both answers to the changed beat are recorded in the shared core |
 | **Day 8, "A Son of Two Worlds"** | Playable start to finish in the browser (first pass), as Iravan and then Manika: the reed margin at dawn, Alambusha's false ground whose dry edge keeps moving, the choice between sending Ulupi's word by a rider or leaving a cut reed, Iravan's fall, and the evening after |
 | **Day 9, "The Vow Strains"** | Playable start to finish in the browser (first pass), as Arjuna: Krishna leaves the car with the whip and is held at the tenth step, the unlit walk to Bhishma's lamp in which the brothers keep abreast and nobody leads, the choice of who asks, and Bhishma's answer |
-| **Days 10–18, the night of Day 14, the aftermath** | Chapter outlines only |
-| **Unreal Engine 5 build** (the intended shipping game) | Not started; needs engine access |
-| **Voices** | None recorded; sound is synthesised |
+| **Unreal Engine 5** | Days 1–18, the night of Day 14 and two aftermath chapters. Autosaves, three manual places, chapter replay, key bindings, sound captions and a steady camera option. |
+| **Voices** | Synthetic English drafts, not actor performances |
 | **Movement** | Procedural, not authored or captured |
-| **Languages** | English text; Devanagari names in the interface. No Hindi script yet |
+| **Languages** | English primary. Hindi text is a machine draft awaiting fluent human review. Some prompts remain English. |
+
+## Build and play on Linux
+
+Fetch Git LFS assets and install Unreal Engine 5.4.4 for Linux separately. With the checked-in imports, Blender and the editor import scripts are not required to play.
+
+```bash
+git lfs pull
+export UE_ROOT="$HOME/tools/UE_5.4"  # change to your installation
+Tools/unreal/pack.sh
+Saved/StagedBuilds/Linux/Kurukshetra.sh
+```
+
+Use WASD and mouse look, Shift to hurry, E to act and Esc to pause. On the chariot, rest your view on a standard to inspect it. A/D cycle and Tab opens a list. In the first day's memory sequence, walk up to Bhishma. Remap keyboard and mouse buttons in **Keys**.
+
+Controller (fixed Xbox layout): left stick moves, right stick looks, D-pad navigates or cycles standards, RB switches view or opens the list. A confirms, B hurries or steps aside, X braces, RT performs the timed action and Start pauses.
 
 ## What Day 1 is
 
@@ -113,7 +127,7 @@ Web                      Interim browser game: three.js + the same story core as
 Docs                     Brief, decisions, pipeline notes, status
 ```
 
-The story rules live in one C++ library with no engine in it. The browser build runs that library as WebAssembly; the Unreal build is meant to link the same code, so a save or a promise behaves the same in both.
+The browser runs the story library as WebAssembly; Unreal links the same C++ rules.
 
 ### Tests
 
@@ -121,6 +135,12 @@ The story rules live in one C++ library with no engine in it. The browser build 
 # story core: unit tests and an audit that walks every route to the credits
 cmake -S Source/KurukshetraCore -B build/core && cmake --build build/core
 build/core/kuru_tests && build/core/kuru_audit Content/Kurukshetra
+
+# offline: check Hindi keys, source hashes and placeholders, not translation quality
+python3 Tools/content/translate_hi.py --verify
+
+# packaged Linux: isolated profiles, no rendering or human input
+python3 Tools/unreal/check_routes.py
 
 # browser: drives Days 1 to 9 through to the Day 10 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
@@ -137,6 +157,21 @@ Tools/blender/face_lab.sh ARJUNA      # one head, three views, for working on a 
 
 These need the MPFB extension for Blender and its CC0 skin and hair packs.
 
+Rebuild the field and banks with Blender 4.5 and the Unreal 5.4 editor, then repackage. These generators do not need MPFB.
+
+```bash
+for asset in Reeds Stubble; do
+    blender -b --python "Tools/blender/${asset,,}.py"
+    Tools/unreal/import.sh import_assets.py "$asset"
+    Tools/unreal/import.sh "dress_${asset,,}.py"
+done
+python3 Tools/unreal/earth_detail.py
+Tools/unreal/import.sh dress_world.py world_d01
+Tools/unreal/import.sh make_water.py
+Tools/unreal/import.sh make_dust.py
+Tools/unreal/pack.sh
+```
+
 ## Sources and originality
 
 The story follows the Mahabharata's account of the war. Lines that paraphrase the text carry their reference in the game (for example *Bhagavad Gita 18.73*), and `Content/Kurukshetra/Ledger/sources.json` records what is fixed by the text, what is adapted, and what is invented for the game, such as Ila, Dhruva, Mitra and Vasu. Most references in the ledger are still marked unverified: they have not yet been checked line by line against a critical edition.
@@ -146,9 +181,9 @@ All models, textures and interface art are made for this project or generated fr
 ## Roadmap
 
 1. Movement and performance: authored motion, recorded voices
-2. Day 3 to 7 visual pass, then Day 8 onward, one playable day at a time
-3. The Unreal Engine 5 build, linking the same story core
-4. Hindi text
+2. Distinct supporting cast, environment detail and composition
+3. First-time player trials and hardware testing
+4. Hindi editorial review
 
 <div align="center">
 

@@ -96,7 +96,11 @@ STRINGS = {
  'D02.Title': 'The Standard in the Dust', 'D02.Rule': CHAPTER["uniqueRule"],
 
  'D02.Open.Obj':'Find Ila at the rope line before you ride','D02.Open.Fallback':'She is where she was yesterday, by the rope with the bells',
+ 'D02.Open.Speak':'Speak to Ila', 'D02.Open.Board':'Step up behind the wheel',
+ 'D02.Wind.Inspect':'Which standard will you inspect?',
  'D02.Wind.Obj':'Find the left company in the dust','D02.Wind.Fallback':'Three horse standards look alike. Hold your gaze on each one and look for the mend, low on the fly',
+ 'D02.Wind.East':'The eastern standard', 'D02.Wind.West':'The western standard',
+ 'D02.Wind.Middle':'The middle standard', 'D02.Wind.Another':'Look at another standard',
  'D02.Kalinga.Obj':'Keep your feet while the Kalingas come through','D02.Turn.Obj':'Go to the fallen standard','D02.Turn.Fallback':'It lies past the broken cart, where the company has stopped',
  'D02.Close.Obj':'Return to the rope line',
  'D02.Turn.Choice.Home':'Carry the standard back to camp yourself.','D02.Turn.Choice.Home.Note':'Ila will have the cloth. The company will have nothing to stand under.',
