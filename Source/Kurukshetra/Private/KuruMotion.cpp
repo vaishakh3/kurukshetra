@@ -135,7 +135,8 @@ void AKuruFigure::AnimateFace(float Dt)
 	PeakRound = FMath::Max(PeakRound, Round);
 	PeakPress = FMath::Max(PeakPress, Press);
 	PeakExpression = FMath::Max(PeakExpression, ExpressionPose.Size());
-	if (Blink + Jaw + Round + Press + Spread + Brow + ExpressionPose.Size() < .001f && Body->ActiveMorphTargets.IsEmpty()) return;
+	if (Blink + Jaw + Round + Press + Spread + Brow + ExpressionPose.Size() < .001f &&
+		Body->ActiveMorphTargets.Num() == (Portrait.IsNone() ? 0 : 1)) return;
 
 	if (LowerTeeth.IsValid())
 	{
@@ -164,7 +165,7 @@ void AKuruFigure::AnimateFace(float Dt)
 	const float Squint = FMath::Max(0.f, -ExpressionPose.Y) * (1.f - Blink);
 	const float Corners = ExpressionPose.Z * (1.f - Round) * (1.f - Press) + Spread;
 	const float Smile = FMath::Max(0.f, Corners), Frown = FMath::Max(0.f, -Corners);
-	const TMap<FName, float> FaceWeights = {
+	TMap<FName, float> FaceWeights = {
 		{"eyeBlinkLeft", Blink}, {"eyeBlinkRight", Blink},
 		{"eyeWideLeft", WideEyes}, {"eyeWideRight", WideEyes},
 		{"eyeSquintLeft", Squint}, {"eyeSquintRight", Squint},
@@ -175,6 +176,7 @@ void AKuruFigure::AnimateFace(float Dt)
 		{"mouthSmileLeft", Smile}, {"mouthSmileRight", Smile},
 		{"mouthFrownLeft", Frown}, {"mouthFrownRight", Frown}
 	};
+	if (!Portrait.IsNone()) FaceWeights.Add(Portrait, 1.f);
 	FAnimationRuntime::AppendActiveMorphTargets(Mesh, FaceWeights, Body->ActiveMorphTargets, Body->MorphTargetWeights);
 	Body->MarkRenderDynamicDataDirty();
 }

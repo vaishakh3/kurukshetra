@@ -39,6 +39,7 @@ public:
 	void AnimateFace(float Dt);
 	void BeginSpeech(const FString& Line);
 	void EndSpeech();
+	FName Portrait;
 	FString MouthTrack;
 	const struct FKuruExpression* Expression = nullptr;
 	FVector3f ExpressionPose = FVector3f::ZeroVector;
@@ -324,6 +325,7 @@ private:
 	FKuruUntil Until(TFunction<bool()> Ready) { return FKuruUntil{ &Scheduler, MoveTemp(Ready) }; }
 
 	void BuildWorld();
+	void HangBells(float WorldYaw);
 	AKuruFigure* Spawn(const FString& Id, const FString& Asset, float X, float Z, float Yaw = PI, float Scale = 1.f);
 	void Prop(const TCHAR* Shape, FVector Metres, FVector Scale, FLinearColor Colour, float YawDeg = 0.f);
 	void TwoShot(AKuruFigure* A, AKuruFigure* B, float Dist, FVector2D Toward);

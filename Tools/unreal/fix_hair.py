@@ -24,6 +24,7 @@ mel.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
 sp = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -250, 600); sp.set_editor_property("r", 0.45)
 mel.connect_material_property(sp, "", unreal.MaterialProperty.MP_SPECULAR)
 mel.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)  # brows, moustaches and short hair are skinned with the body
+mel.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS)
 mel.recompile_material(m); eal.save_asset("/Game/Kuru/Core/M_Hair")
 n = 0
 opaque = unreal.load_object(None, "/Interchange/gltf/MaterialInstances/MI_Default_Opaque_DS.MI_Default_Opaque_DS"); assert opaque

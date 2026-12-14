@@ -880,6 +880,7 @@ void AKuruGameMode::BuildWorld()
 	float WorldYaw = 0.f; FParse::Value(FCommandLine::Get(), TEXT("KuruWorldYaw="), WorldYaw);
 	PlantGroves(W, WorldYaw);
 	SowField(W, WorldYaw);
+	HangBells(WorldYaw);
 	// Replace the baked disc-wheel batch (World_103); the rescue cart is staged separately.
 	static const float Lanes[][3] = {
 		{15,250,-34}, {-22,268,-126}, {26,226,-69}, {-40,252,-23}, {44,268,-149}, {-58,240,-80},
@@ -894,7 +895,8 @@ void AKuruGameMode::BuildWorld()
 			// Legacy grass, the spilled sacks and flat puddle at the old cart, and the carts themselves.
 			const FString Name = D.AssetName.ToString();
 			if (Name.StartsWith(TEXT("World_002_")) || Name.StartsWith(TEXT("World_087_")) ||
-				Name.StartsWith(TEXT("World_088_")) || Name.StartsWith(TEXT("World_103_"))) continue;
+				Name.StartsWith(TEXT("World_088_")) || Name.StartsWith(TEXT("World_103_")) ||
+				Name.StartsWith(TEXT("World_072_")) || Name.StartsWith(TEXT("World_105_"))) continue;
 			auto* St = Cast<UStaticMesh>(D.GetAsset());
 			if (!St) continue;
 			AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(FVector::ZeroVector, FRotator(0, WorldYaw, 0));
@@ -1196,8 +1198,12 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 			const float Side = Sp == TalkAName ? 1.f : -1.f;
 			const float Dist = FMath::Clamp(Gap - .16f, 1.3f, 2.05f);
 			const float Rise = FMath::Clamp((Listener->Eye().Y - Eye.Y) * .24f, -.1, .15);
-			Shot(Eye + Forward * Dist + Across * Side * 1.04f + FVector(0, Rise, 0),
-				Eye + Forward * .24f - FVector(0, .17f, 0), 30.f);
+			const FVector CameraAt = Eye + Forward * Dist + Across * Side * 1.04f + FVector(0, Rise, 0);
+			const FVector Aim = Eye + Forward * .24f - FVector(0, .17f, 0);
+			// Frame off centre but keep the focal plane at the speaker's eyes.
+			const FVector Axis = (Aim - CameraAt).GetSafeNormal();
+			const double Depth = FVector::DotProduct(Eye + Forward*.11f - CameraAt, Axis);
+			Shot(CameraAt, CameraAt + Axis * Depth, Key.StartsWith(TEXT("D02.Open.")) ? 23.f : 30.f);
 		}
 		else FrontShot(Speaker.Get(), FMath::Min(3.8f, Gap + .9f), -1.9f, 30.f);
 	}
@@ -1244,6 +1250,17 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 	}
 	if (Face.IsValid())
 	{
+		if (bAuto && !Face->Portrait.IsNone())
+		{
+			const auto* Body = Face->Body.Get();
+			const auto* Shape = Body->GetSkinnedAsset()->FindMorphTarget(Face->Portrait);
+			const int32* Index = Body->ActiveMorphTargets.Find(Shape);
+			if (!Index || !Body->MorphTargetWeights.IsValidIndex(*Index) || Body->MorphTargetWeights[*Index] != 1.f)
+			{
+				UE_LOG(LogKuru, Error, TEXT("Lost portrait %s in %s"), *Face->Portrait.ToString(), *Key);
+			}
+			else { UE_LOG(LogKuru, Display, TEXT("KURU held %s in %s"), *Face->Portrait.ToString(), *Key); }
+		}
 		if (bAuto && Voice)
 			UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f timed samples %d round %.3f press %.3f expression %.3f"),
 				*Key, Face->PeakJaw, Face->TimedSamples, Face->PeakRound, Face->PeakPress, Face->PeakExpression);
@@ -1373,7 +1390,7 @@ FKuruTask AKuruGameMode::Run()
 	int32 KeptPick = -1; FParse::Value(FCommandLine::Get(), TEXT("KuruKept="), KeptPick); FString First = TEXT("D01"); const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("KuruChapter="), First); bool bContinue = FParse::Param(FCommandLine::Get(), TEXT("KuruContinue")); FString ReplayId;
 	const bool bTitle = !bAuto || !bGiven || FParse::Param(FCommandLine::Get(), TEXT("KuruMenu"));
 	if (Overlay && bTitle) Overlay->SetCard(Story.Text(TEXT("Menu.Retelling")), Story.Text(TEXT("Menu.Title")), Story.Text(TEXT("Menu.Field")));
-	Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
+	CastAs(TEXT("ila"), TEXT("ila"), 9, 262, 0);
 	Spawn(TEXT("krishna"), TEXT("krishna"), 4.6f, 197, PI);
 	{
 		AKuruFigure* Own = Spawn(TEXT("chariot"), TEXT("chariot"), 3, 196, PI);
@@ -2396,7 +2413,7 @@ FKuruTask AKuruGameMode::Channel()
 	bCine = false; bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Channel.Obj")));
 	const float Vz = 16, Vx = ChannelX(Vz);
-	AKuruFigure* Va = Spawn(TEXT("vasu"), TEXT("soldier"), Vx + 0.6f, Vz, 0); Va->Face(Vx, 60); Va->SetPose("sit"); Va->Dy = -0.52f; Va->Apply();
+	AKuruFigure* Va = CastAs(TEXT("vasu"), TEXT("vasu"), Vx + 0.6f, Vz, 0); Va->Face(Vx, 60); Va->SetPose("sit"); Va->Dy = -0.52f; Va->Apply();
 	Va->RefreshPose();
 	auto* Rein = Va->WrapLeftHand(false);
 	AKuruFigure* Vh = Spawn(TEXT("vasu_horse"), TEXT("horse"), Vx - 2.2f, Vz - 3, 0.8f); Vh->bHorse = true;
@@ -2497,7 +2514,7 @@ FKuruTask AKuruGameMode::Roll()
 	Dusk(1.f); bCine = false; Carrying = nullptr;
 	AKuruFigure* Car = Figures[TEXT("chariot")]; Car->Place(3, 196, 0); bRiding = true; UpdateCar(0.f); bRiding = false;
 	Player->Dy = 0.f; Player->SetPose("stand"); Player->Place(0, 202, 0); CamYaw = 0.f; CamPitch = 0.12f;
-	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
+	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : CastAs(TEXT("ila"), TEXT("ila"), 9, 262, 0);
 	Ila->Place(9, 262, 0); Ila->Face(9.3f, 260); Ila->SetPose("work");
 	const bool bPromised = Story.PromiseState(TEXT("Promise.Bells")) != 0;
 	const bool bRecallHand = bPromised && Story.Has(TEXT("D01.Know.VasuFace"));
@@ -2693,7 +2710,7 @@ FKuruTask AKuruGameMode::D02Open()
 {
 	Dusk(0.25f); PlaceCar(3, 196, PI);
 	if (FVector2D::Distance(Player->Pos, FVector2D(2, 286)) > 40.f || bRiding) { bRiding = false; Player->Dy = 0.f; Player->SetPose("stand"); Player->Place(2, 286, PI); CamYaw = PI; CamPitch = 0.12f; }
-	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
+	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : CastAs(TEXT("ila"), TEXT("ila"), 9, 262, 0);
 	Ila->Place(9, 262, 0); Ila->Face(9.3f, 260); Ila->SetPose("work");
 	if (Fade > 0.5f) co_await FadeTo(0.f, 1.4f);
 	bControl = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D02.Open.Obj")));
@@ -2706,7 +2723,9 @@ FKuruTask AKuruGameMode::D02Open()
 		if (bNear && bInteract) Done = TEXT("heard_mend"); else if (FVector2D::Distance(Player->Pos, FVector2D(3, 196)) < 5.f) Done = TEXT("walked_past");
 		return !Done.IsEmpty();
 	});
-	if (Overlay) Overlay->SetPrompt(TEXT("")); if (Marker) Marker->SetActorHiddenInGame(true); Nav.Reset();
+	if (Overlay) { Overlay->SetPrompt(TEXT("")); Overlay->SetObjective(TEXT("")); }
+	if (Marker) Marker->SetActorHiddenInGame(true);
+	Nav.Reset();
 	if (Done == TEXT("heard_mend"))
 	{
 		bControl = false; Player->Speed = 0.f; Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->SetPose("stand"); co_await Wait(0.5f); TwoShot(Player, Ila, 3.8f, FVector2D(0.75f, 0.45f)); Talk(Player, TEXT("arjuna"), Ila);
@@ -2941,7 +2960,7 @@ FKuruTask AKuruGameMode::D02Close()
 {
 	ResetStage(); ClearDayProps(); Dusk(1.f); PlaceCar(3, 196, 0); Player->Place(4, 278, PI); CamYaw = PI; CamPitch = 0.12f;
 	const bool bHome = Story.Value(TEXT("D02.Banner")) == TEXT("carried_home");
-	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
+	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : CastAs(TEXT("ila"), TEXT("ila"), 9, 262, 0);
 	Ila->Place(9, 262, 0); Ila->Face(9.3f, 260); Ila->SetPose("work");
 	co_await FadeTo(0.f, 1.6f); bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D02.Close.Obj")));
@@ -2967,7 +2986,7 @@ static const float D3Left[2] = { -70, 44 }, D3Stand[2] = { -5, -4 }, D3Car[2] = 
 // The evening and morning word with Ila at the rope line: walk up, turn to each other, frame the two.
 FKuruTask AKuruGameMode::IlaTalk(float FromX, float FromZ)
 {
-	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
+	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : CastAs(TEXT("ila"), TEXT("ila"), 9, 262, 0);
 	Ila->Place(9, 262, 0); Ila->Face(9.3f, 260); Ila->SetPose("work");
 	if (FromZ > 0.f) { Player->Place(FromX, FromZ, PI); CamYaw = PI; CamPitch = 0.12f; }
 	if (Fade > 0.5f) co_await FadeTo(0.f, 1.5f);
@@ -3312,7 +3331,7 @@ AKuruFigure* AKuruGameMode::D04Ghat(float X, float Z, float K)
 void AKuruGameMode::D04Stage()
 {
 	if (Figures.Contains(TEXT("vasu"))) return;
-	AKuruFigure* Va = Spawn(TEXT("vasu"), TEXT("man"), D4Vasu[0], D4Vasu[1], 0); Va->Face(D4Foe[0], D4Foe[1]); Va->SetPose("work");
+	AKuruFigure* Va = CastAs(TEXT("vasu"), TEXT("vasu"), D4Vasu[0], D4Vasu[1], 0); Va->Face(D4Foe[0], D4Foe[1]); Va->SetPose("work");
 	AKuruFigure* Mi = Spawn(TEXT("mitra"), TEXT("man"), D4Mitra[0], D4Mitra[1], 0, 0.97f); Mi->Face(D4Foe[0], D4Foe[1]); Mi->Give(4.2f, 0.03f, FLinearColor(0.29f, 0.19f, 0.12f)); Mi->SetPose("spear");
 	if (!bD4Props)
 	{
@@ -3381,10 +3400,17 @@ FKuruTask AKuruGameMode::D04Rise()
 	Dusk(0.f); D04Stage(); AKuruFigure* B = D04Bhima(D4Rise[0], D4Rise[1] + 9, true); B->Face(D4Foe[0], D4Foe[1]); CamYaw = PI; CamPitch = 0.14f;
 	if (Figures.Contains(TEXT("ghatotkacha"))) Figures[TEXT("ghatotkacha")]->SetActorHiddenInGame(true);
 	AKuruFigure* Els[3] = { Figures[TEXT("d4_el0")], Figures[TEXT("d4_el1")], Figures[TEXT("d4_el2")] };
+	AKuruFigure* Drummer = Figures[TEXT("vasu")];
+	Drummer->SetPose("stand");
+	Drummer->Face(B->Pos.X, B->Pos.Y);
+	FrontShot(Drummer, 1.9f, -.82f, 27.f);
 	co_await FadeTo(0.f, 1.2f);
+	co_await Say(TEXT("D04.Rise.Vasu.01"), Drummer);
+	Drummer->Face(D4Foe[0], D4Foe[1]);
+	Drummer->SetPose("work");
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D04.Rise.Obj")));
 	{ const float G = Ground(D4Rise[0], D4Rise[1]); Shot(FVector(D4Rise[0] + 6.5f, G + 2.4f, D4Rise[1] + 15.f), FVector(D4Vasu[0] + 6, G + 1.3f, D4Vasu[1] - 4), 40.f); }
-	for (const TCHAR* K : { TEXT("D04.Rise.Vasu.01"), TEXT("D04.Rise.Mitra.01"), TEXT("D04.Rise.Bhima.01") }) co_await Say(K);
+	for (const TCHAR* K : { TEXT("D04.Rise.Mitra.01"), TEXT("D04.Rise.Bhima.01") }) co_await Say(K);
 	bCine = false; bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D04.Rise.Obj.Go")));
 	// they come up the slope at him and stop a mace's reach short
@@ -3842,7 +3868,7 @@ FKuruTask AKuruGameMode::D05Open()
 	static const TCHAR* SonAsset[3] = { TEXT("soldier"), TEXT("man"), TEXT("nakula") }; static const float SonScale[3] = { 0.98f, 0.96f, 0.97f };
 	TArray<AKuruFigure*> Sons;
 	for (int32 i = 0; i < 10; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("son%d"), i), SonAsset[i % 3], D5Bench[0] - 3.33f + i * 0.74f, D5Bench[1] - 0.06f, 0, SonScale[i % 3]); H->SetPose("sit"); H->Dy = -0.40f; H->Apply(); Sons.Add(H); }
-	AKuruFigure* Su = Spawn(TEXT("sudha"), TEXT("youth"), D5Bench[0] - 1, D5Bench[1] - 3, 0, 1.14f); Su->SetPose("work");
+	AKuruFigure* Su = CastAs(TEXT("sudha"), TEXT("sudha"), D5Bench[0] - 1, D5Bench[1] - 3, 0); Su->SetPose("work");
 	AKuruFigure* Ch = Spawn(TEXT("chitra"), TEXT("boy"), D5Bench[0] + 4.6f, D5Bench[1] + 1.2f, 0, 0.84f); Ch->Face(D5Bench[0], D5Bench[1]);
 	// ten young men on one plank do not sit still
 	float T = 0.f; bool bJostle = true;
@@ -3855,9 +3881,10 @@ FKuruTask AKuruGameMode::D05Open()
 	Shot(FVector(D5Bench[0] + 5.2f, G + 1.7f, D5Bench[1] + 6.4f), FVector(D5Bench[0] - 0.6f, G + 0.95f, D5Bench[1]), 40.f);
 	for (const TCHAR* K : { TEXT("D05.Open.Son.01"), TEXT("D05.Open.Son.02"), TEXT("D05.Open.Son.03") }) co_await Say(K);
 	auto Wide = [&] { Shot(FVector(D5Bench[0] + 5.2f, G + 1.7f, D5Bench[1] + 6.4f), FVector(D5Bench[0] - 0.6f, G + 0.95f, D5Bench[1]), 40.f); };
-	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D05.Open.Satyaki.01")); Wide();
+	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D05.Open.Satyaki.01"));
 	Su->SetPose("stand"); Su->Face(S->Pos.X, S->Pos.Y);
-	for (const TCHAR* K : { TEXT("D05.Open.Sudha.01"), TEXT("D05.Open.Son.04") }) co_await Say(K);
+	FrontShot(Su, 1.65f, -.55f, 25.f); co_await Say(TEXT("D05.Open.Sudha.01"), Su);
+	Wide(); co_await Say(TEXT("D05.Open.Son.04"));
 	FrontShot(S, 2.8f, 1.2f, 34.f); co_await Say(TEXT("D05.Open.Satyaki.02")); Wide(); co_await Say(TEXT("D05.Open.Son.05"));
 	Ch->Face(S->Pos.X, S->Pos.Y); S->Face(Ch->Pos.X, Ch->Pos.Y); TwoShot(S, Ch, 3.4f, FVector2D(0.3f, 1.f));
 	co_await Say(TEXT("D05.Open.Chitra.01")); co_await Say(TEXT("D05.Open.Chitra.02"));
@@ -3979,7 +4006,7 @@ FKuruTask AKuruGameMode::D05Bench()
 	const float G = Ground(D5Bench[0], D5Bench[1]);
 	AKuruFigure* S = D05Satyaki(D5Bench[0] + 10, D5Bench[1] + 9, false); CamYaw = FMath::Atan2(D5Bench[0] - S->Pos.X, D5Bench[1] - S->Pos.Y); CamPitch = 0.12f;
 	const float SU[2] = { D5Bench[0] - 7, D5Bench[1] - 3 }, CH[2] = { D5Bench[0] + 4.2f, D5Bench[1] + 0.9f };
-	AKuruFigure* Su = Spawn(TEXT("sudha"), TEXT("youth"), SU[0], SU[1], 0, 1.14f); Su->Face(D5Bench[0], D5Bench[1]); Su->SetPose("work");
+	AKuruFigure* Su = CastAs(TEXT("sudha"), TEXT("sudha"), SU[0], SU[1], 0); Su->Face(D5Bench[0], D5Bench[1]); Su->SetPose("work");
 	AKuruFigure* Ch = Spawn(TEXT("chitra"), TEXT("boy"), CH[0], CH[1], 0, 0.84f); Ch->Face(S->Pos.X, S->Pos.Y);
 	co_await FadeTo(0.f, 1.6f); bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D05.Bench.Obj")));
@@ -5197,13 +5224,20 @@ FKuruTask AKuruGameMode::D12Close()
 }
 
 // ---- the cast table of Web/src/game.js: who wears which model, at what height, in which cloth ----
-struct FKuruRole { const TCHAR* Role; const TCHAR* Asset; float Scale; uint32 Upper, Lower, Wrap, Metal, Leather; };
+struct FKuruRole
+{
+	const TCHAR* Role;
+	const TCHAR* Asset;
+	float Scale;
+	uint32 Upper, Lower, Wrap, Metal, Leather;
+	const TCHAR* Variant = nullptr;
+};
 static const FKuruRole GRoles[] = {
 	{ TEXT("driver"), TEXT("visoka"), 1.0f, 0x5a3a2a, 0xb8a888, 0x3a2a20, 0, 0 },
 	{ TEXT("kunti"), TEXT("manika"), 1.02f, 0xe8e2d4, 0xe2dccc, 0xd8d2c2, 0, 0 },
 	{ TEXT("dhritarashtra"), TEXT("drona"), 1.03f, 0x3a2a3a, 0xd8d0bc, 0x4a2a2a, 0x8a7a4a, 0 },
 	{ TEXT("sanjaya"), TEXT("girika"), 1.0f, 0xd8ccb0, 0xe2d8c0, 0x7a5a2a, 0, 0 },
-	{ TEXT("ila"), TEXT("youth"), 1.17f, 0xb8553a, 0xd8c9a8, 0xa01818, 0, 0 },
+	{ TEXT("ila"), TEXT("youth"), 1.17f, 0xb8553a, 0xd8c9a8, 0xa01818, 0, 0, TEXT("Ila") },
 	{ TEXT("nakula"), TEXT("nakula"), 1.0f, 0x3f5f8a, 0xd8cdb4, 0x8a6a2a, 0, 0 },
 	{ TEXT("boy1"), TEXT("man"), 0.74f, 0xb08a4a, 0xcbb890, 0x7a4a2a, 0, 0 },
 	{ TEXT("boy2"), TEXT("man"), 0.7f, 0x7a8a5a, 0xc8b898, 0x5a3a2a, 0, 0 },
@@ -5229,7 +5263,7 @@ static const FKuruRole GRoles[] = {
 	{ TEXT("son0"), TEXT("soldier"), 0.98f, 0x2f4a40, 0xe0d4b8, 0x2f5a4a, 0x9a8a5a, 0 },
 	{ TEXT("son1"), TEXT("man"), 0.96f, 0x2f5a4a, 0xd8cdb4, 0xc9a23a, 0, 0 },
 	{ TEXT("son2"), TEXT("nakula"), 0.97f, 0x3a6a52, 0xe0d4b8, 0x8a6a2a, 0, 0 },
-	{ TEXT("sudha"), TEXT("youth"), 1.14f, 0x2f5a4a, 0xd8c9a8, 0xc9a23a, 0, 0 },
+	{ TEXT("sudha"), TEXT("youth"), 1.14f, 0x2f5a4a, 0xd8c9a8, 0xc9a23a, 0, 0, TEXT("Sudha") },
 	{ TEXT("chitra"), TEXT("boy"), 0.84f, 0x2f5a4a, 0xcbb890, 0xc9a23a, 0, 0 },
 	{ TEXT("sworn"), TEXT("soldier"), 1.0f, 0xb8a878, 0xa89a6a, 0x5a4a2a, 0x6a6048, 0 },
 	{ TEXT("susharma"), TEXT("shalya"), 1.04f, 0xb8a878, 0xa89a6a, 0x7a1a14, 0x8a7a4a, 0 },
@@ -5239,7 +5273,7 @@ static const FKuruRole GRoles[] = {
 	{ TEXT("abhimanyu"), TEXT("abhimanyu"), 1.0f, 0x2a3f7a, 0xefe4c8, 0xb01818, 0xc9a23a, 0 },
 	{ TEXT("jayadratha"), TEXT("jayadratha"), 1.03f, 0x3a2a4a, 0xc8b898, 0x8a8a90, 0x9a9aa0, 0 },
 	{ TEXT("sumitra"), TEXT("visoka"), 1.0f, 0x6a4a2a, 0xd8c9a8, 0x2a3f7a, 0, 0 },
-	{ TEXT("roha"), TEXT("youth"), 1.0f, 0x8a1f14, 0xc8b898, 0x5a3a2a, 0, 0 },
+	{ TEXT("roha"), TEXT("youth"), 1.0f, 0x8a1f14, 0xc8b898, 0x5a3a2a, 0, 0, TEXT("Roha") },
 	{ TEXT("vetra"), TEXT("vetra"), 1.02f, 0x7a3a22, 0xb0623a, 0x8a2a1a, 0xb08a4a, 0 },
 	{ TEXT("harita"), TEXT("harita"), 0.98f, 0x4a4a32, 0x8a7a5a, 0x3a2a1a, 0, 0 },
 	{ TEXT("kuvala"), TEXT("kuvala"), 0.97f, 0xd8c9a8, 0xe0d4b8, 0x2f4a6a, 0, 0 },
@@ -5270,6 +5304,62 @@ AKuruFigure* AKuruGameMode::CastAs(const TCHAR* Role, const FString& Id, float X
 	for (const FKuruRole& R : GRoles) if (FCString::Strcmp(R.Role, Role) == 0)
 	{
 		AKuruFigure* H = Spawn(Id, R.Asset, X, Z, Yaw, R.Scale);
+		if (R.Variant && H->Body)
+		{
+			const FName Portrait(*FString::Printf(TEXT("Portrait%s"), R.Variant));
+			if (H->Body->GetSkinnedAsset()->FindMorphTarget(Portrait))
+			{
+				H->Portrait = Portrait;
+				H->AnimateFace(0.f);
+				UE_LOG(LogKuru, Display, TEXT("KURU portrait %s"), R.Variant);
+			}
+			else { UE_LOG(LogKuru, Error, TEXT("Missing portrait: %s"), R.Variant); }
+			TInlineComponentArray<UMeshComponent*> Meshes(H);
+			auto Replace = [&Meshes](FName Slot, const TCHAR* Folder, const TCHAR* Name)
+			{
+				const FString Path = FString::Printf(TEXT("/Game/Kuru/%s/%s.%s"), Folder, Name, Name);
+				auto* Material = LoadObject<UMaterialInterface>(nullptr, *Path);
+				int32 Count = 0;
+				for (UMeshComponent* Mesh : Meshes)
+				{
+					for (int32 i = 0; Material && i < Mesh->GetNumMaterials(); ++i)
+					{
+						auto* Original = Mesh->GetMaterial(i);
+						if (Original && Original->GetFName() == Slot)
+						{
+							Mesh->SetMaterial(i, Material);
+							++Count;
+						}
+					}
+				}
+				if (!Count) { UE_LOG(LogKuru, Error, TEXT("Missing material or slot: %s %s"), *Path, *Slot.ToString()); }
+				return Count;
+			};
+			if (Replace(TEXT("Youth_Wrap"), TEXT("Drapes"), R.Variant))
+				UE_LOG(LogKuru, Display, TEXT("KURU drape %s"), R.Variant);
+			if (Portrait == TEXT("PortraitSudha") || Portrait == TEXT("PortraitRoha"))
+			{
+				Replace(TEXT("Youth_body"), TEXT("Portraits"), R.Variant);
+				const bool bSudha = Portrait == TEXT("PortraitSudha");
+				if (bSudha) Replace(TEXT("Youth_Hair1"), TEXT("Portraits"), TEXT("SudhaStrands"));
+				const TCHAR* Name = bSudha ? TEXT("SudhaCoil") : TEXT("RohaFold");
+				const FString Path = FString::Printf(TEXT("/Game/Kuru/Headwear/%s.%s"), Name, Name);
+				auto* Mesh = LoadObject<UStaticMesh>(nullptr, *Path);
+				const auto& Inv = H->Body->GetSkinnedAsset()->GetRefBasesInvMatrix();
+				const int32 Head = H->Body->GetBoneIndex(TEXT("head"));
+				if (Mesh && Inv.IsValidIndex(Head))
+				{
+					auto* Part = NewObject<UStaticMeshComponent>(H);
+					Part->SetStaticMesh(Mesh);
+					Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					Part->SetupAttachment(H->Body, TEXT("head"));
+					Part->SetRelativeTransform(FTransform(FMatrix(Inv[Head])));
+					Part->RegisterComponent();
+					UE_LOG(LogKuru, Display, TEXT("KURU headwear %s"), Name);
+				}
+				else { UE_LOG(LogKuru, Error, TEXT("Missing head or mesh: %s"), *Path); }
+			}
+		}
 		if (R.Upper) H->Dress(TEXT("Cast_Upper"), R.Upper); if (R.Lower) H->Dress(TEXT("Cast_Lower"), R.Lower); if (R.Wrap) H->Dress(TEXT("Cast_Wrap"), R.Wrap); if (R.Metal) H->Dress(TEXT("Cast_Metal"), R.Metal); if (R.Leather) H->Dress(TEXT("Cast_Leather"), R.Leather);
 		if (FCString::Strcmp(Role, TEXT("dhritarashtra")) == 0) H->ShowSlot(TEXT("Cast_Metal"), false);
 		return H;
@@ -5554,9 +5644,13 @@ FKuruTask AKuruGameMode::D13Turn()
 	};
 	auto Two = [&] { TwoShot(S, Ro, 3.9f, FVector2D(1,-2)); };
 	auto OnS = [&] { FrontShot(S, 1.85f, 1.3f, 32.f); };
-	auto OnR = [&] { FrontShot(Ro, 1.65f, -1.25f, 34.f); };
+	auto OnR = [&] { FrontShot(Ro, 1.65f, -1.25f, 25.f); };
 	bControl = false; Shot(FVector(Wx + 4, Gy + 13, Wz + 15), FVector(Wx, Gy + 0.3f, Wz), 50.f); co_await FadeTo(0.f, 1.2f); co_await Say(TEXT("D13.Turn.Abhimanyu.01"));
-	OnR(); co_await Say(TEXT("D13.Turn.Roha.01")); OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.02")); OnR(); co_await Say(TEXT("D13.Turn.Roha.02")); OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.03")); Two(); co_await Say(TEXT("D13.Turn.Roha.03")); co_await Say(TEXT("D13.Turn.Abhimanyu.04")); bCine = false;
+	OnR(); co_await Say(TEXT("D13.Turn.Roha.01"), Ro);
+	OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.02"));
+	OnR(); co_await Say(TEXT("D13.Turn.Roha.02"), Ro);
+	OnS(); co_await Say(TEXT("D13.Turn.Abhimanyu.03"));
+	Two(); co_await Say(TEXT("D13.Turn.Roha.03")); co_await Say(TEXT("D13.Turn.Abhimanyu.04")); bCine = false;
 	// walk: Roha keeps to him at a wounded man's pace
 	WalkPartner = Ro;
 	CamDist = 7.5f; CamPitch = 0.55f; bControl = true; bFollow = true; bWalls = true; if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D13.Turn.Obj")));

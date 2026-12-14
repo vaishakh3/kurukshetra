@@ -14,9 +14,9 @@ CASES = {
                            "alongside: bhima", "gaze -2, read 2", "complete saw_elders ",
                            "next beat D01.Roll", "roll: low bell returned", NEXT + "D02"]),
     "turn": ("D01", ["-KuruMenuPicks=1-0-2-2-0"],
-             ["knot: bell on thread", "say D01.Knot.Ila.01 [ila]", "knot: two turns shown",
+             ["drape Ila", "knot: bell on thread", "say D01.Knot.Ila.01 [ila]", "knot: two turns shown",
               "say D01.Knot.Ila.Face [ila]", "complete promise_face ", "say D01.BrokenLine.Arjuna.Face",
-              "complete follow_channel ", "channel: two turns recognised", "say D01.Channel.Vasu.02",
+              "complete follow_channel ", "height vasu soldier ", "channel: two turns recognised", "say D01.Channel.Vasu.02",
               "next beat D01.Roll", "roll: two turns recalled", "say D01.Roll.Ila.Spoken",
               "complete spoke_truth ", NEXT + "D02"]),
     "all": ("D01", ["-KuruSeeAll", "-KuruMenuPicks=1-0", "-KuruLang=hi"],
@@ -53,9 +53,10 @@ CASES = {
     "reset": ("D03", ["-KuruPad", "-KuruMenu", "-KuruMenuPicks=3-9-0"],
               ["direct action A: D03.Action.Left", NEXT + "D04"]),
     "meal": ("D04", ["-KuruLang=hi"], ["settings: text hi (1)", "choose D04.Open.Choice.Eat",
-                                        "complete ate_with_him ", NEXT + "D05"]),
+                                        "complete ate_with_him ", "height vasu soldier ", "say D04.Rise.Vasu.01", NEXT + "D05"]),
     "send": ("D04", ["-KuruPick=1"], ["choose D04.Open.Choice.Send", "complete sent_him_on ", NEXT + "D05"]),
-    "calls": ("D05", ["-KuruCaptions"], ["support ranks ", "call sons answered 1", "complete sons_first ", NEXT + "D06"]),
+    "calls": ("D05", ["-KuruCaptions"], ["headwear SudhaCoil", "held PortraitSudha in D05.Open.Sudha.01", "support ranks ",
+                                        "call sons answered 1", "complete sons_first ", NEXT + "D06"]),
     "line": ("D05", ["-KuruPick=1"], ["call line answered 1", "complete line_first ", NEXT + "D06"]),
     "runner": ("D05", ["-KuruPick=2"], ["call runner answered 1", "complete runner_first ", NEXT + "D06"]),
     "search": ("D06", [], ["support ranks ", "say D06.Turn.Trace1.Visoka",
@@ -65,19 +66,20 @@ CASES = {
                                        "say D08.Close.Tura.Sign", NEXT + "D09"]),
     "lake": ("D18", [], ["next beat D18.Turn", "next beat D18.Close", NEXT + "A01"]),
     "roha": ("D13", ["-KuruLagRoha", "-KuruPick=1"],
-             ["Roha left behind", "Roha caught up", NEXT + "D14"]),
+             ["drape Roha", "headwear RohaFold", "held PortraitRoha in D13.Turn.Roha.01",
+              "Roha left behind", "Roha caught up", NEXT + "D14"]),
     "hall": ("A01", [], [NEXT + "A02", "complete answered ", "next beat A02.Close", "end of staged content"]),
     "wait": ("A02", ["-KuruPick=1"], ["complete waited ", "complete ended ", "end of staged content"]),
 }
 SHORT_ROUTES = tuple(CASES)
-CASES["speech"] = ("D03", [], ["say D03.Down.Krishna.Promise [krishna] voice=1",
+CASES["speech"] = ("D03", [], ["held PortraitIla in D03.Open.Ila.01", "say D03.Down.Krishna.Promise [krishna] voice=1",
                               "say D03.Down.Arjuna.Promise [arjuna] voice=1", NEXT + "D04"])
 CHAPTERS = [f"D{i:02}" for i in range(1, 15)] + ["D14N", "D15", "D16", "D17", "D18", "A01", "A02"]
 CASES["campaign"] = (None, ["-KuruMenu", "-KuruMenuPicks=0"],
                      ["new game: chapter D01", *(NEXT + day for day in CHAPTERS[1:]),
                       "complete answered ", "complete ended ", "end of staged content"])
 FAIL = re.compile(r"SIGSEGV|Assertion failed|Fatal error|Error:|Default Material will be used"
-                  r"|Mismatched Primitive transform|Ensure condition failed|; saved !"
+                  r"|Mismatched Primitive transform|Ensure condition failed|; saved !|vertices unmatched"
                   r"|Failed to compile material|Failed to (?:load|find).*?/Game/Kuru/", re.I)
 
 
@@ -92,15 +94,24 @@ def check_replay(base, saves, timeout):
             raise RuntimeError("No replay checkpoint for " + chapter)
     if not any(name.startswith("auto") for name in before):
         raise RuntimeError("No campaign autosaves")
-    # With Continue present, choose Open > last group > second aftermath.
-    replay = subprocess.run(base + ["-KuruMenu", "-KuruMenuPicks=2-2-6", "-KuruPick=1"],
-                            cwd=BUILD, timeout=timeout, text=True, errors="replace",
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True).stdout
-    if FAIL.search(replay) or not all(s in replay for s in (
-            "again A02, own answers 1", "complete waited ", "complete ended ", "end of staged content")):
-        raise RuntimeError("Replay failed: " + "\n".join(re.findall(r"KURU .*", replay)[-12:]))
-    if not (saves / "replay.kurusave").is_file() or snapshot() != before:
-        raise RuntimeError("Missing replay snapshot or campaign saves changed")
+    for chapter, expected in (
+        ("D02", ("held PortraitIla in D02.Open.", "held PortraitIla in D02.Close.")),
+        ("D05", ("held PortraitSudha in D05.Open.", "held PortraitSudha in D05.Bench.")),
+        ("D13", ("held PortraitRoha in D13.Turn.", "held PortraitRoha in D13.Close.")),
+        ("A02", ("complete waited ", "complete ended ")),
+    ):
+        # With Continue present, Open is entry 2; each group has seven days.
+        group, day = divmod(CHAPTERS.index(chapter), 7)
+        args = ["-KuruMenu", f"-KuruMenuPicks=2-{group}-{day}"]
+        if chapter == "A02":
+            args.append("-KuruPick=1")
+        replay = subprocess.run(base + args, cwd=BUILD, timeout=timeout, text=True, errors="replace",
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True).stdout
+        events = (f"again {chapter}, own answers 1", *expected, "end of staged content")
+        if FAIL.search(replay) or NEXT in replay or not all(s in replay for s in events):
+            raise RuntimeError(f"Replay failed for {chapter}: " + "\n".join(re.findall(r"KURU .*", replay)[-12:]))
+        if not (saves / "replay.kurusave").is_file() or snapshot() != before:
+            raise RuntimeError(f"Missing replay snapshot or campaign saves changed after {chapter}")
 
 
 def run(case, timeout, render=False):
@@ -151,6 +162,14 @@ def run(case, timeout, render=False):
             if case == "turn" and "roll: low bell returned" in text:
                 raise RuntimeError("Returned the runner's bell after meeting Vasu directly")
             if case == "campaign":
+                for role in ("Ila", "Sudha", "Roha"):
+                    if f"KURU drape {role}" not in text:
+                        raise RuntimeError(f"Missing costume for {role}")
+                    if f"KURU held Portrait{role} in " not in text:
+                        raise RuntimeError(f"Missing portrait during dialogue for {role}")
+                vasu = re.findall(r"KURU height vasu (\S+) ", text)
+                if len(vasu) < 2 or set(vasu) != {"soldier"}:
+                    raise RuntimeError(f"Inconsistent Vasu across chapters: {vasu}")
                 check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
             if case == "speech":
                 samples = {key: tuple(map(float, values)) for key, *values in re.findall(

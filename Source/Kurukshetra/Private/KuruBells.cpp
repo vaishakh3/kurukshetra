@@ -1,8 +1,14 @@
 #include "KuruGameMode.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#if WITH_EDITOR
+#include "HAL/IConsoleManager.h"
+#include "MeshDescription.h"
+#endif
 
 namespace
 {
@@ -23,12 +29,103 @@ UStaticMeshComponent* HandProp(AKuruFigure* Owner, const TCHAR* Path, UMaterialI
 	return Part;
 }
 
-UMaterialInstanceDynamic* RedThread(AKuruFigure* Owner)
+UMaterialInstanceDynamic* RedThread(AActor* Owner)
 {
 	auto* Red = UMaterialInstanceDynamic::Create(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Core/M_Flat.M_Flat")), Owner);
 	if (Red) Red->SetVectorParameterValue(TEXT("Color"), FLinearColor(.38f,.012f,.006f));
 	return Red;
 }
+
+// The baked rope runs between six posts, in centimetres relative to the camp.
+const FVector RopeCentre(1020, 26090, 141.2);
+const FVector AlongRope(FMath::Cos(.25), -FMath::Sin(.25), 0);
+
+#if WITH_EDITOR
+// The cone silhouettes share a mesh with the brass on the standards.
+void SeparateBells()
+{
+	auto* Source = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Kuru/world_d01/World_072_mat1.World_072_mat1"));
+	auto* Brass = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Kuru/world_d01/StandardBrass.StandardBrass"));
+	if (!Source || !Brass || !Source->GetMeshDescription(0)) return;
+	FMeshDescription Part = *Source->GetMeshDescription(0);
+	const auto Positions = Part.GetVertexPositions();
+	TArray<FTriangleID> Cones;
+	for (FTriangleID Id : Part.Triangles().GetElementIDs())
+	{
+		bool bCone = true;
+		for (FVertexID Vertex : Part.GetTriangleVertices(Id))
+		{
+			const FVector Offset = FVector(Positions[Vertex]) - RopeCentre;
+			const double Along = FVector::DotProduct(Offset, AlongRope);
+			if (FMath::Abs(Along) > 600 || (Offset - Along*AlongRope).Size2D() > 4 ||
+				Offset.Z < -33 || Offset.Z > -25) bCone = false;
+		}
+		if (bCone) Cones.Add(Id);
+	}
+	if (Cones.Num() != 22*16)
+	{
+		UE_LOG(LogTemp, Error, TEXT("KURU_BELLS expected 352 cone triangles, found %d"), Cones.Num());
+		return;
+	}
+	Part.DeleteTriangles(Cones);
+	FElementIDRemappings Remap;
+	Part.Compact(Remap);
+	Brass->PreEditChange(nullptr);
+	Brass->CreateMeshDescription(0, MoveTemp(Part));
+	Brass->CommitMeshDescription(0);
+	Brass->PostEditChange();
+}
+FAutoConsoleCommand BellCommand(TEXT("Kuru.SeparateBells"), TEXT("Keep only the standard fittings in StandardBrass"),
+	FConsoleCommandDelegate::CreateStatic(SeparateBells));
+#endif
+}
+
+void AKuruGameMode::HangBells(float WorldYaw)
+{
+	auto* Metal = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Kuru/Hall/M_BellMetal.M_BellMetal"));
+	auto* Bell = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Kuru/ila_bell/ila_bell.ila_bell"));
+	auto* Strand = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	auto* Line = GetWorld()->SpawnActor<AActor>();
+	auto* Red = RedThread(Line);
+	if (!Bell || !Metal || !Strand || !Red)
+	{
+		UE_LOG(LogTemp, Error, TEXT("KURU missing camp bell assets"));
+		Line->Destroy();
+		return;
+	}
+	auto Batch = [Line, WorldYaw](UStaticMesh* Asset, UMaterialInterface* Mat)
+	{
+		auto* Mesh = NewObject<UInstancedStaticMeshComponent>(Line);
+		if (Line->GetRootComponent()) Mesh->SetupAttachment(Line->GetRootComponent());
+		else
+		{
+			Line->SetRootComponent(Mesh);
+			Mesh->SetWorldRotation(FRotator(0, WorldYaw, 0));
+		}
+		Mesh->SetMobility(EComponentMobility::Static);
+		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mesh->SetStaticMesh(Asset);
+		Mesh->SetMaterial(0, Mat);
+		return Mesh;
+	};
+	auto* Bells = Batch(Bell, Metal);
+	auto* Ties = Batch(Strand, Red);
+	FRandomStream Rng(711);
+	for (int32 i = 0; i < 22; ++i)
+	{
+		const double Scale = Rng.FRandRange(.83f, 1.23f);
+		const double Drop = Rng.FRandRange(18.f, 34.f);
+		double X = -560 + i * 52 + Rng.FRandRange(-13.f, 13.f);
+		const double Post = 240*FMath::RoundToInt((X+600)/240) - 600;
+		if (FMath::Abs(X-Post) < 16) X = Post + (X < Post ? -16 : 16);
+		const FVector Knot = RopeCentre + AlongRope*X;
+		const FVector Eye = Knot - FVector(0,0,Drop);
+		Bells->AddInstance(FTransform(FRotator(0, Rng.FRandRange(-50.f, 50.f), 0), Eye, FVector(Scale)));
+		Ties->AddInstance(FTransform(FQuat::Identity, (Knot+Eye)*.5, FVector(.005,.005,Drop*.01)));
+		Ties->AddInstance(FTransform(FRotationMatrix::MakeFromZ(AlongRope).ToQuat(), Knot, FVector(.039,.039,.014)));
+	}
+	Bells->RegisterComponent();
+	Ties->RegisterComponent();
 }
 
 void AKuruFigure::HoldBell()
