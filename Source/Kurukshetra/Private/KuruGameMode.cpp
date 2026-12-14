@@ -1139,7 +1139,19 @@ void AKuruGameMode::UpdateCamera(float Dt)
 		bCine && Focus > 120.f && Focus < 500.f && Fov <= 34.f ? Focus : 0.f;
 	// the browser build's fov is vertical; Unreal's is horizontal
 	const float Aspect = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->GetSizeXY().Y > 0 ? float(GEngine->GameViewport->Viewport->GetSizeXY().X) / GEngine->GameViewport->Viewport->GetSizeXY().Y : 16.f / 9.f;
-	Camera->GetCameraComponent()->SetFieldOfView(FMath::RadiansToDegrees(2.f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov) * 0.5f) * Aspect)));
+	const float HalfHeight = FMath::Tan(FMath::DegreesToRadians(Fov) * 0.5f);
+	Camera->GetCameraComponent()->SetFieldOfView(FMath::RadiansToDegrees(2.f * FMath::Atan(HalfHeight * Aspect)));
+	if (bLooking && Overlay)
+	{
+		// Project with this frame's camera so a keyboard jump never marks the previous flag.
+		const FVector Local = Camera->GetActorTransform().InverseTransformPosition(GazeTarget);
+		if (GazeProgress > 0.f && Local.X > 0 && Aspect > 0.f)
+		{
+			const double Height = 2. * Local.X * HalfHeight;
+			Overlay->SetGazeProgress(GazeProgress, FVector2D(.5 + Local.Y / (Height * Aspect), .5 - Local.Z / Height));
+		}
+		else Overlay->SetGazeProgress(0.f);
+	}
 }
 
 void AKuruGameMode::FrontShot(AKuruFigure* H, float Dist, float Side, float Fov)
@@ -1285,6 +1297,20 @@ void AKuruGameMode::ShowPause()
 	Overlay->SetPause(true, PauseIndex, Story.Text(TEXT("Menu.GoOn")), K, Story.Text(TEXT("Menu.LeaveKept")),
 		Story.Text(TEXT("Menu.Held")), Help, Story.Text(TEXT("Menu.PauseKeysOpen")));
 }
+FString AKuruGameMode::SoundBearing(const FVector2D& At) const
+{
+	const FVector2D Delta = At - Player->Pos;
+	const FVector2D Forward(FMath::Sin(CamYaw), FMath::Cos(CamYaw));
+	const double Ahead = FVector2D::DotProduct(Delta, Forward);
+	const double Right = FVector2D::DotProduct(Delta, FVector2D(-Forward.Y, Forward.X));
+	const TCHAR* Direction = FMath::Abs(Ahead) >= FMath::Abs(Right)
+		? (Ahead >= 0 ? TEXT("Cap.Ahead") : TEXT("Cap.Behind"))
+		: (Right >= 0 ? TEXT("Cap.Right") : TEXT("Cap.Left"));
+	const double Distance = Delta.Size();
+	const TCHAR* Range = Distance < 14 ? TEXT("Cap.Near") : Distance < 48 ? TEXT("Cap.Mid") : TEXT("Cap.Far");
+	return Story.Text(Direction) + TEXT("  ·  ") + Story.Text(Range);
+}
+
 // every effect goes through here, so each can be named in words for a player who cannot hear it
 void AKuruGameMode::Sfx(USoundWave* W, float Vol, float Pitch, const FVector2D* At)
 {
@@ -1311,12 +1337,7 @@ void AKuruGameMode::Sfx(USoundWave* W, float Vol, float Pitch, const FVector2D* 
 	if (!bCaptions || !Overlay) return;
 	const FString N = W->GetName(); const TCHAR* Key = N.Contains(TEXT("Drum")) ? TEXT("Cap.Drum") : N.Contains(TEXT("Conch")) ? TEXT("Cap.Conch") : N.Contains(TEXT("Bell")) ? TEXT("Cap.Bell") : N.Contains(TEXT("Twang")) ? TEXT("Cap.Twang") : nullptr; if (!Key) return;
 	FString Cap = Story.Text(Key);
-	if (At && Player)
-	{
-		const FVector2D D = *At - Player->Pos; const float F = D.X * FMath::Sin(CamYaw) + D.Y * FMath::Cos(CamYaw), R = -D.X * FMath::Cos(CamYaw) + D.Y * FMath::Sin(CamYaw);
-		Cap += TEXT("  ·  ") + Story.Text(FMath::Abs(F) >= FMath::Abs(R) ? (F >= 0.f ? TEXT("Cap.Ahead") : TEXT("Cap.Behind")) : (R >= 0.f ? TEXT("Cap.Right") : TEXT("Cap.Left")));
-		Cap += TEXT("  ·  ") + Story.Text(D.Size() < 14.f ? TEXT("Cap.Near") : D.Size() < 48.f ? TEXT("Cap.Mid") : TEXT("Cap.Far"));
-	}
+	if (At && Player) Cap += TEXT("  ·  ") + SoundBearing(*At);
 	// sounds that overlap are all listed, one line each
 	const double Now = FPlatformTime::Seconds(); Caps.Add(Key, TPair<FString, double>(Cap, Now + 1.6)); FString All;
 	for (auto It = Caps.CreateIterator(); It; ++It) { if (It.Value().Value < Now) It.RemoveCurrent(); else All += (All.IsEmpty() ? TEXT("") : TEXT("\n")) + It.Value().Key; }
@@ -2032,11 +2053,19 @@ FKuruTask AKuruGameMode::Between()
 	Elders();
 	co_await Say(TEXT("D01.Between.Arjuna.01"));
 	co_await DriveTo({ FVector2D(0, 96), FVector2D(0, 30), FVector2D(0, 4) }, 10.f);
+	// Establish the full line over Arjuna's shoulder before narrowing to the same bearing.
+	const FVector Head = Player->Head();
+	const FVector Eye = Head + FVector(-1.2f, 1.2f, 4.5f);
+	const FVector AcrossField(14.f, -6.f, -100.f);
+	Shot(Eye, Eye + AcrossField, 42.f);
 	co_await Say(TEXT("D01.Between.Krishna.01"));
+	bCine = false;
 	TArray<FVector> Standards;
 	for (const auto& E : GElders) Standards.Add(FVector(E.X+3.1f, Ground(E.X,E.Z)+6.45f, E.Z));
 	RecKnown.Reset();
-	CamYaw = PI + .14f; CamPitch = -.13f;
+	CamYaw = FMath::Atan2(AcrossField.X, AcrossField.Z);
+	CamPitch = -.06f;
+	const float SearchStart = Time;
 	bool bList = FParse::Param(FCommandLine::Get(),TEXT("KuruStandardList"));
 	while (RecKnown.Num() < 4)
 	{
@@ -2060,6 +2089,8 @@ FKuruTask AKuruGameMode::Between()
 			RecKnown.Add(RecIndex);
 		}
 		const int32 i = RecIndex;
+		UE_LOG(LogKuru, Display, TEXT("KURU elder %s via %s at %.2fs, read %d"), GElders[i].Id,
+			bList ? TEXT("list") : TEXT("gaze"), Time - SearchStart, RecKnown.Num());
 		const FVector Flag = Standards[i];
 		Shot(Flag + FVector(1.45f,.17f,6.5f), Flag, 31.f);
 		co_await Wait(1.1f);
@@ -2654,6 +2685,7 @@ FKuruTask AKuruGameMode::Recognise(TArray<FVector> Targets, FString ReadPrompt, 
 	bCine = false;
 	bLooking = true;
 	RecIndex = -1; bRecChosen = false; float Held = 0.f; int32 Sel = -1;
+	constexpr float ReadSeconds = 1.1f;
 	const bool bEnough = bElders && RecKnown.Contains(0) && RecKnown.Contains(1);
 	const bool bSeeAll = FParse::Param(FCommandLine::Get(),TEXT("KuruSeeAll"));
 	int32 AutoWant = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), AutoWant); AutoWant = FMath::Clamp(AutoWant, 0, Targets.Num() - 1);
@@ -2672,7 +2704,8 @@ FKuruTask AKuruGameMode::Recognise(TArray<FVector> Targets, FString ReadPrompt, 
 				float Nearest = 10.f;
 				for (int32 i=0; i<Targets.Num(); ++i)
 				{
-					if (i == Sel) continue;
+					// Only the elders are one-shot. On other rides players can call a known standard.
+					if (i == Sel || (bElders && RecKnown.Contains(i))) continue;
 					const FVector To = Targets[i] - Pos;
 					float Angle = -Step * FMath::FindDeltaAngleRadians(CamYaw, FMath::Atan2(To.X,To.Z));
 					if (Angle < 0) Angle += 2*PI;
@@ -2693,17 +2726,24 @@ FKuruTask AKuruGameMode::Recognise(TArray<FVector> Targets, FString ReadPrompt, 
 		FString Hint = Guide;
 		if (bKnown && Names.IsValidIndex(Sel)) Hint = TEXT("E · ") + Story.Text(Names[Sel]) + TEXT("     ") + Guide;
 		else if (bEnough || (!bElders && bKnown)) Hint = TEXT("E · ") + CallPrompt + TEXT("     ") + Guide;
-		else if (Sel >= 0 && !bKnown) Hint = ReadPrompt + TEXT("  ") + FString::ChrN(1 + int32(Held * 5.f), TEXT('·')) + TEXT("     ") + Guide;
+		else if (Sel >= 0 && !bKnown) Hint = ReadPrompt + TEXT("     ") + Guide;
 		if (Overlay) Overlay->SetPrompt(Hint);
+		GazeProgress = 0.f;
 		if (Sel >= 0 && !bKnown)
 		{
-			Held += GetWorld()->GetDeltaSeconds();
-			if (Held >= 1.1f) { RecKnown.Add(Sel); RecIndex = Sel; return true; }
+			// A hitch on the first frame of a new target cannot complete the dwell.
+			Held += FMath::Min(GetWorld()->GetDeltaSeconds(), .15f);
+			const FVector& Target = Targets[Sel];
+			GazeTarget = ToUE(Target.X, Target.Y, Target.Z);
+			GazeProgress = Held / ReadSeconds;
+			if (Held >= ReadSeconds) { RecKnown.Add(Sel); RecIndex = Sel; return true; }
 		}
 		else if (!bElders && bKnown && bInteract) { RecIndex = Sel; bRecChosen = true; return true; }
 		return false;
 	});
 	bLooking = false;
+	GazeProgress = 0.f;
+	if (Overlay) Overlay->SetGazeProgress(0.f);
 	UE_LOG(LogKuru, Display, TEXT("KURU gaze %d, read %d, called %d"), RecIndex, RecKnown.Num(), bRecChosen);
 	if (Overlay) Overlay->SetPrompt(TEXT(""));
 }
@@ -3978,25 +4018,87 @@ FKuruTask AKuruGameMode::D05Calls()
 	for (int32 i = 0; i < 10; ++i) if (i != 1) { Sons[i]->WalkTo = FVector2D(D5Bhuri[0] - 6 + (i * 37 % 10), D5Bhuri[1] + 6 + (i * 13 % 4)); Sons[i]->WalkSpeed = 1.1f; }
 	bControl = true;
 	int32 Want = 0; FParse::Value(FCommandLine::Get(), TEXT("KuruPick="), Want);
+	const TCHAR* Calls[] = { TEXT("D05.Calls.Sons"), TEXT("D05.Calls.Line"), TEXT("D05.Calls.Runner") };
+	const bool bTestGuide = bAuto && FParse::Param(FCommandLine::Get(), TEXT("KuruCallGuide"));
+	auto Destination = [&](int32 Index) { return FVector2D(Where[Index][0], Where[Index][1] + 1.5f); };
+	auto MarkCall = [&](int32 Index)
+	{
+		if (Marker)
+		{
+			Marker->SetActorHiddenInGame(Index < 0);
+			if (Index >= 0)
+			{
+				const FVector2D P = Destination(Index);
+				Marker->SetActorLocation(ToUE(P.X, Ground(P.X, P.Y) + .3f, P.Y));
+			}
+		}
+		if (Index >= 0) UE_LOG(LogKuru, Display, TEXT("KURU marked call %s"), Names[Index]);
+	};
 	while (Order.Num() < 3)
 	{
-		// Only mark the final call. The first two are the player's choice.
-		int32 Near = -1; float Best = 1e9f;
-		for (int32 k = 0; k < 3; ++k) if (!Order.Contains(k)) { const float D = FVector2D::Distance(S->Pos, FVector2D(Where[k][0], Where[k][1])); if (D < Best) { Best = D; Near = k; } }
-		if (bAuto && Order.Num() == 0) Near = FMath::Clamp(Want, 0, 2);
-		Nav = FVector2D(Where[Near][0], Where[Near][1] + 1.5f);
-		if (Marker) { Marker->SetActorLocation(ToUE(Nav->X, Ground(Nav->X, Nav->Y) + 0.3f, Nav->Y)); Marker->SetActorHiddenInGame(Order.Num() < 2); }
+		TArray<int32> Remaining;
+		for (int32 k = 0; k < 3; ++k) if (!Order.Contains(k)) Remaining.Add(k);
+		const bool bLast = Remaining.Num() == 1;
+		int32 Guide = bLast ? 0 : -1;
+		MarkCall(bLast ? Remaining[0] : -1);
+		if (bAuto)
+		{
+			int32 Next = Remaining[0];
+			if (Order.IsEmpty()) Next = FMath::Clamp(Want, 0, 2);
+			else if (!bLast && FVector2D::Distance(S->Pos, Destination(Remaining[1])) < FVector2D::Distance(S->Pos, Destination(Next)))
+				Next = Remaining[1];
+			Nav = Destination(Next);
+		}
 		int32 Hit = -1;
-		co_await Until([&] { for (int32 k = 0; k < 3; ++k) if (!Order.Contains(k) && FVector2D::Distance(S->Pos, FVector2D(Where[k][0], Where[k][1] + 1.5f)) < 3.2f) { Hit = k; return true; } return false; });
-		Nav.Reset(); if (Marker) Marker->SetActorHiddenInGame(true);
+		co_await Until([&]
+		{
+			// Guidance never commits an answer. Walk to any caller, even while following another.
+			for (int32 k : Remaining)
+			{
+				if (FVector2D::Distance(S->Pos, Destination(k)) >= 3.2f) continue;
+				Hit = k;
+				return true;
+			}
+			if (!bLast && (Pressed(EKeys::Tab) || (bTestGuide && Guide < 0)))
+			{
+				if (++Guide == Remaining.Num()) Guide = -1;
+				MarkCall(Guide < 0 ? -1 : Remaining[Guide]);
+			}
+			FString Hint;
+			if (Guide >= 0)
+			{
+				const int32 k = Remaining[Guide];
+				Hint = Story.Text(Calls[k]) + TEXT("  ·  ") + SoundBearing(FVector2D(Where[k][0], Where[k][1]));
+			}
+			if (!bLast)
+			{
+				if (Guide >= 0) Hint += TEXT("     ");
+				const TCHAR* Action = TEXT("D05.Calls.Next");
+				if (Guide < 0) Action = TEXT("D05.Calls.Locate");
+				else if (Guide + 1 == Remaining.Num()) Action = TEXT("D05.Calls.Hide");
+				Hint += KeyName(EKeys::Tab) + TEXT(" · ") + Story.Text(Action);
+			}
+			if (Overlay) Overlay->SetPrompt(Hint);
+			return false;
+		});
+		if (Overlay) Overlay->SetPrompt(TEXT(""));
+		Nav.Reset();
+		MarkCall(-1);
 		bControl = false; S->Speed = 0.f; const bool bFirst = Order.Num() == 0; Order.Add(Hit);
 		AKuruFigure* W = Who[Hit]; W->WalkTo.Reset(); W->Face(S->Pos.X, S->Pos.Y); S->Face(W->Pos.X, W->Pos.Y); TwoShot(S, W, 3.8f, FVector2D(0.3f, 1.f));
 		UE_LOG(LogKuru, Display, TEXT("KURU call %s answered %d"), Names[Hit], Order.Num());
 		if (Hit == 1)
 		{
-			co_await Say(bFirst ? TEXT("D05.Calls.Line.01") : TEXT("D05.Calls.Line.Late"));
 			if (bFirst) { for (AKuruFigure* F : Foes) { F->WalkTo = F->Pos + FVector2D(0, -30); F->WalkSpeed = 2.4f; } }
-			else for (int32 i = 0; i < 3; ++i) { Men[i]->SetPose("lie"); KuruHeld(Men[i], false); }
+			else
+			{
+				for (int32 i = 0; i < 3; ++i) { Men[i]->SetPose("lie"); KuruHeld(Men[i], false); }
+				const FVector Centre(Men[1]->Pos.X, Ground(Men[1]->Pos.X, Men[1]->Pos.Y), Men[1]->Pos.Y);
+				Shot(Centre + FVector(-2, 3.4f, 5), Centre + FVector(0, .35f, 0), 44.f);
+				co_await Wait(1.5f);
+				TwoShot(S, W, 3.8f, FVector2D(0.3f, 1.f));
+			}
+			co_await Say(bFirst ? TEXT("D05.Calls.Line.01") : TEXT("D05.Calls.Line.Late"));
 		}
 		else if (Hit == 2) { Rn->SetPose("stand"); co_await Say(bFirst ? TEXT("D05.Calls.Runner.01") : TEXT("D05.Calls.Runner.Late")); }
 		else

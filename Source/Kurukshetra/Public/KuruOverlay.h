@@ -5,6 +5,7 @@
 #include "Widgets/SCompoundWidget.h"
 
 class STextBlock;
+class SBox;
 class SVerticalBox;
 class SBorder;
 
@@ -19,6 +20,7 @@ public:
 	void SetChoices(const FString& Question, const TArray<FString>& Options, int32 Selected);
 	void SetObjective(const FString& Text);
 	void SetPrompt(const FString& Text);
+	void SetGazeProgress(float Progress, FVector2D ScreenFraction = FVector2D::ZeroVector);
 	void SetActKey(const FString& Key);
 	void SetCard(const FString& Label, const FString& Title, const FString& Line);
 	void SetToast(const FString& Text);
@@ -31,6 +33,7 @@ public:
 private:
 	void RefreshObjective();
 	TSharedPtr<STextBlock> ObjectiveHeading;
+	TSharedPtr<SBox> GazeRule, GazeFill;
 	TSharedPtr<STextBlock> Who, WhoDeva, SubText, SubSrc, SubAdv, Objective, Prompt, CardLabel, CardTitle, CardLine, Toast, Question, PauseA, PauseB, PauseK, PauseC, PauseHead, PauseKeys; TArray<TSharedPtr<STextBlock>> PauseRows; TSharedPtr<SVerticalBox> PauseList;
 	TSharedPtr<SWidget> SubBox, ObjectiveBox, PromptBox, CardBox, ToastBox, ChoiceBox, PauseBox, CaptionBox; TSharedPtr<STextBlock> Caption;
 	TSharedPtr<SVerticalBox> ChoiceList;

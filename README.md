@@ -48,7 +48,9 @@ Saved/StagedBuilds/Linux/Kurukshetra.sh
 
 With GNU binutils installed, packaging strips debug information from staged Vulkan layers only. The game symbols and Unreal installation are unchanged. Set `KURU_KEEP_LAYER_DEBUG=1` to keep the layer debug information in the package too.
 
-Use WASD and mouse look, Shift to hurry, E to act and Esc to pause. On the chariot, rest your view on a standard to inspect it. A/D cycle and Tab opens a list. In the first day's memory sequence, walk up to Bhishma. Remap keyboard and mouse buttons in **Keys**.
+Use WASD and mouse look, Shift to hurry, E to act and Esc to pause. On the chariot, keep a standard in view until the line beneath it fills. A/D cycle and Tab opens a list. After recognizing Bhishma and Drona, press E to leave or keep looking. In the first day's memory sequence, walk up to Bhishma. Remap keyboard and mouse buttons in **Keys**.
+
+On Day 5, press Tab or RB to locate a call. Press again to cycle through the unanswered calls and hide the marker. You answer whichever call you reach first.
 
 Controller defaults (Xbox labels): left stick moves, right stick looks, D-pad moves or navigates, RB switches view or opens the list. A confirms, B hurries or steps aside, X braces, RT performs the timed action and Start pauses.
 
