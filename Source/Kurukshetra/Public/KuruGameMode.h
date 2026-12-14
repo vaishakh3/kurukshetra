@@ -52,6 +52,12 @@ public:
 	void StartGesture(const FString& Line);
 	void EndGesture() { Gesture = nullptr; }
 	void ApplyGesture(TMap<FName, FVector>& Bones) const;
+	void HoldBell();
+	void PoseGrip();
+	void UpdateBell();
+	void PutAwayBell();
+	UStaticMeshComponent* WrapLeftHand(bool bThread);
+	TWeakObjectPtr<UStaticMeshComponent> Bell, LeftThread, RightThread, LeftRein;
 	const struct FKuruGesture* Gesture = nullptr;
 	float GestureStart = 0.f;
 	// A named pose from the shared table (KuruPoses.h), laid over the relaxed stand and blended in.
@@ -97,6 +103,7 @@ private:
 	// scene script
 	FKuruTask Run();
 	FKuruTask Knot();
+	void IlaDetail(AKuruFigure* Ila, UStaticMeshComponent* Prop);
 	FKuruTask VasuCall();
 	FKuruTask Yard();
 	FKuruTask Board();

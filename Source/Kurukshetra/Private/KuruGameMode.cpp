@@ -146,6 +146,7 @@ void AKuruFigure::Pose(const TMap<FName, FVector>& Offsets)
 		}
 		Body->BoneSpaceTransforms[i].SetRotation((Up.Inverse() * World[i]).GetNormalized());
 	}
+	if (Bell.IsValid() || LeftRein.IsValid()) PoseGrip();
 	Body->RefreshBoneTransforms(); Body->UpdateChildTransforms();
 	Body->MarkRenderDynamicDataDirty();
 }
@@ -170,6 +171,7 @@ void AKuruFigure::Tick(float Dt)
 		else { D.Normalize(); Pos += D * WalkSpeed * Dt; Speed = WalkSpeed; YawRad += FMath::FindDeltaAngleRadians(YawRad, FMath::Atan2(D.X, D.Y)) * FMath::Min(1.f, Dt * 8.f); Apply(); }
 	}
 	RefreshPose(Dt);
+	if (Bell.IsValid()) UpdateBell();
 	AnimateFace(Dt);
 }
 
@@ -272,6 +274,11 @@ void AKuruFigure::RefreshPose(float Dt)
 			Offset("lowerarm_r").X += 8.f;
 		}
 		if (Gesture) ApplyGesture(P);
+		if (LeftRein.IsValid() && PoseName == "sit")
+		{
+			Offset("lowerarm_l").X -= 35.f;
+			Offset("lowerarm_r").X -= 21.f;
+		}
 		if (PoseName == "sit" && !HeadOffset.IsNearlyZero())
 		{
 			Offset("lowerarm_l") += FVector(-19, 8, 0);
@@ -1594,11 +1601,24 @@ FKuruTask AKuruGameMode::VasuCall()
 	Sfx(Bell,.61f,.79f); co_await Wait(.53f);
 }
 
+void AKuruGameMode::IlaDetail(AKuruFigure* Ila, UStaticMeshComponent* Prop)
+{
+	const FVector Forward(FMath::Sin(Ila->YawRad), 0, FMath::Cos(Ila->YawRad));
+	const FVector Side(Forward.Z, 0, -Forward.X);
+	const FVector P = Prop->GetComponentLocation() * .01;
+	const FVector At(P.X, P.Z, P.Y);
+	if (Prop == Ila->Bell.Get())
+		Shot(At + Forward*.71 + Side*.22 + FVector(0,.1,0), At - FVector(0,.012,0), 26.f);
+	else
+		Shot(At + Side*.48 + Forward*.55 + FVector(0,.08,0), At - Side*.095 - FVector(0,.05,0), 27.f);
+}
+
 FKuruTask AKuruGameMode::Knot()
 {
 	AKuruFigure* Ila = Figures[TEXT("ila")];
 	Ila->Face(9.3f, 260);
 	Ila->SetPose("work");
+	Ila->HoldBell();
 	float RingAt = Time;
 	OnTick = [this, Ila, RingAt](float) mutable
 	{
@@ -1614,14 +1634,41 @@ FKuruTask AKuruGameMode::Knot()
 	bControl = false;
 	Player->Place(9 - 0.4f, 262 + 1.3f, 0); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->Face(Player->Pos.X, Player->Pos.Y);
 	co_await Wait(0.5f);
-	TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f));
+	if (Ila->Bell.IsValid())
+	{
+		IlaDetail(Ila, Ila->Bell.Get());
+		Sfx(KuruSfx(TEXT("Sfx_Bell")), .55f, 1.f);
+		UE_LOG(LogKuru, Display, TEXT("KURU knot: bell on thread"));
+		co_await Wait(.6f);
+	}
+	co_await Say(TEXT("D01.Knot.Ila.01"), Ila);
+	TwoShot(Player, Ila, 2.65f, FVector2D(0.75f, 0.45f));
+	co_await Say(TEXT("D01.Knot.Arjuna.01"), Player);
 	Talk(Ila,TEXT("ila"),Player);
-	for (const TCHAR* K : { TEXT("D01.Knot.Ila.01"), TEXT("D01.Knot.Arjuna.01"), TEXT("D01.Knot.Ila.02"), TEXT("D01.Knot.Ila.03"), TEXT("D01.Knot.Ila.04"), TEXT("D01.Knot.Arjuna.02"), TEXT("D01.Knot.Ila.05") }) co_await Say(K);
-	Ila->SetPose("stand");
+	for (const TCHAR* K : { TEXT("D01.Knot.Ila.02"), TEXT("D01.Knot.Ila.03"), TEXT("D01.Knot.Ila.04"), TEXT("D01.Knot.Arjuna.02"), TEXT("D01.Knot.Ila.05") }) co_await Say(K);
 	co_await Choose(TEXT(""), { TEXT("D01.Knot.Choice.Tune"), TEXT("D01.Knot.Choice.Face") });
 	const bool bTune = Pick.EndsWith(TEXT("Tune"));
-	co_await Say(bTune ? TEXT("D01.Knot.Ila.Tune") : TEXT("D01.Knot.Ila.Face"));
-	if (bTune) co_await VasuCall();
+	if (bTune)
+	{
+		co_await Say(TEXT("D01.Knot.Ila.Tune"));
+		co_await VasuCall();
+	}
+	else
+	{
+		Talk();
+		auto* Turn = Ila->WrapLeftHand(true);
+		if (Turn)
+		{
+			IlaDetail(Ila, Turn);
+			UE_LOG(LogKuru, Display, TEXT("KURU knot: two turns shown"));
+		}
+		co_await Say(TEXT("D01.Knot.Ila.Face"), Ila);
+		if (Turn) Turn->DestroyComponent();
+		Talk(Ila,TEXT("ila"),Player);
+	}
+	TwoShot(Player, Ila, 2.65f, FVector2D(0.75f, 0.45f));
+	Ila->PutAwayBell();
+	Ila->SetPose("stand");
 	co_await Choose(TEXT(""), { TEXT("D01.Knot.Choice.Promise"), TEXT("D01.Knot.Choice.NoPromise") });
 	const bool bPromise = Pick.EndsWith(TEXT(".Promise"));
 	co_await Say(bPromise ? TEXT("D01.Knot.Ila.Promise") : TEXT("D01.Knot.Ila.NoPromise"));
@@ -2350,15 +2397,8 @@ FKuruTask AKuruGameMode::Channel()
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Channel.Obj")));
 	const float Vz = 16, Vx = ChannelX(Vz);
 	AKuruFigure* Va = Spawn(TEXT("vasu"), TEXT("soldier"), Vx + 0.6f, Vz, 0); Va->Face(Vx, 60); Va->SetPose("sit"); Va->Dy = -0.52f; Va->Apply();
-	if (Va->Body && Va->Body->DoesSocketExist(TEXT("hand_l")))
-	{
-		for (float Offset : {-.9f, .9f})
-		{
-			auto* Loop = Hoop(Va->Head(), FVector(0,1,0), .055f, .014f, FLinearColor(.27f,.084f,.025f));
-			Loop->AttachToComponent(Va->Body, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_l"));
-			Loop->SetActorRelativeLocation(FVector(0,0,Offset));
-		}
-	}
+	Va->RefreshPose();
+	auto* Rein = Va->WrapLeftHand(false);
 	AKuruFigure* Vh = Spawn(TEXT("vasu_horse"), TEXT("horse"), Vx - 2.2f, Vz - 3, 0.8f); Vh->bHorse = true;
 	co_await Reach(ChannelX(100), 101, TEXT(""), 3.5f);
 	if (Overlay) { Overlay->SetToast(Story.Text(TEXT("Action.Rim"))); ToastUntil = Time + 3.f; }
@@ -2375,17 +2415,21 @@ FKuruTask AKuruGameMode::Channel()
 	const int32 Stag = ExStaggers;
 	Rv->SetPose("stand"); Rv->WalkTo = Rv->Pos + FVector2D(7, 3); Rv->WalkSpeed = 1.4f; bControl = true;
 	co_await Reach(Vx - 1.3f, Vz + 0.3f, Story.Text(TEXT("Action.Rider")));
+	if (Overlay) Overlay->SetObjective(TEXT(""));
 	bControl = false; Player->Speed = 0.f; Player->Face(Va->Pos.X, Va->Pos.Y); co_await Wait(0.5f); TwoShot(Player, Va, 3.2f, FVector2D(0, 1)); CineFov = 36.f;
-	if (Story.Has(TEXT("D01.Know.VasuFace")) && Va->Body && Va->Body->DoesSocketExist(TEXT("hand_l")))
+	if (Story.Has(TEXT("D01.Know.VasuFace")) && Rein)
 	{
-		const FVector Wrist = Va->Body->GetSocketLocation(TEXT("hand_l")) * .01;
+		const FVector Wrist = Rein->GetComponentLocation() * .01;
 		const FVector At(Wrist.X, Wrist.Z, Wrist.Y);
-		Shot(At + FVector(.5f,.32f,.56f),At,26.f);
-		co_await Wait(1.7f);
-		FrontShot(Va,1.8f,-1.3f,32.f);
+		Shot(At + FVector(.42f,.34f,.47f),At,24.f);
+		UE_LOG(LogKuru, Display, TEXT("KURU channel: two turns recognised"));
+		co_await Wait(2.2f);
+		TwoShot(Player, Va, 3.2f, FVector2D(0, 1));
 	}
+	Talk(Va, TEXT("vasu"), Player);
 	if (Story.PromiseState(TEXT("Promise.Bells")) == 1) { co_await Say(TEXT("D01.Channel.Arjuna.01")); co_await Say(TEXT("D01.Channel.Vasu.02")); co_await Say(TEXT("D01.Channel.Vasu.03")); }
 	else { co_await Say(TEXT("D01.Channel.Arjuna.NoPromise")); co_await Say(TEXT("D01.Channel.Vasu.NoPromise")); }
+	Talk();
 	bCine = false; bControl = true;
 	const TCHAR* Done = Stag == 0 ? TEXT("reached_clean") : TEXT("reached_struggling");
 	const int32 R = Story.Complete(Done);
@@ -2455,14 +2499,31 @@ FKuruTask AKuruGameMode::Roll()
 	Player->Dy = 0.f; Player->SetPose("stand"); Player->Place(0, 202, 0); CamYaw = 0.f; CamPitch = 0.12f;
 	AKuruFigure* Ila = Figures.Contains(TEXT("ila")) ? Figures[TEXT("ila")].Get() : Spawn(TEXT("ila"), TEXT("youth"), 9, 262, 0, 1.17f);
 	Ila->Place(9, 262, 0); Ila->Face(9.3f, 260); Ila->SetPose("work");
+	const bool bPromised = Story.PromiseState(TEXT("Promise.Bells")) != 0;
+	const bool bRecallHand = bPromised && Story.Has(TEXT("D01.Know.VasuFace"));
+	if (bRecallHand) Ila->HoldBell();
 	co_await FadeTo(0.f, 1.6f); bControl = true;
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Roll.Obj")));
 	co_await Reach(8.6f, 263.3f, Story.Text(TEXT("D02.Open.Speak")));
-	bControl = false; Player->Speed = 0.f; Ila->SetPose("stand"); Ila->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Ila->Pos.X, Ila->Pos.Y);
-	co_await Wait(0.5f); TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f));
-	const bool bPromised = Story.PromiseState(TEXT("Promise.Bells")) != 0;
+	if (Overlay) Overlay->SetObjective(TEXT(""));
+	bControl = false; Player->Speed = 0.f;
+	Player->Place(8.6f, 263.3f, 0); Player->Face(Ila->Pos.X, Ila->Pos.Y); Ila->Face(Player->Pos.X, Player->Pos.Y);
+	co_await Wait(.5f);
+	if (bRecallHand)
+	{
+		if (auto* Turn = Ila->WrapLeftHand(true))
+		{
+			IlaDetail(Ila, Turn);
+			UE_LOG(LogKuru, Display, TEXT("KURU roll: two turns recalled"));
+			co_await Wait(1.8f);
+			Turn->DestroyComponent();
+		}
+		Ila->PutAwayBell();
+	}
+	Ila->SetPose("stand");
+	TwoShot(Player, Ila, 3.0f, FVector2D(0.75f, 0.45f));
 	if (bPromised && Story.Has(TEXT("D01.Know.VasuTune"))) co_await VasuCall();
-	if (bPromised && Story.Has(TEXT("D01.Know.VasuFace")) && Overlay)
+	if (bRecallHand && bCaptions && Overlay)
 	{
 		Overlay->SetToast(Story.Text(TEXT("D01.Knot.Ila.Face")));
 		ToastUntil = Time + 4.5f;
@@ -2476,12 +2537,26 @@ FKuruTask AKuruGameMode::Roll()
 	TArray<FString> Seq;
 	if (Way == TEXT("spoke_truth")) Seq = { TEXT("D01.Roll.Ila.Spoken"), TEXT("D01.Roll.Arjuna.Spoken2"), TEXT("D01.Roll.Ila.Spoken2") };
 	else if (Way == TEXT("saw_him_unasked")) Seq = { TEXT("D01.Roll.Ila.Unasked") };
-	else if (Way == TEXT("delegated")) Seq = { TEXT("D01.Roll.Ila.Delegated"), TEXT("D01.Roll.Arjuna.Delegated2"), TEXT("D01.Roll.Ila.Delegated2") };
+	else if (Way == TEXT("delegated"))
+	{
+		Ila->SetPose("work");
+		Ila->HoldBell();
+		if (Ila->Bell.IsValid())
+		{
+			IlaDetail(Ila, Ila->Bell.Get());
+			Sfx(KuruSfx(TEXT("Sfx_Bell")), .45f, .75f);
+			UE_LOG(LogKuru, Display, TEXT("KURU roll: low bell returned"));
+		}
+		co_await Say(TEXT("D01.Roll.Ila.Delegated"), Ila);
+		TwoShot(Player, Ila, 3.f, FVector2D(.75f,.45f));
+		Seq = { TEXT("D01.Roll.Arjuna.Delegated2"), TEXT("D01.Roll.Ila.Delegated2") };
+	}
 	else if (Way == TEXT("uncertain")) { if (Story.Has(TEXT("D01.Know.VasuTune"))) { Seq.Add(TEXT("D01.Roll.Arjuna.WrongTune")); Seq.Add(TEXT("D01.Roll.Ila.WrongTune")); } Seq.Add(TEXT("D01.Roll.Ila.Uncertain")); }
 	else Seq = { TEXT("D01.Roll.Ila.Silent") };
 	for (const FString& K : Seq) co_await Say(K);
 	if (Story.Has(TEXT("D01.Mitra.Carried")) && Story.Has(TEXT("D01.Chose.Mitra"))) co_await Say(TEXT("D01.Roll.Ila.Mitra"));
 	{ const float Gx = 14.5f, Gz = 261.8f, Gy = Ground(Gx, Gz); Shot(FVector(Gx - 1.5f, Gy + 3.2f, Gz + 5), FVector(Gx, Gy, Gz), 40.f); }
+	if (Way == TEXT("delegated")) Ila->PutAwayBell();
 	co_await Say(TEXT("D01.Roll.Ila.Gap")); co_await Wait(1.4f);
 	co_await FadeTo(1.f, 1.8f); bCine = false;
 	const int32 R = Story.Complete(Way);

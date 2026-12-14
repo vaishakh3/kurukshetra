@@ -10,15 +10,27 @@ import tempfile
 BUILD = Path(__file__).resolve().parents[2] / "Saved/StagedBuilds/Linux"
 NEXT = "advance -> chapter "
 CASES = {
-    "elders": ("D01", [], ["complete promise_tune ", "alongside: bhima", "gaze -2, read 2",
-                           "complete saw_elders ", "next beat D01.Roll", NEXT + "D02"]),
+    "elders": ("D01", [], ["knot: bell on thread", "say D01.Knot.Ila.Tune", "complete promise_tune ",
+                           "alongside: bhima", "gaze -2, read 2", "complete saw_elders ",
+                           "next beat D01.Roll", "roll: low bell returned", NEXT + "D02"]),
+    "turn": ("D01", ["-KuruMenuPicks=1-0-2-2-0"],
+             ["knot: bell on thread", "say D01.Knot.Ila.01 [ila]", "knot: two turns shown",
+              "say D01.Knot.Ila.Face [ila]", "complete promise_face ", "say D01.BrokenLine.Arjuna.Face",
+              "complete follow_channel ", "channel: two turns recognised", "say D01.Channel.Vasu.02",
+              "next beat D01.Roll", "roll: two turns recalled", "say D01.Roll.Ila.Spoken",
+              "complete spoke_truth ", NEXT + "D02"]),
     "all": ("D01", ["-KuruSeeAll", "-KuruMenuPicks=1-0", "-KuruLang=hi"],
             ["settings: text hi (1)", "complete promise_face ", "gaze 3, read 4", "complete saw_many ",
              "choose D01.BrokenLine.Choice.Entrust", "complete carry_entrust ", "motion PullClear 4.00 s",
              "motion RaiseYoke 4.00 s", "yoke contact:", "cleared Mitra from the cart",
-             "say D01.Grove.Mitra.01", "complete delegated ", NEXT + "D02"]),
+             "say D01.Grove.Mitra.01", "roll: two turns recalled", "roll: low bell returned",
+             "complete delegated ", NEXT + "D02"]),
     "list": ("D01", ["-KuruStandardList", "-KuruMenuPicks=0-1"],
              ["complete no_promise ", "complete saw_many ", NEXT + "D02"]),
+    "unasked": ("D01", ["-KuruMenuPicks=1-1-0-1-0"],
+                ["knot: two turns shown", "complete no_promise ", "complete follow_channel ",
+                 "say D01.Channel.Vasu.NoPromise", "say D01.Roll.Ila.NoPromise",
+                 "complete saw_him_unasked ", NEXT + "D02"]),
     "company": ("D02", [], ["called 1", "wind: called the matsya standard",
                              "wind: called the hari standard", "complete misled_once ",
                              NEXT + "D03", "direct action G: D03.Action.Left", NEXT + "D04"]),
@@ -132,6 +144,12 @@ def run(case, timeout, render=False):
                 at = index + len(event)
             if case in {"list", "mend"} and "KURU gaze " in text:
                 raise RuntimeError("List fallback used gaze")
+            if case in {"elders", "list"} and "two turns" in text:
+                raise RuntimeError("Showed the hand clue on the tune path")
+            if case in {"unasked", "list"} and "KURU roll:" in text:
+                raise RuntimeError("Recalled a promise that was never made")
+            if case == "turn" and "roll: low bell returned" in text:
+                raise RuntimeError("Returned the runner's bell after meeting Vasu directly")
             if case == "campaign":
                 check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
             if case == "speech":
