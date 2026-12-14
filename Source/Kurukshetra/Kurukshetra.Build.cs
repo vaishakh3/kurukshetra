@@ -12,5 +12,7 @@ public class Kurukshetra : ModuleRules
 		PrivateIncludePaths.Add(Path.Combine(Core, "Public"));
 		PrivateIncludePaths.Add(Path.Combine(Core, "ThirdParty"));
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "Slate", "SlateCore", "AssetRegistry" });
+		if (Target.bBuildEditor)
+			PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription", "SkeletalMeshDescription" });
 	}
 }

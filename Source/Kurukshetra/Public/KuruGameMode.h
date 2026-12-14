@@ -36,6 +36,8 @@ public:
 	void SampleClip(float Seconds);
 	void EndClip();
 	UPROPERTY() TObjectPtr<class UAnimSequence> Clip;
+	void AnimateFace(float Dt);
+	float BlinkIn = 0.f, VoiceLevel = 0.f, Jaw = 0.f, PeakJaw = 0.f;
 	void StartGesture(const FString& Line);
 	void EndGesture() { Gesture = nullptr; }
 	void ApplyGesture(TMap<FName, FVector>& Bones) const;
@@ -296,7 +298,7 @@ private:
 	// The cue-and-answer exchange, run by the shared core's kuru::Exchange. Cues are "shoulder" (brace) or "step" (step aside).
 	FKuruTask Exchange(TArray<FString> Cues, TArray<float> AnticipationMs, AKuruFigure* Rival);
 	void Populate();
-	FKuruTask Say(FString Key);
+	FKuruTask Say(FString Key, AKuruFigure* Performer = nullptr);
 	FKuruTask Choose(FString Question, TArray<FString> Keys);
 	FKuruTask Reach(float X, float Z, FString Prompt, float Radius = 2.2f);
 	FKuruTask FadeTo(float Alpha, float Seconds);

@@ -57,6 +57,8 @@ CASES = {
     "wait": ("A02", ["-KuruPick=1"], ["complete waited ", "complete ended ", "end of staged content"]),
 }
 SHORT_ROUTES = tuple(CASES)
+CASES["speech"] = ("D03", [], ["say D03.Down.Krishna.Promise [krishna] voice=1",
+                              "say D03.Down.Arjuna.Promise [arjuna] voice=1", NEXT + "D04"])
 CHAPTERS = [f"D{i:02}" for i in range(1, 15)] + ["D14N", "D15", "D16", "D17", "D18", "A01", "A02"]
 CASES["campaign"] = (None, ["-KuruMenu", "-KuruMenuPicks=0"],
                      ["new game: chapter D01", *(NEXT + day for day in CHAPTERS[1:]),
@@ -97,11 +99,13 @@ def run(case, timeout, render=False):
             action = "RightMouseButton" if case == "mouse" else "G"
             pad = "Pad_E=Gamepad_RightShoulder\nPad_Tab=Gamepad_FaceButton_Bottom\n" if case == "reset" else ""
             (config / "GameUserSettings.ini").write_text(f"[Kuru]\nBind_E={action}\n{pad}")
-        graphics = (["-vulkan", "-RenderOffscreen", "-ResX=1280", "-ResY=720", "-KuruSpeed=3"]
-                    if render else ["-nullrhi", "-KuruSpeed=8"])
+        graphics = (["-vulkan", "-RenderOffscreen", "-ResX=1280", "-ResY=720"]
+                    if render else ["-nullrhi"])
+        playback = [] if case == "speech" else [
+            "-KuruSpeed=3" if render else "-KuruSpeed=8", "-nosound", "-KuruSkipVoice"]
         common = ["./Kurukshetra/Binaries/Linux/Kurukshetra", "Kurukshetra",
-                  *graphics, "-nosound", "-unattended", "-stdout",
-                  "-UserDir=" + folder, "-KuruAuto", "-KuruSkipVoice"]
+                  *graphics, *playback, "-unattended", "-stdout",
+                  "-UserDir=" + folder, "-KuruAuto"]
         cmd = common + (["-KuruChapter=" + day] if day else []) + args
         if expected[-1].startswith(NEXT):
             cmd.append("-KuruStopAt=" + expected[-1][len(NEXT):])
@@ -129,6 +133,12 @@ def run(case, timeout, render=False):
                 raise RuntimeError("List fallback used gaze")
             if case == "campaign":
                 check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
+            if case == "speech":
+                peaks = dict(re.findall(r"KURU speech (\S+) peak jaw ([\d.]+)", text))
+                for line in ("D03.Open.Ila.01", "D03.Down.Bhishma.01",
+                             "D03.Down.Krishna.Promise", "D03.Down.Arjuna.Promise"):
+                    if float(peaks.get(line, 0)) < .05:
+                        raise RuntimeError(f"No jaw response for {line}: {peaks}")
             if case in {"pad", "titlepad", "reset"}:
                 saved = (config / "GameUserSettings.ini").read_text().splitlines()
                 bindings = (["Pad_E=Gamepad_FaceButton_Bottom", "Pad_Tab=Gamepad_RightShoulder", "Bind_E=E"]

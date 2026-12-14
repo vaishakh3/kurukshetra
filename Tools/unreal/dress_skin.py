@@ -71,6 +71,7 @@ def build(mat, defaults):
     output(transform("NormalTexture", "RGB", 880, rgb,
                      "return normalize(float3(Value.xy * .83, Value.z));"), mp.MP_NORMAL)
     mel.set_material_usage(mat, u.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+    mel.set_material_usage(mat, u.MaterialUsage.MATUSAGE_MORPH_TARGETS)
     mel.recompile_material(mat)
     assert assets.save_loaded_asset(mat, False)
 

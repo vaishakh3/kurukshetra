@@ -96,6 +96,7 @@ void AKuruFigure::Build(const FString& Asset)
 		}
 		for (UStaticMeshComponent* C : Loose) if (C->GetStaticMesh()->GetName().Contains(TEXT("high-poly"))) EyeZ = C->GetStaticMesh()->GetBounds().Origin.Z * 0.01f;
 		Sway = FMath::FRand() * 10.f;
+		BlinkIn = FMath::FRandRange(.6f, 4.8f);
 		Tick(0.f);
 	}
 	UE_LOG(LogKuru, Display, TEXT("KURU figure %s: %d assets, %d meshes, %d bones"), *Asset, Found.Num(), NumMeshes, Body ? Body->GetNumBones() : 0);
@@ -145,6 +146,7 @@ void AKuruFigure::Tick(float Dt)
 		else { D.Normalize(); Pos += D * WalkSpeed * Dt; Speed = WalkSpeed; YawRad += FMath::FindDeltaAngleRadians(YawRad, FMath::Atan2(D.X, D.Y)) * FMath::Min(1.f, Dt * 8.f); Apply(); }
 	}
 	RefreshPose(Dt);
+	AnimateFace(Dt);
 }
 
 namespace
@@ -1144,7 +1146,7 @@ FKuruTask AKuruGameMode::FadeTo(float Alpha, float Seconds)
 	co_await Until([this, From, Alpha, T0, Seconds] { const float K = FMath::Clamp((Time - T0) / FMath::Max(Seconds, 0.01f), 0.f, 1.f); Fade = FMath::Lerp(From, Alpha, K); return K >= 1.f; });
 }
 
-FKuruTask AKuruGameMode::Say(FString Key)
+FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 {
 	static const TMap<FString, FString> Deva = { {TEXT("arjuna"), TEXT("अर्जुन")}, {TEXT("krishna"), TEXT("कृष्ण")}, {TEXT("ila"), TEXT("इला")}, {TEXT("nakula"), TEXT("नकुल")}, {TEXT("bhima"), TEXT("भीम")}, {TEXT("yudhishthira"), TEXT("युधिष्ठिर")} };
 	const FString Sp = Story.SpeakerOf(Key), Text = Story.Text(Key);
@@ -1174,9 +1176,23 @@ FKuruTask AKuruGameMode::Say(FString Key)
 	if (Overlay) Overlay->SetSubtitle(Who.StartsWith(TEXT("Speaker.")) ? Sp : Who, Dv ? *Dv : FString(), Text, Story.SourceOf(Key), TEXT("E · ") + Story.Text(TEXT("Menu.Continue")));
 	// draft synthetic voice, where one was imported
 	USoundWave* Wave = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Kuru/Voice/%s.%s"), *Key.Replace(TEXT("."), TEXT("_")), *Key.Replace(TEXT("."), TEXT("_"))), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	Voice = nullptr;
+	TWeakObjectPtr<AKuruFigure> Face = Performer ? Performer : Speaker.Get();
+	if (!Face.IsValid()) Face = Figures.FindRef(Sp).Get();
 	if (Wave && !(bAuto && FParse::Param(FCommandLine::Get(),TEXT("KuruSkipVoice"))))
-		Voice = UGameplayStatics::SpawnSound2D(this, Wave);
-	else Voice = nullptr;
+	{
+		// The mixer only tracks the envelope if a listener is bound before Play.
+		Voice = UGameplayStatics::CreateSound2D(this, Wave);
+		if (Voice && Face.IsValid())
+		{
+			Face->PeakJaw = 0.f;
+			Voice->EnvelopeFollowerAttackTime = 12;
+			Voice->EnvelopeFollowerReleaseTime = 46;
+			Voice->OnAudioSingleEnvelopeValueNative.AddWeakLambda(Face.Get(),
+				[Face](const UAudioComponent*, const USoundWave*, float Level) { Face->VoiceLevel = Level; });
+		}
+		if (Voice) Voice->Play();
+	}
 	UE_LOG(LogKuru, Display, TEXT("KURU say %s [%s] voice=%d"), *Key, *Sp, Voice ? 1 : 0);
 	const float T0 = Time, Dur = Voice ? 30.f : 1.3f + Text.Len() * 0.058f;
 	const bool WatchGesture = bAuto && !ShotDir.IsEmpty() && Speaker.IsValid() && Speaker->Gesture;
@@ -1186,7 +1202,16 @@ FKuruTask AKuruGameMode::Say(FString Key)
 		return E > Dur || (Voice && E > .8f && !Voice->IsPlaying());
 	});
 	if (Speaker.IsValid()) Speaker->EndGesture();
-	if (Voice) Voice->Stop();
+	if (Voice)
+	{
+		Voice->OnAudioSingleEnvelopeValueNative.Clear();
+		Voice->Stop();
+	}
+	if (Face.IsValid())
+	{
+		Face->VoiceLevel = 0.f;
+		if (bAuto && Voice) UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f"), *Key, Face->PeakJaw);
+	}
 	if (Overlay) Overlay->SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));
 	co_await Wait(0.12f);
 }
@@ -2974,7 +2999,7 @@ FKuruTask AKuruGameMode::D03Down()
 	if (Overlay) { Overlay->SetObjective(Story.Text(TEXT("D03.Down.Obj.Run"))); }
 	// the ground between: the elephants cross it, and Bhishma has put his bow down
 	Figures[TEXT("d3_el0")]->WalkTo = FVector2D(26, -30); Figures[TEXT("d3_el0")]->WalkSpeed = 2.4f; Figures[TEXT("d3_el1")]->WalkTo = FVector2D(-24, -38); Figures[TEXT("d3_el1")]->WalkSpeed = 2.2f; Bh->SetPose("glove");
-	FKuruTask Line = Say(TEXT("D03.Down.Bhishma.01")); Line.Start();
+	FKuruTask Line = Say(TEXT("D03.Down.Bhishma.01"), Bh); Line.Start();
 	if (Marker) Marker->SetActorHiddenInGame(false);
 	co_await Until([&]
 	{
@@ -3033,7 +3058,11 @@ FKuruTask AKuruGameMode::D03Down()
 	// the tenth step: the wheel is gone from his hand
 	Discus->SetVisibility(false, true); Kr->SetPose("stand"); Player->SetPose("stand"); Player->Place(Kr->Pos.X + 0.5f, Kr->Pos.Y + 1.5f, 0); Kr->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Kr->Pos.X, Kr->Pos.Y);
 	co_await Wait(0.5f); Talk(Player, TEXT("arjuna"), Kr);
+	const float Gaze = FMath::RadiansToDegrees(FMath::Atan2(Player->Eye().Y - Kr->Eye().Y, 1.58));
+	Kr->HeadOffset.X = -Gaze;
+	Player->HeadOffset.X = Gaze;
 	for (const TCHAR* K : { TEXT("D03.Down.Krishna.Stop"), TEXT("D03.Down.Krishna.Promise"), TEXT("D03.Down.Arjuna.Promise"), TEXT("D03.Down.Krishna.Back") }) co_await Say(K);
+	Player->HeadOffset.X = Kr->HeadOffset.X = 0.f;
 	Talk();
 	bCine = false; bControl = true;
 	const int32 R = Story.Complete(Picked);

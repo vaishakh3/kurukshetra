@@ -145,6 +145,7 @@ python3 Tools/content/translate_hi.py --verify
 python3 Tools/unreal/check_routes.py  # optional: --jobs 3 for concurrent isolated profiles
 python3 Tools/unreal/check_routes.py --timeout 900 campaign  # title through ending, then replay with a different answer and compare saves
 python3 Tools/unreal/check_routes.py --render hall wait  # GPU check for the moving lamp in both endings
+python3 Tools/unreal/check_routes.py --render --timeout 600 speech  # real-time Day 3, requires an audio device
 
 # browser: drives Days 1 to 9 through to the Day 10 morning card (expects a Chrome with remote debugging)
 node Web/tests/autoplay.mjs out "0,0,0,0,0"
@@ -164,6 +165,8 @@ These need the MPFB extension for Blender and its CC0 skin and hair packs.
 After reimporting cast meshes, run `Tools/unreal/import.sh dress_skin.py` and then `Tools/unreal/import.sh dress_skin.py verify` in a fresh editor process. This preserves the individual colour, roughness and normal maps while replacing glTF's generic opaque shading with UE's preintegrated skin lighting. The Day 2 and 3 dialogue gestures are additive keyframes, not motion capture.
 
 Day 1's cart rescue uses two native Unreal animation sequences, not captured motion. After changing Arjuna's or the water carrier's skeleton, run `Tools/unreal/import.sh rescue_motion.py` to bake the paired performances again. The key poses and contact targets are in centimetres at 30 fps.
+
+The Interchange import strips facial shapes. After rebuilding the editor and reimporting cast meshes, run `Tools/unreal/import.sh restore_faces.py` to restore the eyelids and jaw from the original GLBs, plus lip and brow shapes for Arjuna and Krishna. Append character names to rebuild only those meshes. Run `Tools/unreal/import.sh restore_faces.py verify` in a fresh editor process before cooking. Speech follows the voice track's amplitude, not individual phonemes.
 
 Rebuild the field, carts, banks and sky with Blender 4.5 and the Unreal 5.4 editor, then repackage. The earth and cloud bakes use NumPy, SciPy and Pillow. These generators do not need MPFB.
 
