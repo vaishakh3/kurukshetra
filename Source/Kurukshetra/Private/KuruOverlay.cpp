@@ -40,6 +40,22 @@ void SKuruOverlay::Construct(const FArguments& Args)
 		SNew(SDPIScaler).DPIScale_Lambda([this] { return FMath::Max(0.5f, GetTickSpaceGeometry().GetLocalSize().Y / 720.f) * Scale; })
 		[
 		SNew(SOverlay)
+		// A small rule under the cloth fills as the player holds their gaze.
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SAssignNew(GazeRule, SBox).WidthOverride(54).HeightOverride(5).Visibility(EVisibility::Collapsed)
+			[
+				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Panel).Padding(1)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SColorBlock).Color(Bone)]
+					+ SOverlay::Slot().HAlign(HAlign_Left)
+					[
+						SAssignNew(GazeFill, SBox)[SNew(SColorBlock).Color(Ver)]
+					]
+				]
+			]
+		]
 		// objective, top left
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(28, 26)
 		[
@@ -238,6 +254,17 @@ void SKuruOverlay::SetActKey(const FString& Key)
 	ActKey = Key;
 	Put(Prompt, ActionLabel(RawPrompt));
 	Put(SubAdv, ActionLabel(RawAdvance));
+}
+
+void SKuruOverlay::SetGazeProgress(float Progress, FVector2D ScreenFraction)
+{
+	GazeRule->SetVisibility(Shown(Progress > 0.f));
+	if (Progress <= 0.f) return;
+	const FVector2D Size = GetTickSpaceGeometry().GetLocalSize();
+	const double Dpi = FMath::Max(.5, Size.Y / 720.) * Scale;
+	const FVector2D Centre = (ScreenFraction - FVector2D(.5, .5)) * Size / Dpi;
+	GazeRule->SetRenderTransform(FSlateRenderTransform(FVector2f(Centre.X, Centre.Y + 32.f)));
+	GazeFill->SetWidthOverride(52.f * FMath::Clamp(Progress, 0.f, 1.f));
 }
 
 void SKuruOverlay::SetPrompt(const FString& In)

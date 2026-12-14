@@ -210,6 +210,8 @@ private:
 	float MoveDy = -1e9f;   // height of a built floor the player walks on, when set
 	float ExteriorExposure = 2.4f;
 	bool bLooking = false;
+	FVector GazeTarget = FVector::ZeroVector;
+	float GazeProgress = 0.f;
 	float LastLook = -2.f;
 	bool bRoadView = false;
 	UInstancedStaticMeshComponent* Scenery(const TCHAR* Name, const TCHAR* Folder = TEXT("Hall"));
@@ -346,6 +348,7 @@ private:
 	bool bAgainDone = false;
 	// settings for players who cannot rely on sound or are troubled by a shaking view
 	bool bCaptions = false, bSteady = false; double CaptionUntil = 0.0; TMap<FString, TPair<FString, double>> Caps;
+	FString SoundBearing(const FVector2D& At) const;
 	void Sfx(class USoundWave* W, float Vol = 1.f, float Pitch = 1.f, const FVector2D* At = nullptr);
 	int32 KeyMode = 0, KeyRow = 0; bool bKeysTested = false;
 	bool bPadHints = false, bCapturingKey = false;
