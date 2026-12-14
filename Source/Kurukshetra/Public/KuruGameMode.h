@@ -32,6 +32,10 @@ public:
 	// Bone offsets in degrees about the figure's own right/up/forward axes, as in the browser build's Rig.
 	void Pose(const TMap<FName, FVector>& Offsets);
 	void RefreshPose(float Dt = 0.f);
+	void BeginClip(const TCHAR* Name);
+	void SampleClip(float Seconds);
+	void EndClip();
+	UPROPERTY() TObjectPtr<class UAnimSequence> Clip;
 	void StartGesture(const FString& Line);
 	void EndGesture() { Gesture = nullptr; }
 	void ApplyGesture(TMap<FName, FVector>& Bones) const;

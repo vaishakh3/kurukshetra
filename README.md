@@ -163,10 +163,12 @@ These need the MPFB extension for Blender and its CC0 skin and hair packs.
 
 After reimporting cast meshes, run `Tools/unreal/import.sh dress_skin.py` and then `Tools/unreal/import.sh dress_skin.py verify` in a fresh editor process. This preserves the individual colour, roughness and normal maps while replacing glTF's generic opaque shading with UE's preintegrated skin lighting. The Day 2 and 3 dialogue gestures are additive keyframes, not motion capture.
 
-Rebuild the field, banks and sky with Blender 4.5 and the Unreal 5.4 editor, then repackage. The earth and cloud bakes use NumPy, SciPy and Pillow. These generators do not need MPFB.
+Day 1's cart rescue uses two native Unreal animation sequences, not captured motion. After changing Arjuna's or the water carrier's skeleton, run `Tools/unreal/import.sh rescue_motion.py` to bake the paired performances again. The key poses and contact targets are in centimetres at 30 fps.
+
+Rebuild the field, carts, banks and sky with Blender 4.5 and the Unreal 5.4 editor, then repackage. The earth and cloud bakes use NumPy, SciPy and Pillow. These generators do not need MPFB.
 
 ```bash
-for asset in Reeds Stubble Groves; do
+for asset in Reeds Stubble Groves Carts; do
     blender -b --python "Tools/blender/${asset,,}.py"
     Tools/unreal/import.sh import_assets.py "$asset"
     Tools/unreal/import.sh "dress_${asset,,}.py"

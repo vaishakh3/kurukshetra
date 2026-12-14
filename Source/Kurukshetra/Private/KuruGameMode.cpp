@@ -196,6 +196,7 @@ FStepKey StepAt(float Frame, float Run)
 
 void AKuruFigure::RefreshPose(float Dt)
 {
+	if (Clip) return;
 	Sway += Dt;
 	const float Br = FMath::Sin(Sway * 1.3f), Sw = FMath::Sin(Sway * 0.31f);
 	const TMap<FName, TMap<FName, FVector>>& T = KuruPoses();
@@ -250,6 +251,20 @@ void AKuruFigure::RefreshPose(float Dt)
 			Offset("lowerarm_l") += FVector(-19, 8, 0);
 			Offset("lowerarm_r") += FVector(-23, -6, 0);
 		}
+	}
+	// Keep the inside arms linked even while the walking cycle drives the outside arms.
+	if (PoseName == "carrying")
+	{
+		Offset("upperarm_r") = FVector(28, 0, -23);
+		Offset("lowerarm_r") = FVector(-4, 34, -28);
+		Offset("spine_02").Z += 6;
+	}
+	else if (PoseName == "leaning")
+	{
+		Offset("upperarm_l") = FVector(16, 20, 78);
+		Offset("lowerarm_l") = FVector(36, -21, -66);
+		Offset("spine_02") += FVector(9, 0, -6);
+		Offset("head").X += 12;
 	}
 	if (PoseName == "lamp")
 	{
@@ -684,6 +699,20 @@ void AKuruGameMode::ClearDayProps()
 static const FVector2D LakeCentre(-244., 70.);
 static constexpr float LakeRadius = 120.f;
 
+static AStaticMeshActor* PlaceCart(UWorld* World, float X, float Z, float Yaw, bool bLoaded, float WorldYaw = 0.f)
+{
+	const TCHAR* Path = bLoaded ? TEXT("/Game/Kuru/Carts/Baggage.Baggage") : TEXT("/Game/Kuru/Carts/Handcart.Handcart");
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Path);
+	if (!Mesh) { UE_LOG(LogKuru, Error, TEXT("Missing cart %s"), Path); return nullptr; }
+	const FVector Base(X, Z, AKuruGameMode::Ground(X, Z));
+	const FRotator Turn(0, WorldYaw, 0);
+	auto* Cart = World->SpawnActor<AStaticMeshActor>(Turn.RotateVector(Base)*100., FRotator(0, WorldYaw + Yaw, 0));
+	Cart->SetMobility(EComponentMobility::Movable);
+	Cart->SetActorEnableCollision(false);
+	Cart->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+	return Cart;
+}
+
 static void PlantGroves(UWorld* World, float WorldYaw)
 {
 	FRandomStream Rng(8291);
@@ -818,12 +847,23 @@ void AKuruGameMode::BuildWorld()
 	float WorldYaw = 0.f; FParse::Value(FCommandLine::Get(), TEXT("KuruWorldYaw="), WorldYaw);
 	PlantGroves(W, WorldYaw);
 	SowField(W, WorldYaw);
+	// Replace the baked disc-wheel batch (World_103); the rescue cart is staged separately.
+	static const float Lanes[][3] = {
+		{15,250,-34}, {-22,268,-126}, {26,226,-69}, {-40,252,-23}, {44,268,-149}, {-58,240,-80},
+		{62,250,-11}, {38,216,-109}, {-36,210,-166}, {-70,266,-52}, {78,238,-126}
+	};
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Lanes); ++i)
+		PlaceCart(W, Lanes[i][0], Lanes[i][1], Lanes[i][2], i % 3 != 1, WorldYaw);
 	int32 Parts = 0;
 	for (const FAssetData& D : Found)
 		if (D.AssetClassPath == UStaticMesh::StaticClass()->GetClassPathName())
-		if (!D.AssetName.ToString().StartsWith(TEXT("World_002_")))
-		if (UStaticMesh* St = Cast<UStaticMesh>(D.GetAsset()))
 		{
+			// Legacy grass, the spilled sacks and flat puddle at the old cart, and the carts themselves.
+			const FString Name = D.AssetName.ToString();
+			if (Name.StartsWith(TEXT("World_002_")) || Name.StartsWith(TEXT("World_087_")) ||
+				Name.StartsWith(TEXT("World_088_")) || Name.StartsWith(TEXT("World_103_"))) continue;
+			auto* St = Cast<UStaticMesh>(D.GetAsset());
+			if (!St) continue;
 			AStaticMeshActor* A = W->SpawnActor<AStaticMeshActor>(FVector::ZeroVector, FRotator(0, WorldYaw, 0));
 			A->SetMobility(EComponentMobility::Movable); A->GetStaticMeshComponent()->SetStaticMesh(St); ++Parts; if (St->GetName().Contains(TEXT("World_014"))) Ranks = A;
 			for (const TCHAR* Cloth : {TEXT("World_081_"), TEXT("World_082_"), TEXT("World_083_"), TEXT("World_084_")})
@@ -981,7 +1021,9 @@ void AKuruGameMode::UpdatePlayer(float Dt)
 	{
 		const float Amount = bAuto ? 1.f : FMath::Min(1.f, float(Dir.Size()));
 		Dir.Normalize();
-		float Speed = (Held(EKeys::LeftShift) || bAuto ? 4.6f : 2.2f) * MoveScale * Amount;
+		const bool bHurry = Held(EKeys::LeftShift) || bAuto;
+		const float Pace = Carrying ? (bHurry ? 2.05f : 1.35f) : (bHurry ? 4.6f : 2.2f);
+		float Speed = Pace * MoveScale * Amount;
 		if (WalkPartner.IsValid())
 		{
 			const FVector2D Lead = Player->Pos - WalkPartner->Pos;
@@ -2160,14 +2202,65 @@ FKuruTask AKuruGameMode::Grove()
 	if (bRiding || FVector2D::Distance(Player->Pos, FVector2D(-134, 92)) > 60.f) { Car->Place(-134, 92, -0.9f); bRiding = false; Player->Dy = 0.f; Player->SetPose("stand"); Player->Place(-136, 93.5f, -0.9f); }
 	if (Fade > 0.5f) co_await FadeTo(0.f, 1.2f);
 	bCine = false; bControl = true;
-	const float Cx = -150, Cz = 104, Tx = -176, Tz = 132;
-	AKuruFigure* Mi = Spawn(TEXT("mitra"), TEXT("man"), Cx + 0.9f, Cz - 1.5f, 1.2f, 0.97f); Mi->SetPose("sit"); Mi->Dy = -0.52f; Mi->Apply();
+	// Just outside the scattered company baked into the field, clear of its last row.
+	const float Cx = -157, Cz = 107, Tx = -176, Tz = 132;
+	// The imported yoke points along local +Y; the two performers approach from -Y.
+	auto* Cart = PlaceCart(GetWorld(), Cx, Cz, 180, false);
+	if (Cart) DayProps.Add(Cart);
+	AKuruFigure* Mi = Spawn(TEXT("mitra"), TEXT("man"), Cx - .39f, Cz - 3.65f, 0.f, .97f);
+	Mi->SetPose("sit"); Mi->BeginClip(TEXT("PullClear"));
 	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Grove.Obj")));
-	co_await Reach(Cx + 1.6f, Cz - 2.8f, Story.Text(TEXT("Action.Cart")));
-	bControl = false; Player->Speed = 0.f; Player->Face(Cx, Cz); Player->SetPose("brace"); Shake = 0.3f; co_await Wait(0.8f);
+	co_await Reach(Cx + .54f, Cz - 3.76f, Story.Text(TEXT("Action.Cart")), 1.15f);
+	bControl = false; Player->Speed = 0.f;
+	Player->Place(Cx + .54f, Cz - 3.76f, 0.f);
+	Player->BeginClip(TEXT("RaiseYoke"));
+	const float Floor = Ground(Cx, Cz);
+	const FVector Axle = ToUE(Cx, Floor + .625f, Cz);
+	if (Overlay) Overlay->SetObjective(TEXT(""));
+	Shot(FVector(Cx - 3.85f, Floor + 1.38f, Cz - 7.1f), FVector(Cx, Floor + .87f, Cz - 2.81f), 43.f);
+	const float Start = Time;
+	double MaxGripError = 0.;
+	int32 Grips = 0;
+	co_await Until([&]
+	{
+		const float Elapsed = Time - Start;
+		const float Lift = FMath::SmoothStep(.85f, 1.93f, Elapsed) - FMath::SmoothStep(2.7f, 3.53f, Elapsed);
+		const FRotator Tilt(0, 180.f, -19.f * Lift);
+		if (Cart) Cart->SetActorLocationAndRotation(Axle - Tilt.RotateVector(FVector(0, 0, 62.5)), Tilt);
+		Player->SampleClip(Elapsed);
+		if (bAuto && Cart && Player->Body && Elapsed >= .85f && Elapsed <= 3.53f)
+		{
+			for (const FName Hand : { FName("index_01_l"), FName("index_01_r") })
+			{
+				const FVector Grip = Cart->GetActorTransform().InverseTransformPosition(Player->Body->GetSocketLocation(Hand));
+				const FVector Yoke(FMath::Clamp(Grip.X, -85., 85.), 329., 16.4);
+				MaxGripError = FMath::Max(MaxGripError, FVector::Distance(Grip, Yoke));
+				++Grips;
+			}
+		}
+		Mi->Pos.Y = Cz - 3.65f - .92f * FMath::SmoothStep(1.36f, 2.53f, Elapsed);
+		Mi->Apply();
+		Mi->SampleClip(Elapsed);
+		return Elapsed >= 4.f;
+	});
+	if (bAuto)
+	{
+		UE_LOG(LogKuru, Display, TEXT("KURU yoke contact: %d samples, max %.1f cm from centreline"), Grips, MaxGripError);
+		// The bar radius is 6.1 cm; allow for the finger joint and compression.
+		if (!Grips || MaxGripError > 8.) UE_LOG(LogKuru, Error, TEXT("KURU missed cart grip"));
+	}
+	UE_LOG(LogKuru, Display, TEXT("KURU cleared Mitra from the cart"));
+	Player->Face(Mi->Pos.X, Mi->Pos.Y); Player->SetPose("stand"); Player->HeadOffset.X = 24.f; Player->EndClip();
+	Shot(FVector(Cx - 3.1f, Floor + 1.12f, Cz - 3.05f), FVector(Cx, Floor + .98f, Cz - 4.1f), 40.f);
 	co_await Say(TEXT("D01.Grove.Mitra.01")); co_await Say(TEXT("D01.Grove.Arjuna.01"));
-	Mi->Dy = 0.f; Mi->SetPose("stand"); Carrying = Mi; Player->SetPose("support"); bControl = true;
+	// Cut to the pair on the clear side of the shafts, facing the trees.
+	Player->HeadOffset = FVector::ZeroVector;
+	CamYaw = FMath::Atan2(Tx - Cx, Tz - Cz);
+	Player->Place(Cx - 1.38f, Cz - 4.56f, CamYaw);
+	Player->SetPose("carrying"); Player->RefreshPose();
+	bCine = false; Mi->SetPose("leaning"); Mi->EndClip(); Carrying = Mi; bControl = true;
 	co_await Say(TEXT("D01.Grove.Mitra.02"));
+	if (Overlay) Overlay->SetObjective(Story.Text(TEXT("D01.Grove.Obj")));
 	co_await Reach(Tx, Tz, TEXT(""), 24.f);
 	for (const TCHAR* K : { TEXT("D01.Grove.Mitra.03"), TEXT("D01.Grove.Arjuna.02"), TEXT("D01.Grove.Mitra.04") }) co_await Say(K);
 	co_await Reach(Tx, Tz, TEXT(""), 15.f);
@@ -2181,7 +2274,7 @@ FKuruTask AKuruGameMode::Grove()
 	co_await Exchange({ TEXT("shoulder"), TEXT("step"), TEXT("shoulder"), TEXT("step"), TEXT("shoulder") }, { 1100.f, 1000.f, 900.f, 1000.f, 800.f }, Rv);
 	const int32 Stag = ExStaggers;
 	Rv->SetPose("stand"); Rv->WalkTo = Rv->Pos + FVector2D(9, -8); Rv->WalkSpeed = 1.3f;
-	Mi->Dy = 0.f; Mi->SetPose("stand"); Carrying = Mi; Player->SetPose("support"); bControl = true;
+	Mi->Dy = 0.f; Mi->SetPose("leaning"); Carrying = Mi; Player->SetPose("carrying"); bControl = true;
 	AKuruFigure* M1 = Spawn(TEXT("camp1"), TEXT("man"), Tx + 1.5f, Tz + 1, 0); M1->Face(Pp.X, Pp.Y);
 	AKuruFigure* M2 = Spawn(TEXT("camp2"), TEXT("soldier"), Tx - 1, Tz + 2, 0); M2->Face(Pp.X, Pp.Y); M2->SetPose("spear");
 	co_await Reach(Tx, Tz - 1, TEXT(""), 2.6f);
@@ -4262,11 +4355,12 @@ FKuruTask AKuruGameMode::D08Close()
 	ResetStage(); ClearDayProps(); SetNight(0.f); Dusk(1.f);
 	if (AKuruFigure* A = Figures[TEXT("arjuna")]) { A->Dy = 0.f; A->SetPose("stand"); A->Place(1.5f, 199, 0); }
 	// the field emptying at dusk: both hosts drawn back, and what the day left on the ground between them
-	const FLinearColor Shaft(0.2f, 0.12f, 0.06f), Dark(0.1f, 0.07f, 0.05f), Wood(0.13f, 0.08f, 0.04f);
+	const FLinearColor Shaft(0.2f, 0.12f, 0.06f), Dark(0.1f, 0.07f, 0.05f);
 	for (int32 r = 0; r < 2; ++r) for (int32 i = 0; i < 22; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("d8p%d_%d"), r, i), TEXT("soldier"), -6 + i * 3.6f, 22 + r * 2.2f + (i % 2) * 0.5f, 0); H->Give(2.3f, 0.02f, Shaft); H->SetPose(i % 3 ? "spear" : "stand"); H->WalkTo = FVector2D(H->Pos.X, H->Pos.Y + 60); H->WalkSpeed = 0.9f + (i % 4) * 0.12f; }
 	for (int32 r = 0; r < 2; ++r) for (int32 i = 0; i < 22; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("d8k%d_%d"), r, i), TEXT("soldier"), -8 + i * 3.8f, -62 - r * 2.4f - (i % 2) * 0.5f, PI, 1.07f); H->Give(2.3f, 0.02f, Dark); H->SetPose("spear"); H->WalkTo = FVector2D(H->Pos.X, H->Pos.Y - 60); H->WalkSpeed = 0.8f + (i % 3) * 0.15f; }
 	static const float Carts[4][3] = { { 40, -14, 46 }, { 24, -20, 150 }, { 46, -30, 235 }, { 30, -6, 97 } };
-	for (const auto& C : Carts) { const float G = Ground(C[0], C[1]); Prop(TEXT("Cube"), FVector(C[0], G + 0.55f, C[1]), FVector(2.2f, 1.2f, 0.5f), Wood, C[2]); Prop(TEXT("Cylinder"), FVector(C[0] + 0.9f, G + 0.5f, C[1] + 0.9f), FVector(1.1f, 1.1f, 0.06f), Wood * 0.8f, C[2] + 30); Prop(TEXT("Cylinder"), FVector(C[0] - 0.6f, G + 1.05f, C[1] - 0.3f), FVector(0.05f, 0.05f, 2.4f), Wood, C[2]); }
+	for (const auto& C : Carts)
+		if (auto* Cart = PlaceCart(GetWorld(), C[0], C[1], -C[2], false)) DayProps.Add(Cart);
 	static const float Dead[6][4] = { { 37, -17, 0.5f, 0 }, { 29, -27, 2.2f, 1 }, { 41, -25, 4.4f, 1 }, { 26, -15, 1.0f, 0 }, { 36, -33, 3.1f, 1 }, { 45, -19, 5.3f, 0 } };
 	for (int32 i = 0; i < 6; ++i) { AKuruFigure* H = Spawn(FString::Printf(TEXT("f8d%d"), i), TEXT("soldier"), Dead[i][0], Dead[i][1], Dead[i][2], Dead[i][3] > 0 ? 1.07f : 1.f); H->SetPose("lie"); }
 	AKuruFigure* S = Spawn(TEXT("manika"), TEXT("manika"), D8Fall[0] + 10, D8Fall[1] + 16, 0); S->Dress(TEXT("Cast_Upper"), 0x3a5a4a); S->Dress(TEXT("Cast_Lower"), 0x8a9a80); S->Dress(TEXT("Cast_Wrap"), 0x2a3a34); S->Face(D8Fall[0], D8Fall[1]);
