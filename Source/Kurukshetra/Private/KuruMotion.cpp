@@ -2,11 +2,65 @@
 #include "Animation/AnimSequence.h"
 #include "Animation/Skeleton.h"
 #include "Components/PoseableMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkinnedAsset.h"
 #include "Engine/SkeletalMesh.h"
 #include "AnimationRuntime.h"
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+
+struct FKuruExpression
+{
+	// Signed channels: knitted/raised brows, narrowed/widened eyes, lowered/lifted lip corners.
+	FVector3f Entry, Accent, Exit;
+	float AccentAt;
+
+	FVector3f Sample(float T) const
+	{
+		return T < AccentAt ? FMath::Lerp(Entry, Accent, FMath::SmoothStep(0.f, AccentAt, T))
+			: FMath::Lerp(Accent, Exit, FMath::SmoothStep(AccentAt, 1.f, T));
+	}
+};
+
+static const FKuruExpression* ExpressionFor(const FString& Line)
+{
+	const FVector3f Quiet(0, 0, 0), Warm(.08f, -.17f, .13f), Grief(.64f, -.23f, -.54f);
+	const FVector3f Alarm(.51f, .54f, -.29f), Resolve(-.36f, -.26f, -.24f);
+	const FVector3f Hurt(.33f, -.18f, -.56f), Anger(-.68f, -.44f, -.66f);
+	static const TMap<FString, FKuruExpression> Performances = {
+		{TEXT("D01.Board.Krishna.02"), {Quiet, Warm, Quiet, .66f}},
+		{TEXT("D01.Between.Arjuna.Bhishma"), {Alarm, Grief, Hurt, .54f}},
+		{TEXT("D01.Between.Arjuna.Shalya"), {Quiet, Alarm, Hurt, .43f}},
+		{TEXT("D01.Crisis.Arjuna.01"), {Hurt, Alarm, Grief, .59f}},
+		{TEXT("D01.Crisis.Krishna.Seen"), {Resolve, Hurt, Quiet, .35f}},
+		{TEXT("D01.Teaching.Arjuna.Why"), {Grief, Resolve, Hurt, .67f}},
+		{TEXT("D01.Teaching.Krishna.Devotion"), {Quiet, Warm, Quiet, .79f}},
+		{TEXT("D01.Teaching.Arjuna.Stands"), {Hurt, Quiet, Resolve, .43f}},
+		{TEXT("D01.Vastness.Arjuna.01"), {Alarm, Grief, Quiet, .59f}},
+		{TEXT("D02.Wind.Arjuna.Mend"), {Resolve, Alarm, Warm, .35f}},
+		{TEXT("D02.Wind.Arjuna.Wrong2"), {Resolve, Hurt, Quiet, .41f}},
+		{TEXT("D02.Turn.Krishna.Choice"), {Quiet, Hurt, Resolve, .37f}},
+		{TEXT("D03.Down.Arjuna.02"), {Quiet, Alarm, Resolve, .44f}},
+		{TEXT("D03.Down.Arjuna.04"), {Alarm, Hurt, Alarm, .45f}},
+		{TEXT("D03.Down.Arjuna.Held"), {Resolve, Alarm, Hurt, .48f}},
+		{TEXT("D03.Down.Arjuna.Spoke"), {Alarm, Resolve, Grief, .49f}},
+		{TEXT("D03.Down.Krishna.Spoke"), {Resolve, Anger, Resolve, .32f}},
+		{TEXT("D03.Down.Krishna.Stop"), {Anger, Hurt, Resolve, .63f}},
+		{TEXT("D03.Down.Krishna.Promise"), {Resolve, Anger, Hurt, .41f}},
+		{TEXT("D03.Down.Arjuna.Promise"), {Hurt, Resolve, Quiet, .53f}},
+		{TEXT("D03.Down.Krishna.Back"), {Hurt, Quiet, Warm, .62f}},
+		{TEXT("D10.Turn.Arjuna.01"), {Resolve, Grief, Hurt, .57f}},
+		{TEXT("D10.Turn.Arjuna.Gesture"), {Hurt, Warm, Grief, .52f}},
+		{TEXT("D10.Close.Arjuna.Sat"), {Grief, Warm, Hurt, .61f}},
+		{TEXT("D10.Close.Arjuna.Stood"), {Hurt, Grief, Resolve, .52f}},
+		{TEXT("D14.Close.Arjuna.02"), {Resolve, Anger, Grief, .49f}},
+		{TEXT("D14.Close.Arjuna.03"), {Hurt, Grief, Quiet, .64f}},
+		{TEXT("D14.Close.Krishna.04"), {Resolve, Alarm, Anger, .42f}},
+		{TEXT("D14.Close.Krishna.08"), {Resolve, Quiet, Hurt, .38f}}
+	};
+	return Performances.Find(Line);
+}
 
 void AKuruFigure::BeginSpeech(const FString& Line)
 {
@@ -24,14 +78,16 @@ void AKuruFigure::BeginSpeech(const FString& Line)
 		return Result;
 	}();
 	MouthTrack = Tracks.FindRef(Line);
+	Expression = ExpressionFor(Line);
 	VoiceProgress = -1.f;
-	VoiceLevel = PeakJaw = 0.f;
+	VoiceLevel = PeakJaw = PeakRound = PeakPress = PeakExpression = 0.f;
 	TimedSamples = 0;
 }
 
 void AKuruFigure::EndSpeech()
 {
 	MouthTrack.Reset();
+	Expression = nullptr;
 	VoiceProgress = -1.f;
 	VoiceLevel = 0.f;
 }
@@ -73,18 +129,51 @@ void AKuruFigure::AnimateFace(float Dt)
 	Round = FMath::FInterpTo(Round, Rounded, Dt, 22.f);
 	Press = FMath::FInterpTo(Press, Closed, Dt, 32.f);
 	Spread = FMath::FInterpTo(Spread, Wide, Dt, 22.f);
-	Brow = FMath::FInterpTo(Brow, .18f * Energy, Dt, 6.f);
-	PeakJaw = FMath::Max(PeakJaw, Jaw);
-	if (Blink + Jaw + Round + Press + Spread + Brow < .001f && Body->ActiveMorphTargets.IsEmpty()) return;
+	const FVector3f Target = Expression ? Expression->Sample(VoiceProgress) : FVector3f::ZeroVector;
+	ExpressionPose = FMath::Lerp(ExpressionPose, Target, 1.f - FMath::Exp(-10.f * Dt));
+	Brow = FMath::FInterpTo(Brow, .12f * Energy, Dt, 6.f);
+	PeakRound = FMath::Max(PeakRound, Round);
+	PeakPress = FMath::Max(PeakPress, Press);
+	PeakExpression = FMath::Max(PeakExpression, ExpressionPose.Size());
+	if (Blink + Jaw + Round + Press + Spread + Brow + ExpressionPose.Size() < .001f && Body->ActiveMorphTargets.IsEmpty()) return;
 
+	if (LowerTeeth.IsValid())
+	{
+		auto OpenAt = [&](float Angle)
+		{
+			const FQuat Rotation(FVector::XAxisVector, -Angle);
+			return FTransform(Rotation, JawHinge - Rotation.RotateVector(JawHinge)) * OralBind;
+		};
+		LowerTeeth->SetRelativeTransform(OpenAt(.34f * Jaw));
+		if (Tongue.IsValid()) Tongue->SetRelativeTransform(OpenAt(.26f * Jaw));
+		if (Jaw >= .2f && PeakJaw < .2f && Tongue.IsValid() && FParse::Param(FCommandLine::Get(), TEXT("KuruAuto")))
+		{
+			const FQuat Rest = OralBind.GetRotation();
+			UE_LOG(LogTemp, Display, TEXT("KURU jaw %s opening %.3f lower %.3f tongue %.3f"),
+				*Mesh->GetPathName(), Jaw,
+				Rest.AngularDistance(LowerTeeth->GetRelativeRotation().Quaternion()),
+				Rest.AngularDistance(Tongue->GetRelativeRotation().Quaternion()));
+		}
+	}
+	PeakJaw = FMath::Max(PeakJaw, Jaw);
 	Body->ActiveMorphTargets.Reset();
 	Body->MorphTargetWeights.Reset();
+	const float Ridge = Brow + ExpressionPose.X;
+	const float Knit = FMath::Max(0.f, -Ridge);
+	const float WideEyes = FMath::Max(0.f, ExpressionPose.Y) * (1.f - Blink);
+	const float Squint = FMath::Max(0.f, -ExpressionPose.Y) * (1.f - Blink);
+	const float Corners = ExpressionPose.Z * (1.f - Round) * (1.f - Press) + Spread;
+	const float Smile = FMath::Max(0.f, Corners), Frown = FMath::Max(0.f, -Corners);
 	const TMap<FName, float> FaceWeights = {
 		{"eyeBlinkLeft", Blink}, {"eyeBlinkRight", Blink},
+		{"eyeWideLeft", WideEyes}, {"eyeWideRight", WideEyes},
+		{"eyeSquintLeft", Squint}, {"eyeSquintRight", Squint},
+		{"browDownLeft", Knit}, {"browDownRight", Knit}, {"browInnerUp", FMath::Max(0.f, Ridge)},
 		{"jawOpen", Jaw}, {"mouthLowerDownLeft", .24f * Jaw}, {"mouthLowerDownRight", .24f * Jaw},
 		{"mouthFunnel", .65f * Round}, {"mouthPucker", .52f * Round},
 		{"mouthPressLeft", Press}, {"mouthPressRight", Press},
-		{"mouthSmileLeft", Spread}, {"mouthSmileRight", Spread}, {"browInnerUp", Brow}
+		{"mouthSmileLeft", Smile}, {"mouthSmileRight", Smile},
+		{"mouthFrownLeft", Frown}, {"mouthFrownRight", Frown}
 	};
 	FAnimationRuntime::AppendActiveMorphTargets(Mesh, FaceWeights, Body->ActiveMorphTargets, Body->MorphTargetWeights);
 	Body->MarkRenderDynamicDataDirty();

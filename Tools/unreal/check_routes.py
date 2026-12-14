@@ -134,13 +134,25 @@ def run(case, timeout, render=False):
             if case == "campaign":
                 check_replay(common, Path(folder) / "Saved/KuruSaves", timeout)
             if case == "speech":
-                samples = {key: (float(peak), int(count)) for key, peak, count in re.findall(
-                    r"KURU speech (\S+) peak jaw ([\d.]+) timed samples (\d+)", text)}
+                samples = {key: tuple(map(float, values)) for key, *values in re.findall(
+                    r"KURU speech (\S+) peak jaw ([\d.]+) timed samples (\d+) "
+                    r"round ([\d.]+) press ([\d.]+) expression ([\d.]+)", text)}
                 for line in ("D03.Open.Ila.01", "D03.Down.Bhishma.01",
                              "D03.Down.Krishna.Promise", "D03.Down.Arjuna.Promise"):
-                    peak, count = samples.get(line, (0, 0))
+                    peak, count, rounded, pressed, expression = samples.get(line, (0,) * 5)
                     if peak < .05 or count < 5:
                         raise RuntimeError(f"No timed jaw response for {line}: {samples}")
+                    if line.endswith(".Promise") and min(rounded, pressed, expression) < .1:
+                        raise RuntimeError(f"Missing lip or expression response for {line}: {samples[line]}")
+                jaws = set()
+                for actor, *angles in re.findall(
+                        r"KURU jaw /Game/Kuru/(arjuna|krishna)/\S+ opening ([\d.]+) lower ([\d.]+) tongue ([\d.]+)", text):
+                    opening, lower, tongue = map(float, angles)
+                    if not .01 < tongue < lower or abs(lower - .34 * opening) > .002:
+                        raise RuntimeError(f"Unexpected dental rotation for {actor}: {angles}")
+                    jaws.add(actor)
+                if jaws != {"arjuna", "krishna"}:
+                    raise RuntimeError(f"Missing animated dental mesh; only saw {jaws}")
             if case in {"pad", "titlepad", "reset"}:
                 saved = (config / "GameUserSettings.ini").read_text().splitlines()
                 bindings = (["Pad_E=Gamepad_FaceButton_Bottom", "Pad_Tab=Gamepad_RightShoulder", "Bind_E=E"]

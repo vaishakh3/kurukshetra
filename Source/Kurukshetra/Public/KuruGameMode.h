@@ -40,8 +40,14 @@ public:
 	void BeginSpeech(const FString& Line);
 	void EndSpeech();
 	FString MouthTrack;
+	const struct FKuruExpression* Expression = nullptr;
+	FVector3f ExpressionPose = FVector3f::ZeroVector;
 	float VoiceProgress = -1.f, Round = 0.f, Press = 0.f, Spread = 0.f, Brow = 0.f;
 	int32 TimedSamples = 0;
+	float PeakRound = 0.f, PeakPress = 0.f, PeakExpression = 0.f;
+	TWeakObjectPtr<UStaticMeshComponent> LowerTeeth, Tongue;
+	FTransform OralBind;
+	FVector JawHinge = FVector::ZeroVector;
 	float BlinkIn = 0.f, VoiceLevel = 0.f, Jaw = 0.f, PeakJaw = 0.f;
 	void StartGesture(const FString& Line);
 	void EndGesture() { Gesture = nullptr; }

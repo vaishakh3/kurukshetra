@@ -89,12 +89,36 @@ void AKuruFigure::Build(const FString& Asset)
 		RestHead = Head.GetLocation().Z * 0.01f;
 		const TArray<FMatrix44f>& Inv = Body->GetSkinnedAsset()->GetRefBasesInvMatrix();
 		const FTransform Bind = Inv.IsValidIndex(HeadAt) ? FTransform(FMatrix(Inv[HeadAt])) : Head.Inverse();
+		UStaticMeshComponent* Teeth = nullptr;
+		bool bHasUpper = false;
 		for (UStaticMeshComponent* C : Loose)
 		{
+			const FString Name = C->GetStaticMesh()->GetName();
+			if (Name == TEXT("KrishnaMala") || Name == TEXT("KrishnaChain"))
+			{
+				const int32 Chest = Ref.FindBoneIndex(TEXT("spine_03"));
+				if (!Inv.IsValidIndex(Chest)) { C->DestroyComponent(); --NumMeshes; continue; }
+				C->AttachToComponent(Body, FAttachmentTransformRules::KeepRelativeTransform, TEXT("spine_03"));
+				C->SetRelativeTransform(FTransform(FMatrix(Inv[Chest])));
+				continue;
+			}
 			C->AttachToComponent(Body, FAttachmentTransformRules::KeepRelativeTransform, TEXT("head"));
 			C->SetRelativeTransform(Bind);
+			if (Name == TEXT("KuruLower")) LowerTeeth = C;
+			else if (Name == TEXT("KuruUpper")) bHasUpper = true;
+			else if (Name.Contains(TEXT("teeth_base"))) Teeth = C;
+			else if (Name.Contains(TEXT("tongue01"))) Tongue = C;
+			else if (Name.Contains(TEXT("high-poly"))) EyeZ = C->GetStaticMesh()->GetBounds().Origin.Z * .01f;
 		}
-		for (UStaticMeshComponent* C : Loose) if (C->GetStaticMesh()->GetName().Contains(TEXT("high-poly"))) EyeZ = C->GetStaticMesh()->GetBounds().Origin.Z * 0.01f;
+		if (Teeth && LowerTeeth.IsValid() && bHasUpper)
+		{
+			OralBind = Bind;
+			const auto Bounds = Teeth->GetStaticMesh()->GetBounds();
+			JawHinge = Bounds.Origin + FVector(0, Bounds.BoxExtent.Y - 9., 4.2);
+			Teeth->DestroyComponent();
+			--NumMeshes;
+		}
+		else LowerTeeth.Reset();
 		Sway = FMath::FRand() * 10.f;
 		BlinkIn = FMath::FRandRange(.6f, 4.8f);
 		Tick(0.f);
@@ -1212,7 +1236,9 @@ FKuruTask AKuruGameMode::Say(FString Key, AKuruFigure* Performer)
 	}
 	if (Face.IsValid())
 	{
-		if (bAuto && Voice) UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f timed samples %d"), *Key, Face->PeakJaw, Face->TimedSamples);
+		if (bAuto && Voice)
+			UE_LOG(LogKuru, Display, TEXT("KURU speech %s peak jaw %.3f timed samples %d round %.3f press %.3f expression %.3f"),
+				*Key, Face->PeakJaw, Face->TimedSamples, Face->PeakRound, Face->PeakPress, Face->PeakExpression);
 		Face->EndSpeech();
 	}
 	if (Overlay) Overlay->SetSubtitle(TEXT(""), TEXT(""), TEXT(""), TEXT(""), TEXT(""));

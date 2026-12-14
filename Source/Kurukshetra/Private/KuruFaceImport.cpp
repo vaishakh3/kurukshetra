@@ -1,5 +1,6 @@
 #if WITH_EDITOR
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
 #include "MeshDescription.h"
 #include "Misc/FileHelper.h"
@@ -78,5 +79,58 @@ void ImportFace(const TArray<FString>& Args)
 
 FAutoConsoleCommand FaceCommand(TEXT("Kuru.ImportFace"), TEXT("Restore glTF facial shapes after importing a cast member"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(ImportFace));
+
+void SplitTeeth(const TArray<FString>& Args)
+{
+	if (Args.Num() != 2 || !FName::IsValidXName(Args[0], INVALID_OBJECTNAME_CHARACTERS)) return;
+	const FString Folder = TEXT("/Game/Kuru/") + Args[0] + TEXT("/");
+	UStaticMesh* Source = LoadObject<UStaticMesh>(nullptr, *Args[1]);
+	TArray<FString> Rows;
+	if (!Source || !Source->GetMeshDescription(0) ||
+		!FFileHelper::LoadFileToStringArray(Rows, *(FPaths::ProjectIntermediateDir() / TEXT("KuruGlb") / (Args[0] + TEXT(".jaw")))))
+	{
+		UE_LOG(LogTemp, Error, TEXT("KURU_FACE missing jaw data: %s"), *Args[0]);
+		return;
+	}
+	TSet<FIntVector> Lower;
+	for (const FString& Row : Rows)
+	{
+		FVector3f Point;
+		if (Point.InitFromString(Row)) Lower.Add(Cell(Point));
+	}
+	const FMeshDescription& Original = *Source->GetMeshDescription(0);
+	const auto Positions = Original.GetVertexPositions();
+	TArray<FTriangleID> UpperFaces, LowerFaces;
+	for (const FTriangleID ID : Original.Triangles().GetElementIDs())
+	{
+		int32 Votes = 0;
+		for (FVertexID Vertex : Original.GetTriangleVertices(ID))
+			if (Lower.Contains(Cell(Positions[Vertex]))) ++Votes;
+		(Votes >= 2 ? LowerFaces : UpperFaces).Add(ID);
+	}
+	if (FMath::Min(UpperFaces.Num(), LowerFaces.Num()) < Original.Triangles().Num() / 3)
+	{
+		UE_LOG(LogTemp, Error, TEXT("KURU_FACE invalid dental split: %s"), *Args[0]);
+		return;
+	}
+	for (bool bLower : {false, true})
+	{
+		const FString Name = bLower ? TEXT("KuruLower") : TEXT("KuruUpper");
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *(Folder + Name + TEXT(".") + Name));
+		if (!Mesh) { UE_LOG(LogTemp, Error, TEXT("KURU_FACE missing %s"), *Name); return; }
+		FMeshDescription Part = Original;
+		Part.DeleteTriangles(bLower ? UpperFaces : LowerFaces);
+		FElementIDRemappings Remap;
+		Part.Compact(Remap);
+		Mesh->PreEditChange(nullptr);
+		Mesh->CreateMeshDescription(0, MoveTemp(Part));
+		Mesh->CommitMeshDescription(0);
+		Mesh->PostEditChange();
+	}
+	UE_LOG(LogTemp, Display, TEXT("KURU_FACE %s upper %d lower %d triangles"), *Args[0], UpperFaces.Num(), LowerFaces.Num());
+}
+
+FAutoConsoleCommand DentalCommand(TEXT("Kuru.SplitTeeth"), TEXT("Separate the lower dental arch from its unskinned source"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(SplitTeeth));
 }
 #endif
