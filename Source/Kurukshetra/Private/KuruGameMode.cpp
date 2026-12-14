@@ -147,6 +147,7 @@ void AKuruFigure::Pose(const TMap<FName, FVector>& Offsets)
 		Body->BoneSpaceTransforms[i].SetRotation((Up.Inverse() * World[i]).GetNormalized());
 	}
 	if (Bell.IsValid() || LeftRein.IsValid()) PoseGrip();
+	if (Reach > 0.f && ShoulderPartner.IsValid()) ReachShoulders(*ShoulderPartner);
 	Body->RefreshBoneTransforms(); Body->UpdateChildTransforms();
 	Body->MarkRenderDynamicDataDirty();
 }
@@ -242,7 +243,8 @@ void AKuruFigure::RefreshPose(float Dt)
 		const float Rate = Speed / (Size * FMath::Max(.5f, float(GetActorScale3D().X)));
 		const float Run = FMath::SmoothStep(2.2f, 3.9f, Rate);
 		const float Length = FMath::Clamp(Rate / 1.45f, .32f, 1.f);
-		Stride = FMath::Fmod(Stride + Dt * Rate * 8.f / (Length * FMath::Lerp(1.53f,2.48f,Run)), 8.f);
+		const float Advance = Dt * Rate * 8.f / (Length * FMath::Lerp(1.53f,2.48f,Run));
+		Stride = FMath::Fmod(Stride + (PoseName == "retreat" ? 8.f - Advance : Advance), 8.f);
 		const FStepKey L = StepAt(Stride,Run), R = StepAt(Stride+4.f,Run);
 		const float Lean = FMath::Sin(Stride * PI/4.f), Twist = FMath::Cos(Stride * PI/4.f);
 		const bool bCarry = PoseName == "spear" || PoseName == "discus";
@@ -3148,12 +3150,16 @@ FKuruTask AKuruGameMode::D03Down()
 	co_await Until([&] { return Line.Done(); });
 	bControl = false; Player->Speed = 0.f; CamDist = 0.f;
 	Kr->WalkTo.Reset(); Kr->Speed = 0.f;
-	auto Behind = [&](float Gap) { Player->Pos = FVector2D(Kr->Pos.X + 0.12f, Kr->Pos.Y + Gap); Player->Face(Kr->Pos.X, Kr->Pos.Y - 4); Player->Apply(); };
+	auto Behind = [&](float Gap)
+	{
+		Player->Place(Kr->Pos.X + .06f, Kr->Pos.Y + Gap, PI);
+	};
 	auto Track = [&]
 	{
 		const FVector Centre = (Kr->Head() + Player->Head()) * .5;
-		const float Close = 1.f - FMath::SmoothStep(.47f, 1.5f, float(Player->Pos.Y - Kr->Pos.Y));
-		Shot(Centre + FVector(3.65f - Close*.78f, .02f, -.9f - Close*.92f), Centre - FVector(0, .4f, 0), 31.f);
+		const float Close = 1.f - FMath::SmoothStep(.56f, 1.5f, float(Player->Pos.Y - Kr->Pos.Y));
+		const FVector Offset = FMath::Lerp(FVector(-3.65, .02, -.9), FVector(-1.94, .17, -2.1), Close);
+		Shot(Centre + Offset, Centre - FVector(0, .25f, 0), 31.f);
 	};
 	Behind(1.5f); Track();
 	if (Overlay) Overlay->SetObjective(TEXT(""));
@@ -3166,35 +3172,70 @@ FKuruTask AKuruGameMode::D03Down()
 		const double EndZ = D3Car[1] + 6.5;
 		Kr->Pos.Y = FMath::Max(EndZ, StartZ - (At - StartTime) * .75);
 		Kr->Speed = Player->Speed = Kr->Pos.Y > EndZ ? .75f : 0.f;
+		Kr->YawRad = PI;
 		Kr->Apply();
 		Behind(Gap);
 		Track();
 	};
-	const FString Picked = ChoiceIndex == 0 ? TEXT("spoke_first") : TEXT("held_him_first");
+	const bool bSpokeFirst = ChoiceIndex == 0;
+	const FString Picked = bSpokeFirst ? TEXT("spoke_first") : TEXT("held_him_first");
+	const float StopAt = bSpokeFirst ? .78f : 1.58f;
 	auto Hold = [&](float Secs) -> FKuruUntil
 	{
 		const float T0 = Time;
+		Player->ShoulderPartner = Kr;
+		Player->AddTickPrerequisiteActor(Kr);
 		return Until([&, T0, Secs] {
-			const float Progress = FMath::SmoothStep(0.f, .65f, Time - T0);
-			Follow(FMath::Lerp(1.5f, .47f, Progress), FMath::Min(Time, T0 + .65f));
-			if (Progress >= 1.f)
+			const float Elapsed = Time - T0;
+			const float Progress = FMath::SmoothStep(0.f, .78f, Elapsed);
+			Follow(FMath::Lerp(1.5f, .56f, Progress), FMath::Min(Time, T0 + StopAt));
+			Player->Reach = FMath::Clamp((Elapsed - .26f) / .56f, 0.f, 1.f);
+			if (Elapsed >= StopAt)
 			{
 				Player->SetPose("restrain");
 				Player->Speed = Kr->Speed = 0.f;
 			}
-			return Time - T0 >= Secs;
+			else Player->Speed += 1.88f * FMath::Sin(PI * FMath::Min(1.f, Elapsed / .78f));
+			return Elapsed >= Secs;
 		});
 	};
-	if (ChoiceIndex == 0)
+	if (bSpokeFirst)
 	{
-		Player->SetPose("point"); FKuruTask Sp = Say(TEXT("D03.Down.Arjuna.Spoke")); Sp.Start();
+		Player->SetPose("point"); FKuruTask Sp = Say(TEXT("D03.Down.Arjuna.Spoke"), Player); Sp.Start();
 		co_await Until([&] { Follow(1.5f, Time); return Sp.Done(); });
-		co_await Hold(1.8f); co_await Say(TEXT("D03.Down.Krishna.Spoke"));
+		co_await Hold(1.8f); co_await Say(TEXT("D03.Down.Krishna.Spoke"), Kr);
 	}
-	else { Shake = 0.25f; co_await Hold(3.4f); co_await Say(TEXT("D03.Down.Arjuna.Held")); }
-	// the tenth step: the wheel is gone from his hand
-	Discus->SetVisibility(false, true); Kr->SetPose("stand"); Player->SetPose("stand"); Player->Place(Kr->Pos.X + 0.5f, Kr->Pos.Y + 1.5f, 0); Kr->Face(Player->Pos.X, Player->Pos.Y); Player->Face(Kr->Pos.X, Kr->Pos.Y);
-	co_await Wait(0.5f); Talk(Player, TEXT("arjuna"), Kr);
+	else { Shake = 0.25f; co_await Hold(3.4f); co_await Say(TEXT("D03.Down.Arjuna.Held"), Player); }
+	if (bAuto && Player->Body && Kr->Body)
+	{
+		auto Distance = [&](FName Hand, FName Knuckle, FName Shoulder)
+		{
+			const FVector Palm = FMath::Lerp(Player->Body->GetSocketLocation(Hand), Player->Body->GetSocketLocation(Knuckle), .78);
+			return FVector::Distance(Palm, Kr->Body->GetSocketLocation(Shoulder));
+		};
+		UE_LOG(LogKuru, Display, TEXT("KURU shoulder contact: %.2f %.2f cm"),
+			Distance("hand_l", "middle_01_l", "upperarm_l"), Distance("hand_r", "middle_01_r", "upperarm_r"));
+	}
+	Discus->SetVisibility(false, true);
+	const float Release = Time;
+	const float Facing = FMath::Atan2(.5f, 1.5f);
+	co_await Until([&] {
+		const float T = Time - Release;
+		Player->Reach = 1.f - FMath::SmoothStep(0.f, .48f, T);
+		if (T >= .24f) { Kr->SetPose("stand"); Player->SetPose("retreat"); }
+		const float Step = FMath::SmoothStep(.32f, 1.58f, T);
+		Kr->YawRad = FMath::Lerp(PI, Facing, FMath::SmoothStep(.5f, 1.72f, T));
+		Kr->Apply();
+		Player->Speed = 1.28f * FMath::Sin(PI * FMath::Clamp((T - .32f) / 1.26f, 0.f, 1.f));
+		Player->Place(Kr->Pos.X + .06f + .44f * Step, Kr->Pos.Y + .56f + .94f * Step, PI + Facing * Step);
+		Track();
+		return T >= 1.72f;
+	});
+	Player->Speed = 0.f;
+	Player->SetPose("stand");
+	Player->RemoveTickPrerequisiteActor(Kr);
+	Player->ShoulderPartner.Reset();
+	Talk(Player, TEXT("arjuna"), Kr);
 	const float Gaze = FMath::RadiansToDegrees(FMath::Atan2(Player->Eye().Y - Kr->Eye().Y, 1.58));
 	Kr->HeadOffset.X = -Gaze;
 	Player->HeadOffset.X = Gaze;

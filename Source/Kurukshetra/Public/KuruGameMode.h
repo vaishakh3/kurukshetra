@@ -55,6 +55,9 @@ public:
 	void ApplyGesture(TMap<FName, FVector>& Bones) const;
 	void HoldBell();
 	void PoseGrip();
+	void ReachShoulders(const AKuruFigure& Partner);
+	TWeakObjectPtr<AKuruFigure> ShoulderPartner;
+	float Reach = 0.f;
 	void UpdateBell();
 	void PutAwayBell();
 	UStaticMeshComponent* WrapLeftHand(bool bThread);

@@ -6,9 +6,64 @@
 #include "Engine/SkinnedAsset.h"
 #include "Engine/SkeletalMesh.h"
 #include "AnimationRuntime.h"
+#include "TwoBoneIK.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+
+void AKuruFigure::ReachShoulders(const AKuruFigure& Partner)
+{
+	if (!Partner.Body) return;
+	const auto& Ref = Body->GetSkinnedAsset()->GetRefSkeleton();
+	auto& Bones = Body->BoneSpaceTransforms;
+	auto Component = [&](int32 I) { return FAnimationRuntime::GetComponentSpaceTransform(Ref, Bones, I); };
+	auto Arm = [&](const TCHAR* Suffix, double Sign, float Weight)
+	{
+		if (Weight <= 0.f) return;
+		auto Name = [Suffix](const TCHAR* Stem) { return FName(*(FString(Stem) + Suffix)); };
+		const FName Shoulder = Name(TEXT("upperarm_"));
+		const int32 Upper = Body->GetBoneIndex(Shoulder);
+		const int32 Lower = Body->GetBoneIndex(Name(TEXT("lowerarm_")));
+		const int32 Hand = Body->GetBoneIndex(Name(TEXT("hand_")));
+		const int32 Middle = Body->GetBoneIndex(Name(TEXT("middle_01_")));
+		const int32 Index = Body->GetBoneIndex(Name(TEXT("index_01_")));
+		const int32 Pinky = Body->GetBoneIndex(Name(TEXT("pinky_01_")));
+		for (int32 I : {Upper, Lower, Hand, Middle, Index, Pinky}) if (!Bones.IsValidIndex(I)) return;
+		if (!Partner.Body->DoesSocketExist(Shoulder)) return;
+
+		FTransform A = Component(Upper), B = Component(Lower), C = Component(Hand);
+		// Lay the palm across the shoulder, thumb towards the neck. Match the palm,
+		// not the wrist, so the fingertips can fold over the front of the shoulder.
+		const FVector Palm = Component(Middle).GetLocation() - C.GetLocation();
+		const FVector Across = Component(Index).GetLocation() - Component(Pinky).GetLocation();
+		const FVector Target = Body->GetComponentTransform().InverseTransformPosition(
+			Partner.Body->GetSocketLocation(Shoulder)) + FVector(Sign, 2., Sign > 0 ? 8.2 : 8.5);
+		const FQuat Turn = FRotationMatrix::MakeFromXY(FVector(-Sign * .18, 1, -.14), FVector(-Sign, 0, 0)).ToQuat()
+			* FRotationMatrix::MakeFromXY(Palm, Across).ToQuat().Inverse();
+		const FQuat Wrist = Turn * C.GetRotation();
+		const FVector Elbow = A.GetLocation() + FVector(Sign * 22, 4, -32);
+		AnimationCore::SolveTwoBoneIK(A, B, C, Elbow, Target - Turn.RotateVector(Palm) * .78, false, 1., 1.);
+		auto Blend = [&](int32 I, FQuat Rotation)
+		{
+			Bones[I].SetRotation(FQuat::Slerp(Bones[I].GetRotation(), Rotation, Weight).GetNormalized());
+		};
+		Blend(Upper, Component(Ref.GetParentIndex(Upper)).GetRotation().Inverse() * A.GetRotation());
+		Blend(Lower, A.GetRotation().Inverse() * B.GetRotation());
+		Blend(Hand, B.GetRotation().Inverse() * Wrist);
+		for (const TCHAR* Digit : {TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky")})
+		{
+			for (int32 J : {1, 2, 3})
+			{
+				const int32 I = Body->GetBoneIndex(*FString::Printf(TEXT("%s_0%d_%s"), Digit, J, Suffix));
+				if (!Bones.IsValidIndex(I)) continue;
+				const double Curl = J == 1 ? 13. : J == 2 ? 23. : 12.;
+				Blend(I, Bones[I].GetRotation() * FQuat(FVector::XAxisVector, -FMath::DegreesToRadians(Curl)));
+			}
+		}
+	};
+	Arm(TEXT("r"), -1, FMath::SmoothStep(0.f, .84f, Reach));
+	Arm(TEXT("l"), 1, FMath::SmoothStep(.16f, 1.f, Reach));
+}
 
 struct FKuruExpression
 {

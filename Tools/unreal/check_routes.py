@@ -161,6 +161,11 @@ def run(case, timeout, render=False):
                 raise RuntimeError("Recalled a promise that was never made")
             if case == "turn" and "roll: low bell returned" in text:
                 raise RuntimeError("Returned the runner's bell after meeting Vasu directly")
+            if day == "D03" or case in {"company", "campaign"}:
+                contact = re.findall(r"KURU shoulder contact: ([\d.]+) ([\d.]+) cm", text)
+                # Measured to the joint centre, not the skin over the shoulder.
+                if len(contact) != 1 or not all(7 < float(cm) < 10 for cm in contact[0]):
+                    raise RuntimeError(f"Arjuna's palms missed Krishna's shoulders: {contact}")
             if case == "campaign":
                 for role in ("Ila", "Sudha", "Roha"):
                     if f"KURU drape {role}" not in text:

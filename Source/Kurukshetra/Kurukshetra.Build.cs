@@ -11,6 +11,7 @@ public class Kurukshetra : ModuleRules
 		string Core = Path.Combine(ModuleDirectory, "..", "KurukshetraCore");
 		PrivateIncludePaths.Add(Path.Combine(Core, "Public"));
 		PrivateIncludePaths.Add(Path.Combine(Core, "ThirdParty"));
+		PrivateDependencyModuleNames.Add("AnimationCore");
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "Slate", "SlateCore", "AssetRegistry" });
 		if (Target.bBuildEditor)
 			PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription", "SkeletalMeshDescription" });
